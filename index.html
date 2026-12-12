@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Meadow run</title>
+<meta name="claude:search" content="A small side-scrolling platformer game played in the browser. Run and jump a round orange hero across a dusk meadow of grassy ledges, wooden platforms and gaps to reach the flag. Works with arrow keys or on-screen touch buttons on a phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#1b2440;overflow:hidden;overscroll-behavior:none}
+body{font:16px/1.4 Fredoka,system-ui,sans-serif;color:#fff8ec;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#game{position:fixed;inset:0;width:100vw;height:100dvh;display:block}
+#hud{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 14px);right:calc(env(safe-area-inset-right) + 14px);display:flex;justify-content:space-between;align-items:center;pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#hud h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.5px}
+#hud span{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+#help{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 48px);transform:translateX(-50%);font-size:14px;opacity:.85;pointer-events:none;text-align:center;white-space:nowrap;transition:opacity .6s}
+#help.gone{opacity:0}
+.touch-only{display:none}
+body.touch .touch-only{display:block}
+body.touch .key-only{display:none}
+/* touch controls */
+#pad{position:fixed;left:0;right:0;bottom:0;height:150px;padding:0 calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 18px) calc(env(safe-area-inset-left) + 18px);display:none;justify-content:space-between;align-items:flex-end;touch-action:none}
+body.touch #pad{display:flex}
+#pad .grp{display:flex;gap:14px}
+.btn{width:76px;height:76px;border-radius:50%;background:rgba(255,248,236,.18);border:2px solid rgba(255,248,236,.45);display:grid;place-items:center;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);transition:transform .06s,background .06s}
+.btn svg{width:34px;height:34px;fill:#fff8ec}
+.btn.on{background:rgba(255,248,236,.42);transform:scale(.93)}
+#bJump{width:92px;height:92px;background:rgba(255,140,66,.35);border-color:rgba(255,190,140,.7)}
+#bJump.on{background:rgba(255,140,66,.65)}
+/* win dialog */
+#win{position:fixed;inset:0;display:none;place-items:center;background:rgba(20,22,48,.55)}
+#win.show{display:grid}
+#win div{background:#fff8ec;color:#2b2140;border-radius:20px;padding:26px 30px;text-align:center;box-shadow:0 10px 0 #c8572b;max-width:86vw}
+#win h2{margin:0 0 6px;font-size:34px;line-height:1.05}
+#win p{margin:0 0 18px;font-size:17px}
+#win button{font:700 18px Fredoka,system-ui,sans-serif;background:#ff8c42;color:#2b2140;border:0;border-radius:14px;padding:12px 26px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #c8572b}
+#win button:focus-visible{outline:3px solid #2b2140;outline-offset:3px}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud"><h1>Meadow run</h1><span id="time">0.0s</span></div>
+<div id="help"><span class="key-only">Arrows or A/D to run · Space/W/Up to jump · R to restart</span><span class="touch-only">Hold ◀ ▶ to run, tap the orange button to jump</span></div>
+
+<div id="pad">
+  <div class="grp">
+    <div class="btn" id="bLeft" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15.5 4 6.5 12l9 8z"/></svg></div>
+    <div class="btn" id="bRight" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M8.5 4l9 8-9 8z"/></svg></div>
+  </div>
+  <div class="btn" id="bJump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 4 3.5 14h5.5v6h6v-6h5.5z"/></svg></div>
+</div>
+
+<div id="win"><div><h2>Level clear!</h2><p id="winTime"></p><button id="again">Play again</button></div></div>
+
+<script>
+{
+/* =========================================================
+   Each section below is written to become its own ES module
+   later (config.js, level.js, input.js, player.js, camera.js,
+   render.js, main.js). They only talk through the objects
+   they are passed.
+   ========================================================= */
+
+/* ---------- config ---------- */
+const CFG = {
+  tile: 32,
+  gravity: 2000,      // px/s^2
+  maxFall: 900,
+  runAccel: 2400,
+  airAccel: 1500,
+  maxRun: 250,
+  groundFriction: 2600,
+  airFriction: 500,
+  jumpVel: 690,
+  jumpCut: 0.45,      // velocity kept when jump is released early
+  coyote: 0.1,        // s after leaving a ledge you can still jump
+  jumpBuffer: 0.12,   // s a jump press is remembered before landing
+  step: 1 / 120,      // fixed physics step
+  viewTilesW: 14, viewTilesH: 10, // minimum view, in tiles
+};
+
+/* ---------- level ---------- */
+// Built from simple segments so it is easy to edit. Rows count from the top.
+function buildLevel() {
+  const W = 100, H = 15, G = 12; // width, height, ground top row
+  const grid = Array.from({ length: H }, () => new Array(W).fill(0)); // 0 empty, 1 ground, 2 plank
+  const fill = (x0, x1, y0, y1, t) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (grid[y] && x >= 0 && x < W) grid[y][x] = t; };
+  const ground = [[0, 19], [22, 35], [40, 61], [66, 99]];
+  ground.forEach(([a, b]) => fill(a, b, G, H - 1, 1));
+  const pillars = [[28, 2], [31, 3], [70, 2], [73, 3], [74, 3]]; // [x, height]
+  pillars.forEach(([x, h]) => fill(x, x, G - h, G - 1, 1));
+  const planks = [[7, 9, 3], [12, 7, 3], [37, 10, 2], [44, 9, 3], [48, 7, 3], [52, 5, 4], [58, 7, 2], [78, 8, 3], [83, 6, 3]]; // [x, row, width]
+  planks.forEach(([x, y, w]) => fill(x, x + w - 1, y, y, 2));
+  return {
+    w: W, h: H, grid,
+    start: { x: 2 * CFG.tile, y: (G - 1) * CFG.tile },
+    goal: { x: 94 * CFG.tile, y: G * CFG.tile },
+    solid(tx, ty) { return tx < 0 || tx >= W ? true : ty < 0 || ty >= H ? false : grid[ty][tx] > 0; },
+    at(tx, ty) { return tx < 0 || tx >= W || ty < 0 ? 0 : grid[Math.min(ty, H - 1)][tx]; },
+  };
+}
+
+/* ---------- input ---------- */
+function createInput(pad) {
+  const keys = new Set();
+  const touch = { left: false, right: false, jump: false };
+  const state = { left: false, right: false, jump: false, jumpPressed: false, restart: false };
+  const map = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', KeyZ: 'jump' };
+
+  addEventListener('keydown', e => {
+    if (e.code === 'KeyR') { state.restart = true; return; }
+    const a = map[e.code]; if (!a) return;
+    e.preventDefault();
+    if (a === 'jump' && !keys.has(e.code)) state.jumpPressed = true;
+    keys.add(e.code);
+  });
+  addEventListener('keyup', e => keys.delete(e.code));
+  addEventListener('blur', () => keys.clear());
+
+  // Touch: every finger is hit-tested against the buttons, so a thumb can slide from left to right.
+  const btns = { left: pad.querySelector('#bLeft'), right: pad.querySelector('#bRight'), jump: pad.querySelector('#bJump') };
+  const fingers = new Map();
+  const hit = (x, y) => {
+    for (const [name, el] of Object.entries(btns)) {
+      const r = el.getBoundingClientRect(), m = 14;
+      if (x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m) return name;
+    }
+    return null;
+  };
+  const refresh = () => {
+    const was = touch.jump;
+    touch.left = touch.right = touch.jump = false;
+    for (const b of fingers.values()) if (b) touch[b] = true;
+    if (touch.jump && !was) state.jumpPressed = true;
+    for (const [n, el] of Object.entries(btns)) el.classList.toggle('on', touch[n]);
+  };
+  const onDown = e => { e.preventDefault(); document.body.classList.add('touch'); fingers.set(e.pointerId, hit(e.clientX, e.clientY)); refresh(); };
+  const onMove = e => { if (!fingers.has(e.pointerId)) return; e.preventDefault(); fingers.set(e.pointerId, hit(e.clientX, e.clientY)); refresh(); };
+  const onUp = e => { fingers.delete(e.pointerId); refresh(); };
+  pad.addEventListener('pointerdown', onDown);
+  addEventListener('pointermove', onMove, { passive: false });
+  addEventListener('pointerup', onUp);
+  addEventListener('pointercancel', onUp);
+  pad.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+  addEventListener('touchstart', () => document.body.classList.add('touch'), { once: true, passive: true });
+  if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+
+  return {
+    state,
+    poll() {
+      state.left = touch.left || [...keys].some(k => map[k] === 'left');
+      state.right = touch.right || [...keys].some(k => map[k] === 'right');
+      state.jump = touch.jump || [...keys].some(k => map[k] === 'jump');
+      return state;
+    },
+    consume() { state.restart = false; }, // jumpPressed is cleared by the physics step that uses it
+  };
+}
+
+/* ---------- player & physics ---------- */
+function createPlayer(level) {
+  const p = { w: 22, h: 28, x: 0, y: 0, vx: 0, vy: 0, onGround: false, face: 1, coyote: 0, buffer: 0, squash: 0, walk: 0 };
+  p.reset = () => { Object.assign(p, { x: level.start.x, y: level.start.y + CFG.tile - p.h, vx: 0, vy: 0, onGround: false, coyote: 0, buffer: 0, squash: 0 }); };
+  p.reset();
+  return p;
+}
+
+// Move along one axis and push out of any solid tile.
+function moveAxis(p, level, dx, dy) {
+  const T = CFG.tile;
+  p.x += dx; p.y += dy;
+  const x0 = Math.floor(p.x / T), x1 = Math.floor((p.x + p.w - 0.001) / T);
+  const y0 = Math.floor(p.y / T), y1 = Math.floor((p.y + p.h - 0.001) / T);
+  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+    if (!level.solid(tx, ty)) continue;
+    if (dx > 0) { p.x = tx * T - p.w; p.vx = 0; }
+    else if (dx < 0) { p.x = (tx + 1) * T; p.vx = 0; }
+    else if (dy > 0) { p.y = ty * T - p.h; if (p.vy > 300) p.squash = Math.min(1, p.vy / 900); p.vy = 0; p.onGround = true; }
+    else if (dy < 0) { p.y = (ty + 1) * T; p.vy = 0; }
+    return;
+  }
+}
+
+function stepPlayer(p, level, inp, dt) {
+  const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
+  const accel = p.onGround ? CFG.runAccel : CFG.airAccel;
+  if (dir) {
+    p.vx += dir * accel * dt;
+    if (Math.sign(p.vx) !== dir) p.vx += dir * accel * dt; // turn around faster
+    p.face = dir;
+  } else {
+    const f = (p.onGround ? CFG.groundFriction : CFG.airFriction) * dt;
+    p.vx = Math.abs(p.vx) <= f ? 0 : p.vx - Math.sign(p.vx) * f;
+  }
+  p.vx = Math.max(-CFG.maxRun, Math.min(CFG.maxRun, p.vx));
+
+  // jumping with coyote time and a press buffer
+  p.coyote = p.onGround ? CFG.coyote : p.coyote - dt;
+  p.buffer = inp.jumpPressed ? CFG.jumpBuffer : p.buffer - dt;
+  inp.jumpPressed = false;
+  if (p.buffer > 0 && p.coyote > 0) { p.vy = -CFG.jumpVel; p.buffer = 0; p.coyote = 0; p.squash = -0.6; }
+  if (!inp.jump && p.vy < 0) p.vy *= Math.pow(CFG.jumpCut, dt * 30); // short hop on early release
+
+  p.vy = Math.min(CFG.maxFall, p.vy + CFG.gravity * dt);
+  p.onGround = false;
+  moveAxis(p, level, p.vx * dt, 0);
+  moveAxis(p, level, 0, p.vy * dt);
+
+  p.squash *= Math.pow(0.0005, dt);
+  p.walk += Math.abs(p.vx) * dt * 0.05;
+}
+
+/* ---------- camera ---------- */
+function updateCamera(cam, p, level, view, dt) {
+  const T = CFG.tile, lw = level.w * T, lh = level.h * T;
+  const tx = Math.max(0, Math.min(lw - view.w, p.x + p.w / 2 - view.w * 0.42 + p.face * 30));
+  const maxY = lh + view.padBottom - view.h;
+  const ty = maxY < 0 ? maxY : Math.max(Math.min(0, maxY), Math.min(maxY, p.y - view.h * 0.5));
+  const k = 1 - Math.pow(0.0008, dt);
+  cam.x += (tx - cam.x) * k;
+  cam.y += (ty - cam.y) * k;
+}
+
+/* ---------- render ---------- */
+const PAL = { skyTop: '#2b2f6b', skyMid: '#b45a7a', skyLow: '#ffb070', hillFar: '#5b4a8a', hillNear: '#3c5b7a',
+  grass: '#7fd36b', grassDark: '#4fa64a', dirt: '#8a5134', dirtDark: '#6c3c27', plank: '#d9954e', plankDark: '#a3642c',
+  body: '#ff8c42', bodyDark: '#c8572b', eye: '#fff8ec', pupil: '#2b2140', flag: '#ffd84a', pole: '#f2e6d0' };
+
+function hash(n) { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }
+
+function render(ctx, view, cam, level, p, t, goalReached) {
+  const T = CFG.tile;
+  // sky
+  const g = ctx.createLinearGradient(0, 0, 0, view.h);
+  g.addColorStop(0, PAL.skyTop); g.addColorStop(0.6, PAL.skyMid); g.addColorStop(1, PAL.skyLow);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, view.w, view.h);
+  // sun
+  const groundY = level.h * T - 3 * T - cam.y;
+  ctx.fillStyle = 'rgba(255,230,170,.9)';
+  ctx.beginPath(); ctx.arc(view.w * 0.72 - cam.x * 0.03, groundY - 150, 46, 0, 7); ctx.fill();
+  // parallax hills
+  hills(ctx, view, cam.x * 0.2, groundY - 40, 90, 260, PAL.hillFar, 1);
+  hills(ctx, view, cam.x * 0.45, groundY + 10, 70, 180, PAL.hillNear, 7);
+  // clouds
+  ctx.fillStyle = 'rgba(255,240,230,.55)';
+  for (let i = 0; i < 14; i++) {
+    const cx = ((i * 260 + hash(i) * 120 - cam.x * 0.3 + t * 8) % 3640 + 3640) % 3640 - 200;
+    const cy = groundY - 220 - hash(i + 9) * 120;
+    if (cx > view.w + 100) continue;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 44, 13, 0, 0, 7); ctx.ellipse(cx + 26, cy - 8, 26, 12, 0, 0, 7); ctx.fill();
+  }
+
+  ctx.save();
+  ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
+  // tiles (rows below the level repeat the bottom row so phones never see a hole under the ground)
+  const x0 = Math.max(0, Math.floor(cam.x / T)), x1 = Math.min(level.w - 1, Math.floor((cam.x + view.w) / T));
+  const y0 = Math.max(0, Math.floor(cam.y / T)), y1 = Math.floor((cam.y + view.h) / T);
+  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+    const k = level.at(tx, ty); if (!k) continue;
+    const x = tx * T, y = ty * T;
+    if (k === 1) {
+      const top = !level.at(tx, ty - 1) && ty < level.h;
+      ctx.fillStyle = (tx + ty) % 2 ? PAL.dirt : '#834c31'; ctx.fillRect(x, y, T, T);
+      ctx.fillStyle = PAL.dirtDark;
+      const h1 = hash(tx * 31 + ty * 7);
+      ctx.fillRect(x + 6 + h1 * 14, y + 10 + h1 * 10, 4, 4);
+      ctx.fillRect(x + 20 - h1 * 10, y + 22, 3, 3);
+      if (top) {
+        ctx.fillStyle = PAL.grassDark; ctx.fillRect(x, y, T, 11);
+        ctx.fillStyle = PAL.grass; ctx.fillRect(x, y, T, 7);
+        for (let b = 0; b < 4; b++) ctx.fillRect(x + b * 8 + 2, y - 3 - hash(tx * 4 + b) * 3, 3, 4);
+        if (!level.at(tx - 1, ty)) { ctx.fillStyle = PAL.grassDark; ctx.fillRect(x, y, 3, 14); }
+        if (!level.at(tx + 1, ty)) { ctx.fillStyle = PAL.grassDark; ctx.fillRect(x + T - 3, y, 3, 14); }
+      }
+    } else {
+      ctx.fillStyle = PAL.plankDark; ctx.fillRect(x, y, T, 14);
+      ctx.fillStyle = PAL.plank; ctx.fillRect(x, y, T, 10);
+      ctx.fillStyle = PAL.plankDark; ctx.fillRect(x + T - 2, y, 2, 10);
+      ctx.fillRect(x + 6, y + 4, 2, 2); ctx.fillRect(x + T - 9, y + 4, 2, 2);
+    }
+  }
+  // goal flag
+  const gx = level.goal.x, gy = level.goal.y;
+  ctx.fillStyle = PAL.pole; ctx.fillRect(gx + 14, gy - 150, 5, 150);
+  ctx.beginPath(); ctx.arc(gx + 16.5, gy - 152, 6, 0, 7); ctx.fill();
+  const wave = Math.sin(t * 5) * 5, lift = goalReached ? 0 : 0;
+  ctx.fillStyle = PAL.flag;
+  ctx.beginPath(); ctx.moveTo(gx + 19, gy - 146 + lift); ctx.quadraticCurveTo(gx + 45, gy - 140 + wave, gx + 68, gy - 130 + wave); ctx.quadraticCurveTo(gx + 45, gy - 122 + wave, gx + 19, gy - 112 + lift); ctx.fill();
+
+  drawPlayer(ctx, p);
+  ctx.restore();
+}
+
+function hills(ctx, view, off, baseY, amp, period, color, seed) {
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, view.h);
+  for (let x = 0; x <= view.w + 20; x += 20) {
+    const u = (x + off) / period;
+    ctx.lineTo(x, baseY - amp * (0.55 + 0.3 * Math.sin(u + seed) + 0.15 * Math.sin(u * 2.3 + seed * 3)));
+  }
+  ctx.lineTo(view.w, view.h); ctx.fill();
+}
+
+function drawPlayer(ctx, p) {
+  const s = p.squash; // + flattens, - stretches
+  const w = p.w * (1 + s * 0.35), h = p.h * (1 - s * 0.3);
+  const cx = p.x + p.w / 2, by = p.y + p.h;
+  const bob = p.onGround && Math.abs(p.vx) > 20 ? Math.abs(Math.sin(p.walk)) * 2 : 0;
+  ctx.save(); ctx.translate(Math.round(cx), Math.round(by - bob));
+  // feet
+  ctx.fillStyle = PAL.bodyDark;
+  const step = p.onGround ? Math.sin(p.walk) * 4 : 2;
+  ctx.fillRect(-w / 2 + 2 + step, -4, 8, 5); ctx.fillRect(w / 2 - 10 - step, -4, 8, 5);
+  // body
+  ctx.fillStyle = PAL.body;
+  rrect(ctx, -w / 2, -h - 1, w, h - 1, 9); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.22)'; rrect(ctx, -w / 2 + 3, -h + 2, w * 0.35, h * 0.35, 5); ctx.fill();
+  // eyes look where you run
+  const ex = p.face * 3, ey = -h + 9 + (p.vy < -50 ? -2 : p.vy > 200 ? 2 : 0);
+  ctx.fillStyle = PAL.eye;
+  ctx.beginPath(); ctx.ellipse(ex - 4, ey, 3.6, 4.6, 0, 0, 7); ctx.ellipse(ex + 5, ey, 3.6, 4.6, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = PAL.pupil;
+  ctx.beginPath(); ctx.arc(ex - 4 + p.face * 1.4, ey + 0.5, 1.9, 0, 7); ctx.arc(ex + 5 + p.face * 1.4, ey + 0.5, 1.9, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+
+/* ---------- main ---------- */
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const $ = id => document.getElementById(id);
+const level = buildLevel();
+const player = createPlayer(level);
+const input = createInput($('pad'));
+const view = { w: 0, h: 0, scale: 1, padBottom: 0 };
+const cam = { x: 0, y: 0 };
+let time = 0, clock = 0, done = false, started = false, acc = 0, last = performance.now();
+
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  view.scale = Math.min(W / (CFG.viewTilesW * CFG.tile), H / (CFG.viewTilesH * CFG.tile));
+  view.scale = Math.max(0.6, Math.min(view.scale, 2.2));
+  view.w = W / view.scale; view.h = H / view.scale;
+  view.padBottom = document.body.classList.contains('touch') ? 60 / view.scale : 0;
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr * view.scale, 0, 0, dpr * view.scale, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+}
+addEventListener('resize', resize);
+new MutationObserver(resize).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+resize();
+cam.x = 0; cam.y = level.h * CFG.tile + view.padBottom - view.h;
+
+function restart() {
+  player.reset(); clock = 0; done = false; started = false;
+  $('win').classList.remove('show');
+}
+$('again').addEventListener('click', restart);
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  time += dt;
+  const inp = input.poll();
+  if (inp.restart) restart();
+  if (!done) {
+    acc += dt;
+    while (acc >= CFG.step) { stepPlayer(player, level, inp, CFG.step); acc -= CFG.step; }
+    if (!started && (inp.left || inp.right || inp.jump)) { started = true; $('help').classList.add('gone'); }
+    if (started) clock += dt;
+    if (player.y > (level.h + 4) * CFG.tile) player.reset(); // fell in a pit
+    if (player.x + player.w > level.goal.x + 12 && player.x < level.goal.x + 22 && player.y + player.h > level.goal.y - 150) {
+      done = true;
+      $('winTime').textContent = 'You reached the flag in ' + clock.toFixed(1) + ' seconds.';
+      $('win').classList.add('show');
+      $('again').focus();
+    }
+  }
+  input.consume();
+  updateCamera(cam, player, level, view, dt);
+  render(ctx, view, cam, level, player, time, done);
+  $('time').textContent = clock.toFixed(1) + 's';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
