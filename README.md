@@ -14,7 +14,7 @@ Play it at https://ilavantar.github.io/first_game/
 - `index.html`, `style.css`: page and on-screen buttons.
 - `js/main.js`: canvas setup, game loop, collisions, camera.
 - `js/input.js`: keyboard and touch input.
-- `js/level.js`: the hilly ground, enemy spots, background.
+- `js/level.js`: square block hills (edit `HILLS` to reshape), enemy spots, background.
 - `js/player.js`: movement, jumping, sword, fireball casting.
 - `js/projectiles.js`: fireballs.
 - `js/enemies.js`: flying enemies that circle in place.

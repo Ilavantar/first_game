@@ -1,44 +1,64 @@
-// The level: rolling hills described by a height map.
-// Ground height is defined by control points and smoothly interpolated between them.
+// The level: square, block-built hills (Mario-style) on flat ground.
+// The world is a row of columns, each TILE wide; every column has a height in tiles.
+// Runs of equal-height columns become solid rectangles the player collides with.
 
-export const LEVEL_WIDTH = 3200;
+export const TILE = 32;
+export const COLS = 100;
+export const LEVEL_WIDTH = COLS * TILE;
 export const VIEW_HEIGHT = 360; // world units visible vertically
-const BASE = 320;              // flat ground level (y grows downward)
+const BASE = 320;              // top of the flat ground (y grows downward)
+const BOTTOM = BASE + 1200;    // solids reach far below the screen
 
-// [x, groundY] control points. Smaller y = higher hill.
-const POINTS = [
-  [0, BASE], [300, BASE], [450, 260], [560, 250], [700, BASE],
-  [900, BASE], [1050, 220], [1150, 200], [1250, 230], [1400, BASE],
-  [1550, 290], [1700, 300], [1850, 180], [1950, 170], [2100, 280],
-  [2250, BASE], [2400, 250], [2550, 240], [2700, BASE], [3200, BASE],
+// Hills: [first column, width in columns, height in tiles]. Overlaps keep the taller height.
+const HILLS = [
+  [10, 4, 1],
+  [19, 3, 2],
+  // staircase up and down
+  [29, 2, 1], [31, 2, 2], [33, 3, 3], [36, 2, 2], [38, 2, 1],
+  [48, 6, 1], [50, 2, 2],
+  [60, 2, 3],
+  [68, 5, 2],
+  [79, 2, 1], [81, 2, 2], [83, 4, 3],
 ];
 
-// Cosine interpolation gives smooth, rounded hills.
-export function groundY(x) {
-  if (x <= POINTS[0][0]) return POINTS[0][1];
-  for (let i = 1; i < POINTS.length; i++) {
-    const [x1, y1] = POINTS[i];
-    if (x <= x1) {
-      const [x0, y0] = POINTS[i - 1];
-      const t = (x - x0) / (x1 - x0);
-      const s = (1 - Math.cos(t * Math.PI)) / 2;
-      return y0 + (y1 - y0) * s;
-    }
-  }
-  return POINTS[POINTS.length - 1][1];
+const heights = new Array(COLS).fill(0);
+for (const [c, w, h] of HILLS) for (let i = c; i < c + w; i++) heights[i] = Math.max(heights[i], h);
+
+// Merge equal-height neighbours into rectangles.
+export const solids = [];
+for (let c = 0; c < COLS;) {
+  let e = c;
+  while (e < COLS && heights[e] === heights[c]) e++;
+  const top = BASE - heights[c] * TILE;
+  solids.push({ x: c * TILE, y: top, w: (e - c) * TILE, h: BOTTOM - top });
+  c = e;
 }
 
-// Where enemies circle: centre of each orbit and its radius.
-// Each orbit dips to about chest height so both sword and fireball can reach it.
-export const ENEMY_SPAWNS = [
-  { x: 620, y: 207, r: 50 },
-  { x: 1150, y: 120, r: 60 },
-  { x: 1700, y: 235, r: 45 },
-  { x: 2000, y: 123, r: 55 },
-  { x: 2500, y: 173, r: 50 },
-];
+// Top surface y of the ground at world x.
+export function groundTop(x) {
+  const c = Math.max(0, Math.min(COLS - 1, Math.floor(x / TILE)));
+  return BASE - heights[c] * TILE;
+}
 
-export const PLAYER_START = { x: 120, y: BASE - 40 };
+export function isSolid(x, y) {
+  if (x < 0 || x >= LEVEL_WIDTH) return true;
+  return y >= groundTop(x);
+}
+
+// Enemies circle in place. Each orbit dips to about chest height above the ground
+// below it, without cutting into nearby blocks.
+const ENEMY_SPOTS = [
+  { x: 520, r: 45 }, { x: 850, r: 50 }, { x: 1380, r: 55 },
+  { x: 1760, r: 50 }, { x: 2350, r: 50 }, { x: 2900, r: 50 },
+];
+export const ENEMY_SPAWNS = ENEMY_SPOTS.map(({ x, r }) => {
+  let minTop = Infinity;
+  for (let sx = x - r - 14; sx <= x + r + 14; sx += 8) minTop = Math.min(minTop, groundTop(sx));
+  const lowest = Math.min(groundTop(x) - 20, minTop - 10);
+  return { x, y: lowest - r, r };
+});
+
+export const PLAYER_START = { x: 3 * TILE, y: BASE };
 
 export function drawLevel(ctx, cam, viewW, viewH) {
   // Sky
@@ -60,28 +80,36 @@ export function drawLevel(ctx, cam, viewW, viewH) {
   ctx.lineTo(viewW, viewH);
   ctx.fill();
 
-  // Ground
   ctx.save();
   ctx.translate(-cam.x, -cam.y);
-  const x0 = Math.max(0, Math.floor(cam.x / 8) * 8);
-  const x1 = Math.min(LEVEL_WIDTH, cam.x + viewW + 8);
-  ctx.beginPath();
-  ctx.moveTo(x0, VIEW_HEIGHT + 800);
-  for (let x = x0; x <= x1; x += 8) ctx.lineTo(x, groundY(x));
-  ctx.lineTo(x1, VIEW_HEIGHT + 800);
-  ctx.closePath();
-  ctx.fillStyle = '#4a3a2c';
-  ctx.fill();
-  // Grass edge
-  ctx.beginPath();
-  for (let x = x0; x <= x1; x += 8) ctx.lineTo(x, groundY(x));
-  ctx.strokeStyle = '#6fbf5a';
-  ctx.lineWidth = 6;
-  ctx.stroke();
+  const c0 = Math.max(0, Math.floor(cam.x / TILE));
+  const c1 = Math.min(COLS - 1, Math.ceil((cam.x + viewW) / TILE));
+  const yBottom = cam.y + viewH;
+  for (let c = c0; c <= c1; c++) {
+    const x = c * TILE;
+    const top = BASE - heights[c] * TILE;
+    // Earth below the base line
+    ctx.fillStyle = '#4a3a2c';
+    ctx.fillRect(x, BASE, TILE, yBottom - BASE);
+    // Raised blocks
+    for (let row = 0; row < heights[c]; row++) {
+      const y = BASE - (row + 1) * TILE;
+      ctx.fillStyle = '#6e4526';
+      ctx.fillRect(x, y, TILE, TILE);
+      ctx.fillStyle = '#a8703f';
+      ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+      ctx.fillStyle = '#7d5030';
+      ctx.fillRect(x + 7, y + 9, 4, 4);
+      ctx.fillRect(x + 20, y + 19, 4, 4);
+    }
+    // Grass on whatever is the top of this column
+    ctx.fillStyle = '#6fbf5a';
+    ctx.fillRect(x, top - 2, TILE, 6);
+  }
 
   // Level edge walls
   ctx.fillStyle = '#2a2236';
-  ctx.fillRect(-200, -200, 200, VIEW_HEIGHT + 1200);
-  ctx.fillRect(LEVEL_WIDTH, -200, 200, VIEW_HEIGHT + 1200);
+  ctx.fillRect(-400, cam.y - 10, 400, viewH + 20);
+  ctx.fillRect(LEVEL_WIDTH, cam.y - 10, 400, viewH + 20);
   ctx.restore();
 }

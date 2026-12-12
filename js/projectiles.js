@@ -1,4 +1,4 @@
-import { groundY, LEVEL_WIDTH } from './level.js';
+import { isSolid } from './level.js';
 
 const SPEED = 420;
 const RANGE = 520;
@@ -16,8 +16,8 @@ export function updateFireballs(dt) {
     f.x += f.dir * step;
     f.dist += step;
     f.t += dt;
-    // Burn out on range, level edge, or hitting a hill.
-    if (f.dist > RANGE || f.x < 0 || f.x > LEVEL_WIDTH || f.y + FIREBALL_R * 0.5 > groundY(f.x)) {
+    // Burn out on range or hitting a block / the level edge.
+    if (f.dist > RANGE || isSolid(f.x + f.dir * FIREBALL_R * 0.5, f.y)) {
       f.dead = true;
     }
   }
