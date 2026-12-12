@@ -8,6 +8,7 @@ import { createEnemies, updateEnemies, drawEnemies, killEnemy } from './enemies.
 import { fireballs, updateFireballs, drawFireballs, FIREBALL_R } from './projectiles.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
 import { updateGems, drawGems, syncGemCount, gems } from './pickups.js';
+import { updateLandmarks, drawLandmarks } from './landmarks.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 
 const canvas = document.getElementById('game');
@@ -58,6 +59,8 @@ function update(dt) {
       const n = gems.filter((g) => g.taken).length;
       toast(n === gems.length ? 'All gems found!' : `Gem ${n} of ${gems.length}`);
     }
+    const note = updateLandmarks(player);
+    if (note) toast(note, 2600);
     if (player.oxygen <= 0) {
       deadT = PLAYER.respawnDelay;
       burst(player.x, player.y - player.h / 2, '#bfe8ff', 24);
@@ -99,6 +102,7 @@ function draw() {
   drawLevel(ctx, cam, viewW, viewH);
   ctx.save();
   ctx.translate(-cam.x, -cam.y);
+  drawLandmarks(ctx, time);
   drawGems(ctx, time);
   drawEnemies(ctx, enemies, time);
   drawFireballs(ctx);

@@ -173,11 +173,11 @@ function renderBook() {
 }
 
 let toastTimer = 0;
-export function toast(msg) {
+export function toast(msg, ms = 1400) {
   ui.toast.textContent = msg;
   ui.toast.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => ui.toast.classList.remove('show'), 1400);
+  toastTimer = setTimeout(() => ui.toast.classList.remove('show'), ms);
 }
 
 export function resetSpells() { cooldown = 0; }
