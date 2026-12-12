@@ -1,0 +1,15 @@
+// The spell registry. To add a spell: write a module in this folder that exports
+//   { id, name, description, color: 'r, g, b', icon: '<svg…>', cooldown, cast(p) }
+// and add it to SPELLS. cast(p) returns nothing on success, or a short message
+// saying why the spell can't be cast right now.
+// Every spell shows up in the spellbook; players put the ones they want on quick slots.
+import fireball from './fireball.js';
+import fishForm from './fishForm.js';
+import birdForm from './birdForm.js';
+
+export const SPELLS = [fireball, fishForm, birdForm];
+export const SPELL_BY_ID = Object.fromEntries(SPELLS.map((s) => [s.id, s]));
+
+// Shown on the cast button while transformed: casting turns you back.
+export const RETURN_ICON = '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M8 9h8l-1 7h-2v6h-2v-6H9z"/></svg>';
+export const RETURN_COLOR = '240, 200, 150';

@@ -1,0 +1,65 @@
+// All gameplay tuning in one place. Distances are world units (a block is 32),
+// speeds are units per second, times are seconds.
+
+export const TILE = 32;
+export const VIEW_HEIGHT = 360;  // world units visible vertically
+export const MIN_VIEW_W = 420;   // keeps portrait phones from getting a tiny sliver of the level
+
+export const CAMERA = {
+  followX: 6,        // how fast the camera catches up sideways
+  followY: 5,        // ... and up / down
+  lookAhead: 40,     // shift toward where the player faces
+  bottomMargin: 40,  // keep this much ground in view under a diving player
+  topMargin: 140,    // scroll up when the player's head comes this close to the top
+};
+
+export const PLAYER = {
+  respawnDelay: 1.5,
+  hurtTime: 0.9,       // invulnerable blink after a hit
+  hurtControlLoss: 0.65, // no steering for this long after a hit (counted down from hurtTime)
+  knockbackX: 260,
+  knockbackY: 300,
+};
+
+export const HUMAN = {
+  w: 22, h: 36,
+  runSpeed: 200,
+  accel: 1600,
+  gravity: 1500,
+  maxFall: 900,
+  jumpSpeed: 600,    // reaches about 3.7 blocks: enough for the tallest hills, not the sky platforms
+  shortHopSpeed: 200, // releasing jump early cuts the rise to this
+};
+
+export const SWORD = { time: 0.2, cooldown: 0.3, reach: 38 };
+
+export const SWIM = {
+  speed: 95,           // horizontal top speed in water
+  accelFactor: 0.4,    // fraction of HUMAN.accel used in water
+  gravity: 260,        // slow sinking
+  maxSink: 80,
+  stroke: 210,         // upward push per jump press under water
+  waterJump: 470,      // leap out when the head is above the surface
+  maxOxygen: 6,        // seconds of breath
+  oxygenRefill: 3,     // refill rate multiplier in air
+};
+
+export const FISH = { w: 28, h: 14, speed: 200, accel: 900 };
+
+export const BIRD = {
+  w: 26, h: 18,
+  speed: 210,          // horizontal top speed
+  climb: 190,          // top speed going up
+  dive: 260,           // top speed going down
+  glide: 45,           // slow sink when not steering up or down
+  accel: 1000,
+  maxStamina: 6,       // seconds of flight before the wings tire and you turn back
+  restRefill: 3,       // stamina refill rate multiplier while standing on something
+  minStamina: 0.5,     // need at least this much to take bird form
+};
+
+export const FIREBALL = { speed: 420, range: 520, radius: 7 };
+
+export const ENEMY = { radius: 13, respawnTime: 5, orbitSpeed: 1.6 };
+
+export const SPELL_SLOTS = 4; // quick slots on screen; the rest live in the spellbook

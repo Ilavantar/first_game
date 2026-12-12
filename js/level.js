@@ -1,38 +1,22 @@
-// The level: square, block-built hills (Mario-style) on flat ground, plus water pools.
-// The world is a row of columns, each TILE wide; every column has a height in tiles.
-// Runs of equal-height columns become solid rectangles the player collides with.
+// Builds the playable level from level data (see levels/meadow.js) and draws it.
+// The ground is a row of columns, each TILE wide, with a height in blocks.
+// Runs of equal-height columns become solid rectangles; sky platforms are extra solids.
 
-export const TILE = 32;
-export const COLS = 100;
+import { TILE, VIEW_HEIGHT } from './config.js';
+import LEVEL from './levels/meadow.js';
+
+export { TILE, VIEW_HEIGHT };
+export const COLS = LEVEL.cols;
 export const LEVEL_WIDTH = COLS * TILE;
-export const VIEW_HEIGHT = 360; // world units visible vertically
 const BASE = 320;              // top of the flat ground (y grows downward)
 const BOTTOM = BASE + 1200;    // solids reach far below the screen
-
-// Hills: [first column, width in columns, height in tiles]. Overlaps keep the taller height.
-const HILLS = [
-  [10, 4, 1],
-  [19, 3, 2],
-  // staircase up and down
-  [29, 2, 1], [31, 2, 2], [33, 3, 3], [36, 2, 2], [38, 2, 1],
-  [48, 6, 1], [50, 2, 2],
-  [60, 2, 3],
-  [68, 5, 2],
-  [79, 2, 1], [81, 2, 2], [83, 4, 3],
-];
-
-// Pools: [first column, width in columns, depth in tiles]. The pit is dug into the
-// ground and filled with water up to a little below the brim.
-const POOLS = [
-  [41, 7, 5],
-];
-const WATER_GAP = 10; // distance from the ground line down to the water surface
+const WATER_GAP = 10;          // distance from the ground line down to the water surface
 
 const heights = new Array(COLS).fill(0);
-for (const [c, w, h] of HILLS) for (let i = c; i < c + w; i++) heights[i] = Math.max(heights[i], h);
-for (const [c, w, d] of POOLS) for (let i = c; i < c + w; i++) heights[i] = -d;
+for (const [c, w, h] of LEVEL.hills) for (let i = c; i < c + w; i++) heights[i] = Math.max(heights[i], h);
+for (const [c, w, d] of LEVEL.pools) for (let i = c; i < c + w; i++) heights[i] = -d;
 
-export const water = POOLS.map(([c, w, d]) => ({
+export const water = LEVEL.pools.map(([c, w, d]) => ({
   x: c * TILE, y: BASE + WATER_GAP, w: w * TILE, h: d * TILE - WATER_GAP,
 }));
 
@@ -42,7 +26,11 @@ export function waterAt(x, y) {
   return null;
 }
 
-// Merge equal-height neighbours into rectangles.
+export const platforms = LEVEL.platforms.map(([c, w, h]) => ({
+  x: c * TILE, y: BASE - h * TILE, w: w * TILE, h: TILE,
+}));
+
+// Every solid rectangle: merged ground columns, then sky platforms.
 export const solids = [];
 for (let c = 0; c < COLS;) {
   let e = c;
@@ -51,8 +39,9 @@ for (let c = 0; c < COLS;) {
   solids.push({ x: c * TILE, y: top, w: (e - c) * TILE, h: BOTTOM - top });
   c = e;
 }
+solids.push(...platforms);
 
-// Top surface y of the ground at world x.
+// Top surface y of the ground (ignoring sky platforms) at world x.
 export function groundTop(x) {
   const c = Math.max(0, Math.min(COLS - 1, Math.floor(x / TILE)));
   return BASE - heights[c] * TILE;
@@ -60,32 +49,40 @@ export function groundTop(x) {
 
 export function isSolid(x, y) {
   if (x < 0 || x >= LEVEL_WIDTH) return true;
-  return y >= groundTop(x);
+  if (y >= groundTop(x)) return true;
+  for (const s of platforms) if (x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h) return true;
+  return false;
 }
 
-// Enemies circle in place. Each orbit dips to about chest height above the ground
-// below it, without cutting into nearby blocks.
-const ENEMY_SPOTS = [
-  { x: 520, r: 45 }, { x: 850, r: 50 }, { x: 1380, r: 55 },
-  { x: 1760, r: 50 }, { x: 2350, r: 50 }, { x: 2900, r: 50 },
-];
-export const ENEMY_SPAWNS = ENEMY_SPOTS.map(({ x, r }) => {
+// Enemy orbit centres: low enough to threaten, high enough to clear nearby blocks.
+export const ENEMY_SPAWNS = LEVEL.enemies.map(({ x, r }) => {
   let minTop = Infinity;
   for (let sx = x - r - 14; sx <= x + r + 14; sx += 8) minTop = Math.min(minTop, groundTop(sx));
   const lowest = Math.min(groundTop(x) - 20, minTop - 10);
   return { x, y: lowest - r, r };
 });
 
-export const PLAYER_START = { x: 3 * TILE, y: BASE };
+export const GEM_SPAWNS = LEVEL.gems.map(([c, h]) => ({ x: c * TILE, y: BASE - h * TILE + TILE / 2 }));
+
+export const PLAYER_START = { x: LEVEL.start.col * TILE, y: BASE };
 
 export function drawLevel(ctx, cam, viewW, viewH) {
-  // Sky
+  // Sky: darker the higher the camera goes.
   const g = ctx.createLinearGradient(0, 0, 0, viewH);
-  g.addColorStop(0, '#24305a');
+  const high = Math.max(0, Math.min(1, -cam.y / 500));
+  g.addColorStop(0, high > 0 ? mix('#24305a', '#0e1430', high) : '#24305a');
   g.addColorStop(1, '#5a4a78');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, viewW, viewH);
   const skyOffset = -cam.y; // screen-space shift when extra sky is shown
+
+  // Faint stars, drifting slowly with the camera.
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  for (let i = 0; i < 40; i++) {
+    const sx = ((i * 97.3 - cam.x * 0.1) % (viewW + 40) + viewW + 40) % (viewW + 40) - 20;
+    const sy = skyOffset * 0.3 + ((i * 53.7) % 260) - 140;
+    if (sy < viewH) ctx.fillRect(sx, sy, 2, 2);
+  }
 
   // Distant parallax hills
   ctx.fillStyle = '#3a3a66';
@@ -114,16 +111,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       ctx.fillRect(x, top, TILE, 6);
     }
     // Raised blocks
-    for (let row = 0; row < heights[c]; row++) {
-      const y = BASE - (row + 1) * TILE;
-      ctx.fillStyle = '#6e4526';
-      ctx.fillRect(x, y, TILE, TILE);
-      ctx.fillStyle = '#a8703f';
-      ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
-      ctx.fillStyle = '#7d5030';
-      ctx.fillRect(x + 7, y + 9, 4, 4);
-      ctx.fillRect(x + 20, y + 19, 4, 4);
-    }
+    for (let row = 0; row < heights[c]; row++) drawBlock(ctx, x, BASE - (row + 1) * TILE);
     // Grass on whatever is the top of this column (not at the bottom of a pool)
     if (heights[c] >= 0) {
       ctx.fillStyle = '#6fbf5a';
@@ -131,11 +119,45 @@ export function drawLevel(ctx, cam, viewW, viewH) {
     }
   }
 
+  // Sky platforms: pale floating stone with a mossy top and a soft glow underneath.
+  for (const s of platforms) {
+    if (s.x > cam.x + viewW || s.x + s.w < cam.x) continue;
+    ctx.fillStyle = 'rgba(160, 200, 255, 0.12)';
+    ctx.fillRect(s.x + 4, s.y + s.h, s.w - 8, 6);
+    for (let x = s.x; x < s.x + s.w; x += TILE) {
+      ctx.fillStyle = '#5b6480';
+      ctx.fillRect(x, s.y, TILE, TILE);
+      ctx.fillStyle = '#8f9bc0';
+      ctx.fillRect(x + 2, s.y + 2, TILE - 4, TILE - 4);
+      ctx.fillStyle = '#6c7697';
+      ctx.fillRect(x + 8, s.y + 12, 4, 4);
+      ctx.fillRect(x + 21, s.y + 20, 4, 4);
+    }
+    ctx.fillStyle = '#7fcf8a';
+    ctx.fillRect(s.x, s.y - 2, s.w, 5);
+  }
+
   // Level edge walls
   ctx.fillStyle = '#2a2236';
   ctx.fillRect(-400, cam.y - 10, 400, viewH + 20);
   ctx.fillRect(LEVEL_WIDTH, cam.y - 10, 400, viewH + 20);
   ctx.restore();
+}
+
+function drawBlock(ctx, x, y) {
+  ctx.fillStyle = '#6e4526';
+  ctx.fillRect(x, y, TILE, TILE);
+  ctx.fillStyle = '#a8703f';
+  ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+  ctx.fillStyle = '#7d5030';
+  ctx.fillRect(x + 7, y + 9, 4, 4);
+  ctx.fillRect(x + 20, y + 19, 4, 4);
+}
+
+function mix(a, b, t) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const ch = (s) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
+  return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
 }
 
 // Drawn after the player so the player shows through the water.

@@ -1,16 +1,18 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { drawLevel, drawWater, LEVEL_WIDTH, VIEW_HEIGHT } from './level.js';
-import { createPlayer, updatePlayer, drawPlayer, drawOxygen, swordBox, hurtPlayer } from './player.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, CAMERA, PLAYER } from './config.js';
+import { drawLevel, drawWater, LEVEL_WIDTH } from './level.js';
+import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer } from './player.js';
+import { boxOf } from './physics.js';
 import { createEnemies, updateEnemies, drawEnemies, killEnemy } from './enemies.js';
 import { fireballs, updateFireballs, drawFireballs, FIREBALL_R } from './projectiles.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
-import { initSpells, updateSpells, resetSpells } from './spells.js';
+import { updateGems, drawGems, syncGemCount, gems } from './pickups.js';
+import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
-const MIN_VIEW_W = 420; // keeps portrait phones from getting a tiny sliver of the level
 const cam = { x: 0, y: 0 };
 let baseCamY = 0;
 let scale = 1, viewW = 640, viewH = VIEW_HEIGHT;
@@ -37,7 +39,6 @@ const player = createPlayer();
 const enemies = createEnemies();
 let time = 0;
 let deadT = 0; // > 0 while waiting to respawn
-const RESPAWN_DELAY = 1.5;
 
 function circleHitsBox(cx, cy, r, b) {
   const nx = Math.max(b.x, Math.min(cx, b.x + b.w));
@@ -53,8 +54,12 @@ function update(dt) {
   } else {
     updatePlayer(player, dt);
     updateSpells(player, dt);
+    if (updateGems(player)) {
+      const n = gems.filter((g) => g.taken).length;
+      toast(n === gems.length ? 'All gems found!' : `Gem ${n} of ${gems.length}`);
+    }
     if (player.oxygen <= 0) {
-      deadT = RESPAWN_DELAY;
+      deadT = PLAYER.respawnDelay;
       burst(player.x, player.y - player.h / 2, '#bfe8ff', 24);
     }
   }
@@ -63,7 +68,7 @@ function update(dt) {
   updateEffects(dt);
 
   const sb = swordBox(player);
-  const body = { x: player.x - player.w / 2, y: player.y - player.h, w: player.w, h: player.h };
+  const body = boxOf(player);
   for (const e of enemies) {
     if (!e.alive) continue;
     if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r, sb)) {
@@ -77,14 +82,16 @@ function update(dt) {
   }
 
   // Camera follows the player, clamped to the level.
-  const targetX = player.x - viewW / 2 + player.facing * 40;
-  cam.x += (targetX - cam.x) * Math.min(1, dt * 6);
+  const targetX = player.x - viewW / 2 + player.facing * CAMERA.lookAhead;
+  cam.x += (targetX - cam.x) * Math.min(1, dt * CAMERA.followX);
   cam.x = Math.max(0, Math.min(LEVEL_WIDTH - viewW, cam.x));
   if (viewW > LEVEL_WIDTH) cam.x = (LEVEL_WIDTH - viewW) / 2;
-  // Scroll down when the player dives below the usual view (e.g. into a pool).
-  const bottomMargin = baseCamY + viewH - VIEW_HEIGHT + 40; // same gap as on flat ground (more in portrait)
-  const targetY = Math.max(baseCamY, player.y + bottomMargin - viewH);
-  cam.y += (targetY - cam.y) * Math.min(1, dt * 5);
+  // Vertically the camera rests at its usual spot, scrolls down when the player
+  // dives (e.g. into a pool) and up when they fly high.
+  const bottomMargin = baseCamY + viewH - VIEW_HEIGHT + CAMERA.bottomMargin; // same gap as on flat ground (more in portrait)
+  let targetY = Math.max(baseCamY, player.y + bottomMargin - viewH);
+  targetY = Math.min(targetY, player.y - player.h - CAMERA.topMargin);
+  cam.y += (targetY - cam.y) * Math.min(1, dt * CAMERA.followY);
 }
 
 function draw() {
@@ -92,13 +99,15 @@ function draw() {
   drawLevel(ctx, cam, viewW, viewH);
   ctx.save();
   ctx.translate(-cam.x, -cam.y);
+  drawGems(ctx, time);
   drawEnemies(ctx, enemies, time);
   drawFireballs(ctx);
   if (deadT <= 0) drawPlayer(ctx, player, time);
   drawWater(ctx, time);
   drawEffects(ctx);
-  if (deadT <= 0) drawOxygen(ctx, player);
+  if (deadT <= 0) drawMeters(ctx, player);
   ctx.restore();
+  syncGemCount();
 }
 
 let last = performance.now();
@@ -107,7 +116,7 @@ function frame(now) {
   const dt = Math.max(0, Math.min(0.033, (now - last) / 1000));
   last = now;
   pollInput();
-  update(dt);
+  if (!isPaused()) update(dt); // the spellbook pauses the game
   draw();
   requestAnimationFrame(frame);
 }
@@ -116,4 +125,4 @@ requestAnimationFrame(frame);
 setTimeout(() => document.getElementById('help').classList.add('gone'), 6000);
 
 // Handy for debugging in the console.
-window.game = { player, enemies, cam };
+window.game = { player, enemies, cam, gems };
