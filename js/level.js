@@ -1,107 +1,106 @@
-// Builds the playable level from level data (see levels/meadow.js) and draws it.
-// The ground is a row of columns, each TILE wide, with a height in blocks.
-// Runs of equal-height columns become solid rectangles; sky platforms are extra solids.
+// The world: a 2D grid of tiles built from level data (see levels/meadow.js), plus drawing.
+//
+// Everything that asks about the world (collision, water, drawing) only looks at the tiles
+// near the point or box it cares about, so the cost stays the same however big the map grows.
 
-import { TILE, VIEW_HEIGHT } from './config.js';
+import { TILE } from './config.js';
 import LEVEL from './levels/meadow.js';
 
-export { TILE, VIEW_HEIGHT };
-export const COLS = LEVEL.cols;
+export { TILE };
+export const ROWS = LEVEL.map.length;
+export const COLS = LEVEL.map[0].length;
 export const LEVEL_WIDTH = COLS * TILE;
-export const BASE = 320;       // top of the flat ground (y grows downward)
-const BOTTOM = BASE + 1200;    // solids reach far below the screen
-const WATER_GAP = 10;          // distance from the ground line down to the water surface
+export const LEVEL_HEIGHT = ROWS * TILE;
+export const HORIZON_Y = LEVEL.horizon * TILE; // usual ground level, for the background
+const WATER_GAP = 10; // open water sits this far below the top of its tile
 
-const heights = new Array(COLS).fill(0);
-for (const [c, w, h] of LEVEL.hills) for (let i = c; i < c + w; i++) heights[i] = Math.max(heights[i], h);
-for (const [c, w, d] of LEVEL.pools) for (let i = c; i < c + w; i++) heights[i] = -d;
-// Tunnels: an open gap [top y, bottom y] inside a column's solid ground.
-const gaps = new Array(COLS).fill(null);
-for (const [c, w, top, bottom] of LEVEL.tunnels ?? []) {
-  for (let i = c; i < c + w; i++) gaps[i] = [BASE + top * TILE, BASE + bottom * TILE];
+for (const [i, row] of LEVEL.map.entries()) {
+  if (row.length !== COLS) throw new Error(`Map row ${i} has ${row.length} tiles, expected ${COLS}`);
 }
 
-// World y of a height given in blocks above the ground line.
-export const heightY = (h) => BASE - h * TILE;
-
-// Water rectangles. `open` means the surface is open to the air (it gets waves).
-export const water = [
-  ...LEVEL.pools.map(([c, w, d]) => ({
-    x: c * TILE, y: BASE + WATER_GAP, w: w * TILE, h: d * TILE - WATER_GAP, open: true,
-  })),
-  ...(LEVEL.tunnels ?? []).map(([c, w, top, bottom]) => ({
-    x: c * TILE, y: BASE + top * TILE, w: w * TILE, h: (bottom - top) * TILE, open: false,
-  })),
-];
-
-// The water body containing point (x, y), or null.
-export function waterAt(x, y) {
-  for (const r of water) if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) return r;
-  return null;
-}
-
-export const platforms = LEVEL.platforms.map(([c, w, h]) => ({
-  x: c * TILE, y: BASE - h * TILE, w: w * TILE, h: TILE,
-}));
-
-// Every solid rectangle: merged ground columns (split around tunnels), then sky platforms.
-export const solids = [];
-const sameColumn = (a, b) => heights[a] === heights[b] && String(gaps[a]) === String(gaps[b]);
-for (let c = 0; c < COLS;) {
-  let e = c;
-  while (e < COLS && sameColumn(e, c)) e++;
-  const top = BASE - heights[c] * TILE, x = c * TILE, w = (e - c) * TILE, g = gaps[c];
-  if (g) {
-    solids.push({ x, y: top, w, h: g[0] - top });
-    solids.push({ x, y: g[1], w, h: BOTTOM - g[1] });
-  } else {
-    solids.push({ x, y: top, w, h: BOTTOM - top });
+// Tile kinds.
+const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6;
+const KIND = { '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER };
+const tiles = new Uint8Array(COLS * ROWS);
+LEVEL.map.forEach((row, r) => {
+  for (let c = 0; c < COLS; c++) {
+    const k = KIND[row[c]];
+    if (k === undefined) throw new Error(`Unknown map tile '${row[c]}' at column ${c}, row ${r}`);
+    tiles[r * COLS + c] = k;
   }
-  c = e;
-}
-solids.push(...platforms);
+});
 
-// Top surface y of the ground (ignoring sky platforms) at world x.
-export function groundTop(x) {
-  const c = Math.max(0, Math.min(COLS - 1, Math.floor(x / TILE)));
-  return BASE - heights[c] * TILE;
+// Outside the map: rock to the sides and below, sky above.
+function tileAt(c, r) {
+  if (c < 0 || c >= COLS || r >= ROWS) return EARTH;
+  if (r < 0) return AIR;
+  return tiles[r * COLS + c];
+}
+const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE;
+const isWaterKind = (k) => k === WATER || k === CAVE_WATER;
+const isOpenKind = (k) => k === AIR || k === CAVE;
+
+// Water: each water tile knows the y of the surface above it (the top of its water column,
+// a little lower when that top is open to the air). waterAt returns { y: surface } or null.
+const surfaces = new Map(); // surface y -> shared { y } object
+const surfaceOf = new Array(COLS * ROWS);
+for (let c = 0; c < COLS; c++) {
+  for (let r = 0; r < ROWS; r++) {
+    if (!isWaterKind(tileAt(c, r))) continue;
+    const top = r === 0 || !isWaterKind(tileAt(c, r - 1)) ? r : null;
+    if (top === null) { surfaceOf[r * COLS + c] = surfaceOf[(r - 1) * COLS + c]; continue; }
+    const y = top * TILE + (isOpenKind(tileAt(c, top - 1)) ? WATER_GAP : 0);
+    if (!surfaces.has(y)) surfaces.set(y, { y });
+    surfaceOf[r * COLS + c] = surfaces.get(y);
+  }
+}
+
+// The water at point (x, y) as { y: surface y }, or null.
+export function waterAt(x, y) {
+  const c = Math.floor(x / TILE), r = Math.floor(y / TILE);
+  if (c < 0 || c >= COLS || r < 0 || r >= ROWS || !isWaterKind(tiles[r * COLS + c])) return null;
+  const s = surfaceOf[r * COLS + c];
+  return y >= s.y ? s : null;
 }
 
 export function isSolid(x, y) {
   if (x < 0 || x >= LEVEL_WIDTH) return true;
-  const g = gaps[Math.floor(x / TILE)];
-  if (y >= groundTop(x) && !(g && y >= g[0] && y < g[1])) return true;
-  for (const s of platforms) if (x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h) return true;
-  return false;
+  return isSolidKind(tileAt(Math.floor(x / TILE), Math.floor(y / TILE)));
 }
 
-// Enemy orbit centres: low enough to threaten, high enough to clear nearby blocks.
-export const ENEMY_SPAWNS = LEVEL.enemies.map(({ x, r }) => {
-  let minTop = Infinity;
-  for (let sx = x - r - 14; sx <= x + r + 14; sx += 8) minTop = Math.min(minTop, groundTop(sx));
-  const lowest = Math.min(groundTop(x) - 20, minTop - 10, BASE - 20); // over water, stay above it
-  return { x, y: lowest - r, r };
-});
+// The solid tiles overlapping a box { x, y, w, h } (top-left corner), as rectangles.
+export function solidsIn(box) {
+  const out = [];
+  const c0 = Math.floor(box.x / TILE), c1 = Math.floor((box.x + box.w) / TILE);
+  const r0 = Math.floor(box.y / TILE), r1 = Math.floor((box.y + box.h) / TILE);
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
+      if (isSolidKind(tileAt(c, r))) out.push({ x: c * TILE, y: r * TILE, w: TILE, h: TILE });
+    }
+  }
+  return out;
+}
 
-export const GEM_SPAWNS = LEVEL.gems.map(([c, h]) => ({ x: c * TILE, y: BASE - h * TILE + TILE / 2 }));
-
-export const PLAYER_START = { x: LEVEL.start.col * TILE, y: BASE };
+// Spawns, in world units. Data positions are in tiles.
+export const ENEMY_SPAWNS = LEVEL.enemies.map(([c, r, radius]) => ({ x: c * TILE, y: r * TILE, r: radius }));
+export const GEM_SPAWNS = LEVEL.gems.map(([c, r]) => ({ x: c * TILE, y: r * TILE }));
+export const PLAYER_START = { x: LEVEL.start[0] * TILE, y: LEVEL.start[1] * TILE };
 
 export function drawLevel(ctx, cam, viewW, viewH) {
-  // Sky: darker the higher the camera goes.
+  // Sky: darker the higher the camera goes above the usual ground view.
+  const lift = HORIZON_Y - 320 - cam.y; // how far above the usual view the camera is
   const g = ctx.createLinearGradient(0, 0, 0, viewH);
-  const high = Math.max(0, Math.min(1, -cam.y / 500));
+  const high = Math.max(0, Math.min(1, lift / 500));
   g.addColorStop(0, high > 0 ? mix('#24305a', '#0e1430', high) : '#24305a');
   g.addColorStop(1, '#5a4a78');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, viewW, viewH);
-  const skyOffset = -cam.y; // screen-space shift when extra sky is shown
 
   // Faint stars, drifting slowly with the camera.
   ctx.fillStyle = 'rgba(255,255,255,0.5)';
   for (let i = 0; i < 40; i++) {
     const sx = ((i * 97.3 - cam.x * 0.1) % (viewW + 40) + viewW + 40) % (viewW + 40) - 20;
-    const sy = skyOffset * 0.3 + ((i * 53.7) % 260) - 140;
+    const sy = lift * 0.3 + ((i * 53.7) % 260) - 140;
     if (sy < viewH) ctx.fillRect(sx, sy, 2, 2);
   }
 
@@ -111,64 +110,42 @@ export function drawLevel(ctx, cam, viewW, viewH) {
   ctx.moveTo(0, viewH);
   for (let sx = 0; sx <= viewW + 20; sx += 20) {
     const wx = sx + cam.x * 0.4;
-    ctx.lineTo(sx, skyOffset + 230 + Math.sin(wx * 0.006) * 30 + Math.sin(wx * 0.017) * 12);
+    ctx.lineTo(sx, lift + 230 + Math.sin(wx * 0.006) * 30 + Math.sin(wx * 0.017) * 12);
   }
   ctx.lineTo(viewW, viewH);
   ctx.fill();
 
   ctx.save();
   ctx.translate(-cam.x, -cam.y);
+  const c0 = Math.max(0, Math.floor(cam.x / TILE)), c1 = Math.min(COLS - 1, Math.floor((cam.x + viewW) / TILE));
+  const r0 = Math.floor(cam.y / TILE), r1 = Math.floor((cam.y + viewH) / TILE);
+
+  // Cave backgrounds first, so trees and tiles go on top.
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
+      const k = tileAt(c, r);
+      if (k === CAVE || k === CAVE_WATER) {
+        ctx.fillStyle = '#1e2433';
+        ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+        if (isSolidKind(tileAt(c, r - 1))) { ctx.fillStyle = '#2b2230'; ctx.fillRect(c * TILE, r * TILE, TILE, 4); }
+      }
+    }
+  }
   drawTrees(ctx, cam, viewW);
-  const c0 = Math.max(0, Math.floor(cam.x / TILE));
-  const c1 = Math.min(COLS - 1, Math.ceil((cam.x + viewW) / TILE));
-  const yBottom = cam.y + viewH;
-  for (let c = c0; c <= c1; c++) {
-    const x = c * TILE;
-    const top = BASE - heights[c] * TILE;
-    // Earth below the base line (or below the pit floor)
-    ctx.fillStyle = '#4a3a2c';
-    ctx.fillRect(x, Math.max(BASE, top), TILE, yBottom - Math.max(BASE, top));
-    if (heights[c] < 0) {
-      ctx.fillStyle = '#3a2d22'; // pit floor
-      ctx.fillRect(x, top, TILE, 6);
-    }
-    const g = gaps[c];
-    if (g) {
-      ctx.fillStyle = '#1e2433'; // tunnel: dark rock behind the water
-      ctx.fillRect(x, g[0], TILE, g[1] - g[0]);
-      ctx.fillStyle = '#3a2d22';
-      ctx.fillRect(x, g[1], TILE, 6);
-      ctx.fillStyle = '#2b2230';
-      ctx.fillRect(x, g[0] - 4, TILE, 4);
-    }
-    // Raised blocks
-    for (let row = 0; row < heights[c]; row++) drawBlock(ctx, x, BASE - (row + 1) * TILE);
-    // Grass on whatever is the top of this column (not at the bottom of a pool)
-    if (heights[c] >= 0) {
-      ctx.fillStyle = '#6fbf5a';
-      ctx.fillRect(x, top - 2, TILE, 6);
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
+      const k = tileAt(c, r);
+      if (!isSolidKind(k)) continue;
+      const x = c * TILE, y = r * TILE, above = tileAt(c, r - 1);
+      if (k === STONE) { drawStone(ctx, x, y, above); continue; }
+      if (k === BLOCK) drawBlock(ctx, x, y);
+      else { ctx.fillStyle = '#4a3a2c'; ctx.fillRect(x, y, TILE, TILE); }
+      if (isOpenKind(above)) { ctx.fillStyle = '#6fbf5a'; ctx.fillRect(x, y - 2, TILE, 6); } // grass
+      else if (isWaterKind(above)) { ctx.fillStyle = '#3a2d22'; ctx.fillRect(x, y, TILE, 6); } // lake bed
     }
   }
 
-  // Sky platforms: pale floating stone with a mossy top and a soft glow underneath.
-  for (const s of platforms) {
-    if (s.x > cam.x + viewW || s.x + s.w < cam.x) continue;
-    ctx.fillStyle = 'rgba(160, 200, 255, 0.12)';
-    ctx.fillRect(s.x + 4, s.y + s.h, s.w - 8, 6);
-    for (let x = s.x; x < s.x + s.w; x += TILE) {
-      ctx.fillStyle = '#5b6480';
-      ctx.fillRect(x, s.y, TILE, TILE);
-      ctx.fillStyle = '#8f9bc0';
-      ctx.fillRect(x + 2, s.y + 2, TILE - 4, TILE - 4);
-      ctx.fillStyle = '#6c7697';
-      ctx.fillRect(x + 8, s.y + 12, 4, 4);
-      ctx.fillRect(x + 21, s.y + 20, 4, 4);
-    }
-    ctx.fillStyle = '#7fcf8a';
-    ctx.fillRect(s.x, s.y - 2, s.w, 5);
-  }
-
-  // Level edge walls
+  // World edge walls
   ctx.fillStyle = '#2a2236';
   ctx.fillRect(-400, cam.y - 10, 400, viewH + 20);
   ctx.fillRect(LEVEL_WIDTH, cam.y - 10, 400, viewH + 20);
@@ -185,22 +162,38 @@ function drawBlock(ctx, x, y) {
   ctx.fillRect(x + 20, y + 19, 4, 4);
 }
 
+// Floating stone: pale with a mossy top and a soft glow underneath.
+function drawStone(ctx, x, y, above) {
+  ctx.fillStyle = 'rgba(160, 200, 255, 0.12)';
+  ctx.fillRect(x + 4, y + TILE, TILE - 8, 6);
+  ctx.fillStyle = '#5b6480';
+  ctx.fillRect(x, y, TILE, TILE);
+  ctx.fillStyle = '#8f9bc0';
+  ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+  ctx.fillStyle = '#6c7697';
+  ctx.fillRect(x + 8, y + 12, 4, 4);
+  ctx.fillRect(x + 21, y + 20, 4, 4);
+  if (!isSolidKind(above)) { ctx.fillStyle = '#7fcf8a'; ctx.fillRect(x, y - 2, TILE, 5); }
+}
+
 function mix(a, b, t) {
   const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
   const ch = (s) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
   return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
 }
 
-// Forest trees, behind everything else in the world. Two layers: a dim one further back.
-const TREES = (LEVEL.trees ?? []).map(([c, size]) => ({ x: c * TILE, size }));
+// Trees, behind everything else in the world. Two layers: a dim one further back.
+const TREES = (LEVEL.trees ?? []).map(([c, r, size]) => ({ x: c * TILE, ground: r * TILE, size }));
 function drawTrees(ctx, cam, viewW) {
   for (const back of [true, false]) {
     for (const t of TREES) {
       const x = t.x + (back ? TILE * 1.3 : 0);
       if (x < cam.x - 120 || x > cam.x + viewW + 120) continue;
       const s = back ? t.size * 0.8 + 0.4 : t.size;
-      const ground = groundTop(x);
       const trunkH = 30 + s * 22, r = 18 + s * 9;
+      // The back layer stands on whatever ground is under it.
+      let ground = t.ground;
+      if (back) { const c = Math.floor(x / TILE); let row = Math.floor(t.ground / TILE) - 3; while (row < ROWS && !isSolidKind(tileAt(c, row))) row++; ground = row * TILE; }
       ctx.fillStyle = back ? '#2c2a3a' : '#4a3326';
       ctx.fillRect(x - 3 - s, ground - trunkH, 6 + s * 2, trunkH);
       ctx.fillStyle = back ? '#23384a' : '#2f6b45';
@@ -221,21 +214,49 @@ function drawTrees(ctx, cam, viewW) {
 }
 
 // Drawn after the player so the player shows through the water. Deeper water is darker.
-export function drawWater(ctx, time) {
-  for (const r of water) {
-    const g = ctx.createLinearGradient(0, BASE, 0, BASE + 10 * TILE);
-    g.addColorStop(0, 'rgba(60, 140, 220, 0.55)');
-    g.addColorStop(1, 'rgba(20, 50, 120, 0.78)');
+// Neighbouring columns with the same water span are drawn as one rectangle, so no seams show.
+const gradients = new Map(); // surface y -> gradient
+export function drawWater(ctx, cam, viewW, viewH, time) {
+  const c0 = Math.max(0, Math.floor(cam.x / TILE)), c1 = Math.min(COLS - 1, Math.floor((cam.x + viewW) / TILE));
+  const r0 = Math.max(0, Math.floor(cam.y / TILE)), r1 = Math.min(ROWS - 1, Math.floor((cam.y + viewH) / TILE));
+  const rects = [];
+  let prev = new Map(); // span key -> rect, for the previous column
+  for (let c = c0; c <= c1; c++) {
+    const cur = new Map();
+    for (let r = r0; r <= r1; r++) {
+      if (!isWaterKind(tiles[r * COLS + c])) continue;
+      const surface = surfaceOf[r * COLS + c];
+      let e = r;
+      while (e + 1 <= r1 && isWaterKind(tiles[(e + 1) * COLS + c])) e++;
+      const top = Math.max(r * TILE, surface.y), bottom = (e + 1) * TILE;
+      const open = top === surface.y && isOpenKind(tileAt(c, Math.floor(top / TILE) - 1));
+      const key = `${top},${bottom},${open}`;
+      let rect = prev.get(key);
+      if (rect) rect.w += TILE;
+      else rects.push(rect = { x: c * TILE, y: top, w: TILE, h: bottom - top, surface: surface.y, open });
+      cur.set(key, rect);
+      r = e;
+    }
+    prev = cur;
+  }
+  for (const w of rects) {
+    let g = gradients.get(w.surface);
+    if (!g) {
+      g = ctx.createLinearGradient(0, w.surface, 0, w.surface + 320);
+      g.addColorStop(0, 'rgba(60, 140, 220, 0.55)');
+      g.addColorStop(1, 'rgba(20, 50, 120, 0.78)');
+      gradients.set(w.surface, g);
+    }
     ctx.fillStyle = g;
-    ctx.fillRect(r.x, r.y, r.w, r.h);
-    if (!r.open) continue;
+    ctx.fillRect(w.x, w.y, w.w, w.h);
+    if (!w.open) continue;
     // Wavy bright surface line
     ctx.strokeStyle = 'rgba(190, 230, 255, 0.85)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    for (let x = r.x; x <= r.x + r.w; x += 4) {
-      const y = r.y + Math.sin(x * 0.08 + time * 3) * 1.5;
-      if (x === r.x) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    for (let x = w.x; x <= w.x + w.w; x += 4) {
+      const y = w.y + Math.sin(x * 0.08 + time * 3) * 1.5;
+      if (x === w.x) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.stroke();
   }

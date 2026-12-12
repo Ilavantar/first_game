@@ -1,6 +1,6 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, CAMERA, PLAYER } from './config.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, CAMERA, PLAYER, WORLD } from './config.js';
 import { drawLevel, drawWater, LEVEL_WIDTH } from './level.js';
 import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer } from './player.js';
 import { boxOf } from './physics.js';
@@ -14,8 +14,8 @@ import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellU
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
-const cam = { x: 0, y: 0 };
-let baseCamY = 0;
+const cam = { x: 0, y: 0, snap: true };
+let baseCamY = 0; // extra lift of the view in portrait, so the touch buttons don't cover the player
 let scale = 1, viewW = 640, viewH = VIEW_HEIGHT;
 function resize() {
   const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -29,7 +29,7 @@ function resize() {
   // above the touch buttons so they don't cover the player.
   const padSpace = innerHeight > innerWidth ? (190 * dpr) / scale : 0;
   baseCamY = Math.min(0, VIEW_HEIGHT - viewH + padSpace);
-  cam.y = baseCamY;
+  cam.snap = true;
 }
 addEventListener('resize', resize);
 resize();
@@ -38,6 +38,9 @@ initSpells();
 
 const player = createPlayer();
 const enemies = createEnemies();
+// The ground level the camera rests on. It follows the player down at once, but only
+// follows them up after a big climb (a sky platform, a ledge), so jumps and hills don't bob the view.
+let camGround = player.y;
 let time = 0;
 let deadT = 0; // > 0 while waiting to respawn
 
@@ -51,7 +54,7 @@ function update(dt) {
   time += dt;
   if (deadT > 0) {
     deadT -= dt;
-    if (deadT <= 0) { Object.assign(player, createPlayer()); resetSpells(); } // respawn at the start
+    if (deadT <= 0) { Object.assign(player, createPlayer()); resetSpells(); camGround = player.y; cam.snap = true; } // respawn at the start
   } else {
     updatePlayer(player, dt);
     updateSpells(player, dt);
@@ -66,13 +69,16 @@ function update(dt) {
       burst(player.x, player.y - player.h / 2, '#bfe8ff', 24);
     }
   }
-  updateEnemies(enemies, dt);
+  // Only enemies near the player move and fight; the rest wait, however big the world is.
+  const near = enemies.filter((e) => Math.abs(e.cx - player.x) < viewW + WORLD.activeMargin &&
+                                     Math.abs(e.cy - player.y) < viewH + WORLD.activeMargin);
+  updateEnemies(near, dt);
   updateFireballs(dt);
   updateEffects(dt);
 
   const sb = swordBox(player);
   const body = boxOf(player);
-  for (const e of enemies) {
+  for (const e of near) {
     if (!e.alive) continue;
     if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r, sb)) {
       killEnemy(e); burst(e.x, e.y, '#c79bff'); continue;
@@ -84,17 +90,26 @@ function update(dt) {
     if (deadT <= 0 && circleHitsBox(e.x, e.y, e.r - 3, body)) hurtPlayer(player, e.x);
   }
 
-  // Camera follows the player, clamped to the level.
+  updateCamera(dt);
+}
+
+// Camera follows the player anywhere in the world, clamped to its left and right edges.
+function updateCamera(dt) {
+  if (player.inWater || (player.onGround && (player.y > camGround || camGround - player.y > CAMERA.climbToFollow))) {
+    camGround = player.y;
+  }
   const targetX = player.x - viewW / 2 + player.facing * CAMERA.lookAhead;
-  cam.x += (targetX - cam.x) * Math.min(1, dt * CAMERA.followX);
+  // Vertically: rest with camGround near the bottom of the view, follow the player down when
+  // they drop or dive below it, and scroll up when their head nears the top (flying, big jumps).
+  const bottomMargin = baseCamY + viewH - VIEW_HEIGHT + CAMERA.bottomMargin; // gap under the feet (more in portrait)
+  let targetY = Math.max(camGround, player.y) + bottomMargin - viewH;
+  targetY = Math.min(targetY, player.y - player.h - CAMERA.topMargin);
+  const kx = cam.snap ? 1 : Math.min(1, dt * CAMERA.followX), ky = cam.snap ? 1 : Math.min(1, dt * CAMERA.followY);
+  cam.snap = false;
+  cam.x += (targetX - cam.x) * kx;
+  cam.y += (targetY - cam.y) * ky;
   cam.x = Math.max(0, Math.min(LEVEL_WIDTH - viewW, cam.x));
   if (viewW > LEVEL_WIDTH) cam.x = (LEVEL_WIDTH - viewW) / 2;
-  // Vertically the camera rests at its usual spot, scrolls down when the player
-  // dives (e.g. into a pool) and up when they fly high.
-  const bottomMargin = baseCamY + viewH - VIEW_HEIGHT + CAMERA.bottomMargin; // same gap as on flat ground (more in portrait)
-  let targetY = Math.max(baseCamY, player.y + bottomMargin - viewH);
-  targetY = Math.min(targetY, player.y - player.h - CAMERA.topMargin);
-  cam.y += (targetY - cam.y) * Math.min(1, dt * CAMERA.followY);
 }
 
 function draw() {
@@ -107,7 +122,7 @@ function draw() {
   drawEnemies(ctx, enemies, time);
   drawFireballs(ctx);
   if (deadT <= 0) drawPlayer(ctx, player, time);
-  drawWater(ctx, time);
+  drawWater(ctx, cam, viewW, viewH, time);
   drawEffects(ctx);
   if (deadT <= 0) drawMeters(ctx, player);
   ctx.restore();

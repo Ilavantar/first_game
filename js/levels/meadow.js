@@ -1,80 +1,101 @@
-// The first level, as plain data. level.js turns this into blocks, water and spawns.
-// Columns are counted in blocks from the left edge; heights in blocks above the ground line
-// (negative heights are below it, e.g. under water).
+// The first area of the world, as plain data. level.js turns it into tiles, water and spawns.
+//
+// The world is a 2D grid of tiles, 32 units each. `map` has one string per row, top to bottom,
+// one character per tile, left to right. Every position below is in tiles: [column, row],
+// counted from the top-left corner, and fractions are fine. Anything outside the map is solid
+// rock below and to the sides, and open sky above.
+//
+// Tiles:
+//   .  open air (sky behind)
+//   ,  open air inside a cave (dark rock behind)
+//   #  earth
+//   B  earth block (the brown bricks of hills and cliffs)
+//   =  floating stone (sky platforms)
+//   ~  water (sky behind)
+//   w  water inside a cave (dark rock behind)
+//
+// To grow the world, add columns to every row (keep them all the same length) or add rows.
+// Rows added at the top push everything down, so add 1 to every row number below.
 //
 // Layout, left to right:
-//   cols   0-41   forest, with a path to another map at the left edge
+//   cols   0-41   forest, with a path to another area at the left edge
 //   cols  42-89   open ground for the player's town (empty for now) and the obelisk
 //   cols  90-159  a big lake with sky platforms above it. A sky gate sits on the highest
 //                 platform, and a sunken gate is at the far end of an underwater tunnel
-//                 in the bottom right corner.
+//                 in the bottom right corner. The tunnel is 26 tiles long under solid rock:
+//                 a human swims about 3 tiles a second and has 6 seconds of breath, so only
+//                 fish form can reach the far end.
 
 export default {
   name: 'Meadow',
-  cols: 160,
 
-  // Hills: [first column, width, height]. Overlaps keep the taller height.
-  hills: [
-    // forest floor
-    [5, 4, 1], [12, 4, 2], [20, 3, 1], [27, 5, 1], [29, 2, 2], [36, 3, 1],
-    // rocky cliff on the far shore, standing over the underwater tunnel
-    [134, 26, 4],
+  map: [
+    '................................................................................................................................................................',
+    '................................................................................................................................................................',
+    '................................................................................................................................................................',
+    '.........................................................................................................................................................======.',
+    '................................................................................................................................................................',
+    '................................................................................................................................................................',
+    '...................................................................................................................................................====.........',
+    '.................................................................................................................................====...........................',
+    '................................................................................................................====............................................',
+    '............................................................................................................................................===.................',
+    '........................................................................................................===..............===....................................',
+    '................................................................................................................................................................',
+    '...............................................................................................====.............................................................',
+    '................................................................................................................................................................',
+    '................................................................................................................................................................',
+    '................................................................................................................................................................',
+    '......................................................................................................................................BBBBBBBBBBBBBBBBBBBBBBBBBB',
+    '......................................................................................................................................BBBBBBBBBBBBBBBBBBBBBBBBBB',
+    '............BBBB.............BB.......................................................................................................BBBBBBBBBBBBBBBBBBBBBBBBBB',
+    '.....BBBB...BBBB....BBB....BBBBB....BBB...............................................................................................BBBBBBBBBBBBBBBBBBBBBBBBBB',
+    '##########################################################################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##########################',
+    '##########################################################################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##########################',
+    '##########################################################################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##########################',
+    '##########################################################################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##########################',
+    '##########################################################################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##########################',
+    '##########################################################################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##########################',
+    '##########################################################################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##########################',
+    '##########################################################################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~wwwwwwwwwwwwwwwwwwwwwwwwww',
+    '##########################################################################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~wwwwwwwwwwwwwwwwwwwwwwwwww',
+    '##########################################################################################~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~wwwwwwwwwwwwwwwwwwwwwwwwww',
+    '################################################################################################################################################################',
+    '################################################################################################################################################################',
   ],
 
-  // Pools: [first column, width, depth]. Dug into the ground and filled almost to the brim.
-  pools: [
-    [90, 44, 10], // the lake
+  // The row the distant background hills sit on (the usual ground level).
+  horizon: 20,
+
+  // Gems to collect: [column, row] of the gem's centre.
+  gems: [
+    [97, 11.5], [114, 7.5], [130.5, 6.5], [149, 5.5], [148, 29],
   ],
 
-  // Underwater tunnels: [first column, width, ceiling depth, floor depth], in blocks below the
-  // ground line. The rock above the ceiling stays solid, so the tunnel can only be entered
-  // from the water it opens onto.
-  // This one is 26 blocks long and starts 7 blocks down. A human swims about 3 blocks a second,
-  // sinks about 2.5, and has 6 seconds of breath, so only fish form can reach the far end.
-  tunnels: [
-    [134, 26, 7, 10],
+  // Flying enemies circle in place: [column, row] of the orbit's centre, orbit radius in units.
+  // None in town.
+  enemies: [
+    [10.31, 17.28, 45], [25.63, 17.13, 50], [36.25, 16.97, 45], [104.06, 17.81, 50], [118.13, 17.66, 55], [139.69, 13.81, 50],
   ],
 
-  // Sky platforms: [first column, width, height of the top]. One block thick.
-  // A human jump tops out about 3.7 blocks above where it starts, so anything 8 or
-  // higher can only be reached in bird form (the far-shore cliff is 4).
-  platforms: [
-    [95, 4, 8], [104, 3, 10], [112, 4, 12], [121, 3, 10],
-    [129, 4, 13], [140, 3, 11], [147, 4, 14],
-    [153, 6, 17], // the sky gate stands on this one
+  // Trees (scenery only): [column, row of the ground they stand on, size 1-3].
+  trees: [
+    [1.5, 20, 3], [4, 20, 2], [7.5, 19, 3], [10, 20, 1], [13.5, 18, 3], [16.5, 20, 2], [18.5, 20, 3], [22, 19, 2], [24.5, 20, 3], [27, 19, 1], [30, 18, 3], [33, 20, 2], [35.5, 20, 3], [38, 19, 2], [40.5, 20, 1],
   ],
 
-  // Reserved for the faction's underwater structures in the lake (cols 90-133, 10 blocks deep).
+  // Reserved for the faction's underwater structures in the lake.
   underwater: [],
 
-  // Gems to collect: [column, height]. On sky platforms, plus one in the underwater tunnel.
-  gems: [
-    [97, 9], [114, 13], [130.5, 14], [149, 15], [148, -8.5],
-  ],
+  // The obelisk in the town square, where city upgrades will be bought later: [column, ground row].
+  obelisk: [66, 20],
 
-  // Flying enemies circle in place: { x in world units, orbit radius }.
-  // Each orbit dips to about chest height without cutting into nearby blocks. None in town.
-  enemies: [
-    { x: 330, r: 45 }, { x: 820, r: 50 }, { x: 1160, r: 45 },
-    { x: 3330, r: 50 }, { x: 3780, r: 55 }, { x: 4470, r: 50 },
-  ],
-
-  // Forest trees (scenery only): [column, size 1-3].
-  trees: [
-    [1.5, 3], [4, 2], [7.5, 3], [10, 1], [13.5, 3], [16.5, 2], [18.5, 3], [22, 2],
-    [24.5, 3], [27, 1], [30, 3], [33, 2], [35.5, 3], [38, 2], [40.5, 1],
-  ],
-
-  // The obelisk in the town square. City upgrades will be bought here later.
-  obelisk: { col: 66 },
-
-  // Passages to other maps: [first column, width, bottom height, top height].
+  // Passages to other areas: area is [first column, width, top row, bottom row].
   // For now they are only shown; touching one tells you where it leads.
   exits: [
-    { id: 'west', name: 'Forest path', kind: 'path', area: [0, 2, 0, 4] },
-    { id: 'sky', name: 'Sky gate', kind: 'sky', area: [154.5, 3, 17, 20] },
-    { id: 'sunken', name: 'Sunken gate', kind: 'sunken', area: [158, 2, -10, -7] },
+    { id: 'west', name: 'Forest path', kind: 'path', area: [0, 2, 16, 20] },
+    { id: 'sky', name: 'Sky gate', kind: 'sky', area: [154.5, 3, 0, 3] },
+    { id: 'sunken', name: 'Sunken gate', kind: 'sunken', area: [158, 2, 27, 30] },
   ],
 
-  start: { col: 60 }, // in town, next to the obelisk
+  start: [60, 20], // [column, ground row]: in town, next to the obelisk
 };
