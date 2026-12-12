@@ -5,6 +5,7 @@ import { createPlayer, updatePlayer, drawPlayer, drawOxygen, swordBox, hurtPlaye
 import { createEnemies, updateEnemies, drawEnemies, killEnemy } from './enemies.js';
 import { fireballs, updateFireballs, drawFireballs, FIREBALL_R } from './projectiles.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
+import { initSpells, updateSpells, resetSpells } from './spells.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -30,6 +31,7 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 initInput();
+initSpells();
 
 const player = createPlayer();
 const enemies = createEnemies();
@@ -47,9 +49,10 @@ function update(dt) {
   time += dt;
   if (deadT > 0) {
     deadT -= dt;
-    if (deadT <= 0) Object.assign(player, createPlayer()); // respawn at the start
+    if (deadT <= 0) { Object.assign(player, createPlayer()); resetSpells(); } // respawn at the start
   } else {
     updatePlayer(player, dt);
+    updateSpells(player, dt);
     if (player.oxygen <= 0) {
       deadT = RESPAWN_DELAY;
       burst(player.x, player.y - player.h / 2, '#bfe8ff', 24);
@@ -91,7 +94,7 @@ function draw() {
   ctx.translate(-cam.x, -cam.y);
   drawEnemies(ctx, enemies, time);
   drawFireballs(ctx);
-  if (deadT <= 0) drawPlayer(ctx, player);
+  if (deadT <= 0) drawPlayer(ctx, player, time);
   drawWater(ctx, time);
   drawEffects(ctx);
   if (deadT <= 0) drawOxygen(ctx, player);
@@ -100,7 +103,8 @@ function draw() {
 
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(0.033, (now - last) / 1000);
+  // rAF timestamps can be slightly earlier than performance.now() at start-up: never step backwards.
+  const dt = Math.max(0, Math.min(0.033, (now - last) / 1000));
   last = now;
   pollInput();
   update(dt);

@@ -34,12 +34,56 @@ body.touch #pad { display: flex; }
 .btn.on { background: rgba(244, 239, 230, .42); transform: scale(.93); }
 .btn.jump { width: 84px; height: 84px; background: rgba(120, 200, 255, .3); border-color: rgba(160, 220, 255, .7); }
 .btn.sword { margin-bottom: 70px; background: rgba(220, 220, 240, .25); }
-.btn.fire { margin-bottom: 20px; background: rgba(255, 120, 50, .32); border-color: rgba(255, 170, 120, .7); }
+.btn.cast { margin-bottom: 20px; }
 .btn.jump.on { background: rgba(120, 200, 255, .6); }
-.btn.fire.on { background: rgba(255, 120, 50, .6); }
+.btn.disabled { opacity: .3; }
 
-@media (max-width: 420px) {
+/* Spell colours: used on the cast button and on the spell bar */
+.spell-fireball { --spell: 255, 120, 50; }
+.spell-fish { --spell: 60, 200, 190; }
+.spell-human { --spell: 240, 200, 150; }
+.btn.cast { background: rgba(var(--spell), .35); border-color: rgba(var(--spell), .85); }
+.btn.cast.on { background: rgba(var(--spell), .65); }
+
+/* Joystick */
+#stick {
+  width: 130px; height: 130px; border-radius: 50%; position: relative; pointer-events: auto;
+  background: rgba(244, 239, 230, .1); border: 2px solid rgba(244, 239, 230, .35);
+}
+#stick .knob {
+  position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px;
+  border-radius: 50%; background: rgba(244, 239, 230, .35); border: 2px solid rgba(244, 239, 230, .6);
+}
+#stick.on .knob { background: rgba(244, 239, 230, .55); }
+
+/* Spell bar */
+#spells {
+  position: fixed; display: flex; gap: 8px; padding: 6px; border-radius: 30px;
+  background: rgba(10, 14, 30, .45);
+  top: calc(env(safe-area-inset-top) + 40px); right: calc(env(safe-area-inset-right) + 14px);
+}
+body.touch #spells { top: auto; bottom: calc(env(safe-area-inset-bottom) + 176px); }
+.slot {
+  width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; position: relative;
+  background: rgba(var(--spell), .18); border: 2px solid rgba(var(--spell), .35); cursor: pointer;
+  transition: transform .1s, background .1s;
+}
+.slot svg { width: 24px; height: 24px; fill: #f4efe6; }
+.slot.selected { background: rgba(var(--spell), .55); border-color: #fff; transform: scale(1.08); }
+.slot .num { position: absolute; right: -2px; bottom: -4px; font-size: 11px; opacity: .8; }
+body.touch .slot .num { display: none; }
+#spells.locked .slot:not(.selected) { opacity: .35; }
+
+#toast {
+  position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%); padding: 6px 14px;
+  border-radius: 14px; background: rgba(10, 14, 30, .7); opacity: 0; transition: opacity .3s; pointer-events: none;
+}
+#toast.show { opacity: 1; }
+
+@media (max-width: 420px), (max-height: 420px) {
   .btn { width: 60px; height: 60px; }
   .btn.jump { width: 72px; height: 72px; }
   .btn.sword { margin-bottom: 60px; }
+  #stick { width: 116px; height: 116px; }
+  body.touch #spells { bottom: calc(env(safe-area-inset-bottom) + 156px); }
 }

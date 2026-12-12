@@ -1,41 +1,46 @@
 // Unified keyboard + touch input.
 // `held` is true while a control is down; `pressed` is true for one frame after it goes down.
+// Controls: left, right, up, down, jump, sword, cast, nextSpell, spell1..spell9.
 
 const KEYMAP = {
-  ArrowLeft: 'left', KeyA: 'left',
-  ArrowRight: 'right', KeyD: 'right',
-  ArrowUp: 'jump', KeyW: 'jump', Space: 'jump',
-  KeyJ: 'sword', KeyX: 'sword',
-  KeyK: 'fire', KeyC: 'fire',
+  ArrowLeft: ['left'], KeyA: ['left'],
+  ArrowRight: ['right'], KeyD: ['right'],
+  ArrowUp: ['up', 'jump'], KeyW: ['up', 'jump'],
+  ArrowDown: ['down'], KeyS: ['down'],
+  Space: ['jump'],
+  KeyJ: ['sword'], KeyX: ['sword'],
+  KeyK: ['cast'], KeyC: ['cast'],
+  KeyQ: ['nextSpell'], Tab: ['nextSpell'],
 };
+for (let i = 1; i <= 9; i++) KEYMAP['Digit' + i] = ['spell' + i];
 
 const held = {};
 const pressedQueue = new Set();
 let pressed = new Set();
 
-function down(name) {
+export function down(name) {
   if (!held[name]) pressedQueue.add(name);
   held[name] = true;
 }
-function up(name) { held[name] = false; }
+export function up(name) { held[name] = false; }
 
 export function initInput() {
   addEventListener('keydown', (e) => {
-    const name = KEYMAP[e.code];
-    if (!name) return;
+    const names = KEYMAP[e.code];
+    if (!names) return;
     e.preventDefault();
-    if (!e.repeat) down(name);
+    if (!e.repeat) names.forEach(down);
   });
   addEventListener('keyup', (e) => {
-    const name = KEYMAP[e.code];
-    if (name) up(name);
+    const names = KEYMAP[e.code];
+    if (names) names.forEach(up);
   });
   addEventListener('blur', () => { for (const k in held) held[k] = false; });
 
-  // Touch buttons: each finger is tracked so several buttons can be held at once.
   const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
   if (isTouch) document.body.classList.add('touch');
 
+  // Action buttons: each finger is tracked so several buttons can be held at once.
   for (const btn of document.querySelectorAll('#pad .btn')) {
     const name = btn.dataset.key;
     const pointers = new Set();
@@ -54,7 +59,55 @@ export function initInput() {
     btn.addEventListener('pointercancel', release);
     btn.addEventListener('lostpointercapture', release);
   }
+
+  initJoystick();
   addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+// Virtual joystick: drag the knob in any direction. Left/right always move;
+// up/down steer when swimming as a fish.
+function initJoystick() {
+  const base = document.getElementById('stick');
+  if (!base) return;
+  const knob = base.querySelector('.knob');
+  const DEAD = 0.3; // fraction of the radius before a direction counts
+  let id = null;
+
+  const set = (dx, dy) => {
+    const r = base.clientWidth / 2 || 1;
+    const len = Math.hypot(dx, dy);
+    const max = r * 0.6;
+    const k = len > max ? max / len : 1;
+    knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
+    const nx = dx / r, ny = dy / r;
+    nx < -DEAD ? down('left') : up('left');
+    nx > DEAD ? down('right') : up('right');
+    ny < -DEAD ? down('up') : up('up');
+    ny > DEAD ? down('down') : up('down');
+  };
+  const move = (e) => {
+    if (e.pointerId !== id) return;
+    const b = base.getBoundingClientRect();
+    set(e.clientX - (b.left + b.width / 2), e.clientY - (b.top + b.height / 2));
+  };
+  const end = (e) => {
+    if (e.pointerId !== id) return;
+    id = null;
+    set(0, 0);
+    base.classList.remove('on');
+  };
+  base.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (id !== null) return;
+    id = e.pointerId;
+    try { base.setPointerCapture(e.pointerId); } catch {}
+    base.classList.add('on');
+    move(e);
+  });
+  base.addEventListener('pointermove', move);
+  base.addEventListener('pointerup', end);
+  base.addEventListener('pointercancel', end);
+  base.addEventListener('lostpointercapture', end);
 }
 
 // Call once at the start of every frame.
