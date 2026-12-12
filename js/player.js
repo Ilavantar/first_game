@@ -18,7 +18,17 @@ export function createPlayer() {
     inWater: false, headUnder: false,
     oxygen: SWIM.maxOxygen,
     stamina: BIRD.maxStamina,
+    hp: PLAYER.maxHp,
+    hitFlash: 0,     // > 0 shortly after losing health (red tint)
+    fallTop: PLAYER_START.y, // highest point of the current fall
   };
+}
+
+// Lose health (never below 0). main.js respawns the player when it reaches 0.
+export function damagePlayer(p, amount) {
+  if (amount <= 0 || p.hp <= 0) return;
+  p.hp = Math.max(0, p.hp - amount);
+  p.hitFlash = 0.25;
 }
 
 export const formOf = (p) => FORMS[p.form];
@@ -42,15 +52,31 @@ export function bodyInWater(p) {
 
 export function updatePlayer(p, dt) {
   p.swordCd -= dt; p.swordT -= dt; p.hurtT -= dt;
+  p.hitFlash -= dt;
   const f = formOf(p);
   const next = f.update(p, dt);
-  if (next) { setForm(p, next); return; }
+  if (next) { setForm(p, next); p.fallTop = p.y; return; }
+  const wasOnGround = p.onGround;
   moveAndCollide(p, dt);
   f.afterMove?.(p);
 
+  // Falling: only a human falls hard. Water and the other forms break the fall.
+  if (p.form !== 'human' || p.inWater) p.fallTop = p.y;
+  else if (!p.onGround) p.fallTop = Math.min(p.fallTop, p.y);
+  else {
+    if (!wasOnGround) {
+      const drop = p.y - p.fallTop - PLAYER.safeFall;
+      if (drop > 0) damagePlayer(p, Math.ceil((drop / 32) * PLAYER.fallDamage));
+    }
+    p.fallTop = p.y;
+  }
+
   // Breath: drains while the head is under water, refills in air.
   if (f.breathesWater) p.oxygen = SWIM.maxOxygen;
-  else if (p.headUnder) p.oxygen = Math.max(0, p.oxygen - dt);
+  else if (p.headUnder) {
+    p.oxygen = Math.max(0, p.oxygen - dt);
+    if (p.oxygen <= 0) { p.hp = Math.max(0, p.hp - PLAYER.drownDamage * dt); p.hitFlash = 0.1; } // drowning
+  }
   else p.oxygen = Math.min(SWIM.maxOxygen, p.oxygen + dt * SWIM.oxygenRefill);
 
   // Wing stamina: refills while standing on something (the bird drains it in flight).
@@ -59,6 +85,7 @@ export function updatePlayer(p, dt) {
 
 export function hurtPlayer(p, fromX) {
   if (p.hurtT > 0) return;
+  damagePlayer(p, PLAYER.hitDamage);
   p.hurtT = PLAYER.hurtTime;
   p.vx = (p.x < fromX ? -1 : 1) * PLAYER.knockbackX;
   p.vy = -(formOf(p).hurtKnockY ?? PLAYER.knockbackY);
@@ -68,6 +95,23 @@ export function hurtPlayer(p, fromX) {
 export function drawPlayer(ctx, p, time) {
   if (p.hurtT > 0 && Math.floor(p.hurtT * 20) % 2) return; // blink while invulnerable
   formOf(p).draw(ctx, p, time);
+  if (p.hitFlash > 0) { // red flash when losing health
+    ctx.fillStyle = `rgba(255, 60, 60, ${Math.min(0.6, p.hitFlash * 3)})`;
+    ctx.fillRect(p.x - p.w / 2 - 2, p.y - p.h - 2, p.w + 4, p.h + 4);
+  }
+}
+
+// Health bar in the top-left corner (a page element, so it respects the phone's notch).
+let shownHp = -1;
+export function syncHealthBar(p) {
+  const hp = Math.ceil(p.hp);
+  if (hp === shownHp) return;
+  const el = document.getElementById('hpBar');
+  if (hp < shownHp) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); } // replay the shake
+  shownHp = hp;
+  el.style.setProperty('--hp', hp / PLAYER.maxHp);
+  el.classList.toggle('low', hp <= PLAYER.maxHp * 0.3);
+  el.setAttribute('aria-label', `Health ${hp} of ${PLAYER.maxHp}`);
 }
 
 // Small bars above the player's head: breath (in water) and wing stamina (as a bird).
