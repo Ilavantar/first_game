@@ -1,4 +1,4 @@
-// The level: square, block-built hills (Mario-style) on flat ground.
+// The level: square, block-built hills (Mario-style) on flat ground, plus water pools.
 // The world is a row of columns, each TILE wide; every column has a height in tiles.
 // Runs of equal-height columns become solid rectangles the player collides with.
 
@@ -21,8 +21,26 @@ const HILLS = [
   [79, 2, 1], [81, 2, 2], [83, 4, 3],
 ];
 
+// Pools: [first column, width in columns, depth in tiles]. The pit is dug into the
+// ground and filled with water up to a little below the brim.
+const POOLS = [
+  [41, 7, 5],
+];
+const WATER_GAP = 10; // distance from the ground line down to the water surface
+
 const heights = new Array(COLS).fill(0);
 for (const [c, w, h] of HILLS) for (let i = c; i < c + w; i++) heights[i] = Math.max(heights[i], h);
+for (const [c, w, d] of POOLS) for (let i = c; i < c + w; i++) heights[i] = -d;
+
+export const water = POOLS.map(([c, w, d]) => ({
+  x: c * TILE, y: BASE + WATER_GAP, w: w * TILE, h: d * TILE - WATER_GAP,
+}));
+
+// The water body containing point (x, y), or null.
+export function waterAt(x, y) {
+  for (const r of water) if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) return r;
+  return null;
+}
 
 // Merge equal-height neighbours into rectangles.
 export const solids = [];
@@ -88,9 +106,13 @@ export function drawLevel(ctx, cam, viewW, viewH) {
   for (let c = c0; c <= c1; c++) {
     const x = c * TILE;
     const top = BASE - heights[c] * TILE;
-    // Earth below the base line
+    // Earth below the base line (or below the pit floor)
     ctx.fillStyle = '#4a3a2c';
-    ctx.fillRect(x, BASE, TILE, yBottom - BASE);
+    ctx.fillRect(x, Math.max(BASE, top), TILE, yBottom - Math.max(BASE, top));
+    if (heights[c] < 0) {
+      ctx.fillStyle = '#3a2d22'; // pit floor
+      ctx.fillRect(x, top, TILE, 6);
+    }
     // Raised blocks
     for (let row = 0; row < heights[c]; row++) {
       const y = BASE - (row + 1) * TILE;
@@ -102,9 +124,11 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       ctx.fillRect(x + 7, y + 9, 4, 4);
       ctx.fillRect(x + 20, y + 19, 4, 4);
     }
-    // Grass on whatever is the top of this column
-    ctx.fillStyle = '#6fbf5a';
-    ctx.fillRect(x, top - 2, TILE, 6);
+    // Grass on whatever is the top of this column (not at the bottom of a pool)
+    if (heights[c] >= 0) {
+      ctx.fillStyle = '#6fbf5a';
+      ctx.fillRect(x, top - 2, TILE, 6);
+    }
   }
 
   // Level edge walls
@@ -112,4 +136,21 @@ export function drawLevel(ctx, cam, viewW, viewH) {
   ctx.fillRect(-400, cam.y - 10, 400, viewH + 20);
   ctx.fillRect(LEVEL_WIDTH, cam.y - 10, 400, viewH + 20);
   ctx.restore();
+}
+
+// Drawn after the player so the player shows through the water.
+export function drawWater(ctx, time) {
+  for (const r of water) {
+    ctx.fillStyle = 'rgba(60, 140, 220, 0.55)';
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+    // Wavy bright surface line
+    ctx.strokeStyle = 'rgba(190, 230, 255, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = r.x; x <= r.x + r.w; x += 4) {
+      const y = r.y + Math.sin(x * 0.08 + time * 3) * 1.5;
+      if (x === r.x) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
 }
