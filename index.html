@@ -9,11 +9,14 @@
 <body>
 <canvas id="game"></canvas>
 
-<div id="help"><span class="key-only">Arrows / WASD move · Space jump · J sword · 1 2 or Q pick spell · K cast</span><span class="touch-only">Stick to move · tap a spell, then the big spell button to cast</span></div>
+<div id="help"><span class="key-only">Arrows / WASD move · Space jump · J sword · 1-4 or Q pick spell · K cast · B spellbook</span><span class="touch-only">Stick to move · pick a spell, then the big spell button · book for more spells</span></div>
 <div id="toast"></div>
 
-<!-- Spell bar: tap a spell to make it the one the cast button fires. Filled in by spells.js. -->
+<div id="hud"><span class="gem"></span><span id="gemCount"></span></div>
+
+<!-- Quick slots: tap one to make it the spell the cast button fires; the book opens the spellbook. Filled in by spellUI.js. -->
 <div id="spells"></div>
+<div id="book"></div>
 
 <div id="pad">
   <div id="stick" aria-label="Move"><div class="knob"></div></div>

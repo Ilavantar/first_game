@@ -6,27 +6,33 @@ Play it at https://ilavantar.github.io/first_game/
 
 ## Controls
 
-- Touch: joystick on the left moves (up/down steer when you're a fish). On the right: jump, sword, and the big spell button.
-- Spells: tap a spell on the spell bar to pick it, then press the spell button to cast it. While you're a fish the spell button turns you back into a human.
-- Keyboard: arrows/WASD move, Space jump, J sword, 1-2 or Q pick spell, K cast.
+- Touch: joystick on the left moves (and steers up/down as a fish or bird). On the right: jump, sword, and the big spell button.
+- Spells: tap a quick slot to pick the spell the spell button casts. Tap the book (or an empty slot) to open the spellbook, which lists every spell: tap a slot, then a spell, to put it there. The game pauses while the book is open, and your slots are remembered.
+- While transformed, the spell button turns you back into a human.
+- Keyboard: arrows/WASD move, Space jump, J sword, 1-4 or Q pick spell, K cast, B spellbook, Esc close.
 
 ## Spells
 
 - Fireball: shoots forward.
 - Fish form: only in water. Swim in any direction at full speed, no gravity, no oxygen limit. Jump at the surface to leap out as a human.
+- Bird form: fly in any direction (jump also flaps up). Wings tire after a few seconds in the air (yellow bar); land on anything to rest them. Touching water turns you back.
+
+The level has sky platforms that a human can't jump to, and a gem on four of them.
 
 ## Code layout
 
-- `index.html`, `style.css`: page and on-screen buttons.
-- `js/main.js`: canvas setup, game loop, collisions, camera.
+The game is built so new content is added, not rewritten:
+
+- `js/config.js`: every tuning number (speeds, jump height, flight time, cooldowns...).
+- `js/levels/meadow.js`: the level as plain data (hills, pools, sky platforms, gems, enemies). `js/level.js` builds and draws it.
+- `js/spells/`: one file per spell, listed in `spells/index.js`. A spell is `{ id, name, description, color, icon, cooldown, cast(player) }`. Add a file and one line to the list; the spellbook and slots pick it up.
+- `js/forms/`: one file per player form (human, fish, bird), listed in `forms/index.js`. A form is `{ id, w, h, update, draw, ... }`. A shape-shift spell just calls `setForm(player, 'id')`.
+- `js/physics.js`: shared body physics. Any body `{ x, y, w, h, vx, vy }` can move and collide with the level.
+- `js/spellUI.js`: quick slots, spellbook, casting.
+- `js/player.js`: player state, form switching, hits, breath and wing stamina bars.
+- `js/main.js`: canvas, game loop, collisions, camera.
 - `js/input.js`: keyboard, touch buttons and joystick.
-- `js/spells.js`: spell list, spell bar, casting. Add a new spell to `SPELLS`.
-- `js/level.js`: square block hills (`HILLS`), water pools (`POOLS`), enemy spots, background.
-- `js/player.js` also holds swimming, fish form and the oxygen bar (`MAX_OXYGEN` seconds of breath).
-- `js/player.js`: movement, jumping, sword, fireball casting.
-- `js/projectiles.js`: fireballs.
-- `js/enemies.js`: flying enemies that circle in place.
-- `js/effects.js`: particle bursts.
+- `js/enemies.js`, `js/projectiles.js`, `js/pickups.js`, `js/effects.js`: enemies, fireballs, gems, particles.
 
 ## Water
 

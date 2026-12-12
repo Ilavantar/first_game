@@ -1,13 +1,14 @@
 import { ENEMY_SPAWNS } from './level.js';
+import { ENEMY } from './config.js';
 
-const R = 13;
-const RESPAWN_TIME = 5; // seconds after defeat before an enemy comes back
+const R = ENEMY.radius;
+const RESPAWN_TIME = ENEMY.respawnTime; // seconds after defeat before an enemy comes back
 
 export function createEnemies() {
   return ENEMY_SPAWNS.map((s, i) => ({
     cx: s.x, cy: s.y, orbit: s.r,
     angle: i * 1.7,
-    speed: (i % 2 ? -1 : 1) * 1.6, // radians per second, alternating direction
+    speed: (i % 2 ? -1 : 1) * ENEMY.orbitSpeed, // radians per second, alternating direction
     x: s.x, y: s.y, r: R,
     alive: true, respawnT: 0, flashT: 0,
   }));

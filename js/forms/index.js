@@ -1,0 +1,14 @@
+// Every shape the player can take. A form is a module exporting an object with:
+//   id, w, h                 body size
+//   update(p, dt)            steering, gravity, form rules; return another form id to switch to it
+//   afterMove?(p)            fix-ups after collision (e.g. keep a fish under the surface)
+//   draw(ctx, p, time)
+//   canSword?                can swing the sword
+//   breathesWater?           never runs out of oxygen
+//   hurtKnockY?              upward knockback when hit (default PLAYER.knockbackY)
+// Spells switch forms with setForm(p, id) from player.js.
+import human from './human.js';
+import fish from './fish.js';
+import bird from './bird.js';
+
+export const FORMS = Object.fromEntries([human, fish, bird].map((f) => [f.id, f]));

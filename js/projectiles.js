@@ -1,8 +1,9 @@
 import { isSolid, waterAt } from './level.js';
+import { FIREBALL } from './config.js';
 
-const SPEED = 420;
-const RANGE = 520;
-export const FIREBALL_R = 7;
+const SPEED = FIREBALL.speed;
+const RANGE = FIREBALL.range;
+export const FIREBALL_R = FIREBALL.radius;
 
 export const fireballs = [];
 

@@ -38,11 +38,8 @@ body.touch #pad { display: flex; }
 .btn.jump.on { background: rgba(120, 200, 255, .6); }
 .btn.disabled { opacity: .3; }
 
-/* Spell colours: used on the cast button and on the spell bar */
-.spell-fireball { --spell: 255, 120, 50; }
-.spell-fish { --spell: 60, 200, 190; }
-.spell-human { --spell: 240, 200, 150; }
-.btn.cast { background: rgba(var(--spell), .35); border-color: rgba(var(--spell), .85); }
+/* Spell colours come from each spell's definition, set as --spell on the element. */
+.btn.cast { --spell: 200, 200, 220; background: rgba(var(--spell), .35); border-color: rgba(var(--spell), .85); }
 .btn.cast.on { background: rgba(var(--spell), .65); }
 
 /* Joystick */
@@ -73,6 +70,62 @@ body.touch #spells { top: auto; bottom: calc(env(safe-area-inset-bottom) + 176px
 .slot .num { position: absolute; right: -2px; bottom: -4px; font-size: 11px; opacity: .8; }
 body.touch .slot .num { display: none; }
 #spells.locked .slot:not(.selected) { opacity: .35; }
+.slot.empty { border-style: dashed; background: rgba(255, 255, 255, .05); }
+.slot.empty svg { opacity: .5; }
+.slot.book-btn { --spell: 230, 200, 140; border-radius: 12px; }
+
+/* Spellbook: every spell, pick which go on the quick slots */
+#book {
+  position: fixed; inset: 0; display: none; place-items: center; z-index: 5;
+  background: rgba(5, 8, 20, .6);
+  padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 12px)
+           calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);
+}
+#book.open { display: grid; }
+#book .panel {
+  width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 10px;
+  background: #1d2440; border: 2px solid rgba(230, 200, 140, .5); border-radius: 18px; padding: 14px;
+}
+#book header { display: flex; align-items: center; justify-content: space-between; }
+#book h2 { margin: 0; font-size: 18px; }
+#book .close {
+  width: 40px; height: 40px; border-radius: 50%; border: 0; font-size: 18px; color: inherit;
+  background: rgba(255, 255, 255, .1);
+}
+#book .loadout { display: flex; gap: 10px; justify-content: center; }
+#book .loadout .slot { width: 54px; height: 54px; }
+#book .loadout .slot .num { display: block; }
+#book .hint { margin: 0; text-align: center; font-size: 13px; opacity: .7; }
+#book .grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px;
+  overflow-y: auto; touch-action: pan-y; min-height: 0;
+}
+#book .card {
+  display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; min-height: 60px;
+  font: inherit; color: inherit; border-radius: 12px; cursor: pointer;
+  background: rgba(var(--spell), .12); border: 2px solid rgba(var(--spell), .35);
+}
+#book .card.equipped { background: rgba(var(--spell), .3); }
+#book .card .icon {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(var(--spell), .5);
+}
+#book .card svg { width: 22px; height: 22px; fill: #f4efe6; }
+#book .card .text { flex: 1; display: flex; flex-direction: column; }
+#book .card small { opacity: .75; font-size: 12px; line-height: 1.3; }
+#book .card .badge { flex: none; font-size: 11px; opacity: .8; }
+@media (max-height: 420px) {
+  #book .panel { flex-direction: column; padding: 10px; gap: 6px; }
+  #book .hint { display: none; }
+}
+
+/* Gem counter */
+#hud {
+  position: fixed; display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px;
+  border-radius: 16px; background: rgba(10, 14, 30, .5); font-weight: 600; font-size: 14px;
+  top: calc(env(safe-area-inset-top) + 8px); left: calc(env(safe-area-inset-left) + 8px);
+}
+#hud .gem { width: 12px; height: 16px; background: #3fd6a6; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 
 #toast {
   position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%); padding: 6px 14px;
@@ -86,4 +139,10 @@ body.touch .slot .num { display: none; }
   .btn.sword { margin-bottom: 60px; }
   #stick { width: 116px; height: 116px; }
   body.touch #spells { bottom: calc(env(safe-area-inset-bottom) + 156px); }
+}
+/* Landscape phones: the quick slots go to the top-right corner so they don't cover the sky you fly in. */
+@media (max-height: 500px) and (orientation: landscape) {
+  body.touch #spells { top: calc(env(safe-area-inset-top) + 8px); bottom: auto; gap: 6px; padding: 4px; }
+  body.touch .slot { width: 40px; height: 40px; }
+  body.touch .slot svg { width: 20px; height: 20px; }
 }

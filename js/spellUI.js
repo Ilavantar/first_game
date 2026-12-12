@@ -1,0 +1,228 @@
+// Spell controls: quick slots, the spellbook, and casting.
+//
+// The game can have any number of spells, but only SPELL_SLOTS of them sit on screen
+// at a time. Tap a quick slot to pick which spell the big Cast button fires. Tap the
+// book (or an empty slot) to open the spellbook: it lists every spell; tap a slot at
+// the top, then a spell, to put that spell there. The game pauses while it's open.
+// The chosen spells are remembered on this device.
+//
+// While transformed (fish, bird...) the Cast button turns you back into a human.
+// Keys: 1-9 pick a slot, Q cycles, K casts, B opens the spellbook, Esc closes it.
+import { input } from './input.js';
+import { setForm } from './player.js';
+import { burst } from './effects.js';
+import { SPELL_SLOTS } from './config.js';
+import { SPELLS, SPELL_BY_ID, RETURN_ICON, RETURN_COLOR } from './spells/index.js';
+
+const STORAGE_KEY = 'spellSlots';
+const BOOK_ICON = '<svg viewBox="0 0 24 24"><path d="M4 4c3-1 6-1 8 1 2-2 5-2 8-1v15c-3-1-6-1-8 1-2-2-5-2-8-1zm2 2v10c2-.4 4-.2 5 .5V6.6C10 6 8 5.7 6 6zm12 0c-2-.3-4 0-5 .6v9.9c1-.7 3-.9 5-.5z" fill-rule="evenodd"/></svg>';
+const PLUS_ICON = '<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>';
+
+let slots = loadSlots();  // spell id or null for each quick slot
+let selected = 0;         // the slot the Cast button fires
+let target = 0;           // the slot the spellbook fills
+let cooldown = 0;
+let bookOpen = false;
+let openedAt = 0;         // ignore the tap that opened the book landing on a card under the finger
+let ui = null;
+
+function loadSlots() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch {}
+  const out = [];
+  for (let i = 0; i < SPELL_SLOTS; i++) {
+    const id = Array.isArray(saved) ? saved[i] : SPELLS[i]?.id;
+    out.push(SPELL_BY_ID[id] && !out.includes(id) ? id : null);
+  }
+  return out;
+}
+
+function saveSlots() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(slots)); } catch {}
+}
+
+export const isPaused = () => bookOpen;
+
+export function initSpells() {
+  const bar = document.getElementById('spells');
+  const quick = [];
+  for (let i = 0; i < SPELL_SLOTS; i++) {
+    const el = slotEl(i);
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (bar.classList.contains('locked')) return; // can't switch while transformed
+      if (slots[i]) selected = i;
+      else openBook(i);
+    });
+    bar.appendChild(el);
+    quick.push(el);
+  }
+  const bookBtn = document.createElement('div');
+  bookBtn.className = 'slot book-btn';
+  bookBtn.setAttribute('aria-label', 'Spellbook');
+  bookBtn.innerHTML = BOOK_ICON;
+  bookBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (!bar.classList.contains('locked')) openBook(selected);
+  });
+  bar.appendChild(bookBtn);
+
+  // Spellbook overlay
+  const book = document.getElementById('book');
+  book.innerHTML = `
+    <div class="panel" role="dialog" aria-label="Spellbook">
+      <header><h2>Spellbook</h2><button class="close" aria-label="Close">✕</button></header>
+      <div class="loadout"></div>
+      <p class="hint">Tap a slot, then a spell to put it there.</p>
+      <div class="grid"></div>
+    </div>`;
+  const loadout = book.querySelector('.loadout');
+  const bookSlots = [];
+  for (let i = 0; i < SPELL_SLOTS; i++) {
+    const el = slotEl(i);
+    el.addEventListener('click', () => { if (fresh()) return; target = i; renderBook(); });
+    loadout.appendChild(el);
+    bookSlots.push(el);
+  }
+  const grid = book.querySelector('.grid');
+  const cards = SPELLS.map((s) => {
+    const el = document.createElement('button');
+    el.className = 'card';
+    el.style.setProperty('--spell', s.color);
+    el.innerHTML = `<span class="icon">${s.icon}</span><span class="text"><b>${s.name}</b><small>${s.description}</small></span><span class="badge"></span>`;
+    el.addEventListener('click', () => { if (!fresh()) equip(s.id); });
+    grid.appendChild(el);
+    return el;
+  });
+  book.querySelector('.close').addEventListener('click', () => { if (!fresh()) closeBook(); });
+  book.addEventListener('click', (e) => { if (e.target === book && !fresh()) closeBook(); }); // tap outside the panel
+
+  addEventListener('keydown', (e) => {
+    if (e.code === 'Escape' && bookOpen) closeBook();
+    else if (e.code === 'KeyB' && !e.repeat) {
+      if (bookOpen) closeBook();
+      else if (!bar.classList.contains('locked')) openBook(selected);
+    }
+  });
+
+  ui = {
+    bar, quick, book, bookSlots, cards,
+    cast: document.querySelector('#pad .btn.cast'),
+    sword: document.querySelector('#pad .btn.sword'),
+    toast: document.getElementById('toast'),
+    state: '',
+  };
+  render();
+}
+
+function slotEl(i) {
+  const el = document.createElement('div');
+  el.className = 'slot';
+  el.dataset.slot = i;
+  return el;
+}
+
+function fillSlot(el, i) {
+  const s = SPELL_BY_ID[slots[i]];
+  el.classList.toggle('empty', !s);
+  el.style.setProperty('--spell', s ? s.color : '200, 200, 220');
+  el.setAttribute('aria-label', s ? s.name : 'Empty slot');
+  el.innerHTML = (s ? s.icon : PLUS_ICON) + `<span class="num">${i + 1}</span>`;
+}
+
+// Put a spell in the target slot. If it was already in another slot, the two swap.
+function equip(id) {
+  const from = slots.indexOf(id);
+  if (from >= 0) slots[from] = slots[target];
+  slots[target] = id;
+  selected = target;
+  // Move on to the next empty slot, if any, so filling several is quick.
+  const empty = slots.indexOf(null);
+  if (empty >= 0) target = empty;
+  saveSlots();
+  render();
+  renderBook();
+}
+
+const fresh = () => performance.now() - openedAt < 400;
+
+function openBook(slot) {
+  openedAt = performance.now();
+  target = slot;
+  bookOpen = true;
+  ui.book.classList.add('open');
+  renderBook();
+}
+
+function closeBook() {
+  bookOpen = false;
+  ui.book.classList.remove('open');
+  if (!slots[selected]) selected = Math.max(0, slots.findIndex(Boolean));
+  render();
+}
+
+function renderBook() {
+  ui.bookSlots.forEach((el, i) => { fillSlot(el, i); el.classList.toggle('selected', i === target); });
+  ui.cards.forEach((el, n) => {
+    const at = slots.indexOf(SPELLS[n].id);
+    el.classList.toggle('equipped', at >= 0);
+    el.querySelector('.badge').textContent = at >= 0 ? `Slot ${at + 1}` : '';
+  });
+}
+
+let toastTimer = 0;
+export function toast(msg) {
+  ui.toast.textContent = msg;
+  ui.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => ui.toast.classList.remove('show'), 1400);
+}
+
+export function resetSpells() { cooldown = 0; }
+
+function cycle() {
+  for (let k = 1; k <= SPELL_SLOTS; k++) {
+    const i = (selected + k) % SPELL_SLOTS;
+    if (slots[i]) { selected = i; return; }
+  }
+}
+
+export function updateSpells(p, dt) {
+  cooldown -= dt;
+  const transformed = p.form !== 'human';
+
+  // Choosing a slot (locked while transformed).
+  if (!transformed) {
+    for (let i = 0; i < SPELL_SLOTS; i++) if (input.pressed('spell' + (i + 1)) && slots[i]) selected = i;
+    if (input.pressed('nextSpell')) cycle();
+  }
+
+  if (input.pressed('cast') && cooldown <= 0) {
+    if (transformed) {
+      setForm(p, 'human');
+      burst(p.x, p.y - p.h / 2, '#ffe0b0', 16);
+      cooldown = 0.3;
+    } else {
+      const s = SPELL_BY_ID[slots[selected]];
+      const fail = s ? s.cast(p) : 'Empty slot: open the spellbook';
+      if (fail) { toast(fail); burst(p.x, p.y - p.h / 2, '#888', 6); cooldown = 0.15; }
+      else cooldown = s.cooldown;
+    }
+  }
+
+  render(transformed);
+}
+
+// Update the on-screen controls, touching the DOM only when something changed.
+function render(transformed = false) {
+  const state = `${selected}|${transformed}|${slots.join()}`;
+  if (state === ui.state) return;
+  ui.state = state;
+  ui.quick.forEach((el, i) => { fillSlot(el, i); el.classList.toggle('selected', i === selected); });
+  ui.bar.classList.toggle('locked', transformed);
+  const s = SPELL_BY_ID[slots[selected]];
+  ui.cast.style.setProperty('--spell', transformed ? RETURN_COLOR : s ? s.color : '200, 200, 220');
+  ui.cast.innerHTML = transformed ? RETURN_ICON : s ? s.icon : PLUS_ICON;
+  ui.cast.setAttribute('aria-label', transformed ? 'Turn back into a human' : s ? 'Cast ' + s.name : 'Empty slot');
+  ui.sword.classList.toggle('disabled', transformed);
+}

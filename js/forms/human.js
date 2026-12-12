@@ -1,0 +1,98 @@
+// Human form: runs, jumps, swims (with limited breath) and swings the sword.
+import { input } from '../input.js';
+import { waterAt } from '../level.js';
+import { HUMAN, SWIM, SWORD } from '../config.js';
+import { steerX } from './common.js';
+
+// The sword's hit box while swinging, or null.
+export function swordBox(p) {
+  if (p.swordT <= 0 || p.form !== 'human') return null;
+  const x = p.facing > 0 ? p.x + p.w / 2 - 4 : p.x - p.w / 2 + 4 - SWORD.reach;
+  return { x, y: p.y - p.h + 4, w: SWORD.reach, h: 26 };
+}
+
+export default {
+  id: 'human',
+  w: HUMAN.w, h: HUMAN.h,
+  canSword: true,
+
+  update(p, dt) {
+    // Water: the body counts as in water when its middle is submerged.
+    p.inWater = !!waterAt(p.x, p.y - p.h / 2);
+    p.headUnder = !!waterAt(p.x, p.y - p.h + 4);
+    const feetInWater = !!waterAt(p.x, p.y - 2);
+
+    steerX(p, p.inWater ? SWIM.speed : HUMAN.runSpeed, p.inWater ? HUMAN.accel * SWIM.accelFactor : HUMAN.accel, dt);
+
+    // Jump / swim stroke
+    if (input.pressed('jump')) {
+      if (p.inWater || feetInWater) {
+        p.vy = p.headUnder ? -SWIM.stroke : -SWIM.waterJump;
+        p.onGround = false;
+        p.canCutJump = false; // a quick tap still leaps fully out of the water
+      } else if (p.onGround) {
+        p.vy = -HUMAN.jumpSpeed;
+        p.onGround = false;
+        p.canCutJump = true;
+      }
+    }
+    if (p.canCutJump && !input.held('jump') && p.vy < -HUMAN.shortHopSpeed) p.vy = -HUMAN.shortHopSpeed;
+
+    if (input.pressed('sword') && p.swordCd <= 0) {
+      p.swordT = SWORD.time;
+      p.swordCd = SWORD.cooldown;
+    }
+
+    if (p.inWater) {
+      p.vy += SWIM.gravity * dt;
+      if (p.vy > SWIM.maxSink) p.vy = Math.max(SWIM.maxSink, p.vy - 1200 * dt); // water slows a fall
+      p.vy *= 1 - Math.min(1, dt * 1.5); // drag
+    } else {
+      p.vy = Math.min(p.vy + HUMAN.gravity * dt, HUMAN.maxFall);
+    }
+  },
+
+  draw(ctx, p) {
+    const W = p.w, H = p.h;
+    const left = p.x - W / 2, top = p.y - H;
+
+    // Body
+    ctx.fillStyle = '#e8d6b0';
+    ctx.fillRect(left, top + 12, W, H - 12);
+    // Cape
+    ctx.fillStyle = '#b23a48';
+    ctx.fillRect(p.facing > 0 ? left - 4 : left + W, top + 14, 4, 18);
+    // Head
+    ctx.fillStyle = '#f2c79a';
+    ctx.fillRect(left + 3, top, W - 6, 13);
+    // Eye
+    ctx.fillStyle = '#222';
+    ctx.fillRect(p.facing > 0 ? left + W - 9 : left + 6, top + 4, 3, 3);
+
+    const sb = swordBox(p);
+    if (sb) {
+      const t = 1 - p.swordT / SWORD.time;
+      ctx.save();
+      ctx.translate(p.x + p.facing * 6, top + 18);
+      ctx.scale(p.facing, 1);
+      ctx.rotate(-1.3 + t * 2.0); // swing from up to forward-down
+      ctx.fillStyle = '#d8e4f0';
+      ctx.fillRect(4, -3, SWORD.reach, 6);
+      ctx.fillStyle = '#7a5a2a';
+      ctx.fillRect(-2, -5, 7, 10);
+      ctx.restore();
+      // Swipe arc
+      ctx.strokeStyle = 'rgba(220,235,255,0.5)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      const cx = p.x + p.facing * 6, cy = top + 18;
+      if (p.facing > 0) ctx.arc(cx, cy, SWORD.reach + 6, -1.3, -1.3 + t * 2.0);
+      else ctx.arc(cx, cy, SWORD.reach + 6, Math.PI + 1.3 - t * 2.0, Math.PI + 1.3);
+      ctx.stroke();
+    } else {
+      // Sheathed sword on the back
+      ctx.fillStyle = '#9aa8b8';
+      ctx.fillRect(p.facing > 0 ? left - 2 : left + W - 2, top + 10, 4, 20);
+    }
+  },
+};
