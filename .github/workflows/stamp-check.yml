@@ -1,0 +1,14 @@
+name: Check cache-busting stamps
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  stamps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/stamp.mjs --check

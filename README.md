@@ -31,6 +31,7 @@ The game is built so new content is added, not rewritten:
 - `js/spellUI.js`: quick slots, spellbook, casting.
 - `js/player.js`: player state, form switching, hits, breath and wing stamina bars.
 - `js/main.js`: canvas, game loop, collisions, camera.
+- `tools/stamp.mjs`: run `node tools/stamp.mjs` after changing any JS or CSS. It adds content-hash URLs in `index.html` so phones always load the latest code instead of a cached mix.
 - `js/input.js`: keyboard, touch buttons and joystick.
 - `js/enemies.js`, `js/projectiles.js`, `js/pickups.js`, `js/effects.js`: enemies, fireballs, gems, particles.
 
