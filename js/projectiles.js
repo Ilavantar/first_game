@@ -1,4 +1,4 @@
-import { isSolid } from './level.js';
+import { isSolid, waterAt } from './level.js';
 
 const SPEED = 420;
 const RANGE = 520;
@@ -16,8 +16,8 @@ export function updateFireballs(dt) {
     f.x += f.dir * step;
     f.dist += step;
     f.t += dt;
-    // Burn out on range or hitting a block / the level edge.
-    if (f.dist > RANGE || isSolid(f.x + f.dir * FIREBALL_R * 0.5, f.y)) {
+    // Burn out on range, hitting a block / the level edge, or touching water.
+    if (f.dist > RANGE || isSolid(f.x + f.dir * FIREBALL_R * 0.5, f.y) || waterAt(f.x, f.y)) {
       f.dead = true;
     }
   }
