@@ -1,14 +1,14 @@
 // Landmarks: the town obelisk and the passages to other maps.
 // They don't do anything yet beyond showing where they are and naming themselves when touched.
 import LEVEL from './levels/meadow.js';
-import { TILE, heightY } from './level.js';
+import { TILE } from './level.js';
 import { boxOf } from './physics.js';
 
 const ob = LEVEL.obelisk;
-export const obelisk = ob && { x: (ob.col + 0.5) * TILE, y: heightY(0), w: 26, h: 96, near: false };
+export const obelisk = ob && { x: (ob[0] + 0.5) * TILE, y: ob[1] * TILE, w: 26, h: 96, near: false };
 
-export const exits = (LEVEL.exits ?? []).map(({ id, name, kind, area: [c, w, bottom, top] }) => ({
-  id, name, kind, x: c * TILE, y: heightY(top), w: w * TILE, h: (top - bottom) * TILE, inside: false,
+export const exits = (LEVEL.exits ?? []).map(({ id, name, kind, area: [c, w, top, bottom] }) => ({
+  id, name, kind, x: c * TILE, y: top * TILE, w: w * TILE, h: (bottom - top) * TILE, inside: false,
 }));
 
 const touches = (a, b, m = 0) =>

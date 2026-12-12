@@ -11,6 +11,11 @@ export const CAMERA = {
   lookAhead: 40,     // shift toward where the player faces
   bottomMargin: 40,  // keep this much ground in view under a diving player
   topMargin: 140,    // scroll up when the player's head comes this close to the top
+  climbToFollow: 112, // the view rises to a new ground level only after climbing more than this (3.5 blocks)
+};
+
+export const WORLD = {
+  activeMargin: 400, // enemies further than this beyond the screen edges pause until you come near
 };
 
 export const PLAYER = {

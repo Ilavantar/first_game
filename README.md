@@ -32,7 +32,8 @@ The gates and the forest path only say where they lead for now. There are five g
 The game is built so new content is added, not rewritten:
 
 - `js/config.js`: every tuning number (speeds, jump height, flight time, cooldowns...).
-- `js/levels/meadow.js`: the level as plain data (hills, the lake, underwater tunnels, sky platforms, trees, gems, enemies, the obelisk and the exits to other maps). `js/level.js` builds and draws it.
+- `js/levels/meadow.js`: the world as plain data. `map` is a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water). Gems, enemies, trees, the obelisk, the exits and the start are listed as `[column, row]` positions in tiles. To grow the world, add columns or rows to the map.
+- `js/level.js`: builds the tile grid and draws it. Collision, water checks and drawing only look at the tiles near the player or on screen, and enemies away from the screen pause, so the world can grow without slowing the game down.
 - `js/landmarks.js`: the obelisk and the exits to other maps (drawn, and named when you touch them).
 - `js/spells/`: one file per spell, listed in `spells/index.js`. A spell is `{ id, name, description, color, icon, cooldown, cast(player) }`. Add a file and one line to the list; the spellbook and slots pick it up.
 - `js/forms/`: one file per player form (human, fish, bird), listed in `forms/index.js`. A form is `{ id, w, h, update, draw, ... }`. A shape-shift spell just calls `setForm(player, 'id')`.
