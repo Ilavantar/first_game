@@ -45,7 +45,17 @@ The game is built so new content is added, not rewritten:
 - `js/input.js`: keyboard, touch buttons and joystick.
 - `js/enemies.js`, `js/projectiles.js`, `js/pickups.js`, `js/effects.js`: enemies, fireballs, gems, particles.
 
+## Health
+
+The red bar in the top-left corner is your health (100). You lose it:
+
+- 20 when an enemy hits you,
+- from long falls as a human: falls of up to 5 blocks are safe, then it's 10 per extra block (water, and bird or fish form, break a fall),
+- 15 per second while drowning, once the oxygen bar is empty.
+
+At 0 you respawn at the start with full health. The amounts are in `PLAYER` in `js/config.js`.
+
 ## Water
 
 Swimming is slower than running. Tap jump under water to swim up; at the surface, jump leaps out.
-The oxygen bar drains while your head is under water and refills in air. When it runs out you respawn at the start.
+The oxygen bar drains while your head is under water and refills in air. When it runs out you start losing health.

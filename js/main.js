@@ -2,7 +2,7 @@
 import { initInput, pollInput } from './input.js';
 import { MIN_VIEW_W, VIEW_HEIGHT, CAMERA, PLAYER, WORLD } from './config.js';
 import { drawLevel, drawWater, LEVEL_WIDTH } from './level.js';
-import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer } from './player.js';
+import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar } from './player.js';
 import { boxOf } from './physics.js';
 import { createEnemies, updateEnemies, drawEnemies, killEnemy } from './enemies.js';
 import { fireballs, updateFireballs, drawFireballs, FIREBALL_R } from './projectiles.js';
@@ -64,9 +64,9 @@ function update(dt) {
     }
     const note = updateLandmarks(player);
     if (note) toast(note, 2600);
-    if (player.oxygen <= 0) {
+    if (player.hp <= 0) { // out of health: respawn at the start after a moment
       deadT = PLAYER.respawnDelay;
-      burst(player.x, player.y - player.h / 2, '#bfe8ff', 24);
+      burst(player.x, player.y - player.h / 2, player.headUnder ? '#bfe8ff' : '#ff7a7a', 24);
     }
   }
   // Only enemies near the player move and fight; the rest wait, however big the world is.
@@ -127,6 +127,7 @@ function draw() {
   if (deadT <= 0) drawMeters(ctx, player);
   ctx.restore();
   syncGemCount();
+  syncHealthBar(player);
 }
 
 let last = performance.now();

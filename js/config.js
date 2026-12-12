@@ -19,6 +19,11 @@ export const WORLD = {
 };
 
 export const PLAYER = {
+  maxHp: 100,
+  hitDamage: 20,       // health lost to an enemy hit
+  safeFall: 160,       // falls up to this far (5 blocks) don't hurt
+  fallDamage: 10,      // health lost per block fallen beyond that (counts only in human form)
+  drownDamage: 15,     // health lost per second once the oxygen bar is empty
   respawnDelay: 1.5,
   hurtTime: 0.9,       // invulnerable blink after a hit
   hurtControlLoss: 0.65, // no steering for this long after a hit (counted down from hurtTime)
