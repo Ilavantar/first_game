@@ -17,14 +17,23 @@ Play it at https://ilavantar.github.io/first_game/
 - Fish form: only in water. Swim in any direction at full speed, no gravity, no oxygen limit. Jump at the surface to leap out as a human.
 - Bird form: fly in any direction (jump also flaps up). Wings tire after a few seconds in the air (yellow bar); land on anything to rest them. Touching water turns you back.
 
-The level has sky platforms that a human can't jump to, and a gem on four of them.
+## The first level
+
+From left to right:
+
+- **Forest**, with a path at the far left edge that will lead to another map.
+- **Town**: open ground for the player's town (to be built later). For now it holds the obelisk, where city upgrades will happen. You start here.
+- **Lake**: a big, deep lake with sky platforms above it that only bird form can reach. A **sky gate** stands on the highest platform. In the bottom right corner, an underwater tunnel leads to the **sunken gate**. The tunnel is too long to swim on one breath as a human, so you need fish form. There is room on the lake floor for a faction's underwater structures later.
+
+The gates and the forest path only say where they lead for now. There are five gems: four on sky platforms and one in the underwater tunnel.
 
 ## Code layout
 
 The game is built so new content is added, not rewritten:
 
 - `js/config.js`: every tuning number (speeds, jump height, flight time, cooldowns...).
-- `js/levels/meadow.js`: the level as plain data (hills, pools, sky platforms, gems, enemies). `js/level.js` builds and draws it.
+- `js/levels/meadow.js`: the level as plain data (hills, the lake, underwater tunnels, sky platforms, trees, gems, enemies, the obelisk and the exits to other maps). `js/level.js` builds and draws it.
+- `js/landmarks.js`: the obelisk and the exits to other maps (drawn, and named when you touch them).
 - `js/spells/`: one file per spell, listed in `spells/index.js`. A spell is `{ id, name, description, color, icon, cooldown, cast(player) }`. Add a file and one line to the list; the spellbook and slots pick it up.
 - `js/forms/`: one file per player form (human, fish, bird), listed in `forms/index.js`. A form is `{ id, w, h, update, draw, ... }`. A shape-shift spell just calls `setForm(player, 'id')`.
 - `js/physics.js`: shared body physics. Any body `{ x, y, w, h, vx, vy }` can move and collide with the level.
