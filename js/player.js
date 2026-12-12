@@ -1,12 +1,12 @@
 import { input } from './input.js';
-import { groundY, LEVEL_WIDTH, PLAYER_START } from './level.js';
+import { solids, LEVEL_WIDTH, PLAYER_START } from './level.js';
 import { spawnFireball } from './projectiles.js';
 
 const W = 22, H = 36;
 const RUN_SPEED = 200;
 const ACCEL = 1600;
 const GRAVITY = 1500;
-const JUMP_SPEED = 560;
+const JUMP_SPEED = 600; // reaches about 3.7 tiles: enough for the tallest hills
 const SWORD_TIME = 0.2;
 const SWORD_COOLDOWN = 0.3;
 const FIRE_COOLDOWN = 0.4;
@@ -58,28 +58,31 @@ export function updatePlayer(p, dt) {
     spawnFireball(p.x + p.facing * (W / 2 + 6), p.y - H * 0.55, p.facing);
   }
 
-  // Integrate
-  p.vy += GRAVITY * dt;
+  // Integrate one axis at a time, pushing out of solid blocks.
+  p.vy = Math.min(p.vy + GRAVITY * dt, 900);
   p.x += p.vx * dt;
-  p.y += p.vy * dt;
-
-  // Level bounds
   p.x = Math.max(W / 2, Math.min(LEVEL_WIDTH - W / 2, p.x));
-
-  // Hills: stand on the ground under the player's centre.
-  const gy = groundY(p.x);
-  const wasOnGround = p.onGround;
-  if (p.y >= gy) {
-    p.y = gy;
-    if (p.vy > 0) p.vy = 0;
-    p.onGround = true;
-  } else if (wasOnGround && p.vy >= 0 && p.y > gy - 10) {
-    // Stick to the ground when walking down a slope.
-    p.y = gy;
-    p.vy = 0;
-  } else {
-    p.onGround = false;
+  for (const s of solids) {
+    if (!overlaps(p, s)) continue;
+    if (p.vx > 0 || (p.vx === 0 && p.x < s.x + s.w / 2)) p.x = s.x - W / 2;
+    else p.x = s.x + s.w + W / 2;
+    p.vx = 0;
   }
+
+  p.y += p.vy * dt;
+  p.onGround = false;
+  for (const s of solids) {
+    if (!overlaps(p, s)) continue;
+    if (p.vy >= 0) { p.y = s.y; p.onGround = true; }
+    else p.y = s.y + s.h + H;
+    p.vy = 0;
+  }
+}
+
+function overlaps(p, s) {
+  const eps = 0.001;
+  return p.x + W / 2 > s.x + eps && p.x - W / 2 < s.x + s.w - eps &&
+         p.y > s.y + eps && p.y - H < s.y + s.h - eps;
 }
 
 export function hurtPlayer(p, fromX) {
