@@ -15,6 +15,7 @@ import { SPELL_SLOTS } from './config.js';
 import { SPELLS, SPELL_BY_ID, RETURN_ICON, RETURN_COLOR } from './spells/index.js';
 
 const STORAGE_KEY = 'spellSlots';
+const BUILD = document.querySelector('meta[name=build]')?.content || 'dev';
 const BOOK_ICON = '<svg viewBox="0 0 24 24"><path d="M4 4c3-1 6-1 8 1 2-2 5-2 8-1v15c-3-1-6-1-8 1-2-2-5-2-8-1zm2 2v10c2-.4 4-.2 5 .5V6.6C10 6 8 5.7 6 6zm12 0c-2-.3-4 0-5 .6v9.9c1-.7 3-.9 5-.5z" fill-rule="evenodd"/></svg>';
 const PLUS_ICON = '<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>';
 
@@ -75,6 +76,7 @@ export function initSpells() {
       <div class="loadout"></div>
       <p class="hint">Tap a slot, then a spell to put it there.</p>
       <div class="grid"></div>
+      <p class="build">Build ${BUILD}</p>
     </div>`;
   const loadout = book.querySelector('.loadout');
   const bookSlots = [];

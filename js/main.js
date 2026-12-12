@@ -122,6 +122,9 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
+// Show which build is running, so a stale cached version is easy to spot.
+const build = document.querySelector('meta[name=build]')?.content;
+if (build) document.getElementById('help').insertAdjacentHTML('beforeend', `<span class="build"> · build ${build}</span>`);
 setTimeout(() => document.getElementById('help').classList.add('gone'), 6000);
 
 // Handy for debugging in the console.

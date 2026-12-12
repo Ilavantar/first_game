@@ -1,0 +1,8 @@
+# Notes for working on this repo
+
+- After changing any file in `js/` or `style.css`, run `node tools/stamp.mjs` and commit the updated `index.html`.
+  It gives every file a content-hash URL so phones never run a stale mix of old and new code
+  (GitHub Pages lets browsers cache files for 10 minutes). CI fails if the stamps are out of date.
+- New spells go in `js/spells/` (one file each, listed in `js/spells/index.js`); new player forms in `js/forms/`;
+  levels are data in `js/levels/`; tuning numbers in `js/config.js`. See README.md.
+- The game is played on a phone: check touch layouts in portrait and landscape.
