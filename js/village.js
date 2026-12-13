@@ -323,7 +323,7 @@ function drawForestObelisk(ctx, o, time) {
 const MASK_WOOD = ['#d8c59a', '#c9a777', '#e0d2b0', '#bfa074'];
 const MASK_PAINT = ['#b8452e', '#2e6b8a', '#5a3a7a', '#2f6a3e'];
 
-// A small forest person: a leaf hood, a leafy cloak, and a carved mask with glowing yellow eyes.
+// A small forest person: a leaf hood, a leafy cloak, and a carved mask with yellow eyes.
 function drawVillager(ctx, v, time) {
   const s = v.size, x = v.x, y = v.y, d = v.dir;
   const walking = v.pause <= 0;
@@ -365,17 +365,10 @@ function drawVillager(ctx, v, time) {
   ctx.fillStyle = MASK_PAINT[k];
   if (k % 2) { ctx.fillRect(0, my + 2, 7, 1.5); ctx.fillRect(3, my - 6, 1.5, 3); }
   else { ctx.fillRect(0, my + 1, 1.5, 4); ctx.fillRect(6, my + 1, 1.5, 3); ctx.fillRect(2.5, my - 5, 3, 1.5); }
-  // Glowing yellow eyes (they blink now and then)
+  // Solid yellow eyes (they blink now and then)
   const blink = (time + v.home * 0.01) % 4 < 0.12;
-  const f = 0.8 + 0.2 * Math.sin(time * 3 + v.home);
-  ctx.fillStyle = '#1a1208'; // dark eye holes
-  ctx.fillRect(0.2, my - 2.6, 3, 3); ctx.fillRect(4.2, my - 2.6, 3, 3);
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.fillStyle = `rgba(255, 200, 40, ${0.35 * f})`;
-  ctx.beginPath(); ctx.arc(1.7, my - 1, 3.5, 0, Math.PI * 2); ctx.arc(5.7, my - 1, 3.5, 0, Math.PI * 2); ctx.fill();
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = `rgba(255, 225, 60, ${f})`;
-  if (blink) { ctx.fillRect(0.5, my - 1, 2.4, 0.8); ctx.fillRect(4.5, my - 1, 2.4, 0.8); }
-  else { ctx.fillRect(0.7, my - 2.1, 2, 2); ctx.fillRect(4.7, my - 2.1, 2, 2); }
+  ctx.fillStyle = '#ffd83a';
+  if (blink) { ctx.fillRect(0.2, my - 1.2, 3, 0.9); ctx.fillRect(4.2, my - 1.2, 3, 0.9); }
+  else { ctx.fillRect(0.2, my - 2.6, 3, 3); ctx.fillRect(4.2, my - 2.6, 3, 3); }
   ctx.restore();
 }
