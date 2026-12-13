@@ -41,15 +41,6 @@ export function drawGems(ctx, time) {
   }
 }
 
-// Counter in the top-left corner (a page element, so it respects the phone's notch).
-let shown = -1;
-export function syncGemCount() {
-  const n = gems.filter((g) => g.taken).length;
-  if (n === shown) return;
-  shown = n;
-  document.getElementById('gemCount').textContent = `${n} / ${gems.length}`;
-}
-
 // Energy orbs: burst out of a defeated enemy, slow to a gentle float, and fly to the player
 // when they come close. Each is worth 1 energy.
 const ORB_R = 5;

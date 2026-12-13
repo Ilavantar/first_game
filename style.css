@@ -7,15 +7,6 @@ body {
 }
 #game { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; }
 
-#help {
-  position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 10px); transform: translateX(-50%);
-  opacity: .8; pointer-events: none; white-space: nowrap; transition: opacity .8s;
-}
-#help.gone { opacity: 0; }
-.touch-only { display: none; }
-body.touch .touch-only { display: inline; }
-body.touch .key-only { display: none; }
-
 /* touch controls */
 #pad {
   position: fixed; left: 0; right: 0; bottom: 0; display: none;
@@ -57,7 +48,7 @@ body.touch #pad { display: flex; }
 #spells {
   position: fixed; display: flex; gap: 8px; padding: 6px; border-radius: 30px;
   background: rgba(10, 14, 30, .45);
-  top: calc(env(safe-area-inset-top) + 40px); right: calc(env(safe-area-inset-right) + 14px);
+  top: calc(env(safe-area-inset-top) + 8px); right: calc(env(safe-area-inset-right) + 14px);
 }
 body.touch #spells { top: auto; bottom: calc(env(safe-area-inset-bottom) + 176px); }
 .slot {
@@ -73,6 +64,15 @@ body.touch .slot .num { display: none; }
 .slot.empty { border-style: dashed; background: rgba(255, 255, 255, .05); }
 .slot.empty svg { opacity: .5; }
 .slot.book-btn { --spell: 230, 200, 140; border-radius: 12px; }
+/* Fold arrow: hides the quick slots (not the book) so the bar takes little room. */
+#spells { align-items: center; }
+.fold-btn {
+  width: 26px; align-self: stretch; display: grid; place-items: center; cursor: pointer;
+  border-radius: 13px; background: rgba(255, 255, 255, .08); margin-right: -2px;
+}
+.fold-btn svg { width: 18px; height: 18px; fill: #f4efe6; opacity: .8; transition: transform .15s; }
+#spells.folded .fold-btn svg { transform: scaleX(-1); }
+#spells.folded .slot:not(.book-btn) { display: none; }
 
 /* Spellbook: every spell, pick which go on the quick slots */
 #book {
@@ -120,13 +120,12 @@ body.touch .slot .num { display: none; }
   #book .hint { display: none; }
 }
 
-/* HUD: health, gems, energy */
+/* HUD: health, energy */
 #hud {
   position: fixed; display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px;
   border-radius: 16px; background: rgba(10, 14, 30, .5); font-weight: 600; font-size: 14px;
   top: calc(env(safe-area-inset-top) + 8px); left: calc(env(safe-area-inset-left) + 8px);
 }
-#hud .gem { width: 12px; height: 16px; background: #3fd6a6; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); margin-left: 6px; }
 #hud .energy { width: 13px; height: 13px; border-radius: 50%; margin-left: 6px; background: radial-gradient(circle at 35% 35%, #fff6c8 0 22%, #ffc93a 45%, #e09a10); box-shadow: 0 0 6px rgba(255, 201, 58, .7); }
 #energyCount { min-width: 1.5em; display: inline-block; }
 #energyCount.gain { animation: energyPop .3s; }
