@@ -1,34 +1,58 @@
-// The world: a 2D grid of tiles built from level data (see levels/meadow.js), plus drawing.
+// The world: a 2D grid of tiles built from level data (see levels/), plus drawing.
 //
 // Everything that asks about the world (collision, water, drawing) only looks at the tiles
 // near the point or box it cares about, so the cost stays the same however big the map grows.
+//
+// Only one map is loaded at a time. loadLevel(data) swaps it: the exported values below are
+// live bindings, so every module that imports them sees the new map at once.
 
 import { TILE } from './config.js';
-import LEVEL from './levels/meadow.js';
 
 export { TILE };
-export const ROWS = LEVEL.map.length;
-export const COLS = LEVEL.map[0].length;
-export const LEVEL_WIDTH = COLS * TILE;
-export const LEVEL_HEIGHT = ROWS * TILE;
-export const HORIZON_Y = LEVEL.horizon * TILE; // usual ground level, for the background
+export let LEVEL = null;
+export let ROWS = 0, COLS = 0, LEVEL_WIDTH = 0, LEVEL_HEIGHT = 0;
+export let HORIZON_Y = 0; // usual ground level, for the background
+export let ENEMY_SPAWNS = [], GEM_SPAWNS = [], PLAYER_START = { x: 0, y: 0 };
 const WATER_GAP = 10; // open water sits this far below the top of its tile
-
-for (const [i, row] of LEVEL.map.entries()) {
-  if (row.length !== COLS) throw new Error(`Map row ${i} has ${row.length} tiles, expected ${COLS}`);
-}
 
 // Tile kinds.
 const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7;
 const KIND = { '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW };
-const tiles = new Uint8Array(COLS * ROWS);
-LEVEL.map.forEach((row, r) => {
-  for (let c = 0; c < COLS; c++) {
-    const k = KIND[row[c]];
-    if (k === undefined) throw new Error(`Unknown map tile '${row[c]}' at column ${c}, row ${r}`);
-    tiles[r * COLS + c] = k;
+let tiles = new Uint8Array(0);
+let surfaceOf = [];
+let SKY = null; // the map's sky colours
+let TREES = [];
+
+// Default sky: [top, top when the camera is high up, bottom, far hills].
+const DEFAULT_SKY = ['#24305a', '#0e1430', '#5a4a78', '#3a3a66'];
+
+export function loadLevel(data) {
+  LEVEL = data;
+  ROWS = data.map.length;
+  COLS = data.map[0].length;
+  LEVEL_WIDTH = COLS * TILE;
+  LEVEL_HEIGHT = ROWS * TILE;
+  HORIZON_Y = data.horizon * TILE;
+  SKY = data.sky ?? DEFAULT_SKY;
+  for (const [i, row] of data.map.entries()) {
+    if (row.length !== COLS) throw new Error(`${data.name}: map row ${i} has ${row.length} tiles, expected ${COLS}`);
   }
-});
+  tiles = new Uint8Array(COLS * ROWS);
+  data.map.forEach((row, r) => {
+    for (let c = 0; c < COLS; c++) {
+      const k = KIND[row[c]];
+      if (k === undefined) throw new Error(`${data.name}: unknown map tile '${row[c]}' at column ${c}, row ${r}`);
+      tiles[r * COLS + c] = k;
+    }
+  });
+  buildWater();
+  gradients.clear();
+  TREES = (data.trees ?? []).map(([c, r, size, layer]) => ({ x: c * TILE, ground: r * TILE, size, backOnly: layer === 'back' }));
+  // Spawns, in world units. Data positions are in tiles.
+  ENEMY_SPAWNS = (data.enemies ?? []).map(([c, r, radius, kind]) => ({ x: c * TILE, y: r * TILE, r: radius, kind: kind ?? 'bat' }));
+  GEM_SPAWNS = (data.gems ?? []).map(([c, r]) => ({ x: c * TILE, y: r * TILE }));
+  PLAYER_START = { x: data.start[0] * TILE, y: data.start[1] * TILE };
+}
 
 // Outside the map: rock to the sides and below, sky above.
 function tileAt(c, r) {
@@ -43,16 +67,18 @@ const isOpenKind = (k) => k === AIR || k === CAVE;
 
 // Water: each water tile knows the y of the surface above it (the top of its water column,
 // a little lower when that top is open to the air). waterAt returns { y: surface } or null.
-const surfaces = new Map(); // surface y -> shared { y } object
-const surfaceOf = new Array(COLS * ROWS);
-for (let c = 0; c < COLS; c++) {
-  for (let r = 0; r < ROWS; r++) {
-    if (!isWaterKind(tileAt(c, r))) continue;
-    const top = r === 0 || !isWaterKind(tileAt(c, r - 1)) ? r : null;
-    if (top === null) { surfaceOf[r * COLS + c] = surfaceOf[(r - 1) * COLS + c]; continue; }
-    const y = top * TILE + (isOpenKind(tileAt(c, top - 1)) ? WATER_GAP : 0);
-    if (!surfaces.has(y)) surfaces.set(y, { y });
-    surfaceOf[r * COLS + c] = surfaces.get(y);
+function buildWater() {
+  const surfaces = new Map(); // surface y -> shared { y } object
+  surfaceOf = new Array(COLS * ROWS);
+  for (let c = 0; c < COLS; c++) {
+    for (let r = 0; r < ROWS; r++) {
+      if (!isWaterKind(tileAt(c, r))) continue;
+      const top = r === 0 || !isWaterKind(tileAt(c, r - 1)) ? r : null;
+      if (top === null) { surfaceOf[r * COLS + c] = surfaceOf[(r - 1) * COLS + c]; continue; }
+      const y = top * TILE + (isOpenKind(tileAt(c, top - 1)) ? WATER_GAP : 0);
+      if (!surfaces.has(y)) surfaces.set(y, { y });
+      surfaceOf[r * COLS + c] = surfaces.get(y);
+    }
   }
 }
 
@@ -82,18 +108,13 @@ export function solidsIn(box) {
   return out;
 }
 
-// Spawns, in world units. Data positions are in tiles.
-export const ENEMY_SPAWNS = LEVEL.enemies.map(([c, r, radius]) => ({ x: c * TILE, y: r * TILE, r: radius }));
-export const GEM_SPAWNS = LEVEL.gems.map(([c, r]) => ({ x: c * TILE, y: r * TILE }));
-export const PLAYER_START = { x: LEVEL.start[0] * TILE, y: LEVEL.start[1] * TILE };
-
 export function drawLevel(ctx, cam, viewW, viewH) {
   // Sky: darker the higher the camera goes above the usual ground view.
   const lift = HORIZON_Y - 320 - cam.y; // how far above the usual view the camera is
   const g = ctx.createLinearGradient(0, 0, 0, viewH);
   const high = Math.max(0, Math.min(1, lift / 500));
-  g.addColorStop(0, high > 0 ? mix('#24305a', '#0e1430', high) : '#24305a');
-  g.addColorStop(1, '#5a4a78');
+  g.addColorStop(0, high > 0 ? mix(SKY[0], SKY[1], high) : SKY[0]);
+  g.addColorStop(1, SKY[2]);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, viewW, viewH);
 
@@ -106,7 +127,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
   }
 
   // Distant parallax hills
-  ctx.fillStyle = '#3a3a66';
+  ctx.fillStyle = SKY[3];
   ctx.beginPath();
   ctx.moveTo(0, viewH);
   for (let sx = 0; sx <= viewW + 20; sx += 20) {
@@ -227,7 +248,6 @@ function mix(a, b, t) {
 
 // Trees, behind everything else in the world. Two layers: a dim one further back.
 // Every tree also gets a dim twin a little to its right; trees marked 'back' are only dim.
-const TREES = (LEVEL.trees ?? []).map(([c, r, size, layer]) => ({ x: c * TILE, ground: r * TILE, size, backOnly: layer === 'back' }));
 function drawTrees(ctx, cam, viewW) {
   for (const back of [true, false]) {
     for (const t of TREES) {

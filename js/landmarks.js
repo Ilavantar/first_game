@@ -1,15 +1,29 @@
 // Landmarks: the town obelisk and the passages to other maps.
-// They don't do anything yet beyond showing where they are and naming themselves when touched.
-import LEVEL from './levels/meadow.js';
+// An exit with `to` takes you to another map when you push up inside it; the others only
+// name themselves when touched for now.
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
+import { input } from './input.js';
 
-const ob = LEVEL.obelisk;
-export const obelisk = ob && { x: (ob[0] + 0.5) * TILE, y: ob[1] * TILE, w: 26, h: 96, near: false };
+export let obelisk = null;
+export let exits = [];
 
-export const exits = (LEVEL.exits ?? []).map(({ id, name, kind, note, area: [c, w, top, bottom] }) => ({
-  id, name, kind, note, x: c * TILE, y: top * TILE, w: w * TILE, h: (bottom - top) * TILE, inside: false,
-}));
+// Called whenever a map is loaded.
+export function setupLandmarks(level) {
+  const ob = level.obelisk;
+  obelisk = ob && { x: (ob[0] + 0.5) * TILE, y: ob[1] * TILE, w: 26, h: 96, near: false };
+  exits = (level.exits ?? []).map(({ id, name, kind, note, to, sign, area: [c, w, top, bottom] }) => ({
+    id, name, kind, note, to, sign: sign ?? 'right',
+    x: c * TILE, y: top * TILE, w: w * TILE, h: (bottom - top) * TILE, inside: false,
+  }));
+}
+
+// The exit the player is asking to go through this frame (standing in it and pushing up), or null.
+export function exitTaken(p) {
+  if (!input.pressed('up')) return null;
+  const b = boxOf(p);
+  return exits.find((e) => e.to && touches(b, e)) ?? null;
+}
 
 const touches = (a, b, m = 0) =>
   a.x < b.x + b.w + m && a.x + a.w > b.x - m && a.y < b.y + b.h + m && a.y + a.h > b.y - m;
@@ -25,7 +39,7 @@ export function updateLandmarks(p) {
   }
   for (const e of exits) {
     const inside = touches(b, e);
-    if (inside && !e.inside) msg = e.note ?? `${e.name}: leads to another map (coming soon)`;
+    if (inside && !e.inside) msg = e.note ?? (e.to ? `${e.name}: push up to enter` : `${e.name}: leads to another map (coming soon)`);
     e.inside = inside;
   }
   return msg;
@@ -131,14 +145,15 @@ function drawForestPath(ctx, e, time) {
     const fy = ground - 40 - i * 12 + Math.sin(time * 2 + i) * 6;
     ctx.fillRect(fx, fy, 2, 2);
   }
-  // Signpost on the village side, pointing into the woods
-  const sx = e.x + e.w + 14, sy = ground;
+  // Signpost beside the path ('right' or 'left' of it, from exit.sign), pointing into the woods
+  const d = e.sign === 'left' ? -1 : 1;
+  const sx = d > 0 ? e.x + e.w + 14 : e.x - 14, sy = ground;
   ctx.fillStyle = '#6e4526';
   ctx.fillRect(sx - 2, sy - 34, 4, 34);
   ctx.fillStyle = '#a8703f';
   ctx.beginPath();
-  ctx.moveTo(sx + 12, sy - 35); ctx.lineTo(sx - 10, sy - 35); ctx.lineTo(sx - 18, sy - 28);
-  ctx.lineTo(sx - 10, sy - 21); ctx.lineTo(sx + 12, sy - 21);
+  ctx.moveTo(sx + 12 * d, sy - 35); ctx.lineTo(sx - 10 * d, sy - 35); ctx.lineTo(sx - 18 * d, sy - 28);
+  ctx.lineTo(sx - 10 * d, sy - 21); ctx.lineTo(sx + 12 * d, sy - 21);
   ctx.fill();
 }
 

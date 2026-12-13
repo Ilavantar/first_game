@@ -1,14 +1,24 @@
-import { ENEMY_SPAWNS } from './level.js';
-import { ENEMY } from './config.js';
+// Flying enemies. Every kind circles its spot in the air until something sets it off:
+//   bat:    the purple one. Only ever circles.
+//   hunter: the red one, found in the hunting grounds. When you come close it stops,
+//           flashes, and flies straight at you. If you get far enough away (or it strays too
+//           far from home) it gives up and flies back to circle its spot again.
+// The kind is the 4th value of an enemy in the level data (bat if left out).
+import { ENEMY_SPAWNS, isSolid } from './level.js';
+import { ENEMY, HUNTER } from './config.js';
 
 const R = ENEMY.radius;
 
 export function createEnemies() {
   return ENEMY_SPAWNS.map((s, i) => ({
+    kind: s.kind,
     cx: s.x, cy: s.y, orbit: s.r,
     angle: i * 1.7,
     speed: (i % 2 ? -1 : 1) * ENEMY.orbitSpeed, // radians per second, alternating direction
     x: s.x, y: s.y, r: R,
+    vx: 0, vy: 0,
+    state: 'circle', // hunter: circle -> notice -> chase -> home -> circle
+    stateT: 0,
     alive: true, respawnT: 0, flashT: 0,
   }));
 }
@@ -19,18 +29,88 @@ export function updateRespawns(enemies, dt, isHidden) {
   for (const e of enemies) {
     if (e.alive) continue;
     e.respawnT -= dt;
-    if (e.respawnT <= 0 && isHidden(e)) e.alive = true;
+    if (e.respawnT <= 0 && isHidden(e)) {
+      e.alive = true;
+      e.state = 'circle';
+      e.x = e.cx + Math.cos(e.angle) * e.orbit;
+      e.y = e.cy + Math.sin(e.angle) * e.orbit;
+    }
   }
 }
 
-export function updateEnemies(enemies, dt) {
+// target: the point to chase (the player's middle), or null when there is nothing to chase.
+export function updateEnemies(enemies, dt, target) {
   for (const e of enemies) {
     if (!e.alive) continue;
-    e.angle += e.speed * dt;
-    e.x = e.cx + Math.cos(e.angle) * e.orbit;
-    e.y = e.cy + Math.sin(e.angle) * e.orbit;
     e.flashT -= dt;
+    if (e.kind === 'hunter') updateHunter(e, dt, target);
+    else circle(e, dt);
   }
+}
+
+function circle(e, dt) {
+  e.angle += e.speed * dt;
+  e.x = e.cx + Math.cos(e.angle) * e.orbit;
+  e.y = e.cy + Math.sin(e.angle) * e.orbit;
+}
+
+const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
+
+function updateHunter(e, dt, t) {
+  e.stateT -= dt;
+  const toPlayer = t ? dist(e.x, e.y, t.x, t.y) : Infinity;
+  if (e.state === 'circle') {
+    circle(e, dt);
+    if (toPlayer < HUNTER.sightRange) { e.state = 'notice'; e.stateT = HUNTER.noticeTime; }
+  } else if (e.state === 'notice') {
+    // Freeze for a moment with a flash: a fair warning before it comes at you.
+    if (!t) e.state = 'home';
+    else if (e.stateT <= 0) e.state = 'chase';
+  } else if (e.state === 'chase') {
+    if (!t || toPlayer > HUNTER.loseRange || dist(e.x, e.y, e.cx, e.cy) > HUNTER.leash) { e.state = 'home'; return; }
+    if (e.stateT > 0) { fly(e, dt); slow(e, dt); return; } // bounced off you: drift back before diving again
+    steer(e, t.x, t.y, HUNTER.chaseSpeed, dt);
+  } else if (e.state === 'home') {
+    // Fly back to the spot on its orbit, then circle again.
+    const hx = e.cx + Math.cos(e.angle) * e.orbit, hy = e.cy + Math.sin(e.angle) * e.orbit;
+    if (dist(e.x, e.y, hx, hy) < 6) { e.state = 'circle'; e.vx = e.vy = 0; return; }
+    steer(e, hx, hy, HUNTER.returnSpeed, dt);
+    if (t && toPlayer < HUNTER.sightRange * 0.8 && dist(e.x, e.y, e.cx, e.cy) < HUNTER.leash * 0.5) {
+      e.state = 'notice'; e.stateT = HUNTER.noticeTime * 0.5;
+    }
+  }
+}
+
+// Turn the velocity toward (tx, ty) at the given top speed, then move.
+function steer(e, tx, ty, speed, dt) {
+  const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy) || 1;
+  const k = Math.min(1, dt * HUNTER.turn);
+  e.vx += ((dx / d) * speed - e.vx) * k;
+  e.vy += ((dy / d) * speed - e.vy) * k;
+  fly(e, dt);
+}
+
+function slow(e, dt) {
+  const k = Math.max(0, 1 - dt * 3);
+  e.vx *= k; e.vy *= k;
+}
+
+// Move, sliding along walls and ground instead of flying through them.
+function fly(e, dt) {
+  const nx = e.x + e.vx * dt, ny = e.y + e.vy * dt, r = R - 2;
+  const blocked = (x, y) => isSolid(x - r, y) || isSolid(x + r, y) || isSolid(x, y - r) || isSolid(x, y + r);
+  if (!blocked(nx, e.y)) e.x = nx; else e.vx = 0;
+  if (!blocked(e.x, ny)) e.y = ny; else e.vy = 0;
+}
+
+// The enemy just hit the player: a hunter bounces off and backs away for a moment,
+// so it doesn't sit on top of you.
+export function enemyHitPlayer(e) {
+  if (e.kind !== 'hunter' || e.state !== 'chase') return;
+  const s = Math.hypot(e.vx, e.vy) || 1;
+  e.vx = (-e.vx / s) * HUNTER.bounce;
+  e.vy = (-e.vy / s) * HUNTER.bounce - 60;
+  e.stateT = HUNTER.recoverTime;
 }
 
 export function killEnemy(e) {
@@ -38,29 +118,58 @@ export function killEnemy(e) {
   e.respawnT = ENEMY.respawnTime;
 }
 
+const LOOK = {
+  bat: { body: '#8a4bd6', wing: '#5e2fa0', eye: '#ffe14a' },
+  hunter: { body: '#d8342c', wing: '#8a1612', eye: '#ffe14a' },
+};
+
 export function drawEnemies(ctx, enemies, time) {
   for (const e of enemies) {
     if (!e.alive) continue;
+    const look = LOOK[e.kind] ?? LOOK.bat;
+    const hunting = e.kind === 'hunter' && (e.state === 'notice' || e.state === 'chase');
+    // A hunter about to strike shakes and glows.
+    const shake = e.state === 'notice' ? Math.sin(time * 70) * 1.5 : 0;
+    const x = e.x + shake, y = e.y;
+    if (hunting) {
+      ctx.fillStyle = `rgba(255, 70, 40, ${e.state === 'notice' ? 0.35 + 0.25 * Math.sin(time * 30) : 0.22})`;
+      ctx.beginPath(); ctx.arc(x, y, R + 7, 0, Math.PI * 2); ctx.fill();
+    }
     // Body
-    ctx.fillStyle = '#8a4bd6';
+    ctx.fillStyle = look.body;
     ctx.beginPath();
-    ctx.arc(e.x, e.y, R, 0, Math.PI * 2);
+    ctx.arc(x, y, R, 0, Math.PI * 2);
     ctx.fill();
-    // Flapping wings
-    const flap = Math.sin(time * 18) * 6;
-    ctx.fillStyle = '#5e2fa0';
+    // Flapping wings (faster while hunting)
+    const flap = Math.sin(time * (hunting ? 30 : 18)) * 6;
+    ctx.fillStyle = look.wing;
     ctx.beginPath();
-    ctx.moveTo(e.x - R + 2, e.y);
-    ctx.lineTo(e.x - R - 12, e.y - 6 - flap);
-    ctx.lineTo(e.x - R + 2, e.y + 5);
-    ctx.moveTo(e.x + R - 2, e.y);
-    ctx.lineTo(e.x + R + 12, e.y - 6 - flap);
-    ctx.lineTo(e.x + R - 2, e.y + 5);
+    ctx.moveTo(x - R + 2, y);
+    ctx.lineTo(x - R - 12, y - 6 - flap);
+    ctx.lineTo(x - R + 2, y + 5);
+    ctx.moveTo(x + R - 2, y);
+    ctx.lineTo(x + R + 12, y - 6 - flap);
+    ctx.lineTo(x + R - 2, y + 5);
     ctx.fill();
-    // Eye
-    ctx.fillStyle = '#ffe14a';
+    if (e.kind === 'hunter') {
+      // Little horns
+      ctx.beginPath();
+      ctx.moveTo(x - 8, y - 9); ctx.lineTo(x - 11, y - 18); ctx.lineTo(x - 4, y - 12);
+      ctx.moveTo(x + 8, y - 9); ctx.lineTo(x + 11, y - 18); ctx.lineTo(x + 4, y - 12);
+      ctx.fill();
+    }
+    // Eye, looking where it flies
+    const s = Math.hypot(e.vx, e.vy);
+    const ex = x + (s > 1 ? (e.vx / s) * 3 : 0), ey = y - 2 + (s > 1 ? (e.vy / s) * 2 : 0);
+    ctx.fillStyle = look.eye;
     ctx.beginPath();
-    ctx.arc(e.x, e.y - 2, 4, 0, Math.PI * 2);
+    ctx.arc(ex, ey, 4, 0, Math.PI * 2);
     ctx.fill();
+    if (e.kind === 'hunter') {
+      // Angry brow
+      ctx.strokeStyle = '#3a0806';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ex - 6, ey - 8); ctx.lineTo(ex, ey - 4); ctx.lineTo(ex + 6, ey - 8); ctx.stroke();
+    }
   }
 }
