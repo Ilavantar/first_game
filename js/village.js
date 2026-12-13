@@ -320,8 +320,8 @@ function drawForestObelisk(ctx, o, time) {
 }
 
 // Each villager wears a carved wooden mask; these are the shapes and paint colours.
-const MASK_WOOD = ['#d8c59a', '#c9a777', '#e0d2b0', '#bfa074'];
-const MASK_PAINT = ['#b8452e', '#2e6b8a', '#5a3a7a', '#2f6a3e'];
+const MASK_WOOD = ['#3a2a20', '#2c3528', '#40262a', '#2a2a38']; // dark, so the yellow eyes stand out
+const MASK_PAINT = ['#c8673f', '#6aa7c4', '#a98bd0', '#7fbf6a'];
 
 // A small forest person: a leaf hood, a leafy cloak, and a carved mask with yellow eyes.
 function drawVillager(ctx, v, time) {
