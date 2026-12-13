@@ -107,8 +107,14 @@ export const GIANT = {
   calmTime: 4,         // ...once you haven't hit it for this long
   hitGuard: 0.3,       // one sword swing counts as one hit
   walkSpeed: 35,       // pacing up and down its patch
-  chaseSpeed: 70,      // stepping toward you (it never leaves its patch)
-  sightRange: 260,     // turns on you this close (sideways)...
+  chaseSpeed: 110,     // coming after you (you run at 200)
+  chargeSpeed: 280,    // shot from out of its reach, it charges faster than you can run...
+  chargeTime: 1.6,     // ...for this long
+  leash: 600,          // it gives up once it's this far from home (about 19 blocks)...
+  loseRange: 420,      // ...or you're this far away, and walks home,
+  returnSpeed: 90,
+  returnHeal: 80,      // healing this much per second and shrugging off hits on the way
+  sightRange: 260,     // comes after you this close (sideways)...
   sightUp: 220,        // ...and up to this far above its feet
   reach: 95,           // how far in front its club lands
   smashHeight: 190,    // the swing also sweeps this high, so you can't just fly low over it
