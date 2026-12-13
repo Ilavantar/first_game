@@ -19,8 +19,8 @@ for (const [i, row] of LEVEL.map.entries()) {
 }
 
 // Tile kinds.
-const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6;
-const KIND = { '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER };
+const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7;
+const KIND = { '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW };
 const tiles = new Uint8Array(COLS * ROWS);
 LEVEL.map.forEach((row, r) => {
   for (let c = 0; c < COLS; c++) {
@@ -36,7 +36,8 @@ function tileAt(c, r) {
   if (r < 0) return AIR;
   return tiles[r * COLS + c];
 }
-const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE;
+// A burrow (tiny tunnel) is solid for every form for now; a mouse form will get through later.
+const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW;
 const isWaterKind = (k) => k === WATER || k === CAVE_WATER;
 const isOpenKind = (k) => k === AIR || k === CAVE;
 
@@ -138,8 +139,9 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       if (!isSolidKind(k)) continue;
       const x = c * TILE, y = r * TILE, above = tileAt(c, r - 1);
       if (k === STONE) { drawStone(ctx, x, y, above); continue; }
+      if (k === BURROW) { drawBurrow(ctx, x, y, isOpenKind(tileAt(c - 1, r)), isOpenKind(tileAt(c + 1, r))); continue; }
       if (k === BLOCK) drawBlock(ctx, x, y);
-      else { ctx.fillStyle = '#4a3a2c'; ctx.fillRect(x, y, TILE, TILE); }
+      else drawEarth(ctx, c, r, x, y);
       if (isOpenKind(above)) { ctx.fillStyle = '#6fbf5a'; ctx.fillRect(x, y - 2, TILE, 6); } // grass
       else if (isWaterKind(above)) { ctx.fillStyle = '#3a2d22'; ctx.fillRect(x, y, TILE, 6); } // lake bed
     }
@@ -174,6 +176,47 @@ function drawStone(ctx, x, y, above) {
   ctx.fillRect(x + 8, y + 12, 4, 4);
   ctx.fillRect(x + 21, y + 20, 4, 4);
   if (!isSolidKind(above)) { ctx.fillStyle = '#7fcf8a'; ctx.fillRect(x, y - 2, TILE, 5); }
+}
+
+// Earth, with a few pebbles, and roots and moss where a cliff face meets the air.
+const hash = (c, r) => ((c * 73856093) ^ (r * 19349663)) >>> 0;
+function drawEarth(ctx, c, r, x, y) {
+  ctx.fillStyle = '#4a3a2c';
+  ctx.fillRect(x, y, TILE, TILE);
+  const h = hash(c, r);
+  ctx.fillStyle = '#5a4936';
+  ctx.fillRect(x + (h % 24) + 2, y + ((h >> 5) % 22) + 4, 4, 3);
+  if (h % 3 === 0) ctx.fillRect(x + ((h >> 9) % 24) + 3, y + ((h >> 13) % 22) + 6, 3, 2);
+  for (const side of [-1, 1]) {
+    if (!isOpenKind(tileAt(c + side, r))) continue;
+    const ex = side < 0 ? x : x + TILE - 3;
+    ctx.fillStyle = '#3a2d22';
+    ctx.fillRect(ex, y, 3, TILE);
+    ctx.fillStyle = '#4f7f45'; // moss
+    if (h % 2) ctx.fillRect(side < 0 ? x - 1 : x + TILE - 2, y + (h >> 4) % 18, 3, 8 + (h >> 7) % 8);
+    ctx.fillStyle = '#6b4a30'; // a root poking out
+    if (h % 5 === 1) ctx.fillRect(side < 0 ? x - 4 : x + TILE - 2, y + 10 + (h >> 11) % 14, 6, 2);
+  }
+}
+
+// Earth with a tiny tunnel along its bottom, and a round hole where it opens to the air.
+function drawBurrow(ctx, x, y, openLeft, openRight) {
+  const top = y + TILE - 15;
+  ctx.fillStyle = '#4a3a2c';
+  ctx.fillRect(x, y, TILE, TILE);
+  ctx.fillStyle = '#17131c';
+  ctx.fillRect(x, top + 4, TILE, 11);
+  ctx.fillStyle = '#3a2d22'; // packed earth on the tunnel roof
+  ctx.fillRect(x, top + 2, TILE, 2);
+  for (const [open, ex] of [[openLeft, x + 9], [openRight, x + TILE - 9]]) {
+    if (!open) continue;
+    ctx.fillStyle = '#7a6a58'; // stones around the hole
+    ctx.beginPath(); ctx.arc(ex, y + TILE, 15, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#17131c';
+    ctx.beginPath(); ctx.arc(ex, y + TILE, 11, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#4f7f45'; // a tuft of grass over it
+    ctx.fillRect(ex - 8, y + TILE - 17, 4, 3); ctx.fillRect(ex + 3, y + TILE - 18, 5, 3);
+  }
 }
 
 function mix(a, b, t) {
