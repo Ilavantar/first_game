@@ -90,7 +90,7 @@ export default {
     // on top of the hill
     [5.5, 11, 1], [11, 8, 3], [15.5, 8, 2],
     // the woods between the hill and the village, with a gap for the path
-    [22.5, 20, 3], [25, 20, 2], [27.5, 20, 3], [34, 20, 2], [38, 20, 3], [40.5, 20, 2],
+    [22.5, 20, 3], [25, 20, 2], [27.5, 20, 3], [33.5, 20, 3], [37.5, 20, 2], [40.5, 20, 3],
     // around the village
     [45, 20, 3], [47, 20, 2], [72.5, 20, 1], [91, 20, 2],
     // the forest between the village and town
