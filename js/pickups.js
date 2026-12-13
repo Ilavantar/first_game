@@ -1,7 +1,9 @@
-// Gems placed in the level (on sky platforms, for now). Touch one to collect it.
+// Pickups: gems placed in the level, and energy orbs dropped by defeated enemies.
 import { GEM_SPAWNS } from './level.js';
 import { boxOf } from './physics.js';
 import { burst } from './effects.js';
+import { ENERGY } from './config.js';
+import { addEnergy } from './progress.js';
 
 const R = 9;
 export const gems = GEM_SPAWNS.map((g) => ({ ...g, taken: false }));
@@ -15,6 +17,7 @@ export function updateGems(p) {
     if (g.x + R > b.x && g.x - R < b.x + b.w && g.y + R > b.y && g.y - R < b.y + b.h) {
       g.taken = true;
       got = true;
+      addEnergy(ENERGY.perGem);
       burst(g.x, g.y, '#7ff5d0', 18);
     }
   }
@@ -45,4 +48,57 @@ export function syncGemCount() {
   if (n === shown) return;
   shown = n;
   document.getElementById('gemCount').textContent = `${n} / ${gems.length}`;
+}
+
+// Energy orbs: burst out of a defeated enemy, slow to a gentle float, and fly to the player
+// when they come close. Each is worth 1 energy.
+const ORB_R = 5;
+const orbs = [];
+
+export function dropEnergy(x, y, count = ENERGY.perEnemy) {
+  for (let i = 0; i < count; i++) {
+    const a = -Math.PI / 2 + (i - (count - 1) / 2) * 0.9 + (Math.random() - 0.5) * 0.4;
+    const s = 110 + Math.random() * 50;
+    orbs.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, age: 0, life: ENERGY.orbLife, phase: Math.random() * 6 });
+  }
+}
+
+export function updateEnergyOrbs(p, dt, canCollect) {
+  const b = boxOf(p);
+  const px = b.x + b.w / 2, py = b.y + b.h / 2;
+  for (const o of orbs) {
+    o.life -= dt;
+    o.age += dt;
+    const ready = canCollect && o.age > ENERGY.popTime; // let them pop out visibly first
+    const dx = px - o.x, dy = py - o.y, d = Math.hypot(dx, dy) || 1;
+    if (ready && d < ENERGY.magnetRange) { // pulled in, faster the closer it gets
+      const pull = ENERGY.magnetSpeed * (1.4 - d / ENERGY.magnetRange);
+      o.vx += ((dx / d) * pull - o.vx) * Math.min(1, dt * 10);
+      o.vy += ((dy / d) * pull - o.vy) * Math.min(1, dt * 10);
+    } else { // drag down to a slow drift
+      const k = Math.max(0, 1 - dt * 3);
+      o.vx *= k; o.vy *= k;
+    }
+    o.x += o.vx * dt;
+    o.y += o.vy * dt;
+    if (ready && o.x + ORB_R > b.x && o.x - ORB_R < b.x + b.w && o.y + ORB_R > b.y && o.y - ORB_R < b.y + b.h) {
+      o.life = 0;
+      addEnergy(1);
+      burst(o.x, o.y, '#ffe07a', 5);
+    }
+  }
+  for (let i = orbs.length - 1; i >= 0; i--) if (orbs[i].life <= 0) orbs.splice(i, 1);
+}
+
+export function drawEnergyOrbs(ctx, time) {
+  for (const o of orbs) {
+    if (o.life < 4 && Math.floor(o.life * 8) % 2) continue; // blink before fading away
+    const y = o.y + Math.sin(time * 4 + o.phase) * 2;
+    ctx.fillStyle = 'rgba(255, 214, 90, 0.3)';
+    ctx.beginPath(); ctx.arc(o.x, y, ORB_R + 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffc93a';
+    ctx.beginPath(); ctx.arc(o.x, y, ORB_R, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff6c8';
+    ctx.beginPath(); ctx.arc(o.x - 1.5, y - 1.5, 2, 0, Math.PI * 2); ctx.fill();
+  }
 }

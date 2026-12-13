@@ -70,6 +70,21 @@ export const BIRD = {
 
 export const FIREBALL = { speed: 420, range: 520, radius: 7 };
 
-export const ENEMY = { radius: 13, respawnTime: 5, orbitSpeed: 1.6 };
+export const ENEMY = {
+  radius: 13,
+  orbitSpeed: 1.6,
+  respawnTime: 120,  // seconds after defeat before an enemy can come back...
+  // ...and it only comes back while its spot is out of view, so it never pops in in front of you.
+};
+
+// Energy: dropped by defeated enemies and given by gems. Saved up for upgrades later.
+export const ENERGY = {
+  perEnemy: 3,       // orbs dropped by a defeated enemy, 1 energy each
+  perGem: 10,        // energy from picking up a gem
+  orbLife: 25,       // seconds before an uncollected orb fades away (blinks for the last 4)
+  popTime: 0.4,      // orbs burst out for this long before they can be picked up
+  magnetRange: 170,  // orbs this close fly to the player (flying enemies die above your head)
+  magnetSpeed: 420,
+};
 
 export const SPELL_SLOTS = 4; // quick slots on screen; the rest live in the spellbook

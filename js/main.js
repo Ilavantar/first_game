@@ -1,13 +1,14 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, CAMERA, PLAYER, WORLD } from './config.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, CAMERA, PLAYER, WORLD, ENERGY } from './config.js';
 import { drawLevel, drawWater, LEVEL_WIDTH } from './level.js';
 import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar } from './player.js';
 import { boxOf } from './physics.js';
-import { createEnemies, updateEnemies, drawEnemies, killEnemy } from './enemies.js';
+import { createEnemies, updateEnemies, updateRespawns, drawEnemies, killEnemy } from './enemies.js';
 import { fireballs, updateFireballs, drawFireballs, FIREBALL_R } from './projectiles.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
-import { updateGems, drawGems, syncGemCount, gems } from './pickups.js';
+import { updateGems, drawGems, syncGemCount, gems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs } from './pickups.js';
+import { progress, syncEnergyCount } from './progress.js';
 import { updateLandmarks, drawLandmarks } from './landmarks.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 
@@ -60,7 +61,7 @@ function update(dt) {
     updateSpells(player, dt);
     if (updateGems(player)) {
       const n = gems.filter((g) => g.taken).length;
-      toast(n === gems.length ? 'All gems found!' : `Gem ${n} of ${gems.length}`);
+      toast(`${n === gems.length ? 'All gems found!' : `Gem ${n} of ${gems.length}`} · +${ENERGY.perGem} energy`);
     }
     const note = updateLandmarks(player);
     if (note) toast(note, 2600);
@@ -73,6 +74,12 @@ function update(dt) {
   const near = enemies.filter((e) => Math.abs(e.cx - player.x) < viewW + WORLD.activeMargin &&
                                      Math.abs(e.cy - player.y) < viewH + WORLD.activeMargin);
   updateEnemies(near, dt);
+  // Defeated enemies come back only after a long wait, and only where you can't see them appear.
+  updateRespawns(enemies, dt, (e) => {
+    const m = e.orbit + e.r + 16;
+    return e.cx + m < cam.x || e.cx - m > cam.x + viewW || e.cy + m < cam.y || e.cy - m > cam.y + viewH;
+  });
+  updateEnergyOrbs(player, dt, deadT <= 0);
   updateFireballs(dt);
   updateEffects(dt);
 
@@ -81,11 +88,11 @@ function update(dt) {
   for (const e of near) {
     if (!e.alive) continue;
     if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r, sb)) {
-      killEnemy(e); burst(e.x, e.y, '#c79bff'); continue;
+      killEnemy(e); burst(e.x, e.y, '#c79bff'); dropEnergy(e.x, e.y); continue;
     }
     const f = fireballs.find((f) => !f.dead && (f.x - e.x) ** 2 + (f.y - e.y) ** 2 < (e.r + FIREBALL_R) ** 2);
     if (f) {
-      f.dead = true; killEnemy(e); burst(e.x, e.y, '#ffb060'); continue;
+      f.dead = true; killEnemy(e); burst(e.x, e.y, '#ffb060'); dropEnergy(e.x, e.y); continue;
     }
     if (deadT <= 0 && circleHitsBox(e.x, e.y, e.r - 3, body)) hurtPlayer(player, e.x);
   }
@@ -120,6 +127,7 @@ function draw() {
   drawLandmarks(ctx, time);
   drawGems(ctx, time);
   drawEnemies(ctx, enemies, time);
+  drawEnergyOrbs(ctx, time);
   drawFireballs(ctx);
   if (deadT <= 0) drawPlayer(ctx, player, time);
   drawWater(ctx, cam, viewW, viewH, time);
@@ -127,6 +135,7 @@ function draw() {
   if (deadT <= 0) drawMeters(ctx, player);
   ctx.restore();
   syncGemCount();
+  syncEnergyCount();
   syncHealthBar(player);
 }
 
@@ -148,4 +157,4 @@ if (build) document.getElementById('help').insertAdjacentHTML('beforeend', `<spa
 setTimeout(() => document.getElementById('help').classList.add('gone'), 6000);
 
 // Handy for debugging in the console.
-window.game = { player, enemies, cam, gems };
+window.game = { player, enemies, cam, gems, progress };
