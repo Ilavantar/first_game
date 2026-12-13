@@ -21,12 +21,12 @@ Play it at https://ilavantar.github.io/first_game/
 
 From left to right:
 
-- **Village** of the forest people, deep in the forest: huts (round, on stilts, and one built around a huge old tree), a campfire, strings of lanterns, and villagers who wander about. They don't talk yet.
+- **Hill**: at the far left, 9 blocks tall and far too high to jump onto. A **tiny tunnel** runs through its base; nobody fits through it yet (a mouse form will, later).
+- **Woods**, where a **forest path** turns away between the trees, deeper into the forest, at the village's left edge. It will lead to another map.
+- **Village** of the forest people: huts (round, on stilts, and one built around a huge old tree), a campfire, strings of lanterns, and villagers who wander about. They don't talk yet.
 - **Forest** between the village and town.
 - **Town**: open ground for the player's town (to be built later). For now it holds the obelisk, where city upgrades will happen. You start here.
 - **Lake**: a big, deep lake with sky platforms above it that only bird form can reach. A **sky gate** stands on the highest platform. In the bottom right corner, an underwater tunnel leads to the **sunken gate**. The tunnel is too long to swim on one breath as a human, so you need fish form. There is room on the lake floor for a faction's underwater structures later.
-- **Woods** past the lake, where a **forest path** turns away between the trees, deeper into the forest. It will lead to another map.
-- **Hill**: 9 blocks tall, far too high to jump onto. A **tiny tunnel** runs through its base; nobody fits through it yet (a mouse form will, later).
 
 The gates and the forest path only say where they lead for now. There are five gems: four on sky platforms and one in the underwater tunnel.
 
