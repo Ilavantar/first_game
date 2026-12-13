@@ -7,6 +7,8 @@
 // The chosen spells are remembered on this device.
 //
 // While transformed (fish, bird...) the Cast button turns you back into a human.
+// The arrow at the start of the bar folds the quick slots away (the book stays), so the bar
+// takes little room on a phone; the choice is remembered too.
 // Keys: 1-9 pick a slot, Q cycles, K casts, B opens the spellbook, Esc closes it.
 import { input } from './input.js';
 import { setForm } from './player.js';
@@ -15,8 +17,10 @@ import { SPELL_SLOTS } from './config.js';
 import { SPELLS, SPELL_BY_ID, RETURN_ICON, RETURN_COLOR } from './spells/index.js';
 
 const STORAGE_KEY = 'spellSlots';
+const FOLDED_KEY = 'spellBarFolded';
 const BUILD = document.querySelector('meta[name=build]')?.content || 'dev';
 const BOOK_ICON = '<svg viewBox="0 0 24 24"><path d="M4 4c3-1 6-1 8 1 2-2 5-2 8-1v15c-3-1-6-1-8 1-2-2-5-2-8-1zm2 2v10c2-.4 4-.2 5 .5V6.6C10 6 8 5.7 6 6zm12 0c-2-.3-4 0-5 .6v9.9c1-.7 3-.9 5-.5z" fill-rule="evenodd"/></svg>';
+const FOLD_ICON = '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7-1.6-1.6 5.4-5.4-5.4-5.4z"/></svg>';
 const PLUS_ICON = '<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>';
 
 let slots = loadSlots();  // spell id or null for each quick slot
@@ -46,6 +50,22 @@ export const isPaused = () => bookOpen;
 
 export function initSpells() {
   const bar = document.getElementById('spells');
+  const fold = document.createElement('div');
+  fold.className = 'fold-btn';
+  fold.innerHTML = FOLD_ICON;
+  const setFolded = (on) => {
+    bar.classList.toggle('folded', on);
+    fold.setAttribute('aria-label', on ? 'Show spell slots' : 'Hide spell slots');
+    try { localStorage.setItem(FOLDED_KEY, on ? '1' : ''); } catch {}
+  };
+  let folded = false;
+  try { folded = localStorage.getItem(FOLDED_KEY) === '1'; } catch {}
+  setFolded(folded);
+  fold.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    setFolded(!bar.classList.contains('folded'));
+  });
+  bar.appendChild(fold);
   const quick = [];
   for (let i = 0; i < SPELL_SLOTS; i++) {
     const el = slotEl(i);

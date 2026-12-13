@@ -7,7 +7,7 @@ Play it at https://ilavantar.github.io/first_game/
 ## Controls
 
 - Touch: joystick on the left moves (and steers up/down as a fish or bird). On the right: jump, sword, and the big spell button.
-- Spells: tap a quick slot to pick the spell the spell button casts. Tap the book (or an empty slot) to open the spellbook, which lists every spell: tap a slot, then a spell, to put it there. The game pauses while the book is open, and your slots are remembered.
+- Spells: tap a quick slot to pick the spell the spell button casts. Tap the book (or an empty slot) to open the spellbook, which lists every spell: tap a slot, then a spell, to put it there. The game pauses while the book is open, and your slots are remembered. The arrow at the start of the spell bar folds the quick slots away to save space (the book stays); tap it again to bring them back.
 - While transformed, the spell button turns you back into a human.
 - Keyboard: arrows/WASD move, Space jump, J sword, 1-4 or Q pick spell, K cast, B spellbook, Esc close.
 

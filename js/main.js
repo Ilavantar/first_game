@@ -7,7 +7,7 @@ import { boxOf } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, killEnemy } from './enemies.js';
 import { fireballs, updateFireballs, drawFireballs, FIREBALL_R } from './projectiles.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
-import { updateGems, drawGems, syncGemCount, gems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs } from './pickups.js';
+import { updateGems, drawGems, gems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs } from './pickups.js';
 import { progress, syncEnergyCount } from './progress.js';
 import { updateLandmarks, drawLandmarks } from './landmarks.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
@@ -134,7 +134,6 @@ function draw() {
   drawEffects(ctx);
   if (deadT <= 0) drawMeters(ctx, player);
   ctx.restore();
-  syncGemCount();
   syncEnergyCount();
   syncHealthBar(player);
 }
@@ -150,11 +149,6 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-
-// Show which build is running, so a stale cached version is easy to spot.
-const build = document.querySelector('meta[name=build]')?.content;
-if (build) document.getElementById('help').insertAdjacentHTML('beforeend', `<span class="build"> · build ${build}</span>`);
-setTimeout(() => document.getElementById('help').classList.add('gone'), 6000);
 
 // Handy for debugging in the console.
 window.game = { player, enemies, cam, gems, progress };
