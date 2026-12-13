@@ -21,8 +21,8 @@
 // Layout, left to right:
 //   cols   0-19   a hill 9 tiles tall, too high to jump onto (a human jumps about 3.7).
 //                 A tiny tunnel runs through its base (row 19) for a future mouse form.
-//   cols  20-43   woods, with a path between the trees leading deeper into the forest
-//                 (to another map, later) at the village's left edge
+//   cols  20-43   woods, with a path between the trees leading deeper into the forest,
+//                 to the hunting grounds (levels/hunting.js), at the village's left edge
 //   cols  44-91   the forest people's village: huts, a green obelisk, a campfire and villagers
 //   cols  92-133  forest
 //   cols 134-181  open ground for the player's town (empty for now) and the obelisk
@@ -35,6 +35,7 @@
 
 export default {
   name: 'Meadow',
+  title: 'The forest village',
 
   map: [
     '............................................................................................................................................................................................................................................................',
@@ -145,14 +146,20 @@ export default {
   obelisk: [158, 20],
 
   // Passages to other areas: area is [first column, width, top row, bottom row].
-  // For now they are only shown; touching one names it (or shows its note).
+  // An exit with `to: [map id, entry]` takes you there when you push up inside it (see levels/index.js).
+  // The others are only shown for now; touching one names it (or shows its note).
   exits: [
-    { id: 'west', name: 'Forest path', kind: 'path', area: [29, 3, 16, 20] },
+    { id: 'west', name: 'Forest path to the hunting grounds', kind: 'path', area: [29, 3, 16, 20], to: ['hunting', 'path'] },
     { id: 'burrow', name: 'Tiny tunnel', kind: 'burrow', area: [20, 1, 19, 20],
       note: 'A tiny tunnel under the hill: far too small for you to fit through' },
     { id: 'sky', name: 'Sky gate', kind: 'sky', area: [246.5, 3, 0, 3] },
     { id: 'sunken', name: 'Sunken gate', kind: 'sunken', area: [250, 2, 27, 30] },
   ],
 
-  start: [152, 20], // [column, ground row]: in town, next to the obelisk
+  // Where you arrive from other maps: [column, ground row, facing (1 right, -1 left)].
+  entries: {
+    path: [33.6, 20, 1], // coming back out of the forest path, beside the signpost
+  },
+
+  start: [152, 20], // [column, ground row]: in town, next to the obelisk. You come back here when you fall.
 };

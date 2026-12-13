@@ -1,23 +1,27 @@
 // The forest people's village: huts, a campfire, lanterns and villagers who wander about.
 // It's scenery for now (no talking yet). The layout is data in levels/meadow.js (`village`).
-import LEVEL from './levels/meadow.js';
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
 
-const V = LEVEL.village ?? { huts: [], villagers: [], lanterns: [] };
-const huts = (V.huts ?? []).map(([c, r, style]) => ({ x: c * TILE, y: r * TILE, style }));
-const fire = V.fire && { x: V.fire[0] * TILE, y: V.fire[1] * TILE };
-const obelisk = V.obelisk && { x: V.obelisk[0] * TILE, y: V.obelisk[1] * TILE, near: false };
-const lanterns = (V.lanterns ?? []).map(([a, b, r]) => ({ x1: a * TILE, x2: b * TILE, y: r * TILE }));
+let huts = [], fire = null, obelisk = null, lanterns = [], villagers = [];
 
 // Each villager gets its own colours, size and pace, picked from these.
 const HOODS = ['#5c9e4a', '#8fb84a', '#c9782e', '#6f8f3a', '#b0a040', '#4f8a6a'];
 const CLOAKS = ['#3f6e34', '#5e7a30', '#8a5426', '#4a6328', '#7a6e2c', '#35614a'];
-const villagers = (V.villagers ?? []).map(([c, r, range], i) => ({
-  home: c * TILE, x: c * TILE, y: r * TILE, range: range * TILE,
-  dir: i % 2 ? 1 : -1, speed: 18 + (i * 7) % 14, pause: (i * 0.7) % 2, step: 0,
-  hood: HOODS[i % HOODS.length], cloak: CLOAKS[i % CLOAKS.length], size: 1.05 + ((i * 3) % 4) * 0.07,
-}));
+
+// Called whenever a map is loaded (a map without a village just has none of these).
+export function setupVillage(level) {
+  const V = level.village ?? {};
+  huts = (V.huts ?? []).map(([c, r, style]) => ({ x: c * TILE, y: r * TILE, style }));
+  fire = V.fire && { x: V.fire[0] * TILE, y: V.fire[1] * TILE };
+  obelisk = V.obelisk && { x: V.obelisk[0] * TILE, y: V.obelisk[1] * TILE, near: false };
+  lanterns = (V.lanterns ?? []).map(([a, b, r]) => ({ x1: a * TILE, x2: b * TILE, y: r * TILE }));
+  villagers = (V.villagers ?? []).map(([c, r, range], i) => ({
+    home: c * TILE, x: c * TILE, y: r * TILE, range: range * TILE,
+    dir: i % 2 ? 1 : -1, speed: 18 + (i * 7) % 14, pause: (i * 0.7) % 2, step: 0,
+    hood: HOODS[i % HOODS.length], cloak: CLOAKS[i % CLOAKS.length], size: 1.05 + ((i * 3) % 4) * 0.07,
+  }));
+}
 
 export function updateVillage(dt) {
   for (const v of villagers) {

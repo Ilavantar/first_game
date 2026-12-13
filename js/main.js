@@ -1,17 +1,19 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
 import { MIN_VIEW_W, VIEW_HEIGHT, CAMERA, PLAYER, WORLD, ENERGY } from './config.js';
-import { drawLevel, drawWater, LEVEL_WIDTH } from './level.js';
+import { drawLevel, drawWater, loadLevel, LEVEL_WIDTH, TILE } from './level.js';
+import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar } from './player.js';
 import { boxOf } from './physics.js';
-import { createEnemies, updateEnemies, updateRespawns, drawEnemies, killEnemy } from './enemies.js';
+import { createEnemies, updateEnemies, updateRespawns, drawEnemies, killEnemy, enemyHitPlayer } from './enemies.js';
 import { fireballs, updateFireballs, drawFireballs, FIREBALL_R } from './projectiles.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
-import { updateGems, drawGems, gems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs } from './pickups.js';
+import { updateGems, drawGems, gems, setupGems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs, clearEnergyOrbs } from './pickups.js';
 import { progress, syncEnergyCount } from './progress.js';
-import { updateLandmarks, drawLandmarks } from './landmarks.js';
-import { updateVillage, drawVillage, villageNote } from './village.js';
-import { drawTemple, drawTempleLights, templeNote } from './temple.js';
+import { updateLandmarks, drawLandmarks, setupLandmarks, exitTaken } from './landmarks.js';
+import { updateVillage, drawVillage, villageNote, setupVillage } from './village.js';
+import { drawTemple, drawTempleLights, templeNote, setupTemple } from './temple.js';
+import { setupCamp, drawCamp, drawCampFront } from './camp.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 
 const canvas = document.getElementById('game');
@@ -39,11 +41,51 @@ resize();
 initInput();
 initSpells();
 
-const player = createPlayer();
-const enemies = createEnemies();
+// Maps: only one is loaded at a time. Each map keeps its own enemies (and gems, in pickups.js),
+// so whatever you defeated or picked up stays that way when you come back.
+let mapId = null;
+let enemies = [];
+const enemiesByMap = new Map();
+function enterMap(id, entry) {
+  const data = MAPS[id];
+  mapId = id;
+  loadLevel(data);
+  setupLandmarks(data);
+  setupVillage(data);
+  setupTemple(data);
+  setupCamp(data);
+  setupGems(id);
+  clearEnergyOrbs();
+  fireballs.length = 0;
+  if (!enemiesByMap.has(id)) enemiesByMap.set(id, createEnemies());
+  enemies = enemiesByMap.get(id);
+  // entry: a named spot in the map's `entries` ([column, ground row, facing]); none means its start.
+  const at = entry ? data.entries[entry] : data.start;
+  Object.assign(player, createPlayer(), { hp: player.hp ?? PLAYER.maxHp }); // you arrive as a human, with the health you had
+  player.x = at[0] * TILE; player.y = at[1] * TILE; player.fallTop = player.y;
+  if (at[2]) player.facing = at[2];
+  camGround = player.y;
+  cam.snap = true;
+}
+
+// Going through an exit: fade to black, switch maps, fade back in.
+const FADE = 0.3;
+let travel = null; // { t, to: [map, entry], switched }
+function updateTravel(dt) {
+  travel.t += dt;
+  if (!travel.switched && travel.t >= FADE) {
+    enterMap(...travel.to);
+    travel.switched = true;
+    const name = MAPS[mapId].title;
+    if (name) toast(name, 2200);
+  }
+  if (travel.t >= FADE * 2) travel = null;
+}
+
+const player = {};
 // The ground level the camera rests on. It follows the player down at once, but only
 // follows them up after a big climb (a sky platform, a ledge), so jumps and hills don't bob the view.
-let camGround = player.y;
+let camGround = 0;
 let time = 0;
 let deadT = 0; // > 0 while waiting to respawn
 
@@ -55,9 +97,10 @@ function circleHitsBox(cx, cy, r, b) {
 
 function update(dt) {
   time += dt;
+  if (travel) { updateTravel(dt); return; }
   if (deadT > 0) {
     deadT -= dt;
-    if (deadT <= 0) { Object.assign(player, createPlayer()); resetSpells(); camGround = player.y; cam.snap = true; } // respawn at the start
+    if (deadT <= 0) { player.hp = PLAYER.maxHp; enterMap(mapId); resetSpells(); } // respawn at the start of this map
   } else {
     updatePlayer(player, dt);
     updateSpells(player, dt);
@@ -67,6 +110,8 @@ function update(dt) {
     }
     const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player);
     if (note) toast(note, 2600);
+    const exit = exitTaken(player);
+    if (exit) { travel = { t: 0, to: exit.to, switched: false }; return; }
     if (player.hp <= 0) { // out of health: respawn at the start after a moment
       deadT = PLAYER.respawnDelay;
       burst(player.x, player.y - player.h / 2, player.headUnder ? '#bfe8ff' : '#ff7a7a', 24);
@@ -75,12 +120,16 @@ function update(dt) {
   // Only enemies near the player move and fight; the rest wait, however big the world is.
   const near = enemies.filter((e) => Math.abs(e.cx - player.x) < viewW + WORLD.activeMargin &&
                                      Math.abs(e.cy - player.y) < viewH + WORLD.activeMargin);
-  updateEnemies(near, dt);
+  updateEnemies(near, dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2 } : null);
   // Defeated enemies come back only after a long wait, and only where you can't see them appear.
-  updateRespawns(enemies, dt, (e) => {
-    const m = e.orbit + e.r + 16;
-    return e.cx + m < cam.x || e.cx - m > cam.x + viewW || e.cy + m < cam.y || e.cy - m > cam.y + viewH;
-  });
+  // Enemies in the maps you're not in count down too, and can come back any time.
+  for (const [id, list] of enemiesByMap) {
+    updateRespawns(list, dt, (e) => {
+      if (id !== mapId) return true;
+      const m = e.orbit + e.r + 16;
+      return e.cx + m < cam.x || e.cx - m > cam.x + viewW || e.cy + m < cam.y || e.cy - m > cam.y + viewH;
+    });
+  }
   updateVillage(dt);
   updateEnergyOrbs(player, dt, deadT <= 0);
   updateFireballs(dt);
@@ -97,7 +146,10 @@ function update(dt) {
     if (f) {
       f.dead = true; killEnemy(e); burst(e.x, e.y, '#ffb060'); dropEnergy(e.x, e.y); continue;
     }
-    if (deadT <= 0 && circleHitsBox(e.x, e.y, e.r - 3, body)) hurtPlayer(player, e.x);
+    if (deadT <= 0 && circleHitsBox(e.x, e.y, e.r - 3, body)) {
+      if (player.hurtT <= 0) enemyHitPlayer(e);
+      hurtPlayer(player, e.x);
+    }
   }
 
   updateCamera(dt);
@@ -129,20 +181,28 @@ function draw() {
   ctx.translate(-cam.x, -cam.y);
   drawVillage(ctx, cam, viewW, time);
   drawTemple(ctx, cam, viewW, time);
+  drawCamp(ctx, cam, viewW, time);
   drawLandmarks(ctx, time);
   drawGems(ctx, time);
   drawEnemies(ctx, enemies, time);
   drawEnergyOrbs(ctx, time);
   drawFireballs(ctx);
   if (deadT <= 0) drawPlayer(ctx, player, time);
+  drawCampFront(ctx, cam, viewW, time);
   drawWater(ctx, cam, viewW, viewH, time);
   drawTempleLights(ctx, cam, viewW, time);
   drawEffects(ctx);
   if (deadT <= 0) drawMeters(ctx, player);
   ctx.restore();
+  if (travel) { // fade to black and back when changing maps
+    ctx.fillStyle = `rgba(0, 0, 0, ${Math.max(0, 1 - Math.abs(travel.t - FADE) / FADE)})`;
+    ctx.fillRect(0, 0, viewW, viewH);
+  }
   syncEnergyCount();
   syncHealthBar(player);
 }
+
+enterMap(FIRST_MAP);
 
 let last = performance.now();
 function frame(now) {
@@ -157,4 +217,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Handy for debugging in the console.
-window.game = { player, enemies, cam, gems, progress };
+window.game = { player, cam, progress, enterMap, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; } };

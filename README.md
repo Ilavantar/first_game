@@ -22,23 +22,42 @@ Play it at https://ilavantar.github.io/first_game/
 From left to right:
 
 - **Hill**: at the far left, 9 blocks tall and far too high to jump onto. A **tiny tunnel** runs through its base; nobody fits through it yet (a mouse form will, later).
-- **Woods**, where a **forest path** turns away between the trees, deeper into the forest, at the village's left edge. It will lead to another map.
+- **Woods**, where a **forest path** turns away between the trees, deeper into the forest, at the village's left edge. Stand in it and push up (joystick up, or the up arrow) to go to the hunting grounds.
 - **Village** of the forest people: huts (round, on stilts, and one built around a huge old tree), a green **forest obelisk** in the middle (a mossy standing stone with a glowing rune and a crystal on top; it only names itself for now), a campfire, strings of lanterns, and masked villagers with yellow eyes who wander about. They don't talk yet.
 - **Forest** between the village and town.
 - **Town**: open ground for the player's town (to be built later). For now it holds the obelisk, where city upgrades will happen. You start here.
 - **Lake**: a big, deep lake with sky platforms above it that only bird form can reach. A **sky gate** stands on the highest platform. In the bottom right corner, an underwater tunnel leads to the **sunken gate**. The tunnel is too long to swim on one breath as a human, so you need fish form. On the lake floor lie the ruins of a **sunken temple** (columns, a gateway, broken walls, a great stone head) around the third obelisk, the **sunken obelisk**: a spiralling pearl spire with rings of light rising around it. Like the forest obelisk, it only names itself for now.
 
-The gates and the forest path only say where they lead for now. There are five gems: four on sky platforms and one in the underwater tunnel.
+The gates only say where they lead for now. There are five gems: four on sky platforms and one in the underwater tunnel.
+
+## The hunting grounds
+
+Through the forest path, under a dusk sky. You arrive at the east end, at the forest edge, where the same path leads back to the village. Heading west:
+
+- open grassland with tall grass, a lookout stand, and antlered skulls on posts,
+- a **dip** with stones in it,
+- a **high ridge**,
+- the **hunters' camp**: hide tents, a campfire, drying racks and a second lookout,
+- a rock outcrop and a low hill,
+- a **pond** with a gem on its floor,
+- a **forest cliff** too high to jump onto, with a gem on top (bird form gets you there).
+
+**Red hunters** live here. They circle like the purple bats until you come within about 5 blocks, then freeze and flash for a moment and fly straight at you, sliding along the ground and walls rather than through them. After hitting you they bounce off and back away before diving again. They're slower than you run, and give up when you get far enough away, flying back to their spot. Like the bats, they drop 3 energy orbs and come back after 2 minutes. Their numbers are in `HUNTER` in `js/config.js`.
+
+If you fall in the hunting grounds, you come back at its forest path. Each map remembers its own gems and defeated enemies.
 
 ## Code layout
 
 The game is built so new content is added, not rewritten:
 
 - `js/config.js`: every tuning number (speeds, jump height, flight time, cooldowns...).
-- `js/levels/meadow.js`: the world as plain data. `map` is a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water, `m` tiny tunnel, solid until a mouse form exists). Gems, enemies, trees, the obelisk, the exits and the start are listed as `[column, row]` positions in tiles. To grow the world, add columns or rows to the map.
-- `js/level.js`: builds the tile grid and draws it. Collision, water checks and drawing only look at the tiles near the player or on screen, and enemies away from the screen pause, so the world can grow without slowing the game down.
+- `js/levels/index.js`: every map by id. An exit with `to: [map id, entry]` leads to that map's named entry spot (`entries`).
+- `js/levels/meadow.js`: the first map as plain data. `map` is a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water, `m` tiny tunnel, solid until a mouse form exists). Gems, enemies, trees, the obelisk, the exits and the start are listed as `[column, row]` positions in tiles. To grow the world, add columns or rows to the map.
+- `js/levels/hunting.js`: the hunting grounds. Enemies take a 4th value, `'hunter'` for the red ones. A map can set its own `sky` colours.
+- `js/level.js`: builds the tile grid of the loaded map (`loadLevel`) and draws it. Collision, water checks and drawing only look at the tiles near the player or on screen, and enemies away from the screen pause, so the world can grow without slowing the game down.
 - `js/landmarks.js`: the obelisk and the exits to other maps (drawn, and named when you touch them).
 - `js/temple.js`: the sunken temple ruins and obelisk, listed in `temple` in the level data.
+- `js/camp.js`: the hunting grounds' scenery (tents, fire, racks, lookouts, skulls, tall grass), listed in `camp` in the level data.
 - `js/village.js`: the forest people's village. Its huts, obelisk, campfire, lanterns and villagers are listed in `village` in the level data.
 - `js/spells/`: one file per spell, listed in `spells/index.js`. A spell is `{ id, name, description, color, icon, cooldown, cast(player) }`. Add a file and one line to the list; the spellbook and slots pick it up.
 - `js/forms/`: one file per player form (human, fish, bird), listed in `forms/index.js`. A form is `{ id, w, h, update, draw, ... }`. A shape-shift spell just calls `setForm(player, 'id')`.

@@ -6,7 +6,15 @@ import { ENERGY } from './config.js';
 import { addEnergy } from './progress.js';
 
 const R = 9;
-export const gems = GEM_SPAWNS.map((g) => ({ ...g, taken: false }));
+// The current map's gems. Each map keeps its own list, so gems you took stay taken when you come back.
+export let gems = [];
+const gemsByMap = new Map();
+export function setupGems(mapId) {
+  if (!gemsByMap.has(mapId)) gemsByMap.set(mapId, GEM_SPAWNS.map((g) => ({ ...g, taken: false })));
+  gems = gemsByMap.get(mapId);
+}
+// Energy orbs left behind belong to the map you left: clear them when changing maps.
+export function clearEnergyOrbs() { orbs.length = 0; }
 
 // Returns true when a gem was picked up this frame.
 export function updateGems(p) {

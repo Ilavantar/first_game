@@ -77,6 +77,20 @@ export const ENEMY = {
   // ...and it only comes back while its spot is out of view, so it never pops in in front of you.
 };
 
+// The red hunters of the hunting grounds: they circle like the others until you come close,
+// then fly straight at you. Slower than you run, so you can get away.
+export const HUNTER = {
+  sightRange: 170,   // they notice you this close (about 5 blocks: still on screen on a portrait phone)
+  noticeTime: 0.45,  // they freeze and flash this long before diving at you
+  chaseSpeed: 150,   // you run at 200, so running away works
+  turn: 4,           // how quickly they turn toward you
+  loseRange: 380,    // they give up when you get this far away...
+  leash: 520,        // ...or when they stray this far from home
+  returnSpeed: 110,
+  bounce: 220,       // speed they bounce away at after hitting you
+  recoverTime: 0.8,  // they back off this long before diving again
+};
+
 // Energy: dropped by defeated enemies and given by gems. Saved up for upgrades later.
 export const ENERGY = {
   perEnemy: 3,       // orbs dropped by a defeated enemy, 1 energy each

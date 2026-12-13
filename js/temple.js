@@ -1,15 +1,19 @@
 // The sunken temple on the lake floor: the ruins of an underwater temple complex around the
 // third obelisk. Scenery for now (nothing here is solid). Laid out as data in levels/meadow.js
 // (`temple`), and drawn before the water so the lake tints it.
-import LEVEL from './levels/meadow.js';
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
 
-const T = LEVEL.temple ?? { ruins: [], seaweed: [] };
 const at = ([c, r]) => ({ x: c * TILE, y: r * TILE });
-const obelisk = T.obelisk && { ...at(T.obelisk), near: false };
-const ruins = (T.ruins ?? []).map((p) => ({ ...p, ...at(p.at), w: (p.w ?? 1) * TILE, h: (p.h ?? 1) * TILE }));
-const seaweed = (T.seaweed ?? []).map(([c, r, h]) => ({ ...at([c, r]), h: h * TILE }));
+let obelisk = null, ruins = [], seaweed = [];
+
+// Called whenever a map is loaded (most maps have no temple).
+export function setupTemple(level) {
+  const T = level.temple ?? {};
+  obelisk = T.obelisk && { ...at(T.obelisk), near: false };
+  ruins = (T.ruins ?? []).map((p) => ({ ...p, ...at(p.at), w: (p.w ?? 1) * TILE, h: (p.h ?? 1) * TILE }));
+  seaweed = (T.seaweed ?? []).map(([c, r, h]) => ({ ...at([c, r]), h: h * TILE }));
+}
 
 // A message when the player first reaches the sunken obelisk, otherwise null.
 export function templeNote(p) {
