@@ -1,6 +1,6 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, CAMERA, PLAYER, WORLD, ENERGY } from './config.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, CAMERA, PLAYER, WORLD, ENERGY, GIANT } from './config.js';
 import { drawLevel, drawWater, loadLevel, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar } from './player.js';
@@ -13,6 +13,7 @@ import { progress, syncEnergyCount } from './progress.js';
 import { updateLandmarks, drawLandmarks, setupLandmarks, exitTaken } from './landmarks.js';
 import { updateVillage, drawVillage, villageNote, setupVillage } from './village.js';
 import { drawTemple, drawTempleLights, templeNote, setupTemple } from './temple.js';
+import { setupGiants, updateGiants, updateGiantRespawns, drawGiants, giants, giantHitBoxes, hitGiant } from './giants.js';
 import { setupCamp, drawCamp, drawCampFront } from './camp.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 
@@ -54,6 +55,7 @@ function enterMap(id, entry) {
   setupVillage(data);
   setupTemple(data);
   setupCamp(data);
+  setupGiants(id, data);
   setupGems(id);
   clearEnergyOrbs();
   fireballs.length = 0;
@@ -130,6 +132,8 @@ function update(dt) {
       return e.cx + m < cam.x || e.cx - m > cam.x + viewW || e.cy + m < cam.y || e.cy - m > cam.y + viewH;
     });
   }
+  updateGiants(dt, deadT <= 0 ? boxOf(player) : null);
+  updateGiantRespawns(dt, mapId, (g) => g.x + 120 < cam.x || g.x - 120 > cam.x + viewW);
   updateVillage(dt);
   updateEnergyOrbs(player, dt, deadT <= 0);
   updateFireballs(dt);
@@ -159,8 +163,26 @@ function update(dt) {
     }
   }
 
+  // Giants: a sword or fireball chips at their huge health; any touch of theirs is deadly.
+  for (const g of giants) {
+    if (!g.alive) continue;
+    const gb = boxOf(g);
+    let hit = null;
+    if (deadT <= 0 && sb && overlapsBox(sb, gb)) hit = hitGiant(g);
+    const f = fireballs.find((f) => !f.dead && circleHitsBox(f.x, f.y, FIREBALL_R, gb));
+    if (f) { f.dead = true; hit = hitGiant(g) ?? hit; }
+    if (hit === 'killed') { burst(g.x, g.y - g.h / 2, '#e0402a', 40); dropEnergy(g.x, g.y - g.h / 2, GIANT.energy); continue; }
+    if (hit === 'hurt') burst(f ? f.x : g.x, g.y - g.h * 0.6, '#d8d0c0', 5);
+    if (deadT <= 0 && giantHitBoxes(g).some((b) => overlapsBox(b, body))) {
+      if (g.state === 'smash' && !g.smashed) { g.smashed = true; burst(player.x, player.y - player.h / 2, '#ff7a5a', 20); }
+      hurtPlayer(player, g.x, GIANT.damage);
+    }
+  }
+
   updateCamera(dt);
 }
+
+const overlapsBox = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
 // Camera follows the player anywhere in the world, clamped to its left and right edges.
 function updateCamera(dt) {
@@ -191,6 +213,7 @@ function draw() {
   drawCamp(ctx, cam, viewW, time);
   drawLandmarks(ctx, time);
   drawGems(ctx, time);
+  drawGiants(ctx, cam, viewW, time);
   drawEnemies(ctx, enemies, time);
   drawEnergyOrbs(ctx, time);
   drawFireballs(ctx);
@@ -224,4 +247,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Handy for debugging in the console.
-window.game = { player, cam, progress, enterMap, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; } };
+window.game = { player, cam, progress, enterMap, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; } };

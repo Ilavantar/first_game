@@ -42,7 +42,10 @@ Through the forest path, under a dusk sky. You arrive at the west end, at the fo
 - a **pond** with a gem on its floor, guarded by a **pair**,
 - stepping stones up onto a **forest cliff**, with a gem on top,
 - past the cliff, the **green hunters' woods**: a lone **green hunter**, a pair over a **creek** (with a gem in it), a mixed pack of two red and two green on a rise, and three greens before
-- the **great rock** at the far east end, with a gem on top (bird form gets you there).
+- the **great rock**, with steps up and down it and a gem on top,
+- the **giants' ground**: three **giants** guard the way east.
+
+**Giants** pace up and down their patch of ground and turn on you when you come near. When you get close they raise their club (that's your warning to back off) and smash it down in front of them, sweeping high enough to catch a low-flying bird. One hit from a giant, club or body, takes all your health. Each has a long health bar of 400 hits (a sword hit or a fireball takes 1), and they slowly heal when you leave them alone, so beating one is all but hopeless. Their numbers are in `GIANT` in `js/config.js`; they're placed in `giants` in the level data and live in `js/giants.js`.
 
 **Green hunters** hunt just like the red ones, but take two hits (sword or fireball) to defeat. The first hit flashes them white, knocks them back and cracks their shell.
 
@@ -61,6 +64,7 @@ The game is built so new content is added, not rewritten:
 - `js/level.js`: builds the tile grid of the loaded map (`loadLevel`) and draws it. Collision, water checks and drawing only look at the tiles near the player or on screen, and enemies away from the screen pause, so the world can grow without slowing the game down.
 - `js/landmarks.js`: the obelisk and the exits to other maps (drawn, and named when you touch them).
 - `js/temple.js`: the sunken temple ruins and obelisk, listed in `temple` in the level data.
+- `js/giants.js`: the giants: patrol, club smash, health bar.
 - `js/camp.js`: the hunting grounds' scenery (tents, fire, racks, lookouts, skulls, tall grass), listed in `camp` in the level data.
 - `js/village.js`: the forest people's village. Its huts, obelisk, campfire, lanterns and villagers are listed in `village` in the level data.
 - `js/spells/`: one file per spell, listed in `spells/index.js`. A spell is `{ id, name, description, color, icon, cooldown, cast(player) }`. Add a file and one line to the list; the spellbook and slots pick it up.

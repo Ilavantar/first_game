@@ -83,9 +83,9 @@ export function updatePlayer(p, dt) {
   if (p.onGround) p.stamina = Math.min(BIRD.maxStamina, p.stamina + dt * BIRD.restRefill);
 }
 
-export function hurtPlayer(p, fromX) {
+export function hurtPlayer(p, fromX, amount = PLAYER.hitDamage) {
   if (p.hurtT > 0) return;
-  damagePlayer(p, PLAYER.hitDamage);
+  damagePlayer(p, amount);
   p.hurtT = PLAYER.hurtTime;
   p.vx = (p.x < fromX ? -1 : 1) * PLAYER.knockbackX;
   p.vy = -(formOf(p).hurtKnockY ?? PLAYER.knockbackY);

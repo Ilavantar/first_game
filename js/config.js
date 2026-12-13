@@ -97,6 +97,29 @@ export const HUNTER = {
   spreadSpeed: 160,  // ...pushing apart this fast
 };
 
+// Giants in the hunting grounds: they block the way. One hit takes all your health, and their
+// health bar is so long that beating one is nearly hopeless.
+export const GIANT = {
+  w: 56, h: 116,       // about 3.6 blocks tall
+  hp: 400,             // hits to beat one (a sword hit or a fireball takes 1)
+  damage: 1000,        // more than your whole health bar: one hit and you're down
+  regen: 4,            // health it heals per second...
+  calmTime: 4,         // ...once you haven't hit it for this long
+  hitGuard: 0.3,       // one sword swing counts as one hit
+  walkSpeed: 35,       // pacing up and down its patch
+  chaseSpeed: 70,      // stepping toward you (it never leaves its patch)
+  sightRange: 260,     // turns on you this close (sideways)...
+  sightUp: 220,        // ...and up to this far above its feet
+  reach: 95,           // how far in front its club lands
+  smashHeight: 190,    // the swing also sweeps this high, so you can't just fly low over it
+  windup: 0.75,        // it raises the club this long before the smash: your chance to back off
+  smashTime: 0.2,
+  recover: 0.6,
+  gravity: 1500,
+  respawnTime: 120,    // if you ever do beat one
+  energy: 40,          // energy orbs it drops
+};
+
 // Energy: dropped by defeated enemies and given by gems. Saved up for upgrades later.
 export const ENERGY = {
   perEnemy: 3,       // orbs dropped by a defeated enemy, 1 energy each
