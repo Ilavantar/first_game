@@ -26,7 +26,8 @@
 //   cols  44-91   the forest people's village: huts, a green obelisk, a campfire and villagers
 //   cols  92-133  forest
 //   cols 134-181  open ground for the player's town (empty for now) and the obelisk
-//   cols 182-251  a big lake with sky platforms above it. A sky gate sits on the highest
+//   cols 182-251  a big lake with sky platforms above it, and the ruins of a sunken temple
+//                 with the third obelisk on its floor. A sky gate sits on the highest
 //                 platform, and a sunken gate is at the far end of an underwater tunnel
 //                 in the bottom right corner. The tunnel is 26 tiles long under solid rock:
 //                 a human swims about 3 tiles a second and has 6 seconds of breath, so only
@@ -117,6 +118,28 @@ export default {
 
   // Reserved for the faction's underwater structures in the lake.
   underwater: [],
+
+  // The sunken temple on the lake floor (scenery for now): see temple.js.
+  // Positions are [column, row of the floor they stand on]; w and h are in tiles.
+  temple: {
+    obelisk: [203.5, 30],
+    ruins: [
+      { kind: 'steps', at: [198.5, 30], w: 10 },
+      { kind: 'arch', at: [185, 30], w: 3, h: 4 },
+      { kind: 'block', at: [189.3, 30] },
+      { kind: 'column', at: [192, 30], h: 4.5 },
+      { kind: 'column', at: [195, 30], h: 2.6, broken: true },
+      { kind: 'column', at: [198, 30], h: 4.5 },
+      { kind: 'column', at: [209, 30], h: 4.5 },
+      { kind: 'column', at: [212, 30], h: 3.2, broken: true },
+      { kind: 'fallen', at: [213.5, 30], w: 3 },
+      { kind: 'head', at: [191, 30] },
+      { kind: 'wall', at: [217, 30], w: 5, h: 3.5 },
+      { kind: 'block', at: [223, 30] },
+    ],
+    // Seaweed: [column, floor row, height in tiles].
+    seaweed: [[183.5, 30, 2], [188, 30, 1.5], [196.5, 30, 1.2], [206.5, 30, 1.6], [210.5, 30, 2.2], [216, 30, 1.4], [224.5, 30, 2.5]],
+  },
 
   // The obelisk in the town square, where city upgrades will be bought later: [column, ground row].
   obelisk: [158, 20],

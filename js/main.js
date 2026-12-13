@@ -11,6 +11,7 @@ import { updateGems, drawGems, gems, dropEnergy, updateEnergyOrbs, drawEnergyOrb
 import { progress, syncEnergyCount } from './progress.js';
 import { updateLandmarks, drawLandmarks } from './landmarks.js';
 import { updateVillage, drawVillage, villageNote } from './village.js';
+import { drawTemple, drawTempleLights, templeNote } from './temple.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 
 const canvas = document.getElementById('game');
@@ -64,7 +65,7 @@ function update(dt) {
       const n = gems.filter((g) => g.taken).length;
       toast(`${n === gems.length ? 'All gems found!' : `Gem ${n} of ${gems.length}`} · +${ENERGY.perGem} energy`);
     }
-    const note = updateLandmarks(player) ?? villageNote(player);
+    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player);
     if (note) toast(note, 2600);
     if (player.hp <= 0) { // out of health: respawn at the start after a moment
       deadT = PLAYER.respawnDelay;
@@ -127,6 +128,7 @@ function draw() {
   ctx.save();
   ctx.translate(-cam.x, -cam.y);
   drawVillage(ctx, cam, viewW, time);
+  drawTemple(ctx, cam, viewW, time);
   drawLandmarks(ctx, time);
   drawGems(ctx, time);
   drawEnemies(ctx, enemies, time);
@@ -134,6 +136,7 @@ function draw() {
   drawFireballs(ctx);
   if (deadT <= 0) drawPlayer(ctx, player, time);
   drawWater(ctx, cam, viewW, viewH, time);
+  drawTempleLights(ctx, cam, viewW, time);
   drawEffects(ctx);
   if (deadT <= 0) drawMeters(ctx, player);
   ctx.restore();
