@@ -26,7 +26,7 @@ From left to right:
 - **Village** of the forest people: huts (round, on stilts, and one built around a huge old tree), a green **forest obelisk** in the middle (a mossy standing stone with a glowing rune and a crystal on top; it only names itself for now), a campfire, strings of lanterns, and masked villagers with yellow eyes who wander about. They don't talk yet.
 - **Forest** between the village and town.
 - **Town**: open ground for the player's town (to be built later). For now it holds the obelisk, where city upgrades will happen. You start here.
-- **Lake**: a big, deep lake with sky platforms above it that only bird form can reach. A **sky gate** stands on the highest platform. In the bottom right corner, an underwater tunnel leads to the **sunken gate**. The tunnel is too long to swim on one breath as a human, so you need fish form. There is room on the lake floor for a faction's underwater structures later.
+- **Lake**: a big, deep lake with sky platforms above it that only bird form can reach. A **sky gate** stands on the highest platform. In the bottom right corner, an underwater tunnel leads to the **sunken gate**. The tunnel is too long to swim on one breath as a human, so you need fish form. On the lake floor lie the ruins of a **sunken temple** (columns, a gateway, broken walls, a great stone head) around the third obelisk, the **sunken obelisk**: a spiralling pearl spire with rings of light rising around it. Like the forest obelisk, it only names itself for now.
 
 The gates and the forest path only say where they lead for now. There are five gems: four on sky platforms and one in the underwater tunnel.
 
@@ -38,6 +38,7 @@ The game is built so new content is added, not rewritten:
 - `js/levels/meadow.js`: the world as plain data. `map` is a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water, `m` tiny tunnel, solid until a mouse form exists). Gems, enemies, trees, the obelisk, the exits and the start are listed as `[column, row]` positions in tiles. To grow the world, add columns or rows to the map.
 - `js/level.js`: builds the tile grid and draws it. Collision, water checks and drawing only look at the tiles near the player or on screen, and enemies away from the screen pause, so the world can grow without slowing the game down.
 - `js/landmarks.js`: the obelisk and the exits to other maps (drawn, and named when you touch them).
+- `js/temple.js`: the sunken temple ruins and obelisk, listed in `temple` in the level data.
 - `js/village.js`: the forest people's village. Its huts, obelisk, campfire, lanterns and villagers are listed in `village` in the level data.
 - `js/spells/`: one file per spell, listed in `spells/index.js`. A spell is `{ id, name, description, color, icon, cooldown, cast(player) }`. Add a file and one line to the list; the spellbook and slots pick it up.
 - `js/forms/`: one file per player form (human, fish, bird), listed in `forms/index.js`. A form is `{ id, w, h, update, draw, ... }`. A shape-shift spell just calls `setForm(player, 'id')`.
