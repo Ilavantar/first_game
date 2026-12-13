@@ -10,7 +10,7 @@ import { burst, updateEffects, drawEffects } from './effects.js';
 import { updateGems, drawGems, gems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs } from './pickups.js';
 import { progress, syncEnergyCount } from './progress.js';
 import { updateLandmarks, drawLandmarks } from './landmarks.js';
-import { updateVillage, drawVillage } from './village.js';
+import { updateVillage, drawVillage, villageNote } from './village.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 
 const canvas = document.getElementById('game');
@@ -64,7 +64,7 @@ function update(dt) {
       const n = gems.filter((g) => g.taken).length;
       toast(`${n === gems.length ? 'All gems found!' : `Gem ${n} of ${gems.length}`} · +${ENERGY.perGem} energy`);
     }
-    const note = updateLandmarks(player);
+    const note = updateLandmarks(player) ?? villageNote(player);
     if (note) toast(note, 2600);
     if (player.hp <= 0) { // out of health: respawn at the start after a moment
       deadT = PLAYER.respawnDelay;

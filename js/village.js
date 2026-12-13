@@ -2,10 +2,12 @@
 // It's scenery for now (no talking yet). The layout is data in levels/meadow.js (`village`).
 import LEVEL from './levels/meadow.js';
 import { TILE } from './level.js';
+import { boxOf } from './physics.js';
 
 const V = LEVEL.village ?? { huts: [], villagers: [], lanterns: [] };
 const huts = (V.huts ?? []).map(([c, r, style]) => ({ x: c * TILE, y: r * TILE, style }));
 const fire = V.fire && { x: V.fire[0] * TILE, y: V.fire[1] * TILE };
+const obelisk = V.obelisk && { x: V.obelisk[0] * TILE, y: V.obelisk[1] * TILE, near: false };
 const lanterns = (V.lanterns ?? []).map(([a, b, r]) => ({ x1: a * TILE, x2: b * TILE, y: r * TILE }));
 
 // Each villager gets its own colours, size and pace, picked from these.
@@ -14,7 +16,7 @@ const CLOAKS = ['#3f6e34', '#5e7a30', '#8a5426', '#4a6328', '#7a6e2c', '#35614a'
 const villagers = (V.villagers ?? []).map(([c, r, range], i) => ({
   home: c * TILE, x: c * TILE, y: r * TILE, range: range * TILE,
   dir: i % 2 ? 1 : -1, speed: 18 + (i * 7) % 14, pause: (i * 0.7) % 2, step: 0,
-  hood: HOODS[i % HOODS.length], cloak: CLOAKS[i % CLOAKS.length], size: 0.9 + ((i * 3) % 4) * 0.07,
+  hood: HOODS[i % HOODS.length], cloak: CLOAKS[i % CLOAKS.length], size: 1.05 + ((i * 3) % 4) * 0.07,
 }));
 
 export function updateVillage(dt) {
@@ -34,6 +36,16 @@ export function updateVillage(dt) {
   }
 }
 
+// A message when the player first comes up to the forest obelisk, otherwise null.
+export function villageNote(p) {
+  if (!obelisk) return null;
+  const b = boxOf(p);
+  const near = b.x < obelisk.x + 40 && b.x + b.w > obelisk.x - 40 && b.y < obelisk.y && b.y + b.h > obelisk.y - 120;
+  const msg = near && !obelisk.near ? 'The forest obelisk: its power is still a mystery' : null;
+  obelisk.near = near;
+  return msg;
+}
+
 const onScreen = (x, w, cam, viewW) => x + w > cam.x && x - w < cam.x + viewW;
 
 // Drawn behind the player, in world coordinates.
@@ -46,6 +58,7 @@ export function drawVillage(ctx, cam, viewW, time) {
     else drawRoundHut(ctx, h.x, h.y, time);
   }
   for (const l of lanterns) if (onScreen((l.x1 + l.x2) / 2, (l.x2 - l.x1) / 2 + 40, cam, viewW)) drawLanterns(ctx, l, time);
+  if (obelisk && onScreen(obelisk.x, 80, cam, viewW)) drawForestObelisk(ctx, obelisk, time);
   if (fire && onScreen(fire.x, 60, cam, viewW)) drawFire(ctx, fire.x, fire.y, time);
   for (const v of villagers) if (onScreen(v.x, 20, cam, viewW)) drawVillager(ctx, v, time);
 }
@@ -236,12 +249,87 @@ function drawFire(ctx, x, ground, time) {
   }
 }
 
-// A small forest person: a leaf hood with a pointed tip, a leafy cloak and two bright eyes.
+// The forest obelisk: a rough green standing stone on a mossy cairn, wrapped in vines,
+// with a glowing leaf rune, a crystal on top and leaves drifting around it.
+function drawForestObelisk(ctx, o, time) {
+  const { x, y } = o, h = 118;
+  const pulse = 0.5 + 0.5 * Math.sin(time * 1.8);
+  // Soft green glow, stronger when the player is near
+  const glow = ctx.createRadialGradient(x, y - 60, 0, x, y - 60, 90);
+  glow.addColorStop(0, `rgba(140, 255, 140, ${(o.near ? 0.28 : 0.14) + 0.08 * pulse})`);
+  glow.addColorStop(1, 'rgba(140, 255, 140, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - 90, y - 150, 180, 150);
+  // Cairn of mossy stones
+  const stones = [[-24, 7, 11], [-8, 9, 13], [10, 8, 12], [25, 6, 9], [-15, 17, 9], [12, 18, 10]];
+  for (const [sx, sy, r] of stones) {
+    ctx.fillStyle = '#4c5a4e';
+    ctx.beginPath(); ctx.ellipse(x + sx, y - sy + r * 0.4, r, r * 0.75, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#5f9a4c';
+    ctx.beginPath(); ctx.ellipse(x + sx, y - sy - r * 0.2, r * 0.7, 3, 0, Math.PI, 0); ctx.fill();
+  }
+  // The stone: uneven, leaning slightly, with a bevelled shaded side
+  const base = y - 18;
+  ctx.fillStyle = '#2f6a3e';
+  ctx.beginPath();
+  ctx.moveTo(x - 15, base); ctx.lineTo(x - 18, base - 40); ctx.lineTo(x - 12, base - h + 30);
+  ctx.lineTo(x - 3, base - h + 14); ctx.lineTo(x + 10, base - h + 24); ctx.lineTo(x + 15, base - 50); ctx.lineTo(x + 16, base);
+  ctx.fill();
+  ctx.fillStyle = '#245433';
+  ctx.beginPath();
+  ctx.moveTo(x + 4, base); ctx.lineTo(x + 3, base - h + 20); ctx.lineTo(x + 10, base - h + 24); ctx.lineTo(x + 15, base - 50); ctx.lineTo(x + 16, base);
+  ctx.fill();
+  ctx.fillStyle = '#3f8a52'; // lighter cracks and chips
+  ctx.fillRect(x - 13, base - 70, 2, 14); ctx.fillRect(x - 9, base - 30, 6, 2); ctx.fillRect(x + 7, base - 84, 2, 10);
+  // Glowing leaf rune
+  const rune = `rgba(190, 255, 120, ${0.55 + 0.45 * pulse})`;
+  ctx.strokeStyle = rune; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(x - 4, base - 58, 6, 14, 0, 0, Math.PI * 2);
+  ctx.moveTo(x - 4, base - 40); ctx.lineTo(x - 4, base - 74);
+  ctx.moveTo(x - 4, base - 54); ctx.lineTo(x + 1, base - 60);
+  ctx.moveTo(x - 4, base - 62); ctx.lineTo(x - 9, base - 68);
+  ctx.stroke();
+  ctx.fillStyle = rune; // dots below the rune
+  ctx.fillRect(x - 9, base - 34, 3, 3); ctx.fillRect(x - 5, base - 30, 3, 3); ctx.fillRect(x - 1, base - 34, 3, 3);
+  // Vines winding up the stone
+  ctx.strokeStyle = '#4f8f3a'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + 15, base);
+  ctx.bezierCurveTo(x - 20, base - 20, x + 22, base - 50, x - 14, base - 86);
+  ctx.stroke();
+  ctx.fillStyle = '#6fbf5a';
+  for (const [lx, ly] of [[8, -12], [-6, -28], [10, -46], [-2, -64], [-12, -80]]) {
+    ctx.beginPath(); ctx.ellipse(x + lx, base + ly, 4, 2, 0.6, 0, Math.PI * 2); ctx.fill();
+  }
+  // A crystal resting on the top
+  const top = base - h + 14, cy = top - 8 + Math.sin(time * 1.5) * 2;
+  ctx.fillStyle = `rgba(160, 255, 150, ${0.75 + 0.25 * pulse})`;
+  ctx.beginPath();
+  ctx.moveTo(x - 3, cy - 14); ctx.lineTo(x + 4, cy - 2); ctx.lineTo(x - 3, cy + 6); ctx.lineTo(x - 10, cy - 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(235, 255, 220, 0.9)';
+  ctx.beginPath(); ctx.moveTo(x - 3, cy - 14); ctx.lineTo(x - 1, cy - 2); ctx.lineTo(x - 3, cy + 6); ctx.lineTo(x - 6, cy - 2); ctx.fill();
+  // Leaves drifting around it
+  for (let i = 0; i < 5; i++) {
+    const a = time * 0.7 + i * 1.257;
+    const lx = x + Math.cos(a) * 34, ly = base - 60 + Math.sin(a * 1.3) * 40;
+    ctx.fillStyle = `rgba(170, 255, 130, ${0.5 + 0.4 * Math.sin(a * 2)})`;
+    ctx.beginPath(); ctx.ellipse(lx, ly, 3, 1.5, a, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+// Each villager wears a carved wooden mask; these are the shapes and paint colours.
+const MASK_WOOD = ['#d8c59a', '#c9a777', '#e0d2b0', '#bfa074'];
+const MASK_PAINT = ['#b8452e', '#2e6b8a', '#5a3a7a', '#2f6a3e'];
+
+// A small forest person: a leaf hood, a leafy cloak, and a carved mask with glowing yellow eyes.
 function drawVillager(ctx, v, time) {
   const s = v.size, x = v.x, y = v.y, d = v.dir;
   const walking = v.pause <= 0;
   const swing = walking ? Math.sin(v.step) * 3 : 0;
   const bob = walking ? Math.abs(Math.sin(v.step)) * 1 : Math.sin(time * 2 + v.home) * 0.4;
+  const k = Math.round(v.home / TILE) % 4;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(d * s, s);
@@ -254,23 +342,40 @@ function drawVillager(ctx, v, time) {
   ctx.beginPath();
   ctx.moveTo(-8, -6 - bob); ctx.lineTo(-5, -19 - bob); ctx.lineTo(5, -19 - bob); ctx.lineTo(8, -6 - bob);
   ctx.fill();
-  // Face
-  ctx.fillStyle = '#b08458';
-  ctx.beginPath(); ctx.arc(1, -23 - bob, 6, 0, Math.PI * 2); ctx.fill();
+  // Dark face under the hood
+  ctx.fillStyle = '#1c1812';
+  ctx.beginPath(); ctx.arc(0, -23 - bob, 6, 0, Math.PI * 2); ctx.fill();
   // Leaf hood, its tip curling back
   ctx.fillStyle = v.hood;
   ctx.beginPath();
-  ctx.moveTo(-7, -20 - bob);
-  ctx.quadraticCurveTo(-8, -31 - bob, -1, -31 - bob);
-  ctx.quadraticCurveTo(-9, -36 - bob, -13, -33 - bob); // the tip
-  ctx.quadraticCurveTo(-6, -38 - bob, 6, -28 - bob);
-  ctx.lineTo(3, -26 - bob);
-  ctx.quadraticCurveTo(-3, -27 - bob, -3, -20 - bob);
+  ctx.moveTo(-7, -18 - bob);
+  ctx.quadraticCurveTo(-9, -31 - bob, -1, -32 - bob);
+  ctx.quadraticCurveTo(-9, -37 - bob, -14, -34 - bob); // the tip
+  ctx.quadraticCurveTo(-6, -39 - bob, 6, -29 - bob);
+  ctx.lineTo(3, -27 - bob);
+  ctx.quadraticCurveTo(-4, -28 - bob, -4, -18 - bob);
   ctx.fill();
-  // Eyes (blink now and then)
+  // The mask: long and pointed, or round, with painted marks
+  const my = -23 - bob;
+  ctx.fillStyle = MASK_WOOD[k];
+  ctx.beginPath();
+  if (k % 2) { ctx.ellipse(3, my, 5, 6, 0, 0, Math.PI * 2); }
+  else { ctx.moveTo(-1, my - 6); ctx.lineTo(8, my - 5); ctx.lineTo(7, my + 3); ctx.lineTo(3, my + 9); ctx.lineTo(-1, my + 3); }
+  ctx.fill();
+  ctx.fillStyle = MASK_PAINT[k];
+  if (k % 2) { ctx.fillRect(0, my + 2, 7, 1.5); ctx.fillRect(3, my - 6, 1.5, 3); }
+  else { ctx.fillRect(0, my + 1, 1.5, 4); ctx.fillRect(6, my + 1, 1.5, 3); ctx.fillRect(2.5, my - 5, 3, 1.5); }
+  // Glowing yellow eyes (they blink now and then)
   const blink = (time + v.home * 0.01) % 4 < 0.12;
-  ctx.fillStyle = '#1a1410';
-  if (blink) ctx.fillRect(2, -23 - bob, 5, 1);
-  else { ctx.fillRect(2.5, -24.5 - bob, 1.6, 2.2); ctx.fillRect(5, -24.5 - bob, 1.6, 2.2); }
+  const f = 0.8 + 0.2 * Math.sin(time * 3 + v.home);
+  ctx.fillStyle = '#1a1208'; // dark eye holes
+  ctx.fillRect(0.2, my - 2.6, 3, 3); ctx.fillRect(4.2, my - 2.6, 3, 3);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = `rgba(255, 200, 40, ${0.35 * f})`;
+  ctx.beginPath(); ctx.arc(1.7, my - 1, 3.5, 0, Math.PI * 2); ctx.arc(5.7, my - 1, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = `rgba(255, 225, 60, ${f})`;
+  if (blink) { ctx.fillRect(0.5, my - 1, 2.4, 0.8); ctx.fillRect(4.5, my - 1, 2.4, 0.8); }
+  else { ctx.fillRect(0.7, my - 2.1, 2, 2); ctx.fillRect(4.7, my - 2.1, 2, 2); }
   ctx.restore();
 }

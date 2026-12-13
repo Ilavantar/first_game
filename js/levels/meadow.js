@@ -23,7 +23,7 @@
 //                 A tiny tunnel runs through its base (row 19) for a future mouse form.
 //   cols  20-43   woods, with a path between the trees leading deeper into the forest
 //                 (to another map, later) at the village's left edge
-//   cols  44-91   the forest people's village: huts, a campfire and villagers
+//   cols  44-91   the forest people's village: huts, a green obelisk, a campfire and villagers
 //   cols  92-133  forest
 //   cols 134-181  open ground for the player's town (empty for now) and the obelisk
 //   cols 182-251  a big lake with sky platforms above it. A sky gate sits on the highest
@@ -92,7 +92,7 @@ export default {
     // the woods between the hill and the village, with a gap for the path
     [22.5, 20, 3], [25, 20, 2], [27.5, 20, 3], [34, 20, 2], [38, 20, 3], [40.5, 20, 2],
     // around the village
-    [45, 20, 3], [47.5, 20, 2], [57, 20, 2], [72.5, 20, 1], [88, 20, 3], [90.5, 20, 2],
+    [45, 20, 3], [47, 20, 2], [72.5, 20, 1], [91, 20, 2],
     // the forest between the village and town
     [93.5, 20, 3], [96, 20, 2], [99.5, 19, 3], [102, 20, 1], [105.5, 18, 3], [108.5, 20, 2], [110.5, 20, 3], [114, 19, 2], [116.5, 20, 3], [119, 19, 1], [122, 18, 3], [125, 20, 2], [127.5, 20, 3], [130, 19, 2], [132.5, 20, 1],
   ],
@@ -100,14 +100,17 @@ export default {
   // The forest people's village (scenery for now): see village.js.
   village: {
     // Huts: [column of the centre, ground row, style]. Styles: 'round', 'stilt', 'tree'.
-    huts: [[52, 20, 'stilt'], [61, 20, 'round'], [69, 20, 'tree'], [77, 20, 'round'], [84, 20, 'stilt']],
-    // A campfire in the middle of the village: [column, ground row].
-    fire: [65, 20],
+    huts: [[49.5, 20, 'stilt'], [56, 20, 'round'], [76, 20, 'tree'], [83, 20, 'round'], [88.5, 20, 'stilt']],
+    // The forest obelisk in the middle of the village: [column, ground row].
+    obelisk: [67.5, 20],
+    // A campfire: [column, ground row].
+    fire: [61.5, 20],
     // Strings of lanterns between hut roofs: [from column, to column, row they hang from].
-    lanterns: [[52, 61, 17.2], [77, 84, 17.2]],
+    lanterns: [[49.5, 56, 17.2], [83, 88.5, 17.2]],
     // Villagers wander back and forth: [column, ground row, how far they wander in tiles].
-    villagers: [[55, 20, 2.5], [63.5, 20, 2], [67, 20, 1.5], [73, 20, 3], [80.5, 20, 2.5], [86, 20, 1.5]],
+    villagers: [[52.5, 20, 2], [59.5, 20, 1.5], [64, 20, 1.5], [71, 20, 2], [79.5, 20, 2], [86, 20, 1.5]],
   },
+
 
   // Reserved for the faction's underwater structures in the lake.
   underwater: [],
