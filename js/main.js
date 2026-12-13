@@ -5,7 +5,7 @@ import { drawLevel, drawWater, loadLevel, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar } from './player.js';
 import { boxOf } from './physics.js';
-import { createEnemies, updateEnemies, updateRespawns, drawEnemies, killEnemy, enemyHitPlayer } from './enemies.js';
+import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer } from './enemies.js';
 import { fireballs, updateFireballs, drawFireballs, FIREBALL_R } from './projectiles.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
 import { updateGems, drawGems, gems, setupGems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs, clearEnergyOrbs } from './pickups.js';
@@ -140,11 +140,18 @@ function update(dt) {
   for (const e of near) {
     if (!e.alive) continue;
     if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r, sb)) {
-      killEnemy(e); burst(e.x, e.y, '#c79bff'); dropEnergy(e.x, e.y); continue;
+      const hit = hitEnemy(e, player.x, player.y - player.h / 2);
+      if (hit === 'killed') { burst(e.x, e.y, '#c79bff'); dropEnergy(e.x, e.y); }
+      else if (hit === 'hurt') burst(e.x, e.y, '#bff5a0', 8); // a tough one: cracked, not beaten
+      continue;
     }
     const f = fireballs.find((f) => !f.dead && (f.x - e.x) ** 2 + (f.y - e.y) ** 2 < (e.r + FIREBALL_R) ** 2);
     if (f) {
-      f.dead = true; killEnemy(e); burst(e.x, e.y, '#ffb060'); dropEnergy(e.x, e.y); continue;
+      f.dead = true;
+      const hit = hitEnemy(e, f.x, f.y);
+      if (hit === 'killed') { burst(e.x, e.y, '#ffb060'); dropEnergy(e.x, e.y); }
+      else if (hit === 'hurt') burst(e.x, e.y, '#bff5a0', 8);
+      continue;
     }
     if (deadT <= 0 && circleHitsBox(e.x, e.y, e.r - 3, body)) {
       if (player.hurtT <= 0) enemyHitPlayer(e);
