@@ -2,7 +2,6 @@ import { ENEMY_SPAWNS } from './level.js';
 import { ENEMY } from './config.js';
 
 const R = ENEMY.radius;
-const RESPAWN_TIME = ENEMY.respawnTime; // seconds after defeat before an enemy comes back
 
 export function createEnemies() {
   return ENEMY_SPAWNS.map((s, i) => ({
@@ -14,13 +13,19 @@ export function createEnemies() {
   }));
 }
 
+// Defeated enemies count down wherever they are, and come back once the time is up
+// and their whole orbit is out of view (isHidden(e) says so), so nothing pops in on screen.
+export function updateRespawns(enemies, dt, isHidden) {
+  for (const e of enemies) {
+    if (e.alive) continue;
+    e.respawnT -= dt;
+    if (e.respawnT <= 0 && isHidden(e)) e.alive = true;
+  }
+}
+
 export function updateEnemies(enemies, dt) {
   for (const e of enemies) {
-    if (!e.alive) {
-      e.respawnT -= dt;
-      if (e.respawnT <= 0) e.alive = true;
-      continue;
-    }
+    if (!e.alive) continue;
     e.angle += e.speed * dt;
     e.x = e.cx + Math.cos(e.angle) * e.orbit;
     e.y = e.cy + Math.sin(e.angle) * e.orbit;
@@ -30,7 +35,7 @@ export function updateEnemies(enemies, dt) {
 
 export function killEnemy(e) {
   e.alive = false;
-  e.respawnT = RESPAWN_TIME;
+  e.respawnT = ENEMY.respawnTime;
 }
 
 export function drawEnemies(ctx, enemies, time) {

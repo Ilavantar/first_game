@@ -43,7 +43,14 @@ The game is built so new content is added, not rewritten:
 - `js/main.js`: canvas, game loop, collisions, camera.
 - `tools/stamp.mjs`: run `node tools/stamp.mjs` after changing any JS or CSS. It adds content-hash URLs in `index.html` so phones always load the latest code instead of a cached mix.
 - `js/input.js`: keyboard, touch buttons and joystick.
-- `js/enemies.js`, `js/projectiles.js`, `js/pickups.js`, `js/effects.js`: enemies, fireballs, gems, particles.
+- `js/enemies.js`, `js/projectiles.js`, `js/pickups.js`, `js/effects.js`: enemies, fireballs, gems and energy orbs, particles.
+- `js/progress.js`: what the player has earned (`progress.energy`, and `progress.upgrades` for the upgrade system to come), with `addEnergy` and `spendEnergy`.
+
+## Enemies and energy
+
+Defeated enemies burst into 3 golden energy orbs that fly to you when you come near. Each gem gives 10 energy. The gold counter in the top-left shows your energy, which will pay for upgrades later. You keep it when you die.
+
+A defeated enemy stays gone for 2 minutes, and then only comes back while its spot is out of view. The numbers are in `ENEMY` and `ENERGY` in `js/config.js`.
 
 ## Health
 

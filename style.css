@@ -120,13 +120,17 @@ body.touch .slot .num { display: none; }
   #book .hint { display: none; }
 }
 
-/* Gem counter */
+/* HUD: health, gems, energy */
 #hud {
   position: fixed; display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px;
   border-radius: 16px; background: rgba(10, 14, 30, .5); font-weight: 600; font-size: 14px;
   top: calc(env(safe-area-inset-top) + 8px); left: calc(env(safe-area-inset-left) + 8px);
 }
 #hud .gem { width: 12px; height: 16px; background: #3fd6a6; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); margin-left: 6px; }
+#hud .energy { width: 13px; height: 13px; border-radius: 50%; margin-left: 6px; background: radial-gradient(circle at 35% 35%, #fff6c8 0 22%, #ffc93a 45%, #e09a10); box-shadow: 0 0 6px rgba(255, 201, 58, .7); }
+#energyCount { min-width: 1.5em; display: inline-block; }
+#energyCount.gain { animation: energyPop .3s; }
+@keyframes energyPop { 40% { transform: scale(1.35); color: #ffe07a; } }
 #hud .heart { width: 15px; height: 14px; background: #ff5a6a; clip-path: path('M7.5 14 1.2 7.6A3.8 3.8 0 0 1 7.5 2.4a3.8 3.8 0 0 1 6.3 5.2z'); }
 #hpBar { --hp: 1; position: relative; width: 84px; height: 10px; border-radius: 5px; background: rgba(0, 0, 0, .45); overflow: hidden; }
 #hpBar i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--hp)); background: #ff5a6a; border-radius: 5px; transition: transform .2s; }
@@ -134,7 +138,7 @@ body.touch .slot .num { display: none; }
 #hpBar.hit { animation: hpShake .3s; }
 @keyframes hpPulse { to { background: #ffb0b0; } }
 @keyframes hpShake { 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
-@media (prefers-reduced-motion: reduce) { #hpBar.low i, #hpBar.hit { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #hpBar.low i, #hpBar.hit, #energyCount.gain { animation: none; } }
 
 #toast {
   position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%); padding: 6px 14px;
