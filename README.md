@@ -40,7 +40,11 @@ Through the forest path, under a dusk sky. You arrive at the west end, at the fo
 - the **hunters' camp** (hide tents, a campfire, drying racks and a lookout) with another **three**,
 - a rock outcrop, then a low hill with a pack of **four**,
 - a **pond** with a gem on its floor, guarded by a **pair**,
-- a **forest cliff** too high to jump onto, with a gem on top (bird form gets you there).
+- stepping stones up onto a **forest cliff**, with a gem on top,
+- past the cliff, the **green hunters' woods**: a lone **green hunter**, a pair over a **creek** (with a gem in it), a mixed pack of two red and two green on a rise, and three greens before
+- the **great rock** at the far east end, with a gem on top (bird form gets you there).
+
+**Green hunters** hunt just like the red ones, but take two hits (sword or fireball) to defeat. The first hit flashes them white, knocks them back and cracks their shell.
 
 **Red hunters** circle like the purple bats until you come within about 5 blocks, then freeze and flash for a moment and fly straight at you, sliding along the ground and walls rather than through them. When one spots you, the rest of its pack comes too, and they keep a little apart so they come at you from a few sides. After hitting you they bounce off and back away before diving again. They're slower than you run, and give up when you get far enough away, flying back to their spots. Like the bats, they drop 3 energy orbs and come back after 2 minutes. Their numbers are in `HUNTER` in `js/config.js`.
 

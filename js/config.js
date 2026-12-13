@@ -89,6 +89,9 @@ export const HUNTER = {
   returnSpeed: 110,
   bounce: 220,       // speed they bounce away at after hitting you
   recoverTime: 0.8,  // they back off this long before diving again
+  greenHp: 2,        // green hunters take this many hits
+  hitGuard: 0.3,     // after a hit that doesn't kill, it can't be hit again for this long (one swing = one hit)
+  knockback: 260,    // how hard a hit that doesn't kill throws it back
   packRange: 200,    // when one spots you, hunters whose spots are this close to its own come too
   spacing: 10,       // hunters on the move keep about this much space between them...
   spreadSpeed: 160,  // ...pushing apart this fast
