@@ -150,14 +150,14 @@ function drawForestPath(ctx, e, time) {
   for (let i = 0; i < 3; i++) {
     ctx.beginPath(); ctx.arc(cx - 40 + i * 38, top + 2, 10, 0, Math.PI * 2); ctx.fill();
   }
-  // Signpost pointing into the woods
-  const sx = e.x - 14, sy = ground;
+  // Signpost on the village side, pointing into the woods
+  const sx = e.x + e.w + 14, sy = ground;
   ctx.fillStyle = '#6e4526';
   ctx.fillRect(sx - 2, sy - 34, 4, 34);
   ctx.fillStyle = '#a8703f';
   ctx.beginPath();
-  ctx.moveTo(sx - 12, sy - 35); ctx.lineTo(sx + 10, sy - 35); ctx.lineTo(sx + 18, sy - 28);
-  ctx.lineTo(sx + 10, sy - 21); ctx.lineTo(sx - 12, sy - 21);
+  ctx.moveTo(sx + 12, sy - 35); ctx.lineTo(sx - 10, sy - 35); ctx.lineTo(sx - 18, sy - 28);
+  ctx.lineTo(sx - 10, sy - 21); ctx.lineTo(sx + 12, sy - 21);
   ctx.fill();
 }
 
