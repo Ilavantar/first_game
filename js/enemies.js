@@ -3,6 +3,8 @@
 //   hunter: the red one, found in the hunting grounds. When you come close it stops,
 //           flashes, and flies straight at you. If you get far enough away (or it strays too
 //           far from home) it gives up and flies back to circle its spot again.
+//           Hunters live in packs: when one spots you, the others close by come too, and
+//           they keep a little apart from each other instead of piling up in one spot.
 // The kind is the 4th value of an enemy in the level data (bat if left out).
 import { ENEMY_SPAWNS, isSolid } from './level.js';
 import { ENEMY, HUNTER } from './config.js';
@@ -40,12 +42,55 @@ export function updateRespawns(enemies, dt, isHidden) {
 
 // target: the point to chase (the player's middle), or null when there is nothing to chase.
 export function updateEnemies(enemies, dt, target) {
+  const spotted = [];
   for (const e of enemies) {
     if (!e.alive) continue;
     e.flashT -= dt;
-    if (e.kind === 'hunter') updateHunter(e, dt, target);
-    else circle(e, dt);
+    if (e.kind !== 'hunter') { circle(e, dt); continue; }
+    const before = e.state;
+    updateHunter(e, dt, target);
+    if (before === 'circle' && e.state === 'notice') spotted.push(e);
   }
+  // A hunter that spots you calls its pack: the hunters whose spots are close to its own
+  // (and they call theirs, so a whole line of them comes).
+  for (let i = 0; i < spotted.length; i++) {
+    const s = spotted[i];
+    for (const e of enemies) {
+      if (e.alive && e.kind === 'hunter' && (e.state === 'circle' || e.state === 'home') &&
+          dist(e.cx, e.cy, s.cx, s.cy) < HUNTER.packRange) {
+        e.state = 'notice';
+        e.stateT = HUNTER.noticeTime + Math.random() * 0.25; // not all at the same instant
+        spotted.push(e);
+      }
+    }
+  }
+  spreadOut(enemies, dt);
+}
+
+// Hunters on the move push away from each other, so a pack comes at you from a few sides.
+function spreadOut(enemies, dt) {
+  const gap = R * 2 + HUNTER.spacing;
+  for (let i = 0; i < enemies.length; i++) {
+    const a = enemies[i];
+    if (!a.alive || a.kind !== 'hunter' || a.state === 'circle') continue;
+    for (let j = i + 1; j < enemies.length; j++) {
+      const b = enemies[j];
+      if (!b.alive || b.kind !== 'hunter' || b.state === 'circle') continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      if (d >= gap) continue;
+      const nx = d > 0.01 ? dx / d : 1, ny = d > 0.01 ? dy / d : 0;
+      const push = Math.min(gap - d, HUNTER.spreadSpeed * dt) / 2;
+      nudge(a, -nx * push, -ny * push);
+      nudge(b, nx * push, ny * push);
+    }
+  }
+}
+
+// Move by (dx, dy) unless that would put it inside the ground or a wall.
+function nudge(e, dx, dy) {
+  const r = R - 2, x = e.x + dx, y = e.y + dy;
+  if (isSolid(x - r, y) || isSolid(x + r, y) || isSolid(x, y - r) || isSolid(x, y + r)) return;
+  e.x = x; e.y = y;
 }
 
 function circle(e, dt) {

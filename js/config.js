@@ -84,11 +84,14 @@ export const HUNTER = {
   noticeTime: 0.45,  // they freeze and flash this long before diving at you
   chaseSpeed: 150,   // you run at 200, so running away works
   turn: 4,           // how quickly they turn toward you
-  loseRange: 380,    // they give up when you get this far away...
-  leash: 520,        // ...or when they stray this far from home
+  loseRange: 480,    // they give up when you get this far away...
+  leash: 640,        // ...or when they stray this far from home
   returnSpeed: 110,
   bounce: 220,       // speed they bounce away at after hitting you
   recoverTime: 0.8,  // they back off this long before diving again
+  packRange: 200,    // when one spots you, hunters whose spots are this close to its own come too
+  spacing: 10,       // hunters on the move keep about this much space between them...
+  spreadSpeed: 160,  // ...pushing apart this fast
 };
 
 // Energy: dropped by defeated enemies and given by gems. Saved up for upgrades later.

@@ -1,19 +1,20 @@
 // The hunting grounds, west of the forest village, through the forest path. Plain data, like
 // levels/meadow.js (see that file for the tile letters and how positions work).
 //
-// You arrive at the east end, out of the forest path, and head west.
+// You arrive at the west end, out of the forest path, and head east.
 // Layout, left to right:
-//   cols   0-7    a forest cliff 5 tiles tall, too high to jump onto (bird form can), with a gem on top
-//   cols  15-22   a pond in a hollow (a gem lies on its floor)
-//   cols  31-40   a low hill
-//   cols  50-52   a rock outcrop
-//   cols  56-69   the hunters' camp: hide tents, drying racks, a lookout and a campfire
-//   cols  71-85   a high ridge
-//   cols 101-108  a dip with stones in it
-//   cols 126-149  the forest edge, with the forest path back to the village at cols 140-142
+//   cols   0-23   the forest edge, with the forest path back to the village at cols 7-9
+//   cols  24-40   open grass and a lookout. One lone red hunter here shows you what they do.
+//   cols  41-48   a dip with stones in it: a pair of hunters
+//   cols  64-78   a high ridge: a pack of three
+//   cols  80-93   the hunters' camp (hide tents, drying racks, a lookout, a campfire): a pack of three
+//   cols  97-99   a rock outcrop
+//   cols 109-118  a low hill: a pack of four
+//   cols 127-134  a pond in a hollow, guarded by a pair (a gem lies on its floor)
+//   cols 142-149  a forest cliff 5 tiles tall, too high to jump onto (bird form can), with a gem on top
 //
-// Red hunters live here: they circle like the purple bats, but fly straight at you
-// when you come close (see enemies.js and HUNTER in config.js).
+// Red hunters circle like the purple bats, but fly straight at you when you come close, and
+// a hunter that spots you sets off the rest of its pack (see enemies.js and HUNTER in config.js).
 
 export default {
   name: 'Hunting grounds',
@@ -38,14 +39,14 @@ export default {
     '......................................................................................................................................................',
     '......................................................................................................................................................',
     '......................................................................................................................................................',
-    '########..............................................................................................................................................',
-    '########..............................................................................................................................................',
-    '########...................................................................######.....................................................................',
-    '########..........................#####...........BBB......................######.....................................................................',
-    '########.......................##########.........BBB..................###############................................................................',
-    '###############~~~~~~~~##############################################################################........#########################################',
-    '###############~~~~~~~~##############################################################################...BB...#########################################',
-    '###############~~~~~~~~###############################################################################################################################',
+    '..............................................................................................................................................########',
+    '..............................................................................................................................................########',
+    '.....................................................................######...................................................................########',
+    '.....................................................................######......................BBB...........#####..........................########',
+    '................................................................###############..................BBB.........##########.......................########',
+    '#########################################........##############################################################################~~~~~~~~###############',
+    '#########################################...BB...##############################################################################~~~~~~~~###############',
+    '###############################################################################################################################~~~~~~~~###############',
     '######################################################################################################################################################',
     '######################################################################################################################################################',
     '######################################################################################################################################################',
@@ -55,50 +56,60 @@ export default {
     '######################################################################################################################################################',
     '######################################################################################################################################################',
     '######################################################################################################################################################',
-
   ],
 
   horizon: 20,
 
-  gems: [[3.5, 13.3], [18.5, 22.4]],
+  gems: [[146.5, 13.3], [131.5, 22.4]],
 
   // [column, row, orbit radius, kind]: 'hunter' is the red one, the rest are purple bats.
-  // None close to where you come in, so you can get your bearings.
+  // None close to where you come in. First a lone hunter, then packs that grow as you go east.
+  // A pack's members sit close together, so when one spots you they all come.
   enemies: [
-    [118, 16.5, 40, 'hunter'], [100, 17, 45, 'hunter'], [88, 16.2, 40, 'hunter'],
-    [77.5, 13.5, 45, 'hunter'], [63, 15.5, 50, 'hunter'], [45, 16.5, 40, 'hunter'],
-    [26, 16.5, 45, 'hunter'], [10, 16.5, 40, 'hunter'],
-    [36, 14.5, 45], [4, 11, 40],
+    // a lone one, to show what they do
+    [32, 16.5, 40, 'hunter'],
+    // a pair over the dip
+    [43.5, 17, 30, 'hunter'], [47, 16.5, 30, 'hunter'],
+    // three on the ridge
+    [67.5, 13.5, 30, 'hunter'], [71, 13, 30, 'hunter'], [74.5, 13.8, 30, 'hunter'],
+    // three over the camp
+    [83, 15.5, 30, 'hunter'], [87, 15, 30, 'hunter'], [91, 15.8, 30, 'hunter'],
+    // four over the hill
+    [107.5, 15.5, 28, 'hunter'], [110.5, 14.8, 28, 'hunter'], [113.5, 14.5, 28, 'hunter'], [116.5, 15.2, 28, 'hunter'],
+    // a pair over the pond
+    [126.5, 16.5, 30, 'hunter'], [134, 16, 30, 'hunter'],
+    // purple bats
+    [102, 15, 45], [146, 11, 40],
   ],
 
   trees: [
-    // forest on top of the cliff
-    [2, 15, 3], [5.5, 15, 2],
-    // scattered trees across the grounds
-    [12, 20, 2], [28, 20, 3], [41.5, 20, 1], [54.5, 20, 3], [83, 19, 2], [96, 20, 3], [111, 20, 1], [122, 20, 2],
-    // the forest edge in the east, with a gap for the path
-    [127, 20, 2], [129.5, 20, 3], [132, 20, 2], [134.5, 20, 3], [136.5, 20, 2], [138.5, 20, 3], [144.5, 20, 3], [147, 20, 2], [149, 20, 3],
+    // the forest edge in the west, with a gap for the path
+    [1, 20, 3], [3, 20, 2], [5.5, 20, 3], [11.5, 20, 3], [13.5, 20, 2], [15.5, 20, 3], [18, 20, 2], [20.5, 20, 3], [23, 20, 2],
     // dim trees further back around the path
-    [139.6, 20, 2.2, 'back'], [140.4, 20, 1.4, 'back'], [142.7, 20, 1.6, 'back'], [143.5, 20, 2.4, 'back'], [144.4, 20, 1.8, 'back'],
+    [5.6, 20, 1.8, 'back'], [6.5, 20, 2.4, 'back'], [7.3, 20, 1.6, 'back'], [9.6, 20, 1.4, 'back'], [10.4, 20, 2.2, 'back'],
+    // scattered trees across the grounds
+    [28, 20, 2], [39, 20, 1], [54, 20, 3], [66, 19, 2], [95.5, 20, 3], [106.5, 20, 1], [122, 20, 3], [138, 20, 2],
+    // forest on top of the cliff
+    [144.5, 15, 2], [148, 15, 3],
   ],
 
   // Scenery of the hunters' camp and the grounds (see camp.js): [column, ground row, kind, size].
   camp: [
-    [58, 20, 'tent'], [61.5, 20, 'fire'], [64.5, 20, 'rack'], [67.5, 20, 'tent', 0.8],
-    [69.5, 20, 'stand'], [116, 20, 'stand'], [92, 20, 'skull'], [47, 20, 'skull'], [24.5, 20, 'rack'],
-    // tall grass: size is how many tiles wide
-    [9, 20, 'grass', 4], [26, 20, 'grass', 3], [42, 20, 'grass', 6], [86, 20, 'grass', 5],
-    [97, 20, 'grass', 3], [110, 20, 'grass', 6], [121, 20, 'grass', 3],
+    [80.5, 20, 'stand'], [82.5, 20, 'tent', 0.8], [85.5, 20, 'rack'], [88.5, 20, 'fire'], [92, 20, 'tent'],
+    [34, 20, 'stand'], [58, 20, 'skull'], [103, 20, 'skull'], [125.5, 20, 'rack'],
+    // tall grass: [left column, ground row, 'grass', how many tiles wide]
+    [26, 20, 'grass', 3], [30, 20, 'grass', 6], [50, 20, 'grass', 3], [59, 20, 'grass', 4],
+    [102, 20, 'grass', 6], [121, 20, 'grass', 3], [137, 20, 'grass', 4],
   ],
 
   exits: [
-    { id: 'east', name: 'Forest path to the village', kind: 'path', sign: 'left', area: [140, 3, 16, 20], to: ['meadow', 'path'] },
+    { id: 'west', name: 'Forest path to the village', kind: 'path', sign: 'right', area: [7, 3, 16, 20], to: ['meadow', 'path'] },
   ],
 
   // Where you arrive from other maps: [column, ground row, facing (1 right, -1 left)].
   entries: {
-    path: [138.5, 20, -1],
+    path: [11.5, 20, 1],
   },
 
-  start: [138.5, 20, -1], // you come back here when you fall in the hunting grounds
+  start: [11.5, 20, 1], // you come back here when you fall in the hunting grounds
 };
