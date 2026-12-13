@@ -32,17 +32,17 @@ The gates only say where they lead for now. There are five gems: four on sky pla
 
 ## The hunting grounds
 
-Through the forest path, under a dusk sky. You arrive at the east end, at the forest edge, where the same path leads back to the village. Heading west:
+Through the forest path, under a dusk sky. You arrive at the west end, at the forest edge, where the same path leads back to the village. Heading east:
 
-- open grassland with tall grass, a lookout stand, and antlered skulls on posts,
-- a **dip** with stones in it,
-- a **high ridge**,
-- the **hunters' camp**: hide tents, a campfire, drying racks and a second lookout,
-- a rock outcrop and a low hill,
-- a **pond** with a gem on its floor,
+- open grass and a lookout, with a **lone red hunter** that shows you what they do,
+- a **dip** with stones in it, guarded by a **pair**,
+- a **high ridge** with a pack of **three**,
+- the **hunters' camp** (hide tents, a campfire, drying racks and a lookout) with another **three**,
+- a rock outcrop, then a low hill with a pack of **four**,
+- a **pond** with a gem on its floor, guarded by a **pair**,
 - a **forest cliff** too high to jump onto, with a gem on top (bird form gets you there).
 
-**Red hunters** live here. They circle like the purple bats until you come within about 5 blocks, then freeze and flash for a moment and fly straight at you, sliding along the ground and walls rather than through them. After hitting you they bounce off and back away before diving again. They're slower than you run, and give up when you get far enough away, flying back to their spot. Like the bats, they drop 3 energy orbs and come back after 2 minutes. Their numbers are in `HUNTER` in `js/config.js`.
+**Red hunters** circle like the purple bats until you come within about 5 blocks, then freeze and flash for a moment and fly straight at you, sliding along the ground and walls rather than through them. When one spots you, the rest of its pack comes too, and they keep a little apart so they come at you from a few sides. After hitting you they bounce off and back away before diving again. They're slower than you run, and give up when you get far enough away, flying back to their spots. Like the bats, they drop 3 energy orbs and come back after 2 minutes. Their numbers are in `HUNTER` in `js/config.js`.
 
 If you fall in the hunting grounds, you come back at its forest path. Each map remembers its own gems and defeated enemies.
 
