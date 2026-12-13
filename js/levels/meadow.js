@@ -85,12 +85,15 @@ export default {
     [102.31, 17.28, 45], [117.63, 17.13, 50], [128.25, 16.97, 45], [196.06, 17.81, 50], [210.13, 17.66, 55], [231.69, 13.81, 50],
   ],
 
-  // Trees (scenery only): [column, row of the ground they stand on, size 1-3].
+  // Trees (scenery only): [column, row of the ground they stand on, size 1-3, optional 'back'].
+  // 'back' trees are drawn only in the dim back layer.
   trees: [
     // on top of the hill
     [5.5, 11, 1], [11, 8, 3], [15.5, 8, 2],
     // the woods between the hill and the village, with a gap for the path
     [22.5, 20, 3], [25, 20, 2], [27.5, 20, 3], [33.5, 20, 3], [37.5, 20, 2], [40.5, 20, 3],
+    // dim trees further back around the path
+    [28.6, 20, 2.2, 'back'], [29.4, 20, 1.4, 'back'], [31.7, 20, 1.6, 'back'], [32.5, 20, 2.4, 'back'], [33.4, 20, 1.8, 'back'],
     // around the village
     [45, 20, 3], [47, 20, 2], [72.5, 20, 1], [91, 20, 2],
     // the forest between the village and town
