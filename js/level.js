@@ -226,13 +226,15 @@ function mix(a, b, t) {
 }
 
 // Trees, behind everything else in the world. Two layers: a dim one further back.
-const TREES = (LEVEL.trees ?? []).map(([c, r, size]) => ({ x: c * TILE, ground: r * TILE, size }));
+// Every tree also gets a dim twin a little to its right; trees marked 'back' are only dim.
+const TREES = (LEVEL.trees ?? []).map(([c, r, size, layer]) => ({ x: c * TILE, ground: r * TILE, size, backOnly: layer === 'back' }));
 function drawTrees(ctx, cam, viewW) {
   for (const back of [true, false]) {
     for (const t of TREES) {
-      const x = t.x + (back ? TILE * 1.3 : 0);
+      if (t.backOnly && !back) continue;
+      const x = t.x + (back && !t.backOnly ? TILE * 1.3 : 0);
       if (x < cam.x - 120 || x > cam.x + viewW + 120) continue;
-      const s = back ? t.size * 0.8 + 0.4 : t.size;
+      const s = back && !t.backOnly ? t.size * 0.8 + 0.4 : t.size;
       const trunkH = 30 + s * 22, r = 18 + s * 9;
       // The back layer stands on whatever ground is under it.
       let ground = t.ground;
