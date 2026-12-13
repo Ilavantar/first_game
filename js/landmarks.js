@@ -71,84 +71,65 @@ function drawObelisk(ctx, o, time) {
   ctx.fillRect(x - 2, y - 34, 4, 4);
 }
 
-// A gap between the trees where the trail turns away from you and winds deeper into the woods:
-// arches of leaves, each smaller and darker than the last, with the trail narrowing into them.
+// A gap between two trees where the trail turns away from you and winds deeper into the
+// woods: a darker forest floor, distant trunks getting smaller, and the trail narrowing into them.
+// The trees on either side are ordinary level trees (see `trees` in levels/meadow.js).
 const mixDark = (t) => `rgb(${Math.round(42 - 30 * t)}, ${Math.round(34 - 20 * t)}, ${Math.round(30 - 16 * t)})`;
 function drawForestPath(ctx, e, time) {
-  const cx = e.x + e.w / 2, ground = e.y + e.h;
-  const arch = (w, h, base, color) => {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(cx - w / 2, base);
-    ctx.lineTo(cx - w / 2, base - h + w / 2);
-    ctx.arc(cx, base - h + w / 2, w / 2, Math.PI, 0);
-    ctx.lineTo(cx + w / 2, base);
-    ctx.fill();
-  };
-  // Leafy walls around the opening, then ever deeper (smaller, darker) arches inside it.
-  arch(e.w + 70, e.h + 40, ground, '#1f3a2c');
-  const layers = ['#18291f', '#121e18', '#0d1512', '#090e0d'];
-  layers.forEach((color, i) => {
-    const s = 1 - i * 0.2;
-    arch(e.w * 1.15 * s, e.h * 0.95 * s, ground - 6 - i * 9, color);
-  });
-  // The forest floor inside the opening, rising and darkening as it goes away from you.
-  const far = ground - 48;
+  const cx = e.x + e.w / 2, ground = e.y + e.h, far = ground - 30;
+  // Shade deeper in the woods, fading out softly (no hard edge)
+  const shade = ctx.createRadialGradient(cx + 8, ground - 34, 4, cx + 8, ground - 34, 80);
+  shade.addColorStop(0, 'rgba(6, 10, 9, 0.95)');
+  shade.addColorStop(0.55, 'rgba(10, 18, 14, 0.6)');
+  shade.addColorStop(1, 'rgba(10, 18, 14, 0)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(cx - 72, ground - 114, 160, 114);
+  // The forest floor rising away from you, darker as it goes
   const floor = ctx.createLinearGradient(0, ground, 0, far);
-  floor.addColorStop(0, '#2c4a2a');
-  floor.addColorStop(1, '#0b120f');
+  floor.addColorStop(0, 'rgba(44, 74, 42, 0.95)');
+  floor.addColorStop(1, 'rgba(11, 18, 15, 0)');
   ctx.fillStyle = floor;
   ctx.beginPath();
-  ctx.moveTo(cx - e.w * 0.58, ground + 2); ctx.lineTo(cx - e.w * 0.3, far); ctx.lineTo(cx + e.w * 0.3, far); ctx.lineTo(cx + e.w * 0.58, ground + 2);
+  ctx.moveTo(cx - e.w * 0.6, ground + 2);
+  ctx.quadraticCurveTo(cx - e.w * 0.35, far + 6, cx, far);
+  ctx.quadraticCurveTo(cx + e.w * 0.35, far + 6, cx + e.w * 0.6, ground + 2);
   ctx.fill();
   // Tree trunks along the path, smaller and dimmer the further away they stand.
-  for (let i = 3; i >= 0; i--) {
-    const t = i / 4, base = ground - 4 - t * 40, h = 70 * (1 - t * 0.7), w = 7 * (1 - t * 0.6);
-    const spread = e.w * (0.55 - t * 0.27);
+  for (let i = 3; i >= 1; i--) {
+    const t = i / 4, base = ground - 4 - t * 40, h = 60 * (1 - t * 0.7), w = 6 * (1 - t * 0.6);
+    const spread = e.w * (0.5 - t * 0.25);
     ctx.fillStyle = mixDark(t);
     ctx.fillRect(cx - spread - w / 2, base - h, w, h);
     ctx.fillRect(cx + spread * 0.85 - w / 2, base - h * 0.9, w, h * 0.9);
   }
   // A faint light far down the path.
-  const glow = ctx.createRadialGradient(cx + 14, far - 8, 0, cx + 14, far - 8, 24);
-  glow.addColorStop(0, 'rgba(200, 230, 150, 0.4)');
+  const glow = ctx.createRadialGradient(cx + 14, far - 6, 0, cx + 14, far - 6, 22);
+  glow.addColorStop(0, 'rgba(200, 230, 150, 0.35)');
   glow.addColorStop(1, 'rgba(200, 230, 150, 0)');
   ctx.fillStyle = glow;
-  ctx.fillRect(cx - 12, far - 34, 52, 52);
+  ctx.fillRect(cx - 10, far - 30, 48, 48);
   // The trail: wide at your feet, then bending right and narrowing as it goes in.
   const dirt = ctx.createLinearGradient(0, ground, 0, far);
   dirt.addColorStop(0, '#8a6a44');
   dirt.addColorStop(1, '#3a2c20');
   ctx.fillStyle = dirt;
   ctx.beginPath();
-  ctx.moveTo(cx - 40, ground + 3);
-  ctx.bezierCurveTo(cx - 20, ground - 18, cx - 22, far + 14, cx + 6, far + 2);
-  ctx.lineTo(cx + 16, far + 2);
-  ctx.bezierCurveTo(cx + 2, far + 16, cx + 18, ground - 16, cx + 40, ground + 3);
+  ctx.moveTo(cx - 44, ground + 3);
+  ctx.bezierCurveTo(cx - 24, ground - 10, cx - 14, far + 8, cx + 8, far + 1);
+  ctx.lineTo(cx + 22, far + 1);
+  ctx.bezierCurveTo(cx + 8, far + 10, cx + 22, ground - 10, cx + 44, ground + 3);
   ctx.fill();
   // A bush hides where the trail turns away.
   ctx.fillStyle = '#16261c';
   ctx.beginPath(); ctx.arc(cx + 24, far + 2, 9, Math.PI, 0); ctx.arc(cx + 34, far + 3, 6, Math.PI, 0); ctx.fill();
   ctx.fillStyle = '#a5845a'; // stepping stones
-  ctx.fillRect(cx - 10, ground - 5, 9, 3); ctx.fillRect(cx - 4, ground - 18, 6, 2); ctx.fillRect(cx + 2, ground - 30, 4, 2);
-  // Fireflies drifting in the opening
+  ctx.fillRect(cx - 10, ground - 4, 9, 3); ctx.fillRect(cx - 2, ground - 13, 6, 2); ctx.fillRect(cx + 6, ground - 21, 4, 2);
+  // Fireflies drifting over the path
   ctx.fillStyle = 'rgba(255, 240, 150, 0.8)';
   for (let i = 0; i < 5; i++) {
     const fx = cx - 30 + ((i * 17 + time * 6) % 60);
     const fy = ground - 40 - i * 12 + Math.sin(time * 2 + i) * 6;
     ctx.fillRect(fx, fy, 2, 2);
-  }
-  // Leaves hanging over the top of the opening
-  ctx.fillStyle = '#2f6b45';
-  const top = ground - e.h - 20;
-  for (let i = 0; i < 6; i++) {
-    ctx.beginPath();
-    ctx.arc(cx - 62 + i * 25, top + (i % 2) * 8 + 6, 18 + (i % 3) * 3, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.fillStyle = '#3f8a57';
-  for (let i = 0; i < 3; i++) {
-    ctx.beginPath(); ctx.arc(cx - 40 + i * 38, top + 2, 10, 0, Math.PI * 2); ctx.fill();
   }
   // Signpost on the village side, pointing into the woods
   const sx = e.x + e.w + 14, sy = ground;
