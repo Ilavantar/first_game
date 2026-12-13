@@ -1,6 +1,7 @@
 // Giants: huge brutes that guard a stretch of ground and block the way.
-// They walk back and forth on their patch, turn toward you when you come near, and swing
-// their club when you get close: a slow wind-up (your warning), then a smash that reaches
+// They walk back and forth on their patch and come after you when you come near. Shoot one
+// from afar and it charges, faster than you can run. Get far enough away and it walks home,
+// shrugging off hits and healing fully. Up close they swing their club: a slow wind-up (your warning), then a smash that reaches
 // in front of them and high above their heads. One hit from a giant (club or body) takes
 // all your health. Their health bar is so long that beating one is nearly hopeless, and
 // they slowly heal when left alone. Laid out in the level data as `giants`:
@@ -42,40 +43,54 @@ export function updateGiantRespawns(dt, mapId, isHidden) {
 }
 
 // target: the player's box, or null when there's nobody to fight.
-export function updateGiants(dt, target) {
+// States: walk (pacing its patch) -> chase (you came near or hit it) -> windup -> smash -> recover.
+// Shot from a distance, it charges at you faster than you can run. If you get far enough away,
+// it walks home, shrugging off any hits and healing fully on the way.
+let target = null;
+export function updateGiants(dt, tgt) {
+  target = tgt;
   for (const g of giants) {
     if (!g.alive) continue;
     g.hitT -= dt; g.flashT -= dt; g.stateT -= dt; g.calmT -= dt;
-    if (g.calmT <= 0) g.hp = Math.min(GIANT.hp, g.hp + GIANT.regen * dt); // heals when left alone
+    if (g.state === 'return') g.hp = Math.min(GIANT.hp, g.hp + GIANT.returnHeal * dt);
+    else if (g.calmT <= 0) g.hp = Math.min(GIANT.hp, g.hp + GIANT.regen * dt); // heals when left alone
     const dx = target ? target.x + target.w / 2 - g.x : 0;
-    const near = target && Math.abs(dx) < GIANT.sightRange && target.y + target.h > g.y - GIANT.sightUp;
+    const sees = target && Math.abs(dx) < GIANT.sightRange && target.y + target.h > g.y - GIANT.sightUp;
+    const fromHome = g.x - g.home;
+    const lost = !target || Math.abs(dx) > GIANT.loseRange || Math.abs(fromHome) > GIANT.leash;
+    const inReach = target && Math.abs(dx) < GIANT.reach + 10 && target.y + target.h > g.y - GIANT.smashHeight;
     let speed = 0;
     if (g.state === 'walk') {
-      if (near) {
+      speed = GIANT.walkSpeed;
+      if (Math.abs(fromHome) > g.range && Math.sign(fromHome) === g.facing) g.facing = -g.facing;
+      if (sees) g.state = 'chase';
+    } else if (g.state === 'chase' || g.state === 'charge') {
+      if (g.state === 'charge' && g.stateT <= 0) g.state = 'chase';
+      if (lost && g.state === 'chase') g.state = 'return';
+      else if (inReach) { g.state = 'windup'; g.stateT = GIANT.windup; }
+      else {
         g.facing = dx > 0 ? 1 : -1;
-        // Lumber toward you, but never leave its patch: it guards, it doesn't hunt.
-        if (Math.abs(dx) > GIANT.reach * 0.7) speed = GIANT.chaseSpeed;
-        if (Math.abs(dx) < GIANT.reach + 10) { g.state = 'windup'; g.stateT = GIANT.windup; }
-      } else {
-        speed = GIANT.walkSpeed;
-        const off = g.x - g.home;
-        if (Math.abs(off) > g.range && Math.sign(off) === g.facing) g.facing = -g.facing;
+        speed = g.state === 'charge' ? GIANT.chargeSpeed : GIANT.chaseSpeed;
+        if (Math.abs(dx) < GIANT.reach * 0.6) speed = 0; // you're right above it: wait for you
       }
-      const next = g.x + g.facing * speed * dt;
-      if (Math.abs(next - g.home) > g.range + 2) speed = 0;
+    } else if (g.state === 'return') {
+      g.facing = fromHome > 0 ? -1 : 1;
+      speed = GIANT.returnSpeed;
+      if (Math.abs(fromHome) < 8) g.state = 'walk';
+      else if (sees && Math.abs(fromHome) < GIANT.leash * 0.6) g.state = 'chase';
     } else if (g.state === 'windup' && g.stateT <= 0) {
       g.state = 'smash'; g.stateT = GIANT.smashTime; g.smashed = false;
       burst(g.x + g.facing * GIANT.reach * 0.8, g.y - 4, '#a08a6a', 14); // dust where the club lands
     } else if (g.state === 'smash' && g.stateT <= 0) {
       g.state = 'recover'; g.stateT = GIANT.recover;
     } else if (g.state === 'recover' && g.stateT <= 0) {
-      g.state = 'walk';
+      g.state = target ? 'chase' : 'return';
     }
     g.vx = g.facing * speed;
     g.vy += GIANT.gravity * dt;
     const wasX = g.x;
     moveAndCollide(g, dt);
-    if (speed > 0 && Math.abs(g.x - wasX) < speed * dt * 0.5 && g.state === 'walk' && !near) g.facing = -g.facing; // bumped a wall
+    if (speed > 0 && Math.abs(g.x - wasX) < speed * dt * 0.5 && g.state === 'walk') g.facing = -g.facing; // bumped a wall
     if (speed > 0) g.step += dt * speed * 0.08;
   }
 }
@@ -89,11 +104,17 @@ export function giantHitBoxes(g) {
 }
 
 // The player hit a giant. Returns 'killed', 'hurt', or null if it can't be hit yet (one swing = one hit).
+// Returns 'blocked' when it's walking home: then it shrugs hits off.
 export function hitGiant(g) {
   if (!g.alive || g.hitT > 0) return null;
   g.hitT = GIANT.hitGuard;
+  if (g.state === 'return') return 'blocked';
   g.flashT = 0.12;
   g.calmT = GIANT.calmTime;
+  // Hit from out of its reach (a fireball from afar): it charges at you.
+  const far = target && Math.abs(target.x + target.w / 2 - g.x) > GIANT.reach * 1.5;
+  if (far && (g.state === 'walk' || g.state === 'chase' || g.state === 'charge')) { g.state = 'charge'; g.stateT = GIANT.chargeTime; }
+  else if (g.state === 'walk') g.state = 'chase';
   g.hp -= 1;
   if (g.hp > 0) return 'hurt';
   g.alive = false;
@@ -140,7 +161,7 @@ function drawGiant(ctx, g, time) {
   ctx.beginPath(); ctx.arc(hx, hy, 15, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = SKIN_DARK; // heavy brow
   ctx.fillRect(hx - 13, hy - 7, 26, 5);
-  ctx.fillStyle = g.state === 'windup' || g.state === 'smash' ? '#ff5a3a' : '#ffd23a';
+  ctx.fillStyle = g.state === 'walk' || g.state === 'return' ? '#ffd23a' : '#ff5a3a';
   ctx.beginPath(); ctx.arc(hx + 4 * f, hy - 1, 3.5, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#efe6cc'; // tusks
   ctx.beginPath(); ctx.moveTo(hx - 6, hy + 8); ctx.lineTo(hx - 4, hy + 1); ctx.lineTo(hx - 2, hy + 8); ctx.fill();

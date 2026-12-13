@@ -173,6 +173,7 @@ function update(dt) {
     if (f) { f.dead = true; hit = hitGiant(g) ?? hit; }
     if (hit === 'killed') { burst(g.x, g.y - g.h / 2, '#e0402a', 40); dropEnergy(g.x, g.y - g.h / 2, GIANT.energy); continue; }
     if (hit === 'hurt') burst(f ? f.x : g.x, g.y - g.h * 0.6, '#d8d0c0', 5);
+    if (hit === 'blocked') burst(f ? f.x : g.x, g.y - g.h * 0.6, '#9aa4b0', 3); // shrugged off
     if (deadT <= 0 && giantHitBoxes(g).some((b) => overlapsBox(b, body))) {
       if (g.state === 'smash' && !g.smashed) { g.smashed = true; burst(player.x, player.y - player.h / 2, '#ff7a5a', 20); }
       hurtPlayer(player, g.x, GIANT.damage);

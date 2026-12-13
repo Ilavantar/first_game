@@ -42,16 +42,9 @@ Through the forest path, under a dusk sky. You arrive at the west end, at the fo
 - a **pond** with a gem on its floor, guarded by a **pair**,
 - stepping stones up onto a **forest cliff**, with a gem on top,
 - past the cliff, the **green hunters' woods**: a lone **green hunter**, a pair over a **creek** (with a gem in it), a mixed pack of two red and two green on a rise, and three greens before
-- the **great rock**, with steps up and down it and a gem on top,
-- the **giants' ground**: three **giants** guard the way east.
+- the **giants' ground**: dead flat, so there's no hill to shoot from. Three **giants** guard the way east, with a gem at the far end.
 
-**Giants** pace up and down their patch of ground and turn on you when you come near. When you get close they raise their club (that's your warning to back off) and smash it down in front of them, sweeping high enough to catch a low-flying bird. One hit from a giant, club or body, takes all your health. Each has a long health bar of 400 hits (a sword hit or a fireball takes 1), and they slowly heal when you leave them alone, so beating one is all but hopeless. Their numbers are in `GIANT` in `js/config.js`; they're placed in `giants` in the level data and live in `js/giants.js`.
-
-**Green hunters** hunt just like the red ones, but take two hits (sword or fireball) to defeat. The first hit flashes them white, knocks them back and cracks their shell.
-
-**Red hunters** circle like the purple bats until you come within about 5 blocks, then freeze and flash for a moment and fly straight at you, sliding along the ground and walls rather than through them. When one spots you, the rest of its pack comes too, and they keep a little apart so they come at you from a few sides. After hitting you they bounce off and back away before diving again. They're slower than you run, and give up when you get far enough away, flying back to their spots. Like the bats, they drop 3 energy orbs and come back after 2 minutes. Their numbers are in `HUNTER` in `js/config.js`.
-
-If you fall in the hunting grounds, you come back at its forest path. Each map remembers its own gems and defeated enemies.
+**Giants** pace up and down their patch of ground and come after you when you get near (slower than you run). Up close they raise their club (that's your warning to back off) and smash it down in front of them, sweeping high enough to catch a low-flying bird. One hit from a giant, club or body, takes all your health. Each has a long health bar of 400 hits (a sword hit or a fireball takes 1), and they slowly heal when you leave them alone, so beating one is all but hopeless. No cheap tricks either: shoot one from out of its reach and it charges at you faster than you can run, and if you get far enough away it walks back home, shrugging off every hit and healing fully on the way. Their numbers are in `GIANT` in `js/config.js`; they're placed in `giants` in the level data and live in `js/giants.js`.
 
 ## Code layout
 
