@@ -10,6 +10,7 @@ import { burst, updateEffects, drawEffects } from './effects.js';
 import { updateGems, drawGems, gems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs } from './pickups.js';
 import { progress, syncEnergyCount } from './progress.js';
 import { updateLandmarks, drawLandmarks } from './landmarks.js';
+import { updateVillage, drawVillage } from './village.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 
 const canvas = document.getElementById('game');
@@ -79,6 +80,7 @@ function update(dt) {
     const m = e.orbit + e.r + 16;
     return e.cx + m < cam.x || e.cx - m > cam.x + viewW || e.cy + m < cam.y || e.cy - m > cam.y + viewH;
   });
+  updateVillage(dt);
   updateEnergyOrbs(player, dt, deadT <= 0);
   updateFireballs(dt);
   updateEffects(dt);
@@ -124,6 +126,7 @@ function draw() {
   drawLevel(ctx, cam, viewW, viewH);
   ctx.save();
   ctx.translate(-cam.x, -cam.y);
+  drawVillage(ctx, cam, viewW, time);
   drawLandmarks(ctx, time);
   drawGems(ctx, time);
   drawEnemies(ctx, enemies, time);

@@ -21,9 +21,12 @@ Play it at https://ilavantar.github.io/first_game/
 
 From left to right:
 
-- **Forest**, with a path at the far left edge that will lead to another map.
+- **Village** of the forest people, deep in the forest: huts (round, on stilts, and one built around a huge old tree), a campfire, strings of lanterns, and villagers who wander about. They don't talk yet.
+- **Forest** between the village and town.
 - **Town**: open ground for the player's town (to be built later). For now it holds the obelisk, where city upgrades will happen. You start here.
 - **Lake**: a big, deep lake with sky platforms above it that only bird form can reach. A **sky gate** stands on the highest platform. In the bottom right corner, an underwater tunnel leads to the **sunken gate**. The tunnel is too long to swim on one breath as a human, so you need fish form. There is room on the lake floor for a faction's underwater structures later.
+- **Woods** past the lake, where a **forest path** turns away between the trees, deeper into the forest. It will lead to another map.
+- **Hill**: 9 blocks tall, far too high to jump onto. A **tiny tunnel** runs through its base; nobody fits through it yet (a mouse form will, later).
 
 The gates and the forest path only say where they lead for now. There are five gems: four on sky platforms and one in the underwater tunnel.
 
@@ -32,9 +35,10 @@ The gates and the forest path only say where they lead for now. There are five g
 The game is built so new content is added, not rewritten:
 
 - `js/config.js`: every tuning number (speeds, jump height, flight time, cooldowns...).
-- `js/levels/meadow.js`: the world as plain data. `map` is a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water). Gems, enemies, trees, the obelisk, the exits and the start are listed as `[column, row]` positions in tiles. To grow the world, add columns or rows to the map.
+- `js/levels/meadow.js`: the world as plain data. `map` is a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water, `m` tiny tunnel, solid until a mouse form exists). Gems, enemies, trees, the obelisk, the exits and the start are listed as `[column, row]` positions in tiles. To grow the world, add columns or rows to the map.
 - `js/level.js`: builds the tile grid and draws it. Collision, water checks and drawing only look at the tiles near the player or on screen, and enemies away from the screen pause, so the world can grow without slowing the game down.
 - `js/landmarks.js`: the obelisk and the exits to other maps (drawn, and named when you touch them).
+- `js/village.js`: the forest people's village. Its huts, campfire, lanterns and villagers are listed in `village` in the level data.
 - `js/spells/`: one file per spell, listed in `spells/index.js`. A spell is `{ id, name, description, color, icon, cooldown, cast(player) }`. Add a file and one line to the list; the spellbook and slots pick it up.
 - `js/forms/`: one file per player form (human, fish, bird), listed in `forms/index.js`. A form is `{ id, w, h, update, draw, ... }`. A shape-shift spell just calls `setForm(player, 'id')`.
 - `js/physics.js`: shared body physics. Any body `{ x, y, w, h, vx, vy }` can move and collide with the level.
