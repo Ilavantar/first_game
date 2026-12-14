@@ -197,6 +197,7 @@ body:has(#build.open) #toast { top: auto; bottom: calc(env(safe-area-inset-botto
 #build .tile small { position: absolute; right: 4px; bottom: 1px; font-size: 11px; opacity: .85; }
 #build .detail h3 { margin: 0 0 4px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
 #build .detail p { margin: 4px 0; font-size: 14px; opacity: .9; }
+#build .lv { font-size: 13px; font-weight: 400; opacity: .75; }
 #build .pips { font-size: 12px; letter-spacing: 2px; color: #ffe08a; }
 #build .next { opacity: .75; }
 #build .done { color: #ffe08a; }

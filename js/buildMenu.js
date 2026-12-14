@@ -7,7 +7,7 @@ import { BUILD } from './config.js';
 import { progress } from './progress.js';
 import { SPELLS } from './spells/index.js';
 import {
-  SCHOOLS, SLOT_COUNT, SHRINE_MAX, TOWER_MAX, isSlotOpen, slotOpensAt, wakeObelisk, shrineCost, upgradeShrine,
+  SCHOOLS, SLOT_COUNT, SHRINE_MAX, TOWER_MAX, isSlotOpen, slotOpensAt, openSlots, towerCap, towerCapped, wakeObelisk, shrineCost, upgradeShrine,
   cantBuild, buildTower, towerCost, upgradeTower, schoolLevel, isUnlocked, spellsForShrine, spellsForSchool,
 } from './buildings.js';
 import { learnSpell, toast } from './spellUI.js';
@@ -98,12 +98,14 @@ function render() {
 
 function shrineDetail() {
   const L = progress.shrine, cost = shrineCost();
-  const open = BUILD.slotsAtShrine[L - 1];
-  let html = `<h3>${L >= SHRINE_MAX ? 'Great shrine' : 'Shrine'} ${pips(L, SHRINE_MAX)}</h3>
-    <p>${open ? `${open} of ${SLOT_COUNT} tower slots open.` : 'No tower slots open yet.'}</p>`;
+  const open = openSlots(), cap = towerCap();
+  let html = `<h3>${L >= SHRINE_MAX ? 'Great shrine' : 'Shrine'} <span class="lv">level ${L} of ${SHRINE_MAX}</span></h3>
+    <p>${open} of ${SLOT_COUNT} tower slots open. Towers can reach level ${cap} of ${TOWER_MAX}.</p>`;
   if (cost == null) return html + '<p class="done">The temple complex is as grand as it gets.</p>';
-  const more = BUILD.slotsAtShrine[L] - open;
-  html += `<p class="next">Level ${L + 1}: ${more ? `opens ${more} more tower slots` : 'a grander shrine'}.</p>`;
+  const gains = [];
+  if (openSlots(L + 1) > open) gains.push('opens a tower slot');
+  if (towerCap(L + 1) > cap) gains.push(`towers can reach level ${towerCap(L + 1)}`);
+  html += `<p class="next">Level ${L + 1}: ${gains.length ? gains.join(', ') : 'a grander shrine'}.</p>`;
   html += teaches(spellsForShrine(L + 1));
   return html + `<div class="actions">${costBtn('shrine', '', 'Upgrade the shrine', cost)}</div>`;
 }
@@ -127,6 +129,8 @@ function slotDetail(i) {
   const known = SPELLS.filter((s) => s.unlock?.school === t.school && isUnlocked(s));
   html += `<p>${known.length ? `${S.name} spells learned: ${known.map((s) => s.name).join(', ')}.` : `Teaches ${S.name.toLowerCase()} spells as it grows.`}</p>`;
   if (cost == null) return html + '<p class="done">This tower is complete.</p>';
+  const capped = towerCapped(i);
+  if (capped) return html + `<p class="next">Level ${t.level + 1}: ${capped.toLowerCase()} first.</p>`;
   const next = t.level + 1;
   const fresh = schoolLevel(t.school) < next ? spellsForSchool(t.school, next) : [];
   html += fresh.length ? teaches(fresh) : `<p class="next">Level ${next}: a taller tower.${schoolLevel(t.school) < next ? ' (Its spells are still to come.)' : ''}</p>`;
