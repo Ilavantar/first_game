@@ -81,7 +81,7 @@ body.touch .slot .num { display: none; }
   padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 12px)
            calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);
 }
-#book.open { display: grid; }
+#book.open { display: grid; grid-template-rows: minmax(0, 1fr); } /* rows can shrink, so the spell list scrolls on short screens */
 #book .panel {
   width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 10px;
   background: #1d2440; border: 2px solid rgba(230, 200, 140, .5); border-radius: 18px; padding: 14px;
@@ -99,6 +99,7 @@ body.touch .slot .num { display: none; }
 #book .grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px;
   overflow-y: auto; touch-action: pan-y; min-height: 0;
+  grid-auto-rows: max-content; align-content: start; /* cards keep their height; the list scrolls */
 }
 #book .card {
   display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; min-height: 60px;
