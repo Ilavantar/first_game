@@ -6,11 +6,13 @@ import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar } from './player.js';
 import { boxOf } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer } from './enemies.js';
-import { fireballs, updateFireballs, drawFireballs, FIREBALL_R } from './projectiles.js';
+import { fireballs, updateFireballs, drawFireballs, strike } from './projectiles.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
 import { updateGems, drawGems, gems, setupGems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs, clearEnergyOrbs } from './pickups.js';
 import { progress, syncEnergyCount } from './progress.js';
-import { updateLandmarks, drawLandmarks, setupLandmarks, exitTaken } from './landmarks.js';
+import { updateLandmarks, drawLandmarks, setupLandmarks, exitTaken, obeliskUsed } from './landmarks.js';
+import { setupShrine, updateShrine, drawShrine } from './shrine.js';
+import { openBuildMenu, isMenuOpen } from './buildMenu.js';
 import { updateVillage, drawVillage, villageNote, setupVillage } from './village.js';
 import { drawTemple, drawTempleLights, templeNote, setupTemple } from './temple.js';
 import { setupGiants, updateGiants, updateGiantRespawns, drawGiants, giants, giantHitBoxes, hitGiant } from './giants.js';
@@ -52,6 +54,7 @@ function enterMap(id, entry) {
   mapId = id;
   loadLevel(data);
   setupLandmarks(data);
+  setupShrine(data);
   setupVillage(data);
   setupTemple(data);
   setupCamp(data);
@@ -112,6 +115,7 @@ function update(dt) {
     }
     const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player);
     if (note) toast(note, 2600);
+    if (obeliskUsed() && player.form === 'human') openBuildMenu();
     const exit = exitTaken(player);
     if (exit) { travel = { t: 0, to: exit.to, switched: false }; return; }
     if (player.hp <= 0) { // out of health: respawn at the start after a moment
@@ -135,6 +139,7 @@ function update(dt) {
   updateGiants(dt, deadT <= 0 ? boxOf(player) : null);
   updateGiantRespawns(dt, mapId, (g) => g.x + 120 < cam.x || g.x - 120 > cam.x + viewW);
   updateVillage(dt);
+  updateShrine(dt);
   updateEnergyOrbs(player, dt, deadT <= 0);
   updateFireballs(dt);
   updateEffects(dt);
@@ -149,9 +154,9 @@ function update(dt) {
       else if (hit === 'hurt') burst(e.x, e.y, '#bff5a0', 8); // a tough one: cracked, not beaten
       continue;
     }
-    const f = fireballs.find((f) => !f.dead && (f.x - e.x) ** 2 + (f.y - e.y) ** 2 < (e.r + FIREBALL_R) ** 2);
+    const f = fireballs.find((f) => !f.dead && !f.hits.has(e) && (f.x - e.x) ** 2 + (f.y - e.y) ** 2 < (e.r + f.r) ** 2);
     if (f) {
-      f.dead = true;
+      strike(f, e);
       const hit = hitEnemy(e, f.x, f.y);
       if (hit === 'killed') { burst(e.x, e.y, '#ffb060'); dropEnergy(e.x, e.y); }
       else if (hit === 'hurt') burst(e.x, e.y, '#bff5a0', 8);
@@ -169,8 +174,8 @@ function update(dt) {
     const gb = boxOf(g);
     let hit = null;
     if (deadT <= 0 && sb && overlapsBox(sb, gb)) hit = hitGiant(g);
-    const f = fireballs.find((f) => !f.dead && circleHitsBox(f.x, f.y, FIREBALL_R, gb));
-    if (f) { f.dead = true; hit = hitGiant(g) ?? hit; }
+    const f = fireballs.find((f) => !f.dead && !f.hits.has(g) && circleHitsBox(f.x, f.y, f.r, gb));
+    if (f) { strike(f, g); hit = hitGiant(g) ?? hit; }
     if (hit === 'killed') { burst(g.x, g.y - g.h / 2, '#e0402a', 40); dropEnergy(g.x, g.y - g.h / 2, GIANT.energy); continue; }
     if (hit === 'hurt') burst(f ? f.x : g.x, g.y - g.h * 0.6, '#d8d0c0', 5);
     if (hit === 'blocked') burst(f ? f.x : g.x, g.y - g.h * 0.6, '#9aa4b0', 3); // shrugged off
@@ -212,6 +217,7 @@ function draw() {
   drawVillage(ctx, cam, viewW, time);
   drawTemple(ctx, cam, viewW, time);
   drawCamp(ctx, cam, viewW, time);
+  drawShrine(ctx, cam, viewW, time);
   drawLandmarks(ctx, time);
   drawGems(ctx, time);
   drawGiants(ctx, cam, viewW, time);
@@ -241,7 +247,7 @@ function frame(now) {
   const dt = Math.max(0, Math.min(0.033, (now - last) / 1000));
   last = now;
   pollInput();
-  if (!isPaused()) update(dt); // the spellbook pauses the game
+  if (!isPaused() && !isMenuOpen()) update(dt); // the spellbook and the obelisk menu pause the game
   draw();
   requestAnimationFrame(frame);
 }

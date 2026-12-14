@@ -14,6 +14,7 @@ Play it at https://ilavantar.github.io/first_game/
 ## Spells
 
 - Fireball: shoots forward.
+- Mend, Thorn dart, Water bolt: learned at the town obelisk (see The temple complex).
 - Fish form: only in water. Swim in any direction at full speed, no gravity, no oxygen limit. Jump at the surface to leap out as a human.
 - Bird form: fly in any direction (jump also flaps up). Wings tire after a few seconds in the air (yellow bar); land on anything to rest them. Touching water turns you back.
 
@@ -23,10 +24,10 @@ From left to right:
 
 - **Hill**: at the far left, 9 blocks tall and far too high to jump onto. A **tiny tunnel** runs through its base; nobody fits through it yet (a mouse form will, later).
 - **Woods**, where a **forest path** turns away between the trees, deeper into the forest, at the village's left edge. Stand in it and push up (joystick up, or the up arrow) to go to the hunting grounds.
-- **Village** of the forest people: huts (round, on stilts, and one built around a huge old tree), a green **forest obelisk** in the middle (a mossy standing stone with a glowing rune and a crystal on top; it only names itself for now), a campfire, strings of lanterns, and masked villagers with yellow eyes who wander about. They don't talk yet.
+- **Village** of the forest people: huts (round, on stilts, and one built around a huge old tree), a green **forest obelisk** in the middle (a mossy standing stone with a glowing rune and a crystal on top; push up at it to wake it for nature towers), a campfire, strings of lanterns, and masked villagers with yellow eyes who wander about. They don't talk yet.
 - **Forest** between the village and town.
-- **Town**: open ground for the player's town (to be built later). For now it holds the obelisk, where city upgrades will happen. You start here.
-- **Lake**: a big, deep lake with sky platforms above it that only bird form can reach. A **sky gate** stands on the highest platform. In the bottom right corner, an underwater tunnel leads to the **sunken gate**. The tunnel is too long to swim on one breath as a human, so you need fish form. On the lake floor lie the ruins of a **sunken temple** (columns, a gateway, broken walls, a great stone head) around the third obelisk, the **sunken obelisk**: a spiralling pearl spire with rings of light rising around it. Like the forest obelisk, it only names itself for now.
+- **Town**: open ground around the town obelisk, where you build your temple complex (see below). You start here.
+- **Lake**: a big, deep lake with sky platforms above it that only bird form can reach. A **sky gate** stands on the highest platform. In the bottom right corner, an underwater tunnel leads to the **sunken gate**. The tunnel is too long to swim on one breath as a human, so you need fish form. On the lake floor lie the ruins of a **sunken temple** (columns, a gateway, broken walls, a great stone head) around the third obelisk, the **sunken obelisk**: a spiralling pearl spire with rings of light rising around it. Push up at it to wake it for water towers.
 
 The gates only say where they lead for now. There are five gems: four on sky platforms and one in the underwater tunnel.
 
@@ -55,7 +56,9 @@ The game is built so new content is added, not rewritten:
 - `js/levels/meadow.js`: the first map as plain data. `map` is a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water, `m` tiny tunnel, solid until a mouse form exists). Gems, enemies, trees, the obelisk, the exits and the start are listed as `[column, row]` positions in tiles. To grow the world, add columns or rows to the map.
 - `js/levels/hunting.js`: the hunting grounds. Enemies take a 4th value, `'hunter'` for the red ones. A map can set its own `sky` colours.
 - `js/level.js`: builds the tile grid of the loaded map (`loadLevel`) and draws it. Collision, water checks and drawing only look at the tiles near the player or on screen, and enemies away from the screen pause, so the world can grow without slowing the game down.
-- `js/landmarks.js`: the obelisk and the exits to other maps (drawn, and named when you touch them).
+- `js/landmarks.js`: the town obelisk (push up to open its menu) and the exits to other maps (drawn, and named when you touch them).
+- `js/buildings.js`: the rules of the temple complex: waking the obelisk, shrine and tower levels, which slots are open, which spells are unlocked. Costs are in `BUILD` in `js/config.js`.
+- `js/buildMenu.js`: the obelisk's menu. `js/shrine.js`: draws the shrine and towers in town (tower slot columns are `towerSlots` in the level data).
 - `js/temple.js`: the sunken temple ruins and obelisk, listed in `temple` in the level data.
 - `js/giants.js`: the giants: patrol, club smash, health bar.
 - `js/camp.js`: the hunting grounds' scenery (tents, fire, racks, lookouts, skulls, tall grass), listed in `camp` in the level data.
@@ -69,11 +72,22 @@ The game is built so new content is added, not rewritten:
 - `tools/stamp.mjs`: run `node tools/stamp.mjs` after changing any JS or CSS. It adds content-hash URLs in `index.html` so phones always load the latest code instead of a cached mix.
 - `js/input.js`: keyboard, touch buttons and joystick.
 - `js/enemies.js`, `js/projectiles.js`, `js/pickups.js`, `js/effects.js`: enemies, fireballs, gems and energy orbs, particles.
-- `js/progress.js`: what the player has earned (`progress.energy`, and `progress.upgrades` for the upgrade system to come), with `addEnergy` and `spendEnergy`.
+- `js/progress.js`: what the player has earned (`progress.energy`, the woken `obelisks`, the `shrine` level and the `towers`), with `addEnergy` and `spendEnergy`.
+
+## The temple complex
+
+Push up at the town obelisk to open its menu (the game pauses).
+
+- **Wake the obelisk** for 30 energy. A small **shrine** rises behind it.
+- **Upgrade the shrine** (levels 2 to 4: 60, 120, 200 energy). Each level opens two **tower slots**, from the middle outward, and level 2 teaches **Mend** (heals 40). At level 4 it's the great shrine.
+- **Build towers** in open slots (40 energy), three on each side of the shrine. There are three schools, each needing its own obelisk woken first: **nature** (the forest obelisk in the village), **water** (the sunken obelisk in the lake) and **skies** (a sky obelisk that isn't in the world yet, so sky towers stay locked). Two towers of each school make the full complex of six.
+- **Upgrade towers** (levels 2 and 3: 80, 120 energy); they grow taller. A school's spells unlock by its highest tower level: a nature tower teaches **Thorn dart** (a fast thorn that flies through 2 enemies), a water tower teaches **Water bolt** (works under water). Spells for higher tower levels are still to come.
+
+Spells not learned yet show in the spellbook as locked, with what unlocks them. A new spell goes onto an empty quick slot. What you build lasts for the session, like your energy.
 
 ## Enemies and energy
 
-Defeated enemies burst into 3 golden energy orbs that fly to you when you come near. Each gem gives 10 energy. The gold counter in the top-left shows your energy, which will pay for upgrades later. You keep it when you die.
+Defeated enemies burst into 3 golden energy orbs that fly to you when you come near. Each gem gives 10 energy. The gold counter in the top-left shows your energy, which pays for the temple complex. You keep it when you die.
 
 A defeated enemy stays gone for 2 minutes, and then only comes back while its spot is out of view. The numbers are in `ENEMY` and `ENERGY` in `js/config.js`.
 

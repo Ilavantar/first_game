@@ -3,11 +3,19 @@
 // and add it to SPELLS. cast(p) returns nothing on success, or a short message
 // saying why the spell can't be cast right now.
 // Every spell shows up in the spellbook; players put the ones they want on quick slots.
+//
+// A spell with `unlock` has to be earned at the town obelisk first (see buildings.js):
+//   unlock: { shrine: 2 }                   the shrine at level 2
+//   unlock: { school: 'nature', level: 1 }  a nature tower at level 1 ('nature', 'water', 'skies')
+// Until then it shows in the spellbook as locked, with what it needs.
 import fireball from './fireball.js';
 import fishForm from './fishForm.js';
 import birdForm from './birdForm.js';
+import mend from './mend.js';
+import thornDart from './thornDart.js';
+import waterBolt from './waterBolt.js';
 
-export const SPELLS = [fireball, fishForm, birdForm];
+export const SPELLS = [fireball, fishForm, birdForm, mend, thornDart, waterBolt];
 export const SPELL_BY_ID = Object.fromEntries(SPELLS.map((s) => [s.id, s]));
 
 // Shown on the cast button while transformed: casting turns you back.

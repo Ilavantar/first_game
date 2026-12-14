@@ -1,0 +1,134 @@
+// The town obelisk's menu: wake the obelisk, then upgrade the shrine and build towers.
+// Opened by pushing up at the obelisk (see landmarks.js); the game pauses while it's open.
+//
+// Layout: a plan of the temple complex as it stands in town (three tower slots, the shrine,
+// three more slots). Tap one to see it below, with what it costs and what it teaches.
+import { BUILD } from './config.js';
+import { progress } from './progress.js';
+import { SPELLS } from './spells/index.js';
+import {
+  SCHOOLS, SLOT_COUNT, SHRINE_MAX, TOWER_MAX, isSlotOpen, slotOpensAt, wakeObelisk, shrineCost, upgradeShrine,
+  cantBuild, buildTower, towerCost, upgradeTower, schoolLevel, isUnlocked, spellsForShrine, spellsForSchool,
+} from './buildings.js';
+import { learnSpell, toast } from './spellUI.js';
+
+const LOCK_ICON = '<svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z" fill-rule="evenodd"/></svg>';
+const PLUS_ICON = '<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>';
+const SHRINE_ICON = '<svg viewBox="0 0 24 24"><path d="M12 2 2 8h20zM4 10h2v8H4zm4 0h2v8H8zm6 0h2v8h-2zm4 0h2v8h-2zM2 19h20v3H2z"/></svg>';
+const ENERGY = '<i class="orb"></i>';
+
+let el = null, open = false, openedAt = 0;
+let pick = 'shrine'; // 'shrine' or a slot number
+
+export const isMenuOpen = () => open;
+
+export function openBuildMenu() {
+  if (!el) init();
+  open = true;
+  openedAt = performance.now();
+  el.classList.add('open');
+  render();
+}
+
+function close() {
+  open = false;
+  el.classList.remove('open');
+}
+
+const fresh = () => performance.now() - openedAt < 400; // the push that opened it isn't a tap
+
+function init() {
+  el = document.getElementById('build');
+  el.addEventListener('click', (e) => {
+    if (fresh()) return;
+    if (e.target === el) { close(); return; } // tap outside the panel
+    const b = e.target.closest('[data-act]');
+    if (!b || b.disabled) return;
+    act(b.dataset.act, b.dataset.arg);
+  });
+  addEventListener('keydown', (e) => { if (open && e.code === 'Escape') close(); });
+}
+
+// Do an action; any spell it teaches goes onto an empty quick slot.
+function act(what, arg) {
+  if (what === 'close') { close(); return; }
+  if (what === 'pick') { pick = arg === 'shrine' ? 'shrine' : +arg; render(); return; }
+  const before = new Set(SPELLS.filter(isUnlocked));
+  let fail = null;
+  if (what === 'wake') { fail = wakeObelisk(); pick = 'shrine'; }
+  else if (what === 'shrine') fail = upgradeShrine();
+  else if (what === 'build') fail = buildTower(pick, arg);
+  else if (what === 'tower') fail = upgradeTower(pick);
+  if (fail) { toast(fail); render(); return; }
+  const learned = SPELLS.filter((s) => isUnlocked(s) && !before.has(s));
+  learned.forEach((s) => learnSpell(s.id));
+  if (learned.length) toast(`New spell: ${learned.map((s) => s.name).join(', ')}`, 2400);
+  render();
+}
+
+const costBtn = (act, arg, label, cost) =>
+  `<button data-act="${act}" ${arg ? `data-arg="${arg}"` : ''} ${progress.energy < cost ? 'disabled' : ''}>${label}<span class="cost">${ENERGY}${cost}</span></button>`;
+const teaches = (list) => list.length
+  ? `<p class="teach">Teaches: ${list.map((s) => `<b style="--spell:${s.color}">${s.icon}${s.name}</b>`).join(' ')}</p>` : '';
+const pips = (n, max) => `<span class="pips">${'●'.repeat(n)}${'○'.repeat(max - n)}</span>`;
+
+function render() {
+  const head = `<header><h2>Obelisk</h2><span class="have">${ENERGY}${progress.energy}</span>
+    <button class="close" data-act="close" aria-label="Close">✕</button></header>`;
+  if (!progress.obelisks.town) {
+    el.innerHTML = `<div class="panel" role="dialog" aria-label="Obelisk">${head}
+      <div class="detail"><h3>The obelisk sleeps</h3>
+      <p>Pour energy into it to wake it. A small shrine will rise beside it, and you'll be able to build here.</p>
+      <div class="actions">${costBtn('wake', '', 'Wake the obelisk', BUILD.activateCost)}</div></div></div>`;
+    return;
+  }
+  const tile = (i) => {
+    const t = progress.towers[i], openSlot = isSlotOpen(i);
+    const cls = ['tile', pick === i ? 'picked' : '', t ? 'built' : openSlot ? 'empty' : 'locked'].join(' ');
+    const color = t ? SCHOOLS[t.school].color : '200, 200, 220';
+    const icon = t ? SCHOOLS[t.school].icon : openSlot ? PLUS_ICON : LOCK_ICON;
+    return `<button class="${cls}" style="--c:${color}" data-act="pick" data-arg="${i}">${icon}${t ? `<small>${t.level}</small>` : ''}</button>`;
+  };
+  const left = [0, 1, 2].map(tile).join(''), right = [3, 4, 5].map(tile).join('');
+  const shrineTile = `<button class="tile shrine ${pick === 'shrine' ? 'picked' : ''}" data-act="pick" data-arg="shrine">${SHRINE_ICON}<small>${progress.shrine}</small></button>`;
+  el.innerHTML = `<div class="panel" role="dialog" aria-label="Obelisk">${head}
+    <div class="plan">${left}${shrineTile}${right}</div>
+    <div class="detail">${pick === 'shrine' ? shrineDetail() : slotDetail(pick)}</div></div>`;
+}
+
+function shrineDetail() {
+  const L = progress.shrine, cost = shrineCost();
+  const open = BUILD.slotsAtShrine[L - 1];
+  let html = `<h3>${L >= SHRINE_MAX ? 'Great shrine' : 'Shrine'} ${pips(L, SHRINE_MAX)}</h3>
+    <p>${open ? `${open} of ${SLOT_COUNT} tower slots open.` : 'No tower slots open yet.'}</p>`;
+  if (cost == null) return html + '<p class="done">The temple complex is as grand as it gets.</p>';
+  const more = BUILD.slotsAtShrine[L] - open;
+  html += `<p class="next">Level ${L + 1}: ${more ? `opens ${more} more tower slots` : 'a grander shrine'}.</p>`;
+  html += teaches(spellsForShrine(L + 1));
+  return html + `<div class="actions">${costBtn('shrine', '', 'Upgrade the shrine', cost)}</div>`;
+}
+
+function slotDetail(i) {
+  const t = progress.towers[i];
+  if (!isSlotOpen(i)) {
+    return `<h3>Closed slot</h3><p>Upgrade the shrine to level ${slotOpensAt(i)} to open it.</p>`;
+  }
+  if (!t) {
+    const rows = Object.entries(SCHOOLS).map(([id, S]) => {
+      const why = cantBuild(i, id);
+      return `<div class="school" style="--c:${S.color}">
+        <button data-act="build" data-arg="${id}" ${why ? 'disabled' : ''}>${S.icon}${S.name} tower<span class="cost">${ENERGY}${BUILD.towerCosts[0]}</span></button>
+        ${why ? `<small>${why}</small>` : ''}${teaches(spellsForSchool(id, 1).filter((s) => !isUnlocked(s)))}</div>`;
+    }).join('');
+    return `<h3>Empty slot</h3><p>Choose a tower to build. Each school needs its obelisk woken.</p><div class="schools">${rows}</div>`;
+  }
+  const S = SCHOOLS[t.school], cost = towerCost(i);
+  let html = `<h3 style="--c:${S.color}">${S.name} tower ${pips(t.level, TOWER_MAX)}</h3>`;
+  const known = SPELLS.filter((s) => s.unlock?.school === t.school && isUnlocked(s));
+  html += `<p>${known.length ? `${S.name} spells learned: ${known.map((s) => s.name).join(', ')}.` : `Teaches ${S.name.toLowerCase()} spells as it grows.`}</p>`;
+  if (cost == null) return html + '<p class="done">This tower is complete.</p>';
+  const next = t.level + 1;
+  const fresh = schoolLevel(t.school) < next ? spellsForSchool(t.school, next) : [];
+  html += fresh.length ? teaches(fresh) : `<p class="next">Level ${next}: a taller tower.${schoolLevel(t.school) < next ? ' (Its spells are still to come.)' : ''}</p>`;
+  return html + `<div class="actions">${costBtn('tower', '', 'Upgrade the tower', cost)}</div>`;
+}

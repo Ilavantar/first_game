@@ -1,9 +1,13 @@
 // Landmarks: the town obelisk and the passages to other maps.
 // An exit with `to` takes you to another map when you push up inside it; the others only
-// name themselves when touched for now.
+// name themselves when touched for now. Pushing up at the town obelisk opens its menu
+// (buildMenu.js): first to wake it, then to build the temple complex around it.
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
 import { input } from './input.js';
+import { progress } from './progress.js';
+import { BUILD } from './config.js';
+import { drawWokenBeam } from './shrine.js';
 
 export let obelisk = null;
 export let exits = [];
@@ -25,6 +29,11 @@ export function exitTaken(p) {
   return exits.find((e) => e.to && touches(b, e)) ?? null;
 }
 
+// True when the player is at the town obelisk and pushing up (open its menu).
+export function obeliskUsed() {
+  return !!obelisk?.near && input.pressed('up');
+}
+
 const touches = (a, b, m = 0) =>
   a.x < b.x + b.w + m && a.x + a.w > b.x - m && a.y < b.y + b.h + m && a.y + a.h > b.y - m;
 
@@ -34,7 +43,10 @@ export function updateLandmarks(p) {
   let msg = null;
   if (obelisk) {
     const near = touches(b, { x: obelisk.x - obelisk.w / 2, y: obelisk.y - obelisk.h, w: obelisk.w, h: obelisk.h }, 24);
-    if (near && !obelisk.near) msg = 'The obelisk: city upgrades, coming soon';
+    if (near && !obelisk.near) {
+      msg = progress.obelisks.town ? 'The obelisk: push up to build'
+        : `The obelisk sleeps: push up to wake it (${BUILD.activateCost} energy)`;
+    }
     obelisk.near = near;
   }
   for (const e of exits) {
@@ -58,6 +70,8 @@ export function drawLandmarks(ctx, time) {
 function drawObelisk(ctx, o, time) {
   const { x, y, h } = o;
   const pulse = 0.55 + 0.45 * Math.sin(time * 2.2);
+  const awake = progress.obelisks.town;
+  if (awake) drawWokenBeam(ctx, x, y - h, '255, 225, 150', time);
   // Glow when the player is close
   if (o.near) {
     ctx.fillStyle = `rgba(120, 230, 255, ${0.12 + 0.08 * pulse})`;
@@ -78,8 +92,8 @@ function drawObelisk(ctx, o, time) {
   ctx.beginPath();
   ctx.moveTo(x + 3, y - 16); ctx.lineTo(x + 11, y - 16); ctx.lineTo(x + 7, y - h + 10); ctx.lineTo(x, y - h);
   ctx.fill();
-  // Glowing runes
-  ctx.fillStyle = `rgba(140, 240, 255, ${0.5 + 0.5 * pulse})`;
+  // Runes: a faint flicker while it sleeps, bright gold once woken
+  ctx.fillStyle = awake ? `rgba(255, 225, 140, ${0.6 + 0.4 * pulse})` : `rgba(140, 240, 255, ${0.15 + 0.15 * pulse})`;
   ctx.fillRect(x - 3, y - 70, 6, 2); ctx.fillRect(x - 1, y - 74, 2, 10);
   ctx.fillRect(x - 4, y - 52, 8, 2); ctx.fillRect(x - 4, y - 48, 2, 6); ctx.fillRect(x + 2, y - 48, 2, 6);
   ctx.fillRect(x - 2, y - 34, 4, 4);
