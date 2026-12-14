@@ -16,8 +16,9 @@ import mend from './mend.js';
 import thornDart from './thornDart.js';
 import waterBolt from './waterBolt.js';
 import highJump from './highJump.js';
+import mouseForm from './mouseForm.js';
 
-export const SPELLS = [fireball, fishForm, birdForm, mend, highJump, thornDart, waterBolt];
+export const SPELLS = [fireball, fishForm, birdForm, mouseForm, mend, highJump, thornDart, waterBolt];
 export const SPELL_BY_ID = Object.fromEntries(SPELLS.map((s) => [s.id, s]));
 
 // Shown on the cast button while transformed: casting turns you back.

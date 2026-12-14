@@ -13,14 +13,14 @@
 //   =  floating stone (sky platforms)
 //   ~  water (sky behind)
 //   w  water inside a cave (dark rock behind)
-//   m  a tunnel too small for any current form (solid for now; a mouse form will fit later)
+//   m  a tiny tunnel: solid, except for a gap along its bottom that only mouse form fits through
 //
 // To grow the world, add columns to every row (keep them all the same length) or add rows.
 // Rows added at the top push everything down, so add 1 to every row number below.
 //
 // Layout, left to right:
 //   cols   0-19   a hill 9 tiles tall, too high to jump onto (a human jumps about 3.7).
-//                 A tiny tunnel runs through its base (row 19) for a future mouse form.
+//                 A tiny tunnel runs through its base (row 19); only mouse form fits.
 //   cols  20-43   woods, with a path between the trees leading deeper into the forest,
 //                 to the hunting grounds (levels/hunting.js), at the village's left edge
 //   cols  44-91   the forest people's village: huts, a green obelisk, a campfire and villagers
@@ -154,7 +154,8 @@ export default {
   exits: [
     { id: 'west', name: 'Forest path to the hunting grounds', kind: 'path', area: [29, 3, 16, 20], to: ['hunting', 'path'] },
     { id: 'burrow', name: 'Tiny tunnel', kind: 'burrow', area: [20, 1, 19, 20],
-      note: 'A tiny tunnel under the hill: far too small for you to fit through' },
+      note: 'A tiny tunnel under the hill: far too small for you to fit through',
+      mouseNote: 'A tiny tunnel under the hill: just right for a mouse' },
     { id: 'sky', name: 'Sky gate', kind: 'sky', area: [246.5, 3, 0, 3] },
     { id: 'sunken', name: 'Sunken gate', kind: 'sunken', area: [250, 2, 27, 30] },
   ],

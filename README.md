@@ -33,6 +33,7 @@ You start with no spells: every spell is learned at the town obelisk (see The te
 | Water bolt: a ball of water that also flies under water | water level 1 |
 | Fish form | water level 2 |
 | Thorn dart: a fast thorn that flies through 2 enemies | nature level 1 |
+| Mouse form: tiny, fits through tiny tunnels, and giants don't notice it (no swimming: water turns you back) | nature level 3 |
 | Bird form | nature level 5 |
 
 A school's level is the levels of all its towers added up (see below).
@@ -44,7 +45,7 @@ A school's level is the levels of all its towers added up (see below).
 
 From left to right:
 
-- **Hill**: at the far left, 9 blocks tall and far too high to jump onto. A **tiny tunnel** runs through its base; nobody fits through it yet (a mouse form will, later).
+- **Hill**: at the far left, 9 blocks tall and far too high to jump onto. A **tiny tunnel** runs through its base; only **mouse form** fits through it.
 - **Woods**, where a **forest path** turns away between the trees, deeper into the forest, at the village's left edge. Stand in it and push up (joystick up, or the up arrow) to go to the hunting grounds.
 - **Village** of the forest people: huts (round, on stilts, and one built around a huge old tree), a green **forest obelisk** in the middle (a mossy standing stone with a glowing rune and a crystal on top; push up at it to wake it for nature towers), a campfire, strings of lanterns, and masked villagers with yellow eyes who wander about. They don't talk yet.
 - **Forest** between the village and town.
@@ -67,7 +68,7 @@ Through the forest path, under a dusk sky. You arrive at the west end, at the fo
 - past the cliff, the **green hunters' woods**: a lone **green hunter**, a pair over a **creek** (with a gem in it), a mixed pack of two red and two green on a rise, and three greens before
 - the **giants' ground**: dead flat, so there's no hill to shoot from. Three **giants** guard the way east, with a gem at the far end.
 
-**Giants** pace up and down their patch of ground and come after you when you get near (slower than you run). Up close they raise their club (that's your warning to back off) and smash it down in front of them, sweeping high enough to catch a low-flying bird. One hit from a giant, club or body, takes all your health. Each has a long health bar of 400 hits (a sword hit or a fireball takes 1), and they slowly heal when you leave them alone, so beating one is all but hopeless. No cheap tricks either: shoot one from out of its reach and it charges at you faster than you can run, and if you get far enough away it walks back home, shrugging off every hit and healing fully on the way. Their numbers are in `GIANT` in `js/config.js`; they're placed in `giants` in the level data and live in `js/giants.js`.
+**Giants** pace up and down their patch of ground and come after you when you get near (slower than you run). Up close they raise their club (that's your warning to back off) and smash it down in front of them, sweeping high enough to catch a low-flying bird. One hit from a giant, club or body, takes all your health. Each has a long health bar of 400 hits (a sword hit or a fireball takes 1), and they slowly heal when you leave them alone, so beating one is all but hopeless. No cheap tricks either: shoot one from out of its reach and it charges at you faster than you can run, and if you get far enough away it walks back home, shrugging off every hit and healing fully on the way. A mouse, though, is beneath their notice: in **mouse form** you can run right between their feet. Their numbers are in `GIANT` in `js/config.js`; they're placed in `giants` in the level data and live in `js/giants.js`.
 
 ## Code layout
 
@@ -75,7 +76,7 @@ The game is built so new content is added, not rewritten:
 
 - `js/config.js`: every tuning number (speeds, jump height, flight time, cooldowns...).
 - `js/levels/index.js`: every map by id. An exit with `to: [map id, entry]` leads to that map's named entry spot (`entries`).
-- `js/levels/meadow.js`: the first map as plain data. `map` is a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water, `m` tiny tunnel, solid until a mouse form exists). Gems, enemies, trees, the obelisk, the exits and the start are listed as `[column, row]` positions in tiles. To grow the world, add columns or rows to the map.
+- `js/levels/meadow.js`: the first map as plain data. `map` is a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water, `m` tiny tunnel, solid except for mouse form). Gems, enemies, trees, the obelisk, the exits and the start are listed as `[column, row]` positions in tiles. To grow the world, add columns or rows to the map.
 - `js/levels/hunting.js`: the hunting grounds. Enemies take a 4th value, `'hunter'` for the red ones. A map can set its own `sky` colours.
 - `js/level.js`: builds the tile grid of the loaded map (`loadLevel`) and draws it. Collision, water checks and drawing only look at the tiles near the player or on screen, and enemies away from the screen pause, so the world can grow without slowing the game down.
 - `js/landmarks.js`: the town obelisk (push up to open its menu) and the exits to other maps (drawn, and named when you touch them).

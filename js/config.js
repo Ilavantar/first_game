@@ -56,6 +56,10 @@ export const SWIM = {
 
 export const FISH = { w: 28, h: 14, speed: 200, accel: 900 };
 
+// Mouse form: small enough for the tiny tunnels (their gap is 12 tall), and too small for
+// the giants to notice. Quick on its feet, but it only hops.
+export const MOUSE = { w: 16, h: 9, speed: 170, accel: 1400, jumpSpeed: 380 }; // a hop of about 1.5 blocks
+
 export const BIRD = {
   w: 26, h: 18,
   speed: 210,          // horizontal top speed

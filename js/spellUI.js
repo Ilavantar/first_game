@@ -12,7 +12,7 @@
 // takes little room on a phone; the choice is remembered too.
 // Keys: 1-9 pick a slot, Q cycles, K casts, B opens the spellbook, Esc closes it.
 import { input } from './input.js';
-import { setForm } from './player.js';
+import { setForm, roomForForm } from './player.js';
 import { burst } from './effects.js';
 import { SPELL_SLOTS } from './config.js';
 import { SPELLS, SPELL_BY_ID, RETURN_ICON, RETURN_COLOR } from './spells/index.js';
@@ -236,7 +236,9 @@ export function updateSpells(p, dt) {
   }
 
   if (input.pressed('cast') && cooldown <= 0) {
-    if (transformed) {
+    if (transformed && !roomForForm(p, 'human')) {
+      toast('No room to turn back here'); cooldown = 0.3;
+    } else if (transformed) {
       setForm(p, 'human');
       burst(p.x, p.y - p.h / 2, '#ffe0b0', 16);
       cooldown = 0.3;

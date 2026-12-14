@@ -2,7 +2,7 @@
 // This file holds what every form shares: state, form switching, hits, breath and stamina.
 import { PLAYER_START, waterAt } from './level.js';
 import { PLAYER, SWIM, BIRD } from './config.js';
-import { moveAndCollide, pushOut } from './physics.js';
+import { moveAndCollide, pushOut, roomFor } from './physics.js';
 import { FORMS } from './forms/index.js';
 export { swordBox } from './forms/human.js';
 
@@ -11,7 +11,7 @@ export function createPlayer() {
   return {
     x: PLAYER_START.x, y: PLAYER_START.y, // x = centre, y = feet (bottom)
     vx: 0, vy: 0, w: f.w, h: f.h,
-    form: 'human',
+    form: 'human', tiny: false,
     facing: 1, onGround: false, canCutJump: false,
     swordT: 0, swordCd: 0,
     hurtT: 0,
@@ -40,10 +40,19 @@ export function setForm(p, id) {
   const f = FORMS[id];
   p.form = id;
   p.w = f.w; p.h = f.h;
-  p.y = cy + p.h / 2;
+  p.tiny = !!f.tiny;
+  // Standing on the ground, the feet stay there; otherwise the body changes size around its middle.
+  p.y = p.onGround ? p.y : cy + p.h / 2;
   p.swordT = 0;
   p.canCutJump = false;
   pushOut(p); // e.g. turning human under a low platform: nudge out of the block
+}
+
+// Is there room here to take this form? (e.g. no turning human inside a tiny tunnel)
+export function roomForForm(p, id) {
+  const f = FORMS[id];
+  const y = p.onGround ? p.y : p.y - p.h / 2 + f.h / 2;
+  return roomFor(p.x, y, f.w, f.h, !!f.tiny);
 }
 
 export function bodyInWater(p) {
