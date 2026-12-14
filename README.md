@@ -29,6 +29,7 @@ You start with no spells: every spell is learned at the town obelisk (see The te
 |---|---|
 | Fireball: shoots forward | shrine level 2 |
 | Mend: heals 40 | shrine level 4 |
+| High jump: leap up to 10 blocks from solid ground (hold the spell button for the full height, let go to stop rising). No protection from falls | shrine level 5 |
 | Water bolt: a ball of water that also flies under water | water level 1 |
 | Fish form | water level 2 |
 | Thorn dart: a fast thorn that flies through 2 enemies | nature level 1 |
@@ -48,7 +49,7 @@ From left to right:
 - **Village** of the forest people: huts (round, on stilts, and one built around a huge old tree), a green **forest obelisk** in the middle (a mossy standing stone with a glowing rune and a crystal on top; push up at it to wake it for nature towers), a campfire, strings of lanterns, and masked villagers with yellow eyes who wander about. They don't talk yet.
 - **Forest** between the village and town.
 - **Town**: open ground around the town obelisk, where you build your temple complex (see below). You start here.
-- **Lake**: a big, deep lake with sky platforms above it that only bird form can reach. A **sky gate** stands on the highest platform. In the bottom right corner, an underwater tunnel leads to the **sunken gate**. The tunnel is too long to swim on one breath as a human, so you need fish form. On the lake floor lie the ruins of a **sunken temple** (columns, a gateway, broken walls, a great stone head) around the third obelisk, the **sunken obelisk**: a spiralling pearl spire with rings of light rising around it. Push up at it to wake it for water towers: it's a short dive from the surface right above it, so you can reach it as a human before you have fish form.
+- **Lake**: a big, deep lake with sky platforms above it that only bird form or the High jump spell can reach (with High jump, leap from the shore onto the lowest one, then from platform to platform; a full leap that lands low hurts, so let go early on shorter hops). A **sky gate** stands on the highest platform. In the bottom right corner, an underwater tunnel leads to the **sunken gate**. The tunnel is too long to swim on one breath as a human, so you need fish form. On the lake floor lie the ruins of a **sunken temple** (columns, a gateway, broken walls, a great stone head) around the third obelisk, the **sunken obelisk**: a spiralling pearl spire with rings of light rising around it. Push up at it to wake it for water towers: it's a short dive from the surface right above it, so you can reach it as a human before you have fish form.
 
 The gates only say where they lead for now. There are five gems: four on sky platforms and one in the underwater tunnel.
 
