@@ -159,10 +159,10 @@ export const BUILD = {
   towersPerSchool: 3,           // 6 slots, 3 schools: you can't max every school, so you choose
 };
 
-export const MEND = { heal: 40 };
+export const MEND = { heal: 40 };  // health restored by the Mend spell
 
 // The High jump spell: a huge leap from solid ground, about 10 blocks up (a normal jump is 3.7)
 // while the spell button is held; letting go early stops the rise, for lower hops.
 // Enough to reach the lowest sky platform from the lake shore, then hop from platform to platform.
 // No protection from falls: miss a platform and the fall hurts as usual.
-export const HIGH_JUMP = { speed: 1000 };  // health restored by the Mend spell
+export const HIGH_JUMP = { speed: 1000 };
