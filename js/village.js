@@ -2,6 +2,10 @@
 // It's scenery for now (no talking yet). The layout is data in levels/meadow.js (`village`).
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
+import { input } from './input.js';
+import { progress } from './progress.js';
+import { wakeSchool } from './buildings.js';
+import { drawWokenBeam } from './shrine.js';
 
 let huts = [], fire = null, obelisk = null, lanterns = [], villagers = [];
 
@@ -41,11 +45,16 @@ export function updateVillage(dt) {
 }
 
 // A message when the player first comes up to the forest obelisk, otherwise null.
+// Pushing up there wakes it, so nature towers can be built at the town obelisk.
 export function villageNote(p) {
   if (!obelisk) return null;
   const b = boxOf(p);
   const near = b.x < obelisk.x + 40 && b.x + b.w > obelisk.x - 40 && b.y < obelisk.y && b.y + b.h > obelisk.y - 120;
-  const msg = near && !obelisk.near ? 'The forest obelisk: its power is still a mystery' : null;
+  let msg = null;
+  if (near && input.pressed('up') && wakeSchool('nature')) msg = 'The forest obelisk wakes: nature towers can now be built in town';
+  else if (near && !obelisk.near) {
+    msg = progress.obelisks.nature ? 'The forest obelisk: its nature magic flows to your town' : 'The forest obelisk: push up to wake it';
+  }
   obelisk.near = near;
   return msg;
 }
@@ -62,7 +71,10 @@ export function drawVillage(ctx, cam, viewW, time) {
     else drawRoundHut(ctx, h.x, h.y, time);
   }
   for (const l of lanterns) if (onScreen((l.x1 + l.x2) / 2, (l.x2 - l.x1) / 2 + 40, cam, viewW)) drawLanterns(ctx, l, time);
-  if (obelisk && onScreen(obelisk.x, 80, cam, viewW)) drawForestObelisk(ctx, obelisk, time);
+  if (obelisk && onScreen(obelisk.x, 80, cam, viewW)) {
+    if (progress.obelisks.nature) drawWokenBeam(ctx, obelisk.x - 3, obelisk.y - 118, '160, 255, 130', time);
+    drawForestObelisk(ctx, obelisk, time);
+  }
   if (fire && onScreen(fire.x, 60, cam, viewW)) drawFire(ctx, fire.x, fire.y, time);
   for (const v of villagers) if (onScreen(v.x, 20, cam, viewW)) drawVillager(ctx, v, time);
 }

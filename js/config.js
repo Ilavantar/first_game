@@ -69,6 +69,9 @@ export const BIRD = {
 };
 
 export const FIREBALL = { speed: 420, range: 520, radius: 7 };
+// Spells unlocked at the towers (see spells/thornDart.js and spells/waterBolt.js).
+export const THORN = { speed: 560, range: 620, radius: 5, pierce: 2 }; // flies on through 2 enemies
+export const WATER_BOLT = { speed: 360, range: 460, radius: 9 };       // works under water too
 
 export const ENEMY = {
   radius: 13,
@@ -137,3 +140,16 @@ export const ENERGY = {
 };
 
 export const SPELL_SLOTS = 4; // quick slots on screen; the rest live in the spellbook
+
+// The town obelisk, its shrine and the six towers around it (see buildings.js).
+// Costs are in energy.
+export const BUILD = {
+  activateCost: 30,             // waking the town obelisk; a small shrine appears
+  // Shrine levels 2, 3, 4 (level 1 comes with the obelisk). Each level opens more tower slots.
+  shrineCosts: [60, 120, 200],
+  slotsAtShrine: [0, 2, 4, 6],  // open tower slots at shrine level 1, 2, 3, 4
+  towerCosts: [40, 80, 120],    // building a tower (level 1), then levels 2 and 3
+  towersPerSchool: 2,           // 6 slots, 3 schools: two towers of each make the full complex
+};
+
+export const MEND = { heal: 40 };  // health restored by the Mend spell

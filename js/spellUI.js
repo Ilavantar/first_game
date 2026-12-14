@@ -4,7 +4,8 @@
 // at a time. Tap a quick slot to pick which spell the big Cast button fires. Tap the
 // book (or an empty slot) to open the spellbook: it lists every spell; tap a slot at
 // the top, then a spell, to put that spell there. The game pauses while it's open.
-// The chosen spells are remembered on this device.
+// The chosen spells are remembered on this device. Spells not learned yet (see buildings.js)
+// show in the book as locked, with what unlocks them.
 //
 // While transformed (fish, bird...) the Cast button turns you back into a human.
 // The arrow at the start of the bar folds the quick slots away (the book stays), so the bar
@@ -15,6 +16,7 @@ import { setForm } from './player.js';
 import { burst } from './effects.js';
 import { SPELL_SLOTS } from './config.js';
 import { SPELLS, SPELL_BY_ID, RETURN_ICON, RETURN_COLOR } from './spells/index.js';
+import { isUnlocked, unlockText } from './buildings.js';
 
 const STORAGE_KEY = 'spellSlots';
 const FOLDED_KEY = 'spellBarFolded';
@@ -37,7 +39,7 @@ function loadSlots() {
   const out = [];
   for (let i = 0; i < SPELL_SLOTS; i++) {
     const id = Array.isArray(saved) ? saved[i] : SPELLS[i]?.id;
-    out.push(SPELL_BY_ID[id] && !out.includes(id) ? id : null);
+    out.push(SPELL_BY_ID[id] && isUnlocked(SPELL_BY_ID[id]) && !out.includes(id) ? id : null);
   }
   return out;
 }
@@ -112,7 +114,7 @@ export function initSpells() {
     el.className = 'card';
     el.style.setProperty('--spell', s.color);
     el.innerHTML = `<span class="icon">${s.icon}</span><span class="text"><b>${s.name}</b><small>${s.description}</small></span><span class="badge"></span>`;
-    el.addEventListener('click', () => { if (!fresh()) equip(s.id); });
+    el.addEventListener('click', () => { if (!fresh() && isUnlocked(s)) equip(s.id); });
     grid.appendChild(el);
     return el;
   });
@@ -186,9 +188,10 @@ function closeBook() {
 function renderBook() {
   ui.bookSlots.forEach((el, i) => { fillSlot(el, i); el.classList.toggle('selected', i === target); });
   ui.cards.forEach((el, n) => {
-    const at = slots.indexOf(SPELLS[n].id);
+    const s = SPELLS[n], at = slots.indexOf(s.id), locked = !isUnlocked(s);
     el.classList.toggle('equipped', at >= 0);
-    el.querySelector('.badge').textContent = at >= 0 ? `Slot ${at + 1}` : '';
+    el.classList.toggle('locked', locked);
+    el.querySelector('.badge').textContent = locked ? `🔒 ${unlockText(s)}` : at >= 0 ? `Slot ${at + 1}` : '';
   });
 }
 
@@ -201,6 +204,16 @@ export function toast(msg, ms = 1400) {
 }
 
 export function resetSpells() { cooldown = 0; }
+
+// A spell was just learned: put it on the first empty quick slot, if there is one.
+export function learnSpell(id) {
+  if (slots.includes(id)) return;
+  const empty = slots.indexOf(null);
+  if (empty < 0) return;
+  slots[empty] = id;
+  saveSlots();
+  render();
+}
 
 function cycle() {
   for (let k = 1; k <= SPELL_SLOTS; k++) {
@@ -226,7 +239,7 @@ export function updateSpells(p, dt) {
       cooldown = 0.3;
     } else {
       const s = SPELL_BY_ID[slots[selected]];
-      const fail = s ? s.cast(p) : 'Empty slot: open the spellbook';
+      const fail = !s ? 'Empty slot: open the spellbook' : !isUnlocked(s) ? 'Not learned yet' : s.cast(p);
       if (fail) { toast(fail); burst(p.x, p.y - p.h / 2, '#888', 6); cooldown = 0.15; }
       else cooldown = s.cooldown;
     }

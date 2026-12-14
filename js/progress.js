@@ -1,11 +1,14 @@
-// What the player has earned: energy now, upgrades later. Kept in one place so an upgrade
-// screen (or the obelisk) can read and spend it without touching the rest of the game.
-// It lasts for the session and is kept when the player dies.
+// What the player has earned: energy, and what they've woken and built (see buildings.js).
+// Kept in one place so the obelisk menu can read and spend it without touching the rest of
+// the game. It lasts for the session and is kept when the player dies.
 
 export const progress = {
   energy: 0,     // current energy, ready to spend
   earned: 0,     // total ever collected (for stats or unlocks)
-  upgrades: {},  // id -> level, filled in by the future upgrade system
+  // Obelisks the player has woken: the town one (with energy), and the school ones by visiting.
+  obelisks: { town: false, nature: false, water: false, skies: false },
+  shrine: 0,     // 0 until the town obelisk wakes, then the shrine's level (1-4)
+  towers: [null, null, null, null, null, null], // each slot, left to right: null or { school, level }
 };
 
 export function addEnergy(n) {

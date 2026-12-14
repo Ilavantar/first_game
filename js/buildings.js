@@ -1,0 +1,123 @@
+// The town obelisk's building rules: waking the obelisk, the shrine, and the six tower slots
+// around it. Only rules and costs live here (the numbers are in BUILD in config.js);
+// buildMenu.js is the menu and shrine.js draws the buildings in the world.
+//
+//   - Wake the town obelisk (BUILD.activateCost energy): a small shrine (level 1) appears.
+//   - Upgrade the shrine (levels 2-4): opens tower slots, two at a time, from the middle out,
+//     and teaches the spells that need that shrine level.
+//   - Build a tower in an open slot. Each school (nature, water, skies) needs its own obelisk
+//     woken first: the forest obelisk, the sunken obelisk, and the sky obelisk (not in the
+//     world yet). At most BUILD.towersPerSchool towers of each school.
+//   - Upgrade towers (levels 2-3). A school's spells unlock by its highest tower level.
+import { BUILD } from './config.js';
+import { progress, spendEnergy } from './progress.js';
+import { SPELLS } from './spells/index.js';
+
+export const SCHOOLS = {
+  nature: {
+    name: 'Nature', obelisk: 'the forest obelisk', color: '120, 200, 90',
+    icon: '<svg viewBox="0 0 24 24"><path d="M20 3C10 3 4 8 4 15c0 2 .5 3.5 1 4.5L3 22h2l1.5-2C8 21 9.5 21.5 11 21.5 18 21.5 21 14 20 3zM8 18c2-5 5-8 9-10-3 3-6 6-9 10z" fill-rule="evenodd"/></svg>',
+  },
+  water: {
+    name: 'Water', obelisk: 'the sunken obelisk', color: '80, 170, 255',
+    icon: '<svg viewBox="0 0 24 24"><path d="M12 2c3 5 7 9 7 13a7 7 0 0 1-14 0c0-4 4-8 7-13z"/></svg>',
+  },
+  skies: {
+    name: 'Skies', obelisk: 'the sky obelisk', color: '240, 205, 110', unknown: true, // not in the world yet
+    icon: '<svg viewBox="0 0 24 24"><path d="M6 19a4 4 0 0 1-.6-8A6 6 0 0 1 17 9.5 4.5 4.5 0 0 1 18 19z"/></svg>',
+  },
+};
+
+export const SLOT_COUNT = 6;
+export const SHRINE_MAX = BUILD.shrineCosts.length + 1;
+export const TOWER_MAX = BUILD.towerCosts.length;
+// Slots are numbered left to right; they open from the middle outward.
+const OPEN_ORDER = [2, 3, 1, 4, 0, 5];
+
+export const isSlotOpen = (i) =>
+  progress.shrine > 0 && OPEN_ORDER.indexOf(i) < BUILD.slotsAtShrine[progress.shrine - 1];
+// The shrine level that opens slot i.
+export const slotOpensAt = (i) => BUILD.slotsAtShrine.findIndex((n) => n > OPEN_ORDER.indexOf(i)) + 1;
+
+const short = (cost) => `Needs ${cost - progress.energy} more energy`;
+
+// Each action returns null when done, or a short reason why it can't be done.
+export function wakeObelisk() {
+  if (progress.obelisks.town) return null;
+  if (!spendEnergy(BUILD.activateCost)) return short(BUILD.activateCost);
+  progress.obelisks.town = true;
+  progress.shrine = 1;
+  return null;
+}
+
+export const shrineCost = () => (progress.shrine > 0 && progress.shrine < SHRINE_MAX ? BUILD.shrineCosts[progress.shrine - 1] : null);
+export function upgradeShrine() {
+  const cost = shrineCost();
+  if (cost == null) return 'The shrine is complete';
+  if (!spendEnergy(cost)) return short(cost);
+  progress.shrine++;
+  return null;
+}
+
+export const towerCount = (school) => progress.towers.filter((t) => t?.school === school).length;
+
+// Why a tower of this school can't go in slot i right now (null if it can).
+export function cantBuild(i, school) {
+  if (!isSlotOpen(i)) return `Opens at shrine level ${slotOpensAt(i)}`;
+  if (progress.towers[i]) return 'This slot is taken';
+  const S = SCHOOLS[school];
+  if (!progress.obelisks[school]) return S.unknown ? `Needs ${S.obelisk}, not found yet` : `Wake ${S.obelisk} first`;
+  if (towerCount(school) >= BUILD.towersPerSchool) return `${S.name}: all ${BUILD.towersPerSchool} towers built`;
+  if (progress.energy < BUILD.towerCosts[0]) return short(BUILD.towerCosts[0]);
+  return null;
+}
+
+export function buildTower(i, school) {
+  const why = cantBuild(i, school);
+  if (why) return why;
+  spendEnergy(BUILD.towerCosts[0]);
+  progress.towers[i] = { school, level: 1 };
+  return null;
+}
+
+export const towerCost = (i) => {
+  const t = progress.towers[i];
+  return t && t.level < TOWER_MAX ? BUILD.towerCosts[t.level] : null;
+};
+export function upgradeTower(i) {
+  const cost = towerCost(i);
+  if (cost == null) return 'This tower is complete';
+  if (!spendEnergy(cost)) return short(cost);
+  progress.towers[i].level++;
+  return null;
+}
+
+// A school's level: its highest tower's level (0 with no tower).
+export const schoolLevel = (school) =>
+  Math.max(0, ...progress.towers.filter((t) => t?.school === school).map((t) => t.level));
+
+// Woken by visiting the forest and sunken obelisks (see village.js and temple.js).
+export function wakeSchool(school) {
+  if (progress.obelisks[school]) return false;
+  progress.obelisks[school] = true;
+  return true;
+}
+
+// Spells with `unlock` must be earned (see spells/index.js).
+export function isUnlocked(spell) {
+  const u = spell.unlock;
+  if (!u) return true;
+  if (u.shrine) return progress.shrine >= u.shrine;
+  return schoolLevel(u.school) >= u.level;
+}
+
+export function unlockText(spell) {
+  const u = spell.unlock;
+  if (!u) return '';
+  return u.shrine ? `Shrine level ${u.shrine}` : `${SCHOOLS[u.school].name} tower level ${u.level}`;
+}
+
+// Spells that the next shrine level, or the next level of a school, would teach.
+export const spellsForShrine = (level) => SPELLS.filter((s) => s.unlock?.shrine === level);
+export const spellsForSchool = (school, level) =>
+  SPELLS.filter((s) => s.unlock?.school === school && s.unlock.level === level);

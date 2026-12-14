@@ -142,8 +142,11 @@ export default {
     seaweed: [[183.5, 30, 2], [188, 30, 1.5], [196.5, 30, 1.2], [206.5, 30, 1.6], [210.5, 30, 2.2], [216, 30, 1.4], [224.5, 30, 2.5]],
   },
 
-  // The obelisk in the town square, where city upgrades will be bought later: [column, ground row].
+  // The obelisk in the town square: [column, ground row]. Push up at it to wake it (for energy),
+  // then to build the temple complex: a shrine behind it and towers around it (see buildings.js).
   obelisk: [158, 20],
+  // The six tower slots, left to right: the column each tower stands on, three on each side.
+  towerSlots: [146, 149.5, 153, 163, 166.5, 170],
 
   // Passages to other areas: area is [first column, width, top row, bottom row].
   // An exit with `to: [map id, entry]` takes you there when you push up inside it (see levels/index.js).

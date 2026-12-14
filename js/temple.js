@@ -3,6 +3,10 @@
 // (`temple`), and drawn before the water so the lake tints it.
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
+import { input } from './input.js';
+import { progress } from './progress.js';
+import { wakeSchool } from './buildings.js';
+import { drawWokenBeam } from './shrine.js';
 
 const at = ([c, r]) => ({ x: c * TILE, y: r * TILE });
 let obelisk = null, ruins = [], seaweed = [];
@@ -16,11 +20,16 @@ export function setupTemple(level) {
 }
 
 // A message when the player first reaches the sunken obelisk, otherwise null.
+// Pushing up there wakes it, so water towers can be built at the town obelisk.
 export function templeNote(p) {
   if (!obelisk) return null;
   const b = boxOf(p);
   const near = b.x < obelisk.x + 44 && b.x + b.w > obelisk.x - 44 && b.y < obelisk.y && b.y + b.h > obelisk.y - 150;
-  const msg = near && !obelisk.near ? 'The sunken obelisk: it hums with a power no one remembers' : null;
+  let msg = null;
+  if (near && input.pressed('up') && wakeSchool('water')) msg = 'The sunken obelisk wakes: water towers can now be built in town';
+  else if (near && !obelisk.near) {
+    msg = progress.obelisks.water ? 'The sunken obelisk: its water magic flows to your town' : 'The sunken obelisk: push up to wake it';
+  }
   obelisk.near = near;
   return msg;
 }
@@ -55,6 +64,7 @@ export function drawTempleLights(ctx, cam, viewW, time) {
   if (!obelisk || obelisk.x < left || obelisk.x > right) return;
   const x = obelisk.x, base = obelisk.y - 12, h = 150, top = base - h;
   const pulse = 0.5 + 0.5 * Math.sin(time * 1.6);
+  if (progress.obelisks.water) drawWokenBeam(ctx, x, top, '120, 255, 235', time);
   // Light at the tip
   ctx.fillStyle = `rgba(150, 255, 240, ${0.7 + 0.3 * pulse})`;
   ctx.beginPath(); ctx.arc(x, top + 2, 4 + pulse * 2, 0, Math.PI * 2); ctx.fill();
