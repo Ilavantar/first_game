@@ -7,8 +7,8 @@
 //     (BUILD.slotAt), caps how high towers can go (BUILD.towerLevelAt), and teaches the
 //     spells that need that shrine level.
 //   - Build a tower in an open slot. Each school (nature, water, skies) needs its own obelisk
-//     woken first: the forest obelisk, the sunken obelisk, and the sky obelisk (not in the
-//     world yet). At most BUILD.towersPerSchool towers of each school.
+//     woken first: the forest obelisk, the sunken obelisk, and the sky obelisk in the flying
+//     city. At most BUILD.towersPerSchool towers of each school.
 //   - Upgrade towers (levels 2-5, up to the shrine's cap). A school's level is the sum of its
 //     towers' levels (two level-2 towers = level 4; three level-5 towers = 15, the most), and
 //     its spells unlock as that grows.
@@ -26,7 +26,7 @@ export const SCHOOLS = {
     icon: '<svg viewBox="0 0 24 24"><path d="M12 2c3 5 7 9 7 13a7 7 0 0 1-14 0c0-4 4-8 7-13z"/></svg>',
   },
   skies: {
-    name: 'Skies', obelisk: 'the sky obelisk', color: '240, 205, 110', unknown: true, // not in the world yet
+    name: 'Skies', obelisk: 'the sky obelisk', color: '240, 205, 110',
     icon: '<svg viewBox="0 0 24 24"><path d="M6 19a4 4 0 0 1-.6-8A6 6 0 0 1 17 9.5 4.5 4.5 0 0 1 18 19z"/></svg>',
   },
 };
@@ -71,7 +71,7 @@ export function cantBuild(i, school) {
   if (!isSlotOpen(i)) return `Opens at shrine level ${slotOpensAt(i)}`;
   if (progress.towers[i]) return 'This slot is taken';
   const S = SCHOOLS[school];
-  if (!progress.obelisks[school]) return S.unknown ? `Needs ${S.obelisk}, not found yet` : `Wake ${S.obelisk} first`;
+  if (!progress.obelisks[school]) return `Wake ${S.obelisk} first`;
   if (towerCount(school) >= BUILD.towersPerSchool) return `${S.name}: all ${BUILD.towersPerSchool} towers built`;
   if (progress.energy < BUILD.towerCosts[0]) return short(BUILD.towerCosts[0]);
   return null;
@@ -108,7 +108,7 @@ export const schoolLevel = (school) =>
   progress.towers.reduce((sum, t) => sum + (t?.school === school ? t.level : 0), 0);
 export const SCHOOL_MAX = BUILD.towersPerSchool * BUILD.towerCosts.length;
 
-// Woken by visiting the forest and sunken obelisks (see village.js and temple.js).
+// Woken by visiting the forest, sunken and sky obelisks (see village.js, temple.js and skyCity.js).
 export function wakeSchool(school) {
   if (progress.obelisks[school]) return false;
   progress.obelisks[school] = true;

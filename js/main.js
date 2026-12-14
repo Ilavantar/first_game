@@ -17,6 +17,7 @@ import { updateVillage, drawVillage, villageNote, setupVillage } from './village
 import { drawTemple, drawTempleLights, templeNote, setupTemple } from './temple.js';
 import { setupGiants, updateGiants, updateGiantRespawns, drawGiants, giants, giantHitBoxes, hitGiant } from './giants.js';
 import { setupCamp, drawCamp, drawCampFront } from './camp.js';
+import { setupSkyCity, updateSkyCity, drawSkyCity, skyCityNote } from './skyCity.js';
 import { initMainMenu, isMainMenuOpen } from './mainMenu.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 
@@ -60,6 +61,7 @@ function enterMap(id, entry) {
   setupVillage(data);
   setupTemple(data);
   setupCamp(data);
+  setupSkyCity(data);
   setupGiants(id, data);
   setupGems(id);
   clearEnergyOrbs();
@@ -115,7 +117,7 @@ function update(dt) {
       const n = gems.filter((g) => g.taken).length;
       toast(`${n === gems.length ? 'All gems found!' : `Gem ${n} of ${gems.length}`} · +${ENERGY.perGem} energy`);
     }
-    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player);
+    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player);
     if (note) toast(note, 2600);
     if (obeliskUsed() && player.form === 'human') openBuildMenu();
     const exit = exitTaken(player);
@@ -141,6 +143,7 @@ function update(dt) {
   updateGiants(dt, deadT <= 0 && !player.tiny ? boxOf(player) : null); // a mouse is beneath their notice
   updateGiantRespawns(dt, mapId, (g) => g.x + 120 < cam.x || g.x - 120 > cam.x + viewW);
   updateVillage(dt);
+  updateSkyCity(dt);
   updateShrine(dt);
   updateEnergyOrbs(player, dt, deadT <= 0);
   updateFireballs(dt);
@@ -219,6 +222,7 @@ function draw() {
   drawVillage(ctx, cam, viewW, time);
   drawTemple(ctx, cam, viewW, time);
   drawCamp(ctx, cam, viewW, time);
+  drawSkyCity(ctx, cam, viewW, time);
   drawShrine(ctx, cam, viewW, time);
   drawLandmarks(ctx, time);
   drawGems(ctx, time);
