@@ -16,8 +16,8 @@ export let exits = [];
 export function setupLandmarks(level) {
   const ob = level.obelisk;
   obelisk = ob && { x: (ob[0] + 0.5) * TILE, y: ob[1] * TILE, w: 26, h: 96, near: false };
-  exits = (level.exits ?? []).map(({ id, name, kind, note, to, sign, area: [c, w, top, bottom] }) => ({
-    id, name, kind, note, to, sign: sign ?? 'right',
+  exits = (level.exits ?? []).map(({ id, name, kind, note, mouseNote, to, sign, area: [c, w, top, bottom] }) => ({
+    id, name, kind, note, mouseNote, to, sign: sign ?? 'right',
     x: c * TILE, y: top * TILE, w: w * TILE, h: (bottom - top) * TILE, inside: false,
   }));
 }
@@ -51,7 +51,7 @@ export function updateLandmarks(p) {
   }
   for (const e of exits) {
     const inside = touches(b, e);
-    if (inside && !e.inside) msg = e.note ?? (e.to ? `${e.name}: push up to enter` : `${e.name}: leads to another map (coming soon)`);
+    if (inside && !e.inside) msg = (p.tiny && e.mouseNote) || e.note || (e.to ? `${e.name}: push up to enter` : `${e.name}: leads to another map (coming soon)`);
     e.inside = inside;
   }
   return msg;

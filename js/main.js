@@ -138,7 +138,7 @@ function update(dt) {
       return e.cx + m < cam.x || e.cx - m > cam.x + viewW || e.cy + m < cam.y || e.cy - m > cam.y + viewH;
     });
   }
-  updateGiants(dt, deadT <= 0 ? boxOf(player) : null);
+  updateGiants(dt, deadT <= 0 && !player.tiny ? boxOf(player) : null); // a mouse is beneath their notice
   updateGiantRespawns(dt, mapId, (g) => g.x + 120 < cam.x || g.x - 120 > cam.x + viewW);
   updateVillage(dt);
   updateShrine(dt);
@@ -181,7 +181,7 @@ function update(dt) {
     if (hit === 'killed') { burst(g.x, g.y - g.h / 2, '#e0402a', 40); dropEnergy(g.x, g.y - g.h / 2, GIANT.energy); continue; }
     if (hit === 'hurt') burst(f ? f.x : g.x, g.y - g.h * 0.6, '#d8d0c0', 5);
     if (hit === 'blocked') burst(f ? f.x : g.x, g.y - g.h * 0.6, '#9aa4b0', 3); // shrugged off
-    if (deadT <= 0 && giantHitBoxes(g).some((b) => overlapsBox(b, body))) {
+    if (deadT <= 0 && !player.tiny && giantHitBoxes(g).some((b) => overlapsBox(b, body))) { // a mouse slips between their feet
       if (g.state === 'smash' && !g.smashed) { g.smashed = true; burst(player.x, player.y - player.h / 2, '#ff7a5a', 20); }
       hurtPlayer(player, g.x, GIANT.damage);
     }

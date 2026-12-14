@@ -6,9 +6,11 @@
 //   canSword?                can swing the sword
 //   breathesWater?           never runs out of oxygen
 //   hurtKnockY?              upward knockback when hit (default PLAYER.knockbackY)
+//   tiny?                    fits through tiny tunnels, and giants don't notice it
 // Spells switch forms with setForm(p, id) from player.js.
 import human from './human.js';
 import fish from './fish.js';
 import bird from './bird.js';
+import mouse from './mouse.js';
 
-export const FORMS = Object.fromEntries([human, fish, bird].map((f) => [f.id, f]));
+export const FORMS = Object.fromEntries([human, fish, bird, mouse].map((f) => [f.id, f]));

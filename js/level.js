@@ -60,7 +60,9 @@ function tileAt(c, r) {
   if (r < 0) return AIR;
   return tiles[r * COLS + c];
 }
-// A burrow (tiny tunnel) is solid for every form for now; a mouse form will get through later.
+// A burrow (tiny tunnel) is solid for every body except a tiny one (mouse form), which can
+// run along the gap at its bottom (see solidsIn).
+export const BURROW_GAP = 12; // height of the tunnel inside a burrow tile
 const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW;
 const isWaterKind = (k) => k === WATER || k === CAVE_WATER;
 const isOpenKind = (k) => k === AIR || k === CAVE;
@@ -96,13 +98,16 @@ export function isSolid(x, y) {
 }
 
 // The solid tiles overlapping a box { x, y, w, h } (top-left corner), as rectangles.
-export function solidsIn(box) {
+// For a tiny body, a burrow tile is only solid above its tunnel.
+export function solidsIn(box, tiny = false) {
   const out = [];
   const c0 = Math.floor(box.x / TILE), c1 = Math.floor((box.x + box.w) / TILE);
   const r0 = Math.floor(box.y / TILE), r1 = Math.floor((box.y + box.h) / TILE);
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
-      if (isSolidKind(tileAt(c, r))) out.push({ x: c * TILE, y: r * TILE, w: TILE, h: TILE });
+      const k = tileAt(c, r);
+      if (tiny && k === BURROW) out.push({ x: c * TILE, y: r * TILE, w: TILE, h: TILE - BURROW_GAP });
+      else if (isSolidKind(k)) out.push({ x: c * TILE, y: r * TILE, w: TILE, h: TILE });
     }
   }
   return out;
