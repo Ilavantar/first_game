@@ -3,12 +3,13 @@
 // buildMenu.js is the menu and shrine.js draws the buildings in the world.
 //
 //   - Wake the town obelisk (BUILD.activateCost energy): a small shrine (level 1) appears.
-//   - Upgrade the shrine (levels 2-4): opens tower slots, two at a time, from the middle out,
-//     and teaches the spells that need that shrine level.
+//   - Upgrade the shrine (levels 2-10): opens tower slots one at a time, from the middle out
+//     (BUILD.slotAt), caps how high towers can go (BUILD.towerLevelAt), and teaches the
+//     spells that need that shrine level.
 //   - Build a tower in an open slot. Each school (nature, water, skies) needs its own obelisk
 //     woken first: the forest obelisk, the sunken obelisk, and the sky obelisk (not in the
 //     world yet). At most BUILD.towersPerSchool towers of each school.
-//   - Upgrade towers (levels 2-3). A school's spells unlock by its highest tower level.
+//   - Upgrade towers (levels 2-5, up to the shrine's cap). A school's spells unlock by its highest tower level.
 import { BUILD } from './config.js';
 import { progress, spendEnergy } from './progress.js';
 import { SPELLS } from './spells/index.js';
@@ -34,10 +35,12 @@ export const TOWER_MAX = BUILD.towerCosts.length;
 // Slots are numbered left to right; they open from the middle outward.
 const OPEN_ORDER = [2, 3, 1, 4, 0, 5];
 
-export const isSlotOpen = (i) =>
-  progress.shrine > 0 && OPEN_ORDER.indexOf(i) < BUILD.slotsAtShrine[progress.shrine - 1];
 // The shrine level that opens slot i.
-export const slotOpensAt = (i) => BUILD.slotsAtShrine.findIndex((n) => n > OPEN_ORDER.indexOf(i)) + 1;
+export const slotOpensAt = (i) => BUILD.slotAt[OPEN_ORDER.indexOf(i)];
+export const isSlotOpen = (i) => progress.shrine > 0 && progress.shrine >= slotOpensAt(i);
+export const openSlots = (shrine = progress.shrine) => (shrine > 0 ? BUILD.slotAt.filter((l) => l <= shrine).length : 0);
+// The highest level towers can reach with the shrine at this level.
+export const towerCap = (shrine = progress.shrine) => BUILD.towerLevelAt.filter((l) => l <= shrine).length;
 
 const short = (cost) => `Needs ${cost - progress.energy} more energy`;
 
@@ -84,9 +87,15 @@ export const towerCost = (i) => {
   const t = progress.towers[i];
   return t && t.level < TOWER_MAX ? BUILD.towerCosts[t.level] : null;
 };
+// Why tower i can't go up a level because of the shrine (null if the shrine allows it).
+export const towerCapped = (i) => {
+  const t = progress.towers[i];
+  return t && t.level < TOWER_MAX && t.level >= towerCap() ? `Needs shrine level ${BUILD.towerLevelAt[t.level]}` : null;
+};
 export function upgradeTower(i) {
   const cost = towerCost(i);
   if (cost == null) return 'This tower is complete';
+  if (towerCapped(i)) return towerCapped(i);
   if (!spendEnergy(cost)) return short(cost);
   progress.towers[i].level++;
   return null;

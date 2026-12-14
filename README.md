@@ -79,9 +79,11 @@ The game is built so new content is added, not rewritten:
 Push up at the town obelisk to open its menu (the game pauses).
 
 - **Wake the obelisk** for 30 energy. A small **shrine** rises behind it.
-- **Upgrade the shrine** (levels 2 to 4: 60, 120, 200 energy). Each level opens two **tower slots**, from the middle outward, and level 2 teaches **Mend** (heals 40). At level 4 it's the great shrine.
+
+All costs and limits are in `BUILD` in `js/config.js`, to tune freely.
+- **Upgrade the shrine** (levels 2 to 10). It opens the **tower slots** one at a time, from the middle outward: the 1st at shrine level 1, then at levels 2, 5, 7, 9 and 10. It also caps tower levels: towers can reach level 2 at shrine level 3, then level 3 at 5, level 4 at 7 and level 5 at 9. Level 2 teaches **Mend** (heals 40). The shrine changes look at levels 3, 6 and 10 (the great shrine).
 - **Build towers** in open slots (40 energy), three on each side of the shrine. There are three schools, each needing its own obelisk woken first: **nature** (the forest obelisk in the village), **water** (the sunken obelisk in the lake) and **skies** (a sky obelisk that isn't in the world yet, so sky towers stay locked). Two towers of each school make the full complex of six.
-- **Upgrade towers** (levels 2 and 3: 80, 120 energy); they grow taller. A school's spells unlock by its highest tower level: a nature tower teaches **Thorn dart** (a fast thorn that flies through 2 enemies), a water tower teaches **Water bolt** (works under water). Spells for higher tower levels are still to come.
+- **Upgrade towers** (levels 2 to 5, up to the shrine's cap); they grow taller. A school's spells unlock by its highest tower level: a nature tower teaches **Thorn dart** (a fast thorn that flies through 2 enemies), a water tower teaches **Water bolt** (works under water). Spells for higher tower levels are still to come.
 
 Spells not learned yet show in the spellbook as locked, with what unlocks them. A new spell goes onto an empty quick slot. What you build lasts for the session, like your energy.
 

@@ -59,13 +59,15 @@ export function drawShrine(ctx, cam, viewW, time) {
     rising(ctx, s, x, 22, h, h0, () => drawTower(ctx, x, center.y, t.school, t.level, time));
   });
   if (shrine.level > 0) {
-    const L = shrine.level;
-    rising(ctx, shrine, center.x, shrineHalfW(L), shrineHeight(L), shrine.from ? shrineHeight(shrine.from) : 0,
+    const L = look(shrine.level), from = shrine.from && look(shrine.from);
+    rising(ctx, shrine, center.x, shrineHalfW(L), shrineHeight(L), from ? shrineHeight(from) : 0,
       () => drawShrineAt(ctx, center.x, center.y, L, time));
   }
 }
 
-// ---- The shrine: a small columned shrine at level 1, growing to a great tiered temple at 4.
+// ---- The shrine: a small columned shrine, growing to a great tiered temple. It has 10 levels
+// but 4 looks: levels 1-2, 3-5, 6-9, and 10 (the great shrine).
+const look = (level) => (level >= 10 ? 4 : level >= 6 ? 3 : level >= 3 ? 2 : 1);
 
 const shrineHalfW = (L) => 40 + 20 * (L - 1);
 const colHeight = (L) => 54 + 14 * (L - 1);
@@ -144,7 +146,8 @@ function drawShrineAt(ctx, x, ground, L, time) {
 
 // ---- Towers: one look per school, taller with each level.
 
-export const towerHeight = (lv) => 70 + 30 * (lv - 1) + 30; // body + roof and ornament
+const towerBody = (lv) => 70 + 22 * (lv - 1);
+export const towerHeight = (lv) => towerBody(lv) + 30; // body + roof and ornament
 
 const LOOK = {
   nature: { stone: '#7f8c6a', shade: '#606c50', roof: '#3f7a3a', roofShade: '#2f5e2c', glow: '190, 255, 120' },
@@ -153,7 +156,7 @@ const LOOK = {
 };
 
 function drawTower(ctx, x, ground, school, lv, time) {
-  const c = LOOK[school], body = 70 + 30 * (lv - 1), top = ground - 6 - body;
+  const c = LOOK[school], body = towerBody(lv), top = ground - 6 - body;
   const pulse = 0.5 + 0.5 * Math.sin(time * 2 + x);
   // Plinth and a slightly tapered body
   ctx.fillStyle = c.shade; ctx.fillRect(x - 20, ground - 6, 40, 6);
@@ -169,7 +172,7 @@ function drawTower(ctx, x, ground, school, lv, time) {
   ctx.beginPath(); ctx.moveTo(x - 5, ground - 6); ctx.lineTo(x - 5, ground - 18); ctx.arc(x, ground - 18, 5, Math.PI, 0); ctx.lineTo(x + 5, ground - 6); ctx.fill();
   ctx.fillStyle = `rgba(${c.glow}, ${0.6 + 0.35 * pulse})`;
   for (let i = 0; i < lv; i++) {
-    const wy = ground - 36 - i * 30;
+    const wy = ground - 36 - i * 22;
     ctx.fillRect(x - 3, wy - 10, 6, 10);
     ctx.beginPath(); ctx.arc(x, wy - 10, 3, Math.PI, 0); ctx.fill();
   }

@@ -145,10 +145,12 @@ export const SPELL_SLOTS = 4; // quick slots on screen; the rest live in the spe
 // Costs are in energy.
 export const BUILD = {
   activateCost: 30,             // waking the town obelisk; a small shrine appears
-  // Shrine levels 2, 3, 4 (level 1 comes with the obelisk). Each level opens more tower slots.
-  shrineCosts: [60, 120, 200],
-  slotsAtShrine: [0, 2, 4, 6],  // open tower slots at shrine level 1, 2, 3, 4
-  towerCosts: [40, 80, 120],    // building a tower (level 1), then levels 2 and 3
+  // Shrine levels 2-10 (level 1 comes with the obelisk). The shrine opens tower slots and
+  // limits how far towers can be upgraded.
+  shrineCosts: [50, 80, 120, 170, 230, 300, 380, 470, 570],
+  slotAt: [1, 2, 5, 7, 9, 10],    // shrine level that opens the 1st, 2nd ... 6th tower slot
+  towerCosts: [40, 70, 110, 160, 220], // building a tower (level 1), then levels 2-5
+  towerLevelAt: [1, 3, 5, 7, 9],  // shrine level that allows tower level 1, 2 ... 5
   towersPerSchool: 2,           // 6 slots, 3 schools: two towers of each make the full complex
 };
 
