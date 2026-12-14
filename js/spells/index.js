@@ -4,9 +4,10 @@
 // saying why the spell can't be cast right now.
 // Every spell shows up in the spellbook; players put the ones they want on quick slots.
 //
-// A spell with `unlock` has to be earned at the town obelisk first (see buildings.js):
+// A spell with `unlock` has to be earned at the town obelisk first (see buildings.js); the
+// player starts with no spells:
 //   unlock: { shrine: 2 }                   the shrine at level 2
-//   unlock: { school: 'nature', level: 1 }  a nature tower at level 1 ('nature', 'water', 'skies')
+//   unlock: { school: 'nature', level: 5 }  nature towers whose levels add up to 5 ('nature', 'water', 'skies')
 // Until then it shows in the spellbook as locked, with what it needs.
 import fireball from './fireball.js';
 import fishForm from './fishForm.js';

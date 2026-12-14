@@ -152,7 +152,7 @@ export const BUILD = {
   slotAt: [1, 2, 5, 7, 9, 10],    // shrine level that opens the 1st, 2nd ... 6th tower slot
   towerCosts: [40, 70, 110, 160, 220], // building a tower (level 1), then levels 2-5
   towerLevelAt: [1, 3, 5, 7, 9],  // shrine level that allows tower level 1, 2 ... 5
-  towersPerSchool: 2,           // 6 slots, 3 schools: two towers of each make the full complex
+  towersPerSchool: 3,           // 6 slots, 3 schools: you can't max every school, so you choose
 };
 
 export const MEND = { heal: 40 };  // health restored by the Mend spell

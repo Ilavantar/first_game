@@ -23,8 +23,19 @@ The menu lives in `js/mainMenu.js`.
 
 ## Spells
 
-- Fireball: shoots forward.
-- Mend, Thorn dart, Water bolt: learned at the town obelisk (see The temple complex).
+You start with no spells: every spell is learned at the town obelisk (see The temple complex).
+
+| Spell | Learned at |
+|---|---|
+| Fireball: shoots forward | shrine level 2 |
+| Mend: heals 40 | shrine level 4 |
+| Water bolt: a ball of water that also flies under water | water level 1 |
+| Fish form | water level 2 |
+| Thorn dart: a fast thorn that flies through 2 enemies | nature level 1 |
+| Bird form | nature level 5 |
+
+A school's level is the levels of all its towers added up (see below).
+
 - Fish form: only in water. Swim in any direction at full speed, no gravity, no oxygen limit. Jump at the surface to leap out as a human.
 - Bird form: fly in any direction (jump also flaps up). Wings tire after a few seconds in the air (yellow bar); land on anything to rest them. Touching water turns you back.
 
@@ -37,7 +48,7 @@ From left to right:
 - **Village** of the forest people: huts (round, on stilts, and one built around a huge old tree), a green **forest obelisk** in the middle (a mossy standing stone with a glowing rune and a crystal on top; push up at it to wake it for nature towers), a campfire, strings of lanterns, and masked villagers with yellow eyes who wander about. They don't talk yet.
 - **Forest** between the village and town.
 - **Town**: open ground around the town obelisk, where you build your temple complex (see below). You start here.
-- **Lake**: a big, deep lake with sky platforms above it that only bird form can reach. A **sky gate** stands on the highest platform. In the bottom right corner, an underwater tunnel leads to the **sunken gate**. The tunnel is too long to swim on one breath as a human, so you need fish form. On the lake floor lie the ruins of a **sunken temple** (columns, a gateway, broken walls, a great stone head) around the third obelisk, the **sunken obelisk**: a spiralling pearl spire with rings of light rising around it. Push up at it to wake it for water towers.
+- **Lake**: a big, deep lake with sky platforms above it that only bird form can reach. A **sky gate** stands on the highest platform. In the bottom right corner, an underwater tunnel leads to the **sunken gate**. The tunnel is too long to swim on one breath as a human, so you need fish form. On the lake floor lie the ruins of a **sunken temple** (columns, a gateway, broken walls, a great stone head) around the third obelisk, the **sunken obelisk**: a spiralling pearl spire with rings of light rising around it. Push up at it to wake it for water towers: it's a short dive from the surface right above it, so you can reach it as a human before you have fish form.
 
 The gates only say where they lead for now. There are five gems: four on sky platforms and one in the underwater tunnel.
 
@@ -91,11 +102,11 @@ Push up at the town obelisk to open its menu (the game pauses).
 - **Wake the obelisk** for 30 energy. A small **shrine** rises behind it.
 
 All costs and limits are in `BUILD` in `js/config.js`, to tune freely.
-- **Upgrade the shrine** (levels 2 to 10). It opens the **tower slots** one at a time, from the middle outward: the 1st at shrine level 1, then at levels 2, 5, 7, 9 and 10. It also caps tower levels: towers can reach level 2 at shrine level 3, then level 3 at 5, level 4 at 7 and level 5 at 9. Level 2 teaches **Mend** (heals 40). The shrine changes look at levels 3, 6 and 10 (the great shrine).
-- **Build towers** in open slots (40 energy), three on each side of the shrine. There are three schools, each needing its own obelisk woken first: **nature** (the forest obelisk in the village), **water** (the sunken obelisk in the lake) and **skies** (a sky obelisk that isn't in the world yet, so sky towers stay locked). Two towers of each school make the full complex of six.
-- **Upgrade towers** (levels 2 to 5, up to the shrine's cap); they grow taller. A school's spells unlock by its highest tower level: a nature tower teaches **Thorn dart** (a fast thorn that flies through 2 enemies), a water tower teaches **Water bolt** (works under water). Spells for higher tower levels are still to come.
+- **Upgrade the shrine** (levels 2 to 10). It opens the **tower slots** one at a time, from the middle outward: the 1st at shrine level 1, then at levels 2, 5, 7, 9 and 10. It also caps tower levels: towers can reach level 2 at shrine level 3, then level 3 at 5, level 4 at 7 and level 5 at 9. Level 2 teaches **Fireball**, level 4 **Mend**. The shrine changes look at levels 3, 6 and 10 (the great shrine).
+- **Build towers** in open slots (40 energy), three on each side of the shrine. There are three schools, each needing its own obelisk woken first: **nature** (the forest obelisk in the village), **water** (the sunken obelisk in the lake) and **skies** (a sky obelisk that isn't in the world yet, so sky towers stay locked). Up to three towers of one school; with six slots you can't max every school, so you choose which to develop.
+- **Upgrade towers** (levels 2 to 5, up to the shrine's cap); they grow taller. A school's **level** is the levels of all its towers added up: two level-2 towers count the same as one level-4 tower, and three level-5 towers make 15, the most, which will unlock every spell of the school. Spells unlock as the school level grows (see Spells).
 
-Spells not learned yet show in the spellbook as locked, with what unlocks them. A new spell goes onto an empty quick slot. What you build lasts for the session, like your energy.
+When a spell is learned, a message tells you to check the spellbook, and the spellbook button glows until you open it; new spells are marked "New!" there. Spells not learned yet show in the spellbook as locked, with the shrine level or school level they need (and the school level you have now). What you build lasts for the session, like your energy.
 
 ## Enemies and energy
 

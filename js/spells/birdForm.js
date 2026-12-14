@@ -10,6 +10,8 @@ export default {
   icon: '<svg viewBox="0 0 24 24"><path d="M1 7c4-1 8 1 11 6 3-5 7-7 11-6-4 1-7 5-11 11C8 12 5 8 1 7z"/></svg>',
   cooldown: 0.5,
   form: 'bird',
+  school: 'nature',
+  unlock: { school: 'nature', level: 5 }, // nature towers adding up to level 5
   cast(p) {
     if (bodyInWater(p)) return "Birds can't take off from water";
     if (p.stamina < BIRD.minStamina) return 'Wings too tired: land to rest';
