@@ -9,7 +9,9 @@
 //   - Build a tower in an open slot. Each school (nature, water, skies) needs its own obelisk
 //     woken first: the forest obelisk, the sunken obelisk, and the sky obelisk (not in the
 //     world yet). At most BUILD.towersPerSchool towers of each school.
-//   - Upgrade towers (levels 2-5, up to the shrine's cap). A school's spells unlock by its highest tower level.
+//   - Upgrade towers (levels 2-5, up to the shrine's cap). A school's level is the sum of its
+//     towers' levels (two level-2 towers = level 4; three level-5 towers = 15, the most), and
+//     its spells unlock as that grows.
 import { BUILD } from './config.js';
 import { progress, spendEnergy } from './progress.js';
 import { SPELLS } from './spells/index.js';
@@ -101,9 +103,10 @@ export function upgradeTower(i) {
   return null;
 }
 
-// A school's level: its highest tower's level (0 with no tower).
+// A school's level: the levels of all its towers added up (0 with no tower).
 export const schoolLevel = (school) =>
-  Math.max(0, ...progress.towers.filter((t) => t?.school === school).map((t) => t.level));
+  progress.towers.reduce((sum, t) => sum + (t?.school === school ? t.level : 0), 0);
+export const SCHOOL_MAX = BUILD.towersPerSchool * BUILD.towerCosts.length;
 
 // Woken by visiting the forest and sunken obelisks (see village.js and temple.js).
 export function wakeSchool(school) {
@@ -123,10 +126,11 @@ export function isUnlocked(spell) {
 export function unlockText(spell) {
   const u = spell.unlock;
   if (!u) return '';
-  return u.shrine ? `Shrine level ${u.shrine}` : `${SCHOOLS[u.school].name} tower level ${u.level}`;
+  if (u.shrine) return `Shrine level ${u.shrine}`;
+  return `${SCHOOLS[u.school].name} towers: levels adding up to ${u.level} (now ${schoolLevel(u.school)})`;
 }
 
-// Spells that the next shrine level, or the next level of a school, would teach.
+// Spells that a shrine level, or a school reaching a level, would teach.
 export const spellsForShrine = (level) => SPELLS.filter((s) => s.unlock?.shrine === level);
 export const spellsForSchool = (school, level) =>
   SPELLS.filter((s) => s.unlock?.school === school && s.unlock.level === level);

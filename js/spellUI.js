@@ -113,7 +113,7 @@ export function initSpells() {
     const el = document.createElement('button');
     el.className = 'card';
     el.style.setProperty('--spell', s.color);
-    el.innerHTML = `<span class="icon">${s.icon}</span><span class="text"><b>${s.name}</b><small>${s.description}</small></span><span class="badge"></span>`;
+    el.innerHTML = `<span class="icon">${s.icon}</span><span class="text"><b>${s.name}</b><small>${s.description}</small><small class="needs"></small></span><span class="badge"></span>`;
     el.addEventListener('click', () => { if (!fresh() && isUnlocked(s)) equip(s.id); });
     grid.appendChild(el);
     return el;
@@ -130,7 +130,7 @@ export function initSpells() {
   });
 
   ui = {
-    bar, quick, book, bookSlots, cards,
+    bar, quick, book, bookSlots, cards, bookBtn,
     cast: document.querySelector('#pad .btn.cast'),
     sword: document.querySelector('#pad .btn.sword'),
     toast: document.getElementById('toast'),
@@ -171,6 +171,7 @@ function equip(id) {
 const fresh = () => performance.now() - openedAt < 400;
 
 function openBook(slot) {
+  ui.bookBtn.classList.remove('attention');
   openedAt = performance.now();
   target = slot;
   bookOpen = true;
@@ -179,6 +180,7 @@ function openBook(slot) {
 }
 
 function closeBook() {
+  newSpells.clear();
   bookOpen = false;
   ui.book.classList.remove('open');
   if (!slots[selected]) selected = Math.max(0, slots.findIndex(Boolean));
@@ -191,7 +193,9 @@ function renderBook() {
     const s = SPELLS[n], at = slots.indexOf(s.id), locked = !isUnlocked(s);
     el.classList.toggle('equipped', at >= 0);
     el.classList.toggle('locked', locked);
-    el.querySelector('.badge').textContent = locked ? `🔒 ${unlockText(s)}` : at >= 0 ? `Slot ${at + 1}` : '';
+    el.classList.toggle('new', newSpells.has(s.id));
+    el.querySelector('.badge').textContent = locked ? '' : at >= 0 ? `Slot ${at + 1}` : newSpells.has(s.id) ? 'New!' : '';
+    el.querySelector('.needs').textContent = locked ? `🔒 Needs: ${unlockText(s)}` : '';
   });
 }
 
@@ -205,14 +209,13 @@ export function toast(msg, ms = 1400) {
 
 export function resetSpells() { cooldown = 0; }
 
-// A spell was just learned: put it on the first empty quick slot, if there is one.
-export function learnSpell(id) {
-  if (slots.includes(id)) return;
-  const empty = slots.indexOf(null);
-  if (empty < 0) return;
-  slots[empty] = id;
-  saveSlots();
-  render();
+// Spells were just learned (at the town obelisk): say so, and make the spellbook button glow
+// until it's opened. The new spells are marked "New" in the book.
+const newSpells = new Set();
+export function notifyLearned(spells) {
+  spells.forEach((s) => newSpells.add(s.id));
+  ui.bookBtn.classList.add('attention');
+  toast(`New spell${spells.length > 1 ? 's' : ''}: ${spells.map((s) => s.name).join(', ')}. Check the spellbook!`, 3200);
 }
 
 function cycle() {

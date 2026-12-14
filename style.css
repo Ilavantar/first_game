@@ -228,7 +228,7 @@ body:has(#build.open) #toast { top: auto; bottom: calc(env(safe-area-inset-botto
 }
 
 /* Spellbook: spells not learned yet */
-#book .card.locked { opacity: .5; cursor: default; filter: grayscale(.6); }
+#book .card.locked { opacity: .7; cursor: default; filter: grayscale(.5); }
 
 /* Main menu, shown at start (mainMenu.js). Sits above the touch pad and spell bar. */
 #menu {
@@ -261,3 +261,12 @@ body.test-mode #hud::after {
   content: 'TEST'; margin-left: 8px; padding: 1px 6px; border-radius: 6px; font-size: 11px; font-weight: 700;
   background: rgba(255, 160, 60, .35); border: 1px solid rgba(255, 190, 110, .8);
 }
+
+/* A new spell was learned: the spellbook button glows until it's opened, and new spells are marked */
+.slot.book-btn.attention { animation: bookGlow 1s ease-in-out infinite alternate; border-color: #ffe08a; }
+@keyframes bookGlow { from { box-shadow: 0 0 0 0 rgba(255, 224, 138, .2); } to { box-shadow: 0 0 14px 5px rgba(255, 224, 138, .85); background: rgba(255, 224, 138, .45); } }
+#book .card.new { border-color: #ffe08a; }
+#book .card.new .badge { color: #ffe08a; font-weight: 600; opacity: 1; }
+#book .card .needs { color: #ffd27a; opacity: 1; }
+#book .card .needs:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .slot.book-btn.attention { animation: none; box-shadow: 0 0 10px 4px rgba(255, 224, 138, .8); } }
