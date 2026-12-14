@@ -37,6 +37,9 @@ export default {
       }
     }
     if (p.canCutJump && !input.held('jump') && p.vy < -HUMAN.shortHopSpeed) p.vy = -HUMAN.shortHopSpeed;
+    // High jump spell: holding the spell button gives the full leap; letting go cuts it short.
+    if (p.leapCut && (p.vy >= 0 || p.inWater)) p.leapCut = false;
+    if (p.leapCut && !input.held('cast')) { p.leapCut = false; p.vy = Math.max(p.vy, -HUMAN.shortHopSpeed); }
 
     if (input.pressed('sword') && p.swordCd <= 0) {
       p.swordT = SWORD.time;
