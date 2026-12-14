@@ -24,14 +24,14 @@ export function setupLandmarks(level) {
 
 // The exit the player is asking to go through this frame (standing in it and pushing up), or null.
 export function exitTaken(p) {
-  if (!input.pressed('up')) return null;
+  if (!input.pressed('enter')) return null;
   const b = boxOf(p);
   return exits.find((e) => e.to && touches(b, e)) ?? null;
 }
 
 // True when the player is at the town obelisk and pushing up (open its menu).
 export function obeliskUsed() {
-  return !!obelisk?.near && input.pressed('up');
+  return !!obelisk?.near && input.pressed('enter');
 }
 
 const touches = (a, b, m = 0) =>

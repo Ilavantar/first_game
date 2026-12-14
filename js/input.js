@@ -1,11 +1,13 @@
 // Unified keyboard + touch input.
 // `held` is true while a control is down; `pressed` is true for one frame after it goes down.
-// Controls: left, right, up, down, jump, sword, cast, nextSpell, spell1..spell9.
+// Controls: left, right, up, down, jump, sword, cast, nextSpell, spell1..spell9, and enter:
+// a deliberate push up (to use the obelisks and go through exits), which on the joystick needs
+// a firm push close to straight up, so running with the stick tilted a little up never counts.
 
 const KEYMAP = {
   ArrowLeft: ['left'], KeyA: ['left'],
   ArrowRight: ['right'], KeyD: ['right'],
-  ArrowUp: ['up', 'jump'], KeyW: ['up', 'jump'],
+  ArrowUp: ['up', 'jump', 'enter'], KeyW: ['up', 'jump', 'enter'],
   ArrowDown: ['down'], KeyS: ['down'],
   Space: ['jump'],
   KeyJ: ['sword'], KeyX: ['sword'],
@@ -71,6 +73,8 @@ function initJoystick() {
   if (!base) return;
   const knob = base.querySelector('.knob');
   const DEAD = 0.3; // fraction of the radius before a direction counts
+  const ENTER_PUSH = 0.55; // 'enter' needs the knob pushed up at least this far...
+  const ENTER_SLANT = 0.4; // ...and no more sideways than this much of the upward push (about 22 degrees)
   let id = null;
 
   const set = (dx, dy) => {
@@ -84,6 +88,7 @@ function initJoystick() {
     nx > DEAD ? down('right') : up('right');
     ny < -DEAD ? down('up') : up('up');
     ny > DEAD ? down('down') : up('down');
+    ny < -ENTER_PUSH && Math.abs(nx) < -ny * ENTER_SLANT ? down('enter') : up('enter');
   };
   const move = (e) => {
     if (e.pointerId !== id) return;
