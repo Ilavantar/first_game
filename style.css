@@ -32,6 +32,7 @@ body.touch #pad { display: flex; }
 /* Spell colours come from each spell's definition, set as --spell on the element. */
 .btn.cast { --spell: 200, 200, 220; background: rgba(var(--spell), .35); border-color: rgba(var(--spell), .85); }
 .btn.cast.on { background: rgba(var(--spell), .65); }
+.btn.cast.recharging { opacity: .45; }
 
 /* Joystick */
 #stick {

@@ -28,7 +28,8 @@ const PLUS_ICON = '<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v
 let slots = loadSlots();  // spell id or null for each quick slot
 let selected = 0;         // the slot the Cast button fires
 let target = 0;           // the slot the spellbook fills
-let cooldown = 0;
+let cooldown = 0;         // short lock on the Cast button after a failed cast or turning back
+const recharge = {};      // seconds until each spell can be cast again, by spell id
 let bookOpen = false;
 let openedAt = 0;         // ignore the tap that opened the book landing on a card under the finger
 let ui = null;
@@ -207,7 +208,7 @@ export function toast(msg, ms = 1400) {
   toastTimer = setTimeout(() => ui.toast.classList.remove('show'), ms);
 }
 
-export function resetSpells() { cooldown = 0; }
+export function resetSpells() { cooldown = 0; for (const id in recharge) delete recharge[id]; }
 
 // Spells were just learned (at the town obelisk): say so, and make the spellbook button glow
 // until it's opened. The new spells are marked "New" in the book.
@@ -227,6 +228,7 @@ function cycle() {
 
 export function updateSpells(p, dt) {
   cooldown -= dt;
+  for (const id in recharge) if ((recharge[id] -= dt) <= 0) delete recharge[id];
   const transformed = p.form !== 'human';
 
   // Choosing a slot (locked while transformed).
@@ -243,14 +245,19 @@ export function updateSpells(p, dt) {
       burst(p.x, p.y - p.h / 2, '#ffe0b0', 16);
       cooldown = 0.3;
     } else {
+      // Each spell recharges on its own, so healing with Mend doesn't block a High jump.
       const s = SPELL_BY_ID[slots[selected]];
-      const fail = !s ? 'Empty slot: open the spellbook' : !isUnlocked(s) ? 'Not learned yet' : s.cast(p);
+      const fail = !s ? 'Empty slot: open the spellbook' : !isUnlocked(s) ? 'Not learned yet'
+        : recharge[s.id] ? `${s.name} is recharging (${Math.ceil(recharge[s.id])}s)` : s.cast(p);
       if (fail) { toast(fail); burst(p.x, p.y - p.h / 2, '#888', 6); cooldown = 0.15; }
-      else cooldown = s.cooldown;
+      else recharge[s.id] = s.cooldown;
     }
   }
 
   render(transformed);
+  // Dim the Cast button while the chosen spell recharges.
+  const s = SPELL_BY_ID[slots[selected]];
+  ui.cast.classList.toggle('recharging', !transformed && !!s && !!recharge[s.id]);
 }
 
 // Update the on-screen controls, touching the DOM only when something changed.
