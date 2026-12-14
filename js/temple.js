@@ -26,7 +26,7 @@ export function templeNote(p) {
   const b = boxOf(p);
   const near = b.x < obelisk.x + 44 && b.x + b.w > obelisk.x - 44 && b.y < obelisk.y && b.y + b.h > obelisk.y - 150;
   let msg = null;
-  if (near && input.pressed('up') && wakeSchool('water')) msg = 'The sunken obelisk wakes: water towers can now be built in town';
+  if (near && input.pressed('enter') && wakeSchool('water')) msg = 'The sunken obelisk wakes: water towers can now be built in town';
   else if (near && !obelisk.near) {
     msg = progress.obelisks.water ? 'The sunken obelisk: its water magic flows to your town' : 'The sunken obelisk: push up to wake it';
   }
