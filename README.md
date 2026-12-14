@@ -52,7 +52,9 @@ From left to right:
 - **Town**: open ground around the town obelisk, where you build your temple complex (see below). You start here.
 - **Lake**: a big, deep lake with sky platforms above it that only bird form or the High jump spell can reach (with High jump, leap from the shore onto the lowest one, then from platform to platform; a full leap that lands low hurts, so let go early on shorter hops). A **sky gate** stands on the highest platform. In the bottom right corner, an underwater tunnel leads to the **sunken gate**. The tunnel is too long to swim on one breath as a human, so you need fish form. On the lake floor lie the ruins of a **sunken temple** (columns, a gateway, broken walls, a great stone head) around the third obelisk, the **sunken obelisk**: a spiralling pearl spire with rings of light rising around it. Push up at it to wake it for water towers: it's a short dive from the surface right above it, so you can reach it as a human before you have fish form.
 
-The gates only say where they lead for now. There are five gems: four on sky platforms and one in the underwater tunnel.
+- **Plains under the sky city**: past the lake the cliff steps down to open plains, and high above them floats the **flying city of the sky people**: islands of pale rock with crystals hanging from their undersides and clouds drifting below. Get there with **High jump** or **bird form**: hop east from the sky gate's platform over a floating stone, or leap straight up from the cliff top. West to east: the **gate island** (a winged gateway, a house and a tower), a bridge to the **central plaza** (the great hall with its golden dome, a tall tower, and the **sky obelisk**: a crystal spire floating over a marble dais, ringed by turning bands of light; push up at it to wake it for sky towers), a stepped bridge down to the **garden island** (a windmill, blossom trees, a fountain and a winged statue), and a lone islet high above with a gem. Robed **sky people** in golden beaked masks drift about on small wings. They don't talk yet.
+
+The gates only say where they lead for now. There are seven gems: four on sky platforms, one in the underwater tunnel, one under the sky city and one on its high islet.
 
 ## The hunting grounds
 
@@ -76,13 +78,14 @@ The game is built so new content is added, not rewritten:
 
 - `js/config.js`: every tuning number (speeds, jump height, flight time, cooldowns...).
 - `js/levels/index.js`: every map by id. An exit with `to: [map id, entry]` leads to that map's named entry spot (`entries`).
-- `js/levels/meadow.js`: the first map as plain data. `map` is a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water, `m` tiny tunnel, solid except for mouse form). Gems, enemies, trees, the obelisk, the exits and the start are listed as `[column, row]` positions in tiles. To grow the world, add columns or rows to the map.
+- `js/levels/meadow.js`: the first map as plain data. `map` is a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water, `m` tiny tunnel, solid except for mouse form, `S` sky stone: the sky city's islands, a bridge where it's one row thick). Gems, enemies, trees, the obelisk, the exits and the start are listed as `[column, row]` positions in tiles. To grow the world, add columns or rows to the map.
 - `js/levels/hunting.js`: the hunting grounds. Enemies take a 4th value, `'hunter'` for the red ones. A map can set its own `sky` colours.
 - `js/level.js`: builds the tile grid of the loaded map (`loadLevel`) and draws it. Collision, water checks and drawing only look at the tiles near the player or on screen, and enemies away from the screen pause, so the world can grow without slowing the game down.
 - `js/landmarks.js`: the town obelisk (push up to open its menu) and the exits to other maps (drawn, and named when you touch them).
 - `js/buildings.js`: the rules of the temple complex: waking the obelisk, shrine and tower levels, which slots are open, which spells are unlocked. Costs are in `BUILD` in `js/config.js`.
 - `js/buildMenu.js`: the obelisk's menu. `js/shrine.js`: draws the shrine and towers in town (tower slot columns are `towerSlots` in the level data).
 - `js/temple.js`: the sunken temple ruins and obelisk, listed in `temple` in the level data.
+- `js/skyCity.js`: the flying city's buildings, lanterns, clouds, sky people and the sky obelisk, listed in `skyCity` in the level data (the islands themselves are `S` tiles in the map).
 - `js/giants.js`: the giants: patrol, club smash, health bar.
 - `js/camp.js`: the hunting grounds' scenery (tents, fire, racks, lookouts, skulls, tall grass), listed in `camp` in the level data.
 - `js/village.js`: the forest people's village. Its huts, obelisk, campfire, lanterns and villagers are listed in `village` in the level data.
@@ -105,7 +108,7 @@ Push up at the town obelisk to open its menu (the game pauses).
 
 All costs and limits are in `BUILD` in `js/config.js`, to tune freely.
 - **Upgrade the shrine** (levels 2 to 10). It opens the **tower slots** one at a time, from the middle outward: the 1st at shrine level 1, then at levels 2, 5, 7, 9 and 10. It also caps tower levels: towers can reach level 2 at shrine level 3, then level 3 at 5, level 4 at 7 and level 5 at 9. Level 2 teaches **Fireball**, level 4 **Mend**. The shrine changes look at levels 3, 6 and 10 (the great shrine).
-- **Build towers** in open slots (40 energy), three on each side of the shrine. There are three schools, each needing its own obelisk woken first: **nature** (the forest obelisk in the village), **water** (the sunken obelisk in the lake) and **skies** (a sky obelisk that isn't in the world yet, so sky towers stay locked). Up to three towers of one school; with six slots you can't max every school, so you choose which to develop.
+- **Build towers** in open slots (40 energy), three on each side of the shrine. There are three schools, each needing its own obelisk woken first: **nature** (the forest obelisk in the village), **water** (the sunken obelisk in the lake) and **skies** (the sky obelisk in the flying city). Up to three towers of one school; with six slots you can't max every school, so you choose which to develop.
 - **Upgrade towers** (levels 2 to 5, up to the shrine's cap); they grow taller. A school's **level** is the levels of all its towers added up: two level-2 towers count the same as one level-4 tower, and three level-5 towers make 15, the most, which will unlock every spell of the school. Spells unlock as the school level grows (see Spells).
 
 When a spell is learned, a message tells you to check the spellbook, and the spellbook button glows until you open it; new spells are marked "New!" there. Spells not learned yet show in the spellbook as locked, with the shrine level or school level they need (and the school level you have now). What you build lasts for the session, like your energy.

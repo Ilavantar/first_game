@@ -16,8 +16,8 @@ export let ENEMY_SPAWNS = [], GEM_SPAWNS = [], PLAYER_START = { x: 0, y: 0 };
 const WATER_GAP = 10; // open water sits this far below the top of its tile
 
 // Tile kinds.
-const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7;
-const KIND = { '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW };
+const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8;
+const KIND = { '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE };
 let tiles = new Uint8Array(0);
 let surfaceOf = [];
 let SKY = null; // the map's sky colours
@@ -63,7 +63,7 @@ function tileAt(c, r) {
 // A burrow (tiny tunnel) is solid for every body except a tiny one (mouse form), which can
 // run along the gap at its bottom (see solidsIn).
 export const BURROW_GAP = 12; // height of the tunnel inside a burrow tile
-const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW;
+const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE;
 const isWaterKind = (k) => k === WATER || k === CAVE_WATER;
 const isOpenKind = (k) => k === AIR || k === CAVE;
 
@@ -165,6 +165,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       if (!isSolidKind(k)) continue;
       const x = c * TILE, y = r * TILE, above = tileAt(c, r - 1);
       if (k === STONE) { drawStone(ctx, x, y, above); continue; }
+      if (k === SKYSTONE) { drawSkyStone(ctx, c, r, x, y); continue; }
       if (k === BURROW) { drawBurrow(ctx, x, y, isOpenKind(tileAt(c - 1, r)), isOpenKind(tileAt(c + 1, r))); continue; }
       if (k === BLOCK) drawBlock(ctx, x, y);
       else drawEarth(ctx, c, r, x, y);
@@ -202,6 +203,57 @@ function drawStone(ctx, x, y, above) {
   ctx.fillRect(x + 8, y + 12, 4, 4);
   ctx.fillRect(x + 21, y + 20, 4, 4);
   if (!isSolidKind(above)) { ctx.fillStyle = '#7fcf8a'; ctx.fillRect(x, y - 2, TILE, 5); }
+}
+
+// The sky city's islands: white marble paving with a gold edge on top, pale blue rock below,
+// and crystals hanging from the underside. A single row with air above and below is a bridge.
+function drawSkyStone(ctx, c, r, x, y) {
+  const h = hash(c, r);
+  const top = isOpenKind(tileAt(c, r - 1)), bottom = isOpenKind(tileAt(c, r + 1));
+  const left = isOpenKind(tileAt(c - 1, r)), right = isOpenKind(tileAt(c + 1, r));
+  if (top && bottom) { // a bridge: a marble span with arches cut in its underside
+    ctx.fillStyle = '#d9d3c2';
+    ctx.fillRect(x, y, TILE, TILE - 10);
+    ctx.fillStyle = '#b8b09c';
+    ctx.fillRect(x, y + 12, TILE, TILE - 22);
+    ctx.fillStyle = '#9a927e';
+    ctx.beginPath(); ctx.moveTo(x, y + TILE); ctx.lineTo(x, y + TILE - 10);
+    ctx.quadraticCurveTo(x + TILE / 2, y + 8, x + TILE, y + TILE - 10); ctx.lineTo(x + TILE, y + TILE);
+    ctx.lineTo(x + TILE - 4, y + TILE); ctx.quadraticCurveTo(x + TILE / 2, y + 14, x + 4, y + TILE); ctx.fill();
+    ctx.fillStyle = '#f2ecdc'; ctx.fillRect(x, y, TILE, 4);
+    ctx.fillStyle = '#d8b040'; ctx.fillRect(x, y + 4, TILE, 2);
+    // railing posts
+    ctx.fillStyle = '#e8e2d2';
+    ctx.fillRect(x + 2, y - 12, 3, 12);
+    ctx.fillRect(x, y - 13, TILE, 2);
+    return;
+  }
+  ctx.fillStyle = '#56618a';
+  ctx.fillRect(x, y, TILE, TILE);
+  ctx.fillStyle = '#6a77a3';
+  ctx.fillRect(x + (h % 22) + 2, y + ((h >> 5) % 20) + 6, 6, 3);
+  if (h % 4 === 0) { ctx.fillStyle = '#9fd8ff'; ctx.fillRect(x + ((h >> 9) % 24) + 3, y + ((h >> 13) % 18) + 8, 2, 3); }
+  for (const [open, ex] of [[left, x], [right, x + TILE - 3]]) {
+    if (!open) continue;
+    ctx.fillStyle = '#414b6e'; ctx.fillRect(ex, y, 3, TILE);
+  }
+  if (top) {
+    ctx.fillStyle = '#e8e2d2'; ctx.fillRect(x, y, TILE, 9);
+    ctx.fillStyle = '#c9c1ac'; ctx.fillRect(x + (c % 2 ? 0 : 15), y + 2, 1, 7);
+    ctx.fillStyle = '#d8b040'; ctx.fillRect(x, y + 9, TILE, 2);
+    ctx.fillStyle = '#fbf6e8'; ctx.fillRect(x, y, TILE, 2);
+  }
+  if (bottom) { // the island's underside: dark rock and dangling crystals
+    ctx.fillStyle = '#3c4566'; ctx.fillRect(x, y + TILE - 6, TILE, 6);
+    const n = 1 + (h % 2), d = 6 + (h >> 3) % 12;
+    for (let i = 0; i < n; i++) {
+      const cx = x + 8 + i * 14 + (h >> (6 + i)) % 5, len = d - i * 3;
+      ctx.fillStyle = '#3c4566';
+      ctx.beginPath(); ctx.moveTo(cx - 5, y + TILE); ctx.lineTo(cx + 5, y + TILE); ctx.lineTo(cx, y + TILE + len); ctx.fill();
+      ctx.fillStyle = 'rgba(150, 215, 255, 0.85)';
+      ctx.beginPath(); ctx.moveTo(cx - 2, y + TILE + len - 5); ctx.lineTo(cx + 2, y + TILE + len - 5); ctx.lineTo(cx, y + TILE + len + 4); ctx.fill();
+    }
+  }
 }
 
 // Earth, with a few pebbles, and roots and moss where a cliff face meets the air.
