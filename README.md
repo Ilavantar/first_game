@@ -4,6 +4,15 @@ The start of a metroidvania that runs in the browser, with touch controls for ph
 
 Play it at https://ilavantar.github.io/first_game/
 
+## Main menu
+
+The game opens on a main menu (the world waits behind it):
+
+- **Play**: the normal game.
+- **Test mode**: the same game, but you start with 10,000 energy (`ENERGY.testModeStart` in `js/config.js`) to try out building. A TEST tag shows next to the energy counter.
+
+The menu lives in `js/mainMenu.js`.
+
 ## Controls
 
 - Touch: joystick on the left moves (and steers up/down as a fish or bird). On the right: jump, sword, and the big spell button.

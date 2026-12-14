@@ -133,6 +133,7 @@ export const GIANT = {
 export const ENERGY = {
   perEnemy: 3,       // orbs dropped by a defeated enemy, 1 energy each
   perGem: 10,        // energy from picking up a gem
+  testModeStart: 10000, // energy you start with in Test mode (main menu)
   orbLife: 25,       // seconds before an uncollected orb fades away (blinks for the last 4)
   popTime: 0.4,      // orbs burst out for this long before they can be picked up
   magnetRange: 170,  // orbs this close fly to the player (flying enemies die above your head)

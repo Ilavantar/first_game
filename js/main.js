@@ -17,6 +17,7 @@ import { updateVillage, drawVillage, villageNote, setupVillage } from './village
 import { drawTemple, drawTempleLights, templeNote, setupTemple } from './temple.js';
 import { setupGiants, updateGiants, updateGiantRespawns, drawGiants, giants, giantHitBoxes, hitGiant } from './giants.js';
 import { setupCamp, drawCamp, drawCampFront } from './camp.js';
+import { initMainMenu, isMainMenuOpen } from './mainMenu.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 
 const canvas = document.getElementById('game');
@@ -43,6 +44,7 @@ addEventListener('resize', resize);
 resize();
 initInput();
 initSpells();
+initMainMenu();
 
 // Maps: only one is loaded at a time. Each map keeps its own enemies (and gems, in pickups.js),
 // so whatever you defeated or picked up stays that way when you come back.
@@ -247,7 +249,7 @@ function frame(now) {
   const dt = Math.max(0, Math.min(0.033, (now - last) / 1000));
   last = now;
   pollInput();
-  if (!isPaused() && !isMenuOpen()) update(dt); // the spellbook and the obelisk menu pause the game
+  if (!isMainMenuOpen() && !isPaused() && !isMenuOpen()) update(dt); // the main menu, the spellbook and the obelisk menu pause the game
   draw();
   requestAnimationFrame(frame);
 }
