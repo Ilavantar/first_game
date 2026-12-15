@@ -72,6 +72,11 @@ export const BIRD = {
   minStamina: 0.5,     // need at least this much to take bird form
 };
 
+// White raven form (sky school): flies like the bird and shares its stamina bar, but the wings last much longer.
+export const RAVEN = {
+  flightTime: 24,      // seconds of flight on a full bar (the bird gets BIRD.maxStamina)
+};
+
 export const FIREBALL = { speed: 420, range: 520, radius: 7 };
 // Spells unlocked at the towers (see spells/thornDart.js and spells/waterBolt.js).
 export const THORN = { speed: 560, range: 620, radius: 5, pierce: 2 }; // flies on through 2 enemies
