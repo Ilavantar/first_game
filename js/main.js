@@ -1,6 +1,6 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, CAMERA, PLAYER, WORLD, ENERGY, GIANT } from './config.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, CAMERA, PLAYER, WORLD, ENERGY, GIANT, DRAKE } from './config.js';
 import { drawLevel, drawWater, loadLevel, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar } from './player.js';
@@ -17,6 +17,7 @@ import { updateVillage, drawVillage, villageNote, setupVillage } from './village
 import { drawTemple, drawTempleLights, templeNote, setupTemple } from './temple.js';
 import { setupGiants, updateGiants, updateGiantRespawns, drawGiants, giants, giantHitBoxes, hitGiant } from './giants.js';
 import { setupCamp, drawCamp, drawCampFront } from './camp.js';
+import { setupDrakes, updateDrakes, updateDrakeRespawns, drawDrakes, drawDrakeNests, drakes, drakeFire, hitDrake, drakeHitPlayer, drakeDamage, drakeBites, drakeNote } from './drakes.js';
 import { setupSkyCity, updateSkyCity, drawSkyCity, skyCityNote } from './skyCity.js';
 import { initMainMenu, isMainMenuOpen } from './mainMenu.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
@@ -63,6 +64,7 @@ function enterMap(id, entry) {
   setupCamp(data);
   setupSkyCity(data);
   setupGiants(id, data);
+  setupDrakes(id, data);
   setupGems(id);
   clearEnergyOrbs();
   fireballs.length = 0;
@@ -117,7 +119,7 @@ function update(dt) {
       const n = gems.filter((g) => g.taken).length;
       toast(`${n === gems.length ? 'All gems found!' : `Gem ${n} of ${gems.length}`} · +${ENERGY.perGem} energy`);
     }
-    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player);
+    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
     if (obeliskUsed() && player.form === 'human') openBuildMenu();
     const exit = exitTaken(player);
@@ -142,6 +144,13 @@ function update(dt) {
   }
   updateGiants(dt, deadT <= 0 && !player.tiny ? boxOf(player) : null); // a mouse is beneath their notice
   updateGiantRespawns(dt, mapId, (g) => g.x + 120 < cam.x || g.x - 120 > cam.x + viewW);
+  // Drakes hunt you (in any form) and dodge your spells; only the ones near you move.
+  updateDrakes(dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs,
+    (d) => Math.abs(d.x - player.x) < viewW + WORLD.activeMargin && Math.abs(d.y - player.y) < viewH + WORLD.activeMargin);
+  updateDrakeRespawns(dt, mapId, (d) => {
+    const mx = d.rx + 80, my = d.ry + 80;
+    return d.hx + mx < cam.x || d.hx - mx > cam.x + viewW || d.hy + my < cam.y || d.hy - my > cam.y + viewH;
+  });
   updateVillage(dt);
   updateSkyCity(dt);
   updateShrine(dt);
@@ -190,6 +199,30 @@ function update(dt) {
     }
   }
 
+  // Drakes: the sword reaches a little further (their wings); any spell hits them, if it doesn't miss.
+  for (const d of drakes) {
+    if (!d.alive) continue;
+    let hit = null, fx = player.x, fy = player.y - player.h / 2;
+    if (deadT <= 0 && sb && circleHitsBox(d.x, d.y, d.r + 6, sb)) hit = hitDrake(d, fx, fy, true);
+    const f = fireballs.find((f) => !f.dead && !f.hits.has(d) && (f.x - d.x) ** 2 + (f.y - d.y) ** 2 < (d.r + f.r) ** 2);
+    if (f) { strike(f, d); fx = f.x; fy = f.y; hit = hitDrake(d, fx, fy) ?? hit; }
+    if (hit === 'killed') { burst(d.x, d.y, '#ffb060', 30); dropEnergy(d.x, d.y, DRAKE.energy); continue; }
+    if (hit === 'hurt' || hit === 'parried') burst(d.x, d.y, '#d8e4f0', hit === 'parried' ? 16 : 8);
+    if (deadT <= 0 && drakeBites(d) && circleHitsBox(d.x, d.y, d.r - 4, body)) {
+      if (player.hurtT <= 0) { hurtPlayer(player, d.x, drakeDamage(d)); drakeHitPlayer(d); }
+    }
+  }
+  // Their fire: your sword cuts it out of the air.
+  for (const b of drakeFire) {
+    if (b.dead || deadT > 0) continue;
+    if (sb && circleHitsBox(b.x, b.y, b.r + 4, sb)) { b.dead = true; burst(b.x, b.y, '#ffd070', 6); continue; }
+    if (circleHitsBox(b.x, b.y, b.r - 1, body)) {
+      b.dead = true;
+      burst(b.x, b.y, '#ff8a3a', 10);
+      hurtPlayer(player, b.x, DRAKE.fireDamage);
+    }
+  }
+
   updateCamera(dt);
 }
 
@@ -223,11 +256,13 @@ function draw() {
   drawTemple(ctx, cam, viewW, time);
   drawCamp(ctx, cam, viewW, time);
   drawSkyCity(ctx, cam, viewW, time);
+  drawDrakeNests(ctx, cam, viewW);
   drawShrine(ctx, cam, viewW, time);
   drawLandmarks(ctx, time);
   drawGems(ctx, time);
   drawGiants(ctx, cam, viewW, time);
   drawEnemies(ctx, enemies, time);
+  drawDrakes(ctx, cam, viewW, time);
   drawEnergyOrbs(ctx, time);
   drawFireballs(ctx);
   if (deadT <= 0) drawPlayer(ctx, player, time);
@@ -260,4 +295,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Handy for debugging in the console.
-window.game = { player, cam, progress, enterMap, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; } };
+window.game = { player, cam, progress, enterMap, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; }, get drakes() { return drakes; } };
