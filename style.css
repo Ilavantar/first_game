@@ -264,6 +264,9 @@ body.test-mode #hud::after {
   background: rgba(255, 160, 60, .35); border: 1px solid rgba(255, 190, 110, .8);
 }
 
+/* Test-only spells (God mode) are hidden from the spellbook outside Test mode. */
+body:not(.test-mode) #book .card.test-only { display: none; }
+
 /* A new spell was learned: the spellbook button glows until it's opened, and new spells are marked */
 .slot.book-btn.attention { animation: bookGlow 1s ease-in-out infinite alternate; border-color: #ffe08a; }
 @keyframes bookGlow { from { box-shadow: 0 0 0 0 rgba(255, 224, 138, .2); } to { box-shadow: 0 0 14px 5px rgba(255, 224, 138, .85); background: rgba(255, 224, 138, .45); } }

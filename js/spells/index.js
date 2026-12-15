@@ -9,6 +9,8 @@
 //   unlock: { shrine: 2 }                   the shrine at level 2
 //   unlock: { school: 'nature', level: 5 }  nature towers whose levels add up to 5 ('nature', 'water', 'skies')
 // Until then it shows in the spellbook as locked, with what it needs.
+// A spell with `testOnly: true` exists only in Test mode (main menu): it's hidden from the
+// spellbook in the normal game, and ready to use from the start in Test mode.
 import fireball from './fireball.js';
 import fishForm from './fishForm.js';
 import birdForm from './birdForm.js';
@@ -18,8 +20,9 @@ import waterBolt from './waterBolt.js';
 import highJump from './highJump.js';
 import mouseForm from './mouseForm.js';
 import ravenForm from './ravenForm.js';
+import godMode from './godMode.js';
 
-export const SPELLS = [fireball, fishForm, birdForm, ravenForm, mouseForm, mend, highJump, thornDart, waterBolt];
+export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, mouseForm, mend, highJump, thornDart, waterBolt]; // God mode first: top of the book in Test mode, hidden otherwise
 export const SPELL_BY_ID = Object.fromEntries(SPELLS.map((s) => [s.id, s]));
 
 // Shown on the cast button while transformed: casting turns you back.

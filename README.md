@@ -9,7 +9,7 @@ Play it at https://ilavantar.github.io/first_game/
 The game opens on a main menu (the world waits behind it):
 
 - **Play**: the normal game.
-- **Test mode**: the same game, but you start with 10,000 energy (`ENERGY.testModeStart` in `js/config.js`) to try out building. A TEST tag shows next to the energy counter.
+- **Test mode**: the same game, but you start with 10,000 energy (`ENERGY.testModeStart` in `js/config.js`) to try out building. A TEST tag shows next to the energy counter, and you have the **God mode** spell from the start (see Spells).
 
 The menu lives in `js/mainMenu.js`.
 
@@ -41,6 +41,7 @@ A school's level is the levels of all its towers added up (see below).
 
 - Fish form: only in water. Swim in any direction at full speed, no gravity, no oxygen limit. Jump at the surface to leap out as a human.
 - Bird form: fly in any direction (jump also flaps up). Wings tire after a few seconds in the air (yellow bar); land on anything to rest them. Touching water turns you back.
+- God mode (Test mode only, hidden in the normal game; `GOD` in `js/config.js`): fly in any direction for as long as you like (you hover when you let go of the stick), go under water without needing air, and take no damage or knockback from anything (enemies, giants, drakes, falls, drowning). Casting it heals you fully, and the sword still works. The spell button turns you back into a human, like the other forms; going through an exit to another map does too.
 - White raven: flies just like the bird form and uses the same stamina bar, but it drains 4 times more slowly (24 seconds of flight instead of 6; `RAVEN.flightTime` in `js/config.js`).
 
 ## The first level

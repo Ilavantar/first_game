@@ -26,7 +26,7 @@ export function createPlayer() {
 
 // Lose health (never below 0). main.js respawns the player when it reaches 0.
 export function damagePlayer(p, amount) {
-  if (amount <= 0 || p.hp <= 0) return;
+  if (amount <= 0 || p.hp <= 0 || formOf(p).immortal) return;
   p.hp = Math.max(0, p.hp - amount);
   p.hitFlash = 0.25;
 }
@@ -93,7 +93,7 @@ export function updatePlayer(p, dt) {
 }
 
 export function hurtPlayer(p, fromX, amount = PLAYER.hitDamage) {
-  if (p.hurtT > 0) return;
+  if (p.hurtT > 0 || formOf(p).immortal) return;
   damagePlayer(p, amount);
   p.hurtT = PLAYER.hurtTime;
   p.vx = (p.x < fromX ? -1 : 1) * PLAYER.knockbackX;

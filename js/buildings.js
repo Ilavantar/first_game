@@ -117,6 +117,7 @@ export function wakeSchool(school) {
 
 // Spells with `unlock` must be earned (see spells/index.js).
 export function isUnlocked(spell) {
+  if (spell.testOnly) return progress.testMode; // only in Test mode, and there from the start
   const u = spell.unlock;
   if (!u) return true;
   if (u.shrine) return progress.shrine >= u.shrine;

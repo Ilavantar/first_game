@@ -9,6 +9,7 @@ export const progress = {
   obelisks: { town: false, nature: false, water: false, skies: false },
   shrine: 0,     // 0 until the town obelisk wakes, then the shrine's level (1-4)
   towers: [null, null, null, null, null, null], // each slot, left to right: null or { school, level }
+  testMode: false, // started from the main menu's Test mode: test-only spells (God mode) are available
 };
 
 export function addEnergy(n) {

@@ -77,6 +77,12 @@ export const RAVEN = {
   flightTime: 24,      // seconds of flight on a full bar (the bird gets BIRD.maxStamina)
 };
 
+// God mode (test mode only, see spells/godMode.js): fly anywhere with no stamina, and nothing hurts you.
+export const GOD = {
+  speed: 320,          // top speed in every direction (faster than the bird, to get around quickly)
+  accel: 1600,
+};
+
 export const FIREBALL = { speed: 420, range: 520, radius: 7 };
 // Spells unlocked at the towers (see spells/thornDart.js and spells/waterBolt.js).
 export const THORN = { speed: 560, range: 620, radius: 5, pierce: 2 }; // flies on through 2 enemies
