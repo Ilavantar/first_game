@@ -29,7 +29,7 @@ import { burst } from './effects.js';
 export let drakes = [];
 const drakesByMap = new Map();
 export const drakeFire = []; // fire bolts in flight
-let nests = [], area = null, inArea = false;
+let nests = [], ruins = [], area = null, inArea = false;
 let target = null; // the player's middle and speed this frame, or null
 
 export function setupDrakes(mapId, level) {
@@ -46,6 +46,7 @@ export function setupDrakes(mapId, level) {
   drakeFire.length = 0;
   const D = level.drakeSkies ?? {};
   nests = (D.nests ?? []).map(([c, r], i) => ({ x: c * TILE, y: r * TILE, seed: i }));
+  ruins = (D.ruins ?? []).map(([c, r, kind, size], i) => ({ x: c * TILE, y: r * TILE, kind, size: size ?? 1, seed: i }));
   area = D.area && { x: D.area[0] * TILE, w: D.area[1] * TILE, bottom: (D.area[2] ?? 999) * TILE };
   inArea = false;
 }
@@ -362,10 +363,76 @@ export function hitDrake(d, fromX, fromY, melee = false) {
 
 // ---- Drawing ----
 
+const OLD = '#8a8498', OLD_LIGHT = '#aaa4b8', OLD_DARK = '#5e596c', MOSS = '#5f8a5a';
+
+// A broken column: a weathered shaft with a jagged top, moss creeping up its foot.
+function drawColumn(ctx, r) {
+  const { x, y } = r, h = r.size * TILE, w = 16;
+  ctx.fillStyle = OLD_DARK; ctx.fillRect(x - w / 2 - 4, y - 6, w + 8, 6); // base
+  // The shaft, with a jagged top where it broke off
+  const j = r.seed % 3;
+  ctx.fillStyle = OLD;
+  ctx.beginPath(); ctx.moveTo(x - w / 2, y - 6); ctx.lineTo(x - w / 2, y - h);
+  ctx.lineTo(x - 2, y - h + 7 + j); ctx.lineTo(x + 3, y - h + 2); ctx.lineTo(x + w / 2, y - h + 10);
+  ctx.lineTo(x + w / 2, y - 6); ctx.fill();
+  ctx.fillStyle = OLD_LIGHT; ctx.fillRect(x - w / 2 + 3, y - h + 4, 3, h - 10); // fluting
+  ctx.fillStyle = OLD_DARK; ctx.fillRect(x + 3, y - h + 10, 2, h - 16);
+  ctx.fillStyle = MOSS; ctx.fillRect(x - w / 2, y - 14, 5, 8); ctx.fillRect(x + 2, y - 10, 6, 4);
+}
+
+// Half of a fallen archway: one pillar and the stump of its arc.
+function drawArch(ctx, r) {
+  const { x, y } = r, h = r.size * TILE;
+  ctx.fillStyle = OLD; ctx.fillRect(x - 9, y - h, 18, h);
+  ctx.fillStyle = OLD_LIGHT; ctx.fillRect(x - 6, y - h, 3, h);
+  ctx.strokeStyle = OLD; ctx.lineWidth = 12;
+  ctx.beginPath(); ctx.arc(x + 44, y - h + 6, 44, Math.PI, Math.PI * 1.42); ctx.stroke();
+  ctx.fillStyle = OLD_DARK; // carved band, and the worn gold that's left of its trim
+  ctx.fillRect(x - 11, y - h * 0.62, 22, 4);
+  ctx.fillStyle = '#9a8040'; ctx.fillRect(x - 9, y - h * 0.62 + 1, 8, 2);
+  ctx.strokeStyle = '#4f6a48'; ctx.lineWidth = 2; // a hanging vine
+  ctx.beginPath(); ctx.moveTo(x + 14, y - h - 20); ctx.quadraticCurveTo(x + 20, y - h + 10, x + 12, y - h + 34); ctx.stroke();
+  ctx.fillStyle = MOSS; ctx.fillRect(x - 9, y - 8, 7, 8);
+}
+
+// A headless winged statue, cracked and leaning.
+function drawStatue(ctx, r) {
+  const { x, y } = r;
+  ctx.fillStyle = OLD_DARK; ctx.fillRect(x - 14, y - 12, 28, 12);
+  ctx.save(); ctx.translate(x, y - 12); ctx.rotate(0.08);
+  ctx.fillStyle = OLD;
+  ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(-7, -38); ctx.lineTo(7, -38); ctx.lineTo(9, 0); ctx.fill(); // robed body
+  ctx.fillStyle = OLD_LIGHT; // one wing still up, the other broken off
+  ctx.beginPath(); ctx.moveTo(-5, -34); ctx.lineTo(-30, -52); ctx.lineTo(-24, -36); ctx.lineTo(-30, -30); ctx.lineTo(-6, -24); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(5, -34); ctx.lineTo(14, -40); ctx.lineTo(12, -30); ctx.fill();
+  ctx.fillStyle = OLD_DARK; ctx.fillRect(-4, -42, 8, 4); // the broken neck
+  ctx.restore();
+  ctx.fillStyle = OLD; ctx.beginPath(); ctx.arc(x + 22, y - 6, 6, 0, Math.PI * 2); ctx.fill(); // its head, fallen
+  ctx.fillStyle = OLD_DARK; ctx.fillRect(x + 19, y - 8, 2, 2);
+}
+
+// Tumbled blocks and a fallen drum of a column.
+function drawRubble(ctx, r) {
+  const { x, y } = r;
+  ctx.fillStyle = OLD; ctx.fillRect(x - 22, y - 10, 14, 10); ctx.fillRect(x - 6, y - 7, 10, 7);
+  ctx.fillStyle = OLD_LIGHT; ctx.fillRect(x - 22, y - 10, 14, 2);
+  ctx.fillStyle = OLD_DARK; ctx.beginPath(); ctx.ellipse(x + 14, y - 7, 12, 7, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = OLD; ctx.beginPath(); ctx.ellipse(x + 14, y - 7, 9, 5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = MOSS; ctx.fillRect(x - 20, y - 12, 6, 3);
+}
+
 const SCALE = '#3e5c7c', SCALE_DARK = '#28405a', BELLY = '#d8a050', MEMBRANE = '#2c4560';
 const MEMBRANE_LIT = '#4f7398', HORN = '#ece2c8';
 
+// The ruins of an older sky city, then the nests on them.
 export function drawDrakeNests(ctx, cam, viewW) {
+  for (const r of ruins) {
+    if (r.x + 140 < cam.x || r.x - 140 > cam.x + viewW) continue;
+    if (r.kind === 'column') drawColumn(ctx, r);
+    else if (r.kind === 'arch') drawArch(ctx, r);
+    else if (r.kind === 'statue') drawStatue(ctx, r);
+    else drawRubble(ctx, r);
+  }
   for (const n of nests) {
     if (n.x + 60 < cam.x || n.x - 60 > cam.x + viewW) continue;
     const { x, y } = n;

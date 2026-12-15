@@ -9,7 +9,7 @@ import { TILE } from './level.js';
 import { boxOf } from './physics.js';
 
 const at = ([c, r]) => ({ x: c * TILE, y: r * TILE });
-let area = null, inCity = false, buildings = [], airships = [], propellers = [], lamps = [], folk = [];
+let area = null, inCity = false, buildings = [], airships = [], propellers = [], lamps = [], folk = [], clouds = [];
 
 const BRASS = '#c89b4a', BRASS_LIGHT = '#e8c070', BRASS_DARK = '#8a6a30', COPPER = '#b8693a', COPPER_DARK = '#7e4526';
 const IRON = '#4a4e58', IRON_DARK = '#2e3038', IRON_LIGHT = '#6a6f7c', BRICK = '#8a4a36', BRICK_DARK = '#6a3628';
@@ -25,6 +25,7 @@ export function setupSteamCity(level) {
   airships = (S.airships ?? []).map(([c0, c1, r], i) => ({ x0: c0 * TILE, x1: (c1 + 1) * TILE, y: r * TILE, phase: i * 1.9 }));
   propellers = (S.propellers ?? []).map((p, i) => ({ ...at(p), phase: i * 0.8 }));
   lamps = (S.lamps ?? []).map((p, i) => ({ ...at(p), phase: i * 1.3 }));
+  clouds = (S.clouds ?? []).map(([c, r, size], i) => ({ ...at([c, r]), size, phase: i * 2.1 }));
   folk = (S.folk ?? []).map(([c, r, range], i) => ({
     home: c * TILE, x: c * TILE, y: r * TILE, range: range * TILE,
     dir: i % 2 ? -1 : 1, speed: 18 + (i * 7) % 10, pause: (i * 0.7) % 2, step: 0,
@@ -63,6 +64,7 @@ const onScreen = (x, w, cam, viewW) => x + w > cam.x && x - w < cam.x + viewW;
 
 // Drawn behind the player, in world coordinates.
 export function drawSteamCity(ctx, cam, viewW, time) {
+  for (const c of clouds) if (onScreen(c.x, 120 * c.size, cam, viewW)) drawCloud(ctx, c, time);
   for (const s of airships) if (s.x1 + 80 > cam.x && s.x0 - 80 < cam.x + viewW) drawAirship(ctx, s, time);
   for (const p of propellers) if (onScreen(p.x, 40, cam, viewW)) drawPropeller(ctx, p, time);
   for (const b of buildings) {
@@ -81,6 +83,17 @@ export function drawSteamCity(ctx, cam, viewW, time) {
 }
 
 // ---- Pieces ----
+
+// A soft cloud, a little sooty from the chimneys, drifting from side to side.
+function drawCloud(ctx, c, time) {
+  const x = c.x + Math.sin(time * 0.12 + c.phase) * 16, y = c.y, s = c.size;
+  ctx.fillStyle = 'rgba(215, 215, 228, 0.2)';
+  ctx.beginPath();
+  ctx.ellipse(x, y, 70 * s, 16 * s, 0, 0, Math.PI * 2);
+  ctx.ellipse(x - 26 * s, y - 10 * s, 34 * s, 16 * s, 0, 0, Math.PI * 2);
+  ctx.ellipse(x + 22 * s, y - 13 * s, 38 * s, 18 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
 
 // Puffs of smoke (or steam) rising and drifting from (x, y).
 function smoke(ctx, x, y, time, seed, color = '200, 200, 210', size = 1) {
