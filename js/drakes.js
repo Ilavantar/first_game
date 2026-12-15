@@ -16,7 +16,7 @@
 // It sees your spells coming and flicks aside, but only every few seconds, so a second shot
 // right after the first can catch it, and it can't dodge while winding up an attack.
 // A hit during its wind-up stops the attack. Hurt badly, it gets angry: faster, with shorter
-// warnings. Get far enough away and it flies home, healing on the way.
+// warnings. Get far enough away and it flies home, healing slowly (it takes about a minute to heal fully).
 //
 // Laid out in the level data as `drakes`: [column, row, how far it ranges sideways, up/down in
 // tiles], and `drakeSkies` holds the nests and the area that names itself. Numbers are in DRAKE
@@ -123,6 +123,7 @@ function think(d, dt) {
 
   switch (d.state) {
     case 'patrol': {
+      d.hp = Math.min(DRAKE.hp, d.hp + DRAKE.heal * dt); // wounds heal slowly while it isn't hunting
       d.phase += dt * 0.55;
       const tx = d.hx + Math.cos(d.phase) * d.rx, ty = d.hy + Math.sin(d.phase * 2) * d.ry;
       steer(d, tx, ty, DRAKE.patrolSpeed, 2.5, dt);
@@ -173,9 +174,9 @@ function think(d, dt) {
       if (d.stateT <= 0) startRecover(d, DRAKE.recoverTime);
       break;
     case 'home':
+      d.hp = Math.min(DRAKE.hp, d.hp + DRAKE.heal * dt);
       steer(d, d.hx, d.hy, DRAKE.patrolSpeed * 1.4, 2.5, dt);
       if (Math.abs(d.vx) > 10) d.facing = d.vx > 0 ? 1 : -1;
-      d.hp = Math.min(DRAKE.hp, d.hp + DRAKE.homeHeal * dt);
       if (dist(d.x, d.y, d.hx, d.hy) < 24) { d.state = 'patrol'; d.phase = 0; }
       else if (t && toPlayer < DRAKE.sightRange * 0.8 && dist(d.x, d.y, d.hx, d.hy) < DRAKE.leash * 0.5) {
         d.state = 'roar'; d.stateT = DRAKE.roarTime * 0.5;
