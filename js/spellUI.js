@@ -12,7 +12,7 @@
 // takes little room on a phone; the choice is remembered too.
 // Keys: 1-9 pick a slot, Q cycles, K casts, B opens the spellbook, Esc closes it.
 import { input } from './input.js';
-import { setForm, roomForForm } from './player.js';
+import { setForm, roomForForm, formOf } from './player.js';
 import { burst } from './effects.js';
 import { SPELL_SLOTS } from './config.js';
 import { SPELLS, SPELL_BY_ID, RETURN_ICON, RETURN_COLOR } from './spells/index.js';
@@ -112,7 +112,7 @@ export function initSpells() {
   const grid = book.querySelector('.grid');
   const cards = SPELLS.map((s) => {
     const el = document.createElement('button');
-    el.className = 'card';
+    el.className = s.testOnly ? 'card test-only' : 'card';
     el.style.setProperty('--spell', s.color);
     el.innerHTML = `<span class="icon">${s.icon}</span><span class="text"><b>${s.name}</b><small>${s.description}</small><small class="needs"></small></span><span class="badge"></span>`;
     el.addEventListener('click', () => { if (!fresh() && isUnlocked(s)) equip(s.id); });
@@ -254,15 +254,15 @@ export function updateSpells(p, dt) {
     }
   }
 
-  render(transformed);
+  render(transformed, !!formOf(p).canSword);
   // Dim the Cast button while the chosen spell recharges.
   const s = SPELL_BY_ID[slots[selected]];
   ui.cast.classList.toggle('recharging', !transformed && !!s && !!recharge[s.id]);
 }
 
 // Update the on-screen controls, touching the DOM only when something changed.
-function render(transformed = false) {
-  const state = `${selected}|${transformed}|${slots.join()}`;
+function render(transformed = false, canSword = !transformed) {
+  const state = `${selected}|${transformed}|${canSword}|${slots.join()}`;
   if (state === ui.state) return;
   ui.state = state;
   ui.quick.forEach((el, i) => { fillSlot(el, i); el.classList.toggle('selected', i === selected); });
@@ -271,5 +271,5 @@ function render(transformed = false) {
   ui.cast.style.setProperty('--spell', transformed ? RETURN_COLOR : s ? s.color : '200, 200, 220');
   ui.cast.innerHTML = transformed ? RETURN_ICON : s ? s.icon : PLUS_ICON;
   ui.cast.setAttribute('aria-label', transformed ? 'Turn back into a human' : s ? 'Cast ' + s.name : 'Empty slot');
-  ui.sword.classList.toggle('disabled', transformed);
+  ui.sword.classList.toggle('disabled', !canSword);
 }

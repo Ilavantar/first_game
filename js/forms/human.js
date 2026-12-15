@@ -6,7 +6,7 @@ import { steerX } from './common.js';
 
 // The sword's hit box while swinging, or null.
 export function swordBox(p) {
-  if (p.swordT <= 0 || p.form !== 'human') return null;
+  if (p.swordT <= 0 || (p.form !== 'human' && p.form !== 'god')) return null; // God mode keeps the sword
   const x = p.facing > 0 ? p.x + p.w / 2 - 4 : p.x - p.w / 2 + 4 - SWORD.reach;
   return { x, y: p.y - p.h + 4, w: SWORD.reach, h: 26 };
 }
