@@ -56,7 +56,8 @@ From left to right:
 
 - **Plains under the sky city**: past the lake the cliff steps down to open plains, and high above them floats the **flying city of the sky people**: islands of pale rock with crystals hanging from their undersides and clouds drifting below. Get there with **High jump** or **bird form**: hop east from the sky gate's platform over a floating stone, or leap straight up from the cliff top. West to east: the **gate island** (a winged gateway, a house and a tower), a bridge to the **central plaza** (the great hall with its golden dome, a tall tower, and the **sky obelisk**: a crystal spire floating over a marble dais, ringed by turning bands of light; push up at it to wake it for sky towers), a stepped bridge down to the **garden island** (a windmill, blossom trees, a fountain and a winged statue), and a lone islet high above with a gem. Robed **sky people** in golden beaked masks drift about on small wings. They don't talk yet.
 
-- **The drake skies**: east of the sky city the plains go on under open sky, where **drakes** patrol (see below). A trail of floating stones climbs east toward the **drake crags**, a sheer wall of rock far too tall to jump, with a ledge on its face. Get up with **High jump** (from the plains onto the lowest stone, then stone to stone, or via the ledge) or by flying. On top: rock spires, the drakes' **nests** (a gem lies in one), two more drakes, and the **storm gate** at the far east end, with a gem beside it.
+- **The brass harbour**: east of the sky city the plains end at the sea, and over the water floats a **steampunk city**: iron platforms held up by spinning propellers, with brick workshops, a clock tower, a boiler house, a lookout tower, a factory, a gasometer and a beacon, lit by gas lamps, where engineers in goggles stroll about (they don't talk yet). **Airships** (wooden decks under striped balloons) are moored between the platforms: hop east from the garden island onto the first one, then from deck to platform. Below there is only water, with a few pontoons just above it.
+- **The drake skies**: high above the harbour, to the upper right of the sky city, floating rock **roosts** hold the drakes' **nests** (a gem lies in one) and the **storm gate** (with a gem beside it). Four **drakes** patrol up there (see below); they mostly leave the harbour alone, but come for you once you climb toward them. Climb the lookout tower and High jump up to the roosts, or fly.
 
 The gates only say where they lead for now. There are nine gems: four on sky platforms, one in the underwater tunnel, one under the sky city, one on its high islet, one in a drake's nest and one by the storm gate.
 
@@ -78,7 +79,7 @@ Through the forest path, under a dusk sky. You arrive at the west end, at the fo
 
 ## Drakes
 
-Big horned flying beasts that guard the skies past the sky city. They fly lazy figure-eights over their patch of sky until you come near, and they are faster than you can run or fly, so you can't just outpace them. A drake that spots you rears up and roars (your warning) and calls the other drakes nearby. Then it hunts:
+Big horned flying beasts that guard the high skies above the brass harbour. They fly lazy figure-eights over their patch of sky until you come near, and they are faster than you can run or fly, so you can't just outpace them. A drake that spots you rears up and roars (your warning) and calls the other drakes nearby. Then it hunts:
 
 - **Stalking**: it circles you a little above and to one side. Two drakes take opposite sides of you.
 - **Dive**: it hangs still with a red glow, then dives at where you're *going* to be (it reads how you're moving), and can barely turn once it's diving: sidestep at the last moment. Only one drake dives at a time.
@@ -95,7 +96,7 @@ The game is built so new content is added, not rewritten:
 
 - `js/config.js`: every tuning number (speeds, jump height, flight time, cooldowns...).
 - `js/levels/index.js`: every map by id. An exit with `to: [map id, entry]` leads to that map's named entry spot (`entries`).
-- `js/levels/meadow.js`: the first map as plain data. `map` is a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water, `m` tiny tunnel, solid except for mouse form, `S` sky stone: the sky city's islands, a bridge where it's one row thick). Gems, enemies, trees, the obelisk, the exits and the start are listed as `[column, row]` positions in tiles. To grow the world, add columns or rows to the map.
+- `js/levels/meadow.js`: the first map as plain data. `map` is a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water, `m` tiny tunnel, solid except for mouse form, `S` sky stone: the sky city's islands, a bridge where it's one row thick, `P` the brass harbour's iron platforms, a wooden deck where it's one row thick). Gems, enemies, trees, the obelisk, the exits and the start are listed as `[column, row]` positions in tiles. To grow the world, add columns or rows to the map.
 - `js/levels/hunting.js`: the hunting grounds. Enemies take a 4th value, `'hunter'` for the red ones. A map can set its own `sky` colours.
 - `js/level.js`: builds the tile grid of the loaded map (`loadLevel`) and draws it. Collision, water checks and drawing only look at the tiles near the player or on screen, and enemies away from the screen pause, so the world can grow without slowing the game down.
 - `js/landmarks.js`: the town obelisk (push up to open its menu) and the exits to other maps (drawn, and named when you touch them).
@@ -104,6 +105,7 @@ The game is built so new content is added, not rewritten:
 - `js/temple.js`: the sunken temple ruins and obelisk, listed in `temple` in the level data.
 - `js/skyCity.js`: the flying city's buildings, lanterns, clouds, sky people and the sky obelisk, listed in `skyCity` in the level data (the islands themselves are `S` tiles in the map).
 - `js/giants.js`: the giants: patrol, club smash, health bar.
+- `js/steamCity.js`: the brass harbour's buildings, airships, propellers, lamps and engineers, listed in `steamCity` in the level data (the platforms and decks themselves are `P` tiles in the map).
 - `js/drakes.js`: the drakes: patrol, hunting AI (stalk, dive, fire breath, dodging), their fire bolts and nests (`drakes` and `drakeSkies` in the level data).
 - `js/camp.js`: the hunting grounds' scenery (tents, fire, racks, lookouts, skulls, tall grass), listed in `camp` in the level data.
 - `js/village.js`: the forest people's village. Its huts, obelisk, campfire, lanterns and villagers are listed in `village` in the level data.
