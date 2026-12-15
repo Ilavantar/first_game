@@ -21,12 +21,12 @@
 // To grow the world, add columns to every row (keep them all the same length) or add rows.
 // Rows added at the top push everything down, so add 1 to every row number below.
 //
-// The top 12 rows are open sky (the ground is at row 32), so the sky city can float high
-// above the plains.
+// The top 28 rows are open sky (the ground is at row 48), so the sky city can float high
+// above the plains, and the drakes' high ruins higher still.
 //
 // Layout, left to right:
 //   cols   0-19   a hill 9 tiles tall, too high to jump onto (a human jumps about 3.7).
-//                 A tiny tunnel runs through its base (row 31); only mouse form fits.
+//                 A tiny tunnel runs through its base (row 47); only mouse form fits.
 //   cols  20-43   woods, with a path between the trees leading deeper into the forest,
 //                 to the hunting grounds (levels/hunting.js), at the village's left edge
 //   cols  44-91   the forest people's village: huts, a green obelisk, a campfire and villagers
@@ -40,30 +40,45 @@
 //                 fish form can reach the far end.
 //   cols 252-269   the cliff past the lake, stepping down to
 //   cols 270-339   plains under the flying city of the sky people. Its islands (`S` tiles)
-//                 float at rows 10-12, far above the plains: from the sky gate's platform
-//                 (row 15) hop up and east over a floating stone with High jump, or fly up as
+//                 float at rows 26-28, far above the plains: from the sky gate's platform
+//                 (row 31) hop up and east over a floating stone with High jump, or fly up as
 //                 a bird. West to east: the gate island, a bridge, the central
 //                 plaza with the great hall and the sky obelisk, a stepped bridge down to the
 //                 garden island, and a lone islet high up with a gem.
-//   cols 340-579  the sea (rows 32-41), all the way to the east edge.
-//   cols 364-499  the brass harbour, a steampunk city floating over the sea, well east of and
-//                 below the sky city: iron platforms (rows 21-25) with workshops, a clock
-//                 tower, a boiler house, a factory, a gasometer, a beacon and a lookout tower,
-//                 held up by spinning propellers, with airships (wooden decks under striped
-//                 balloons) moored between them and a few pontoons just above the water.
-//                 Swim out from the shore (or fly) and High jump up from a pontoon.
-//   cols 337-579  the drake skies, starting just up and to the right of the sky city's lone
-//                 islet and filling the skies to the east edge, high above the harbour: the
-//                 scattered ruins of an older sky city (`R` tiles, rows 1-10) with broken
-//                 columns, arches, a statue and the drakes' nests (a gem in one), and a storm
-//                 gate on the last ruin with a gem beside it. Eight drakes patrol above them
-//                 (rows -9 to 1). High jump from the lone islet onto the first ruin, then from
-//                 ruin to ruin; the lookout tower at the harbour's east end also leads up.
+//   cols 340-579  the sea (rows 48-57), all the way to the east edge.
+//   cols 364-499  the brass harbour, a steampunk city floating over the sea (rows 35-43), well
+//                 east of and below the sky city, with airships moored between its platforms
+//                 and a few pontoons just above the water. Swim out and High jump up, or fly.
+//   cols 337-579  the drake skies: the scattered ruins of an older sky city (`R` tiles), in two
+//                 layers. The lower ruins (rows 17-26) start just past the sky city's lone
+//                 islet and run to the east edge; High jump from the islet onto the first one,
+//                 then from ruin to ruin (the harbour's lookout tower also leads up). They hold
+//                 nests (a gem in one) and a storm gate on the last ruin with a gem beside it.
+//   cols 266-575  the high ruins, in the upper right corner of the sky (rows 1-5), from above
+//                 the sky city to the east edge: at least 12 rows above anything you can stand
+//                 on below them, out of High jump's reach (about 10), so only flying gets there.
+//                 More nests, one with a gem. Sixteen drakes in all patrol over both layers.
 export default {
   name: 'Meadow',
   title: 'The forest village',
 
   map: [
+    '....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
+    '....................................................................................................................................................................................................................................................................................................................................................RRRRR.................................................................RRRRRRR.......................................................................................................RRRRRRR.....................................................',
+    '............................................................................................................................................................................................................................................................................................RRRRRR...................................................RRRR.......................................RRRR.......................RRRRR..................................................RRRRRRR................................................RRRRRR.......................................RRRRRRRRRR....',
+    '.............................................................................................................................................................................................................................................................................................RRRR.............................RRRRR................................................................................................................................................RRRRR..............................................................................................RRRRRRRRR.....',
+    '..........................................................................................................................................................................................................................................................................RRRRR.........................................................................................RRRRRR..........................................................................RRRR........................................................................................................RRRR............................',
+    '...............................................................................................................................................................................................................................................................................................................RRRR............................................................................................................................................................................................RRRR.................................................................................',
+    '....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
+    '....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
+    '....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
+    '....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
+    '....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
+    '....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
+    '....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
+    '....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
+    '....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
+    '....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
     '....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
     '............................................................................................................................................................................................................................................................................................................................................................................................................................................RRRRRRR.................................................................................................................................................',
     '.............................................................................................................................................................................................................................................................................................................................................................................RRRRRRRR.........................RRR............................RRRRRR......................................................................................................................RRRRRRRRRRRRRR.............',
@@ -111,55 +126,57 @@ export default {
   ],
 
   // The row the distant background hills sit on (the usual ground level).
-  horizon: 32,
+  horizon: 48,
 
   // Gems to collect: [column, row] of the gem's centre.
   gems: [
-    [189, 23.5], [206, 19.5], [222.5, 18.5], [241, 17.5], [240, 41],
+    [189, 39.5], [206, 35.5], [222.5, 34.5], [241, 33.5], [240, 57],
     // under the sky city's central island, and on the lone islet above the gardens
-    [289.5, 18], [331.5, 5.3],
+    [289.5, 34], [331.5, 21.3],
     // in a drakes' nest in the old ruins, and beside the storm gate on the last ruin
-    [531.5, 3.3], [563.5, 1.2],
+    [531.5, 19.3], [563.5, 17.2],
+    // in a nest in the high ruins above the sky city: only flying gets you there
+    [288.3, 1.3],
   ],
 
   // Flying enemies circle in place: [column, row] of the orbit's centre, orbit radius in units.
   // None in the village or in town.
   enemies: [
-    [25, 28.5, 50], [38, 29, 45],
-    [102.31, 29.28, 45], [117.63, 29.13, 50], [128.25, 28.97, 45], [196.06, 29.81, 50], [210.13, 29.66, 55], [231.69, 25.81, 50],
+    [25, 44.5, 50], [38, 45, 45],
+    [102.31, 45.28, 45], [117.63, 45.13, 50], [128.25, 44.97, 45], [196.06, 45.81, 50], [210.13, 45.66, 55], [231.69, 41.81, 50],
     // around the sky city's islands
-    [257, 15.5, 45], [305, 16.5, 50], [327, 13, 45],
+    [257, 31.5, 45], [305, 32.5, 50], [327, 29, 45],
   ],
 
   // Trees (scenery only): [column, row of the ground they stand on, size 1-3, optional 'back'].
   // 'back' trees are drawn only in the dim back layer.
   trees: [
     // on top of the hill
-    [5.5, 23, 1], [11, 20, 3], [15.5, 20, 2],
+    [5.5, 39, 1], [11, 36, 3], [15.5, 36, 2],
     // the woods between the hill and the village, with a gap for the path
-    [22.5, 32, 3], [25, 32, 2], [27.5, 32, 3], [33.5, 32, 3], [37.5, 32, 2], [40.5, 32, 3],
+    [22.5, 48, 3], [25, 48, 2], [27.5, 48, 3], [33.5, 48, 3], [37.5, 48, 2], [40.5, 48, 3],
     // dim trees further back around the path
-    [28.6, 32, 2.2, 'back'], [29.4, 32, 1.4, 'back'], [31.7, 32, 1.6, 'back'], [32.5, 32, 2.4, 'back'], [33.4, 32, 1.8, 'back'],
+    [28.6, 48, 2.2, 'back'], [29.4, 48, 1.4, 'back'], [31.7, 48, 1.6, 'back'], [32.5, 48, 2.4, 'back'], [33.4, 48, 1.8, 'back'],
     // around the village
-    [45, 32, 3], [47, 32, 2], [72.5, 32, 1], [91, 32, 2],
+    [45, 48, 3], [47, 48, 2], [72.5, 48, 1], [91, 48, 2],
     // the forest between the village and town
-    [93.5, 32, 3], [96, 32, 2], [99.5, 31, 3], [102, 32, 1], [105.5, 30, 3], [108.5, 32, 2], [110.5, 32, 3], [114, 31, 2], [116.5, 32, 3], [119, 31, 1], [122, 30, 3], [125, 32, 2], [127.5, 32, 3], [130, 31, 2], [132.5, 32, 1],
+    [93.5, 48, 3], [96, 48, 2], [99.5, 47, 3], [102, 48, 1], [105.5, 46, 3], [108.5, 48, 2], [110.5, 48, 3], [114, 47, 2], [116.5, 48, 3], [119, 47, 1], [122, 46, 3], [125, 48, 2], [127.5, 48, 3], [130, 47, 2], [132.5, 48, 1],
     // the plains under the sky city
-    [273, 32, 2], [279.5, 32, 3], [297, 32, 2], [309.5, 32, 3], [322, 32, 2], [336, 32, 3],
+    [273, 48, 2], [279.5, 48, 3], [297, 48, 2], [309.5, 48, 3], [322, 48, 2], [336, 48, 3],
   ],
 
   // The forest people's village (scenery for now): see village.js.
   village: {
     // Huts: [column of the centre, ground row, style]. Styles: 'round', 'stilt', 'tree'.
-    huts: [[49.5, 32, 'stilt'], [56, 32, 'round'], [76, 32, 'tree'], [83, 32, 'round'], [88.5, 32, 'stilt']],
+    huts: [[49.5, 48, 'stilt'], [56, 48, 'round'], [76, 48, 'tree'], [83, 48, 'round'], [88.5, 48, 'stilt']],
     // The forest obelisk in the middle of the village: [column, ground row].
-    obelisk: [67.5, 32],
+    obelisk: [67.5, 48],
     // A campfire: [column, ground row].
-    fire: [61.5, 32],
+    fire: [61.5, 48],
     // Strings of lanterns between hut roofs: [from column, to column, row they hang from].
-    lanterns: [[49.5, 56, 29.2], [83, 88.5, 29.2]],
+    lanterns: [[49.5, 56, 45.2], [83, 88.5, 45.2]],
     // Villagers wander back and forth: [column, ground row, how far they wander in tiles].
-    villagers: [[52.5, 32, 2], [59.5, 32, 1.5], [64, 32, 1.5], [71, 32, 2], [79.5, 32, 2], [86, 32, 1.5]],
+    villagers: [[52.5, 48, 2], [59.5, 48, 1.5], [64, 48, 1.5], [71, 48, 2], [79.5, 48, 2], [86, 48, 1.5]],
   },
 
 
@@ -169,45 +186,45 @@ export default {
   // The sunken temple on the lake floor (scenery for now): see temple.js.
   // Positions are [column, row of the floor they stand on]; w and h are in tiles.
   temple: {
-    obelisk: [203.5, 42],
+    obelisk: [203.5, 58],
     ruins: [
-      { kind: 'steps', at: [198.5, 42], w: 10 },
-      { kind: 'arch', at: [185, 42], w: 3, h: 4 },
-      { kind: 'block', at: [189.3, 42] },
-      { kind: 'column', at: [192, 42], h: 4.5 },
-      { kind: 'column', at: [195, 42], h: 2.6, broken: true },
-      { kind: 'column', at: [198, 42], h: 4.5 },
-      { kind: 'column', at: [209, 42], h: 4.5 },
-      { kind: 'column', at: [212, 42], h: 3.2, broken: true },
-      { kind: 'fallen', at: [213.5, 42], w: 3 },
-      { kind: 'head', at: [191, 42] },
-      { kind: 'wall', at: [217, 42], w: 5, h: 3.5 },
-      { kind: 'block', at: [223, 42] },
+      { kind: 'steps', at: [198.5, 58], w: 10 },
+      { kind: 'arch', at: [185, 58], w: 3, h: 4 },
+      { kind: 'block', at: [189.3, 58] },
+      { kind: 'column', at: [192, 58], h: 4.5 },
+      { kind: 'column', at: [195, 58], h: 2.6, broken: true },
+      { kind: 'column', at: [198, 58], h: 4.5 },
+      { kind: 'column', at: [209, 58], h: 4.5 },
+      { kind: 'column', at: [212, 58], h: 3.2, broken: true },
+      { kind: 'fallen', at: [213.5, 58], w: 3 },
+      { kind: 'head', at: [191, 58] },
+      { kind: 'wall', at: [217, 58], w: 5, h: 3.5 },
+      { kind: 'block', at: [223, 58] },
     ],
     // Seaweed: [column, floor row, height in tiles].
-    seaweed: [[183.5, 42, 2], [188, 42, 1.5], [196.5, 42, 1.2], [206.5, 42, 1.6], [210.5, 42, 2.2], [216, 42, 1.4], [224.5, 42, 2.5]],
+    seaweed: [[183.5, 58, 2], [188, 58, 1.5], [196.5, 58, 1.2], [206.5, 58, 1.6], [210.5, 58, 2.2], [216, 58, 1.4], [224.5, 58, 2.5]],
   },
 
   // The flying city of the sky people (scenery, on the `S` islands): see skyCity.js.
   // Positions are [column, row of the deck they stand on].
   skyCity: {
     // The sky obelisk on the central plaza: push up at it to wake it for sky towers.
-    obelisk: [292, 10],
+    obelisk: [292, 26],
     // Where the city is, for the welcome message: [first column, width, lowest row].
-    area: [258, 76, 13],
+    area: [258, 76, 29],
     // Buildings: [column, deck row, kind, size]. Kinds: 'gate', 'house', 'tower' (size: height
     // in tiles), 'temple' (the great hall), 'windmill', 'garden' (size: width in tiles), 'statue'.
     buildings: [
-      [261, 11, 'gate'], [265, 11, 'house'], [269, 11, 'tower', 4],
-      [284.5, 10, 'temple'], [297, 10, 'tower', 5.5], [300, 10, 'house'],
-      [312.5, 12, 'windmill'], [317.5, 12, 'garden', 5], [323, 12, 'statue'],
+      [261, 27, 'gate'], [265, 27, 'house'], [269, 27, 'tower', 4],
+      [284.5, 26, 'temple'], [297, 26, 'tower', 5.5], [300, 26, 'house'],
+      [312.5, 28, 'windmill'], [317.5, 28, 'garden', 5], [323, 28, 'statue'],
     ],
     // Floating lanterns: [column, row].
-    lamps: [[274.5, 8.6], [289, 6.2], [295, 6.6], [303.5, 8], [307.5, 9.2], [320.5, 9]],
+    lamps: [[274.5, 24.6], [289, 22.2], [295, 22.6], [303.5, 24], [307.5, 25.2], [320.5, 25]],
     // Clouds drifting around the islands: [column, row, size].
-    clouds: [[255, 12.5, 0.9], [265.5, 15, 1.2], [280, 17.5, 0.9], [290, 17, 1.6], [303, 14.5, 0.8], [317, 16, 1.2], [327, 9.5, 1]],
+    clouds: [[255, 28.5, 0.9], [265.5, 31, 1.2], [280, 33.5, 0.9], [290, 33, 1.6], [303, 30.5, 0.8], [317, 32, 1.2], [327, 25.5, 1]],
     // Sky people drifting about: [column, deck row, how far they wander in tiles].
-    folk: [[266.5, 11, 2], [276, 11, 1.5], [280.5, 10, 1.2], [289, 10, 0.8], [299, 10, 1.2], [315.5, 12, 2], [320.5, 12, 1.2]],
+    folk: [[266.5, 27, 2], [276, 27, 1.5], [280.5, 26, 1.2], [289, 26, 0.8], [299, 26, 1.2], [315.5, 28, 2], [320.5, 28, 1.2]],
   },
 
   // Drakes: big, fierce flying beasts that rule the skies to the upper right of the sky city,
@@ -216,14 +233,20 @@ export default {
   // They fly above the ruins (rows -9 to 1): you can see them from the sky city's lone islet,
   // and they come for you once you step onto the ruins.
   drakes: [
-    [348, -1, 8, 1.5],   // the first, just past the sky city
-    [376, -3, 10, 2],
-    [404, -2, 10, 2],
-    [433, -5, 10, 2],
-    [462, -3, 10, 2],
-    [495, -2, 9, 2],
-    [531, -6, 9, 2],
-    [562, -7, 8, 2],     // over the storm gate
+    // Over the ruins that High jump can reach (rows 17-26), just past the sky city to the east edge:
+    [356, 15, 8, 1.5],   // the first, just past the sky city
+    [384, 13, 10, 2],
+    [412, 14, 10, 2],
+    [441, 11, 10, 2],
+    [470, 13, 10, 2],
+    [503, 14, 9, 2],
+    [539, 10, 9, 2],
+    [566, 9, 7, 2],     // over the storm gate
+    // Higher still, in the upper right corner of the sky: over the sky city and on to the east
+    // edge, round ruins that only flight can reach (rows 1-5, at least 12 rows above anything
+    // you can stand on below them, and High jump rises about 10).
+    [270, -2, 8, 2], [300, -4, 9, 2], [330, -2, 8, 2], [365, -4, 9, 2],
+    [412, -3, 9, 2], [468, -4, 9, 2], [522, -3, 9, 2], [567, -4, 7, 2],
   ],
   // The drake skies' scenery: the ruins of an older sky city, scattered on broken platforms
   // (the `R` tiles) from the sky city's lone islet to the east edge: [column, row they stand on,
@@ -231,17 +254,23 @@ export default {
   // 'statue' (a headless winged statue), 'rubble'. Nests: [column, row they rest on]. The area
   // names itself when you enter it: [first column, width, lowest row].
   drakeSkies: {
-    area: [336, 244, 11],
+    area: [258, 322, 24],
     ruins: [
-      [338.5, 4, 'column', 2], [351, 3, 'rubble'], [354.5, 3, 'column', 1.4],
-      [367, 2, 'arch', 3.5], [390, 5, 'statue'], [393, 5, 'column', 1.8],
-      [405.5, 4, 'column', 2.6], [410, 4, 'rubble'], [430, 1, 'column', 1.2], [433, 1, 'column', 2.4],
-      [454, 4, 'arch', 3], [458, 4, 'rubble'], [482.5, 5, 'column', 1.5],
-      [498, 10, 'rubble'], [509.5, 7, 'column', 3], [512.5, 7, 'column', 1.6],
-      [519, 9, 'rubble'], [529, 4, 'arch', 4], [534.5, 4, 'column', 2.2],
-      [544.5, 6, 'statue'], [556, 2, 'column', 3.5], [558.5, 2, 'column', 1.4], [572.5, 5, 'column', 2],
+      [338.5, 20, 'column', 2], [351, 19, 'rubble'], [354.5, 19, 'column', 1.4],
+      [367, 18, 'arch', 3.5], [390, 21, 'statue'], [393, 21, 'column', 1.8],
+      [405.5, 20, 'column', 2.6], [410, 20, 'rubble'], [430, 17, 'column', 1.2], [433, 17, 'column', 2.4],
+      [454, 20, 'arch', 3], [458, 20, 'rubble'], [482.5, 21, 'column', 1.5],
+      [498, 26, 'rubble'], [509.5, 23, 'column', 3], [512.5, 23, 'column', 1.6],
+      [519, 25, 'rubble'], [529, 20, 'arch', 4], [534.5, 20, 'column', 2.2],
+      [544.5, 22, 'statue'], [556, 18, 'column', 3.5], [558.5, 18, 'column', 1.4], [572.5, 21, 'column', 2],
+      // the high ruins, only reachable by flying
+      [268, 4, 'column', 1.6], [284.8, 2, 'column', 2.4], [304.5, 5, 'rubble'], [342, 1, 'arch', 3],
+      [385.5, 2, 'column', 1.2], [415.5, 1, 'column', 2], [441.5, 4, 'statue'], [471.5, 2, 'column', 1.8],
+      [496.5, 5, 'rubble'], [525.5, 1, 'arch', 3.2], [549.5, 4, 'column', 2.4], [574, 2, 'statue'],
     ],
-    nests: [[340, 4], [370, 2], [407.5, 4], [456.5, 4], [511, 7], [531.5, 4], [562, 2]],
+    nests: [[340, 20], [370, 18], [407.5, 20], [456.5, 20], [511, 23], [531.5, 20], [562, 18],
+            // up in the high ruins, only reachable by flying
+            [286.5, 2], [320, 3], [362.5, 4], [413, 1], [469, 2], [523, 1], [571, 2]],
   },
 
   // The brass harbour, a steampunk city on floating platforms over the sea, well east of the sky
@@ -249,32 +278,32 @@ export default {
   // and decks are `P` tiles in the map.
   steamCity: {
     // Where the harbour is, for the welcome message: [first column, width, lowest row].
-    area: [364, 136, 28],
+    area: [364, 136, 44],
     // Buildings: [column, deck row, kind, size]. Kinds: 'workshop', 'house', 'clock' (size:
     // height in tiles), 'boiler', 'lookout' (size: the row of its top platform), 'factory',
     // 'gasometer', 'beacon'.
     buildings: [
-      [387, 24, 'workshop'], [394.5, 24, 'clock', 6], [401, 24, 'house'],
-      [423, 23, 'boiler'], [430.5, 23, 'house'],
-      [454, 22, 'factory'], [462.5, 22, 'gasometer'],
-      [485.5, 21, 'beacon'], [491, 21, 'lookout', 12],
+      [387, 40, 'workshop'], [394.5, 40, 'clock', 6], [401, 40, 'house'],
+      [423, 39, 'boiler'], [430.5, 39, 'house'],
+      [454, 38, 'factory'], [462.5, 38, 'gasometer'],
+      [485.5, 37, 'beacon'], [491, 37, 'lookout', 28],
     ],
     // Airships: [first deck column, last deck column, deck row]: a hull under the deck,
     // a balloon over it, and a propeller at the stern.
-    airships: [[372, 378, 22], [408, 414, 21], [438, 444, 20], [472, 478, 19]],
+    airships: [[372, 378, 38], [408, 414, 37], [438, 444, 36], [472, 478, 35]],
     // Propellers under the platforms: [column, row of the platform's underside].
-    propellers: [[388, 26], [399, 26], [422, 25], [431, 25], [452, 24], [465, 24], [485.5, 23], [494.5, 23]],
+    propellers: [[388, 42], [399, 42], [422, 41], [431, 41], [452, 40], [465, 40], [485.5, 39], [494.5, 39]],
     // Lamps on posts along the platforms: [column, deck row].
-    lamps: [[384, 24], [391, 24], [404, 24], [419.5, 23], [434, 23], [449.5, 22], [458.5, 22], [468, 22], [482.5, 21], [497, 21]],
+    lamps: [[384, 40], [391, 40], [404, 40], [419.5, 39], [434, 39], [449.5, 38], [458.5, 38], [468, 38], [482.5, 37], [497, 37]],
     // Engineers in goggles strolling about: [column, deck row, how far they wander in tiles].
-    folk: [[390.5, 24, 1.5], [398, 24, 2], [427, 23, 1.2], [450.5, 22, 1.2], [459, 22, 1.2], [466, 22, 1.5], [488.5, 21, 1]],
+    folk: [[390.5, 40, 1.5], [398, 40, 2], [427, 39, 1.2], [450.5, 38, 1.2], [459, 38, 1.2], [466, 38, 1.5], [488.5, 37, 1]],
     // Clouds drifting round the harbour and up toward the ruins: [column, row, size].
-    clouds: [[352, 27, 1.3], [380, 29, 1], [418, 28.5, 1.4], [447, 28, 1.1], [476, 26.5, 1], [505, 14, 1.2], [524, 9.5, 1], [550, 11, 1.3], [570, 8, 0.9]],
+    clouds: [[352, 43, 1.3], [380, 45, 1], [418, 44.5, 1.4], [447, 44, 1.1], [476, 42.5, 1], [505, 30, 1.2], [524, 25.5, 1], [550, 27, 1.3], [570, 24, 0.9]],
   },
 
   // The obelisk in the town square: [column, ground row]. Push up at it to wake it (for energy),
   // then to build the temple complex: a shrine behind it and towers around it (see buildings.js).
-  obelisk: [158, 32],
+  obelisk: [158, 48],
   // The six tower slots, left to right: the column each tower stands on, three on each side.
   towerSlots: [146, 149.5, 153, 163, 166.5, 170],
 
@@ -282,19 +311,19 @@ export default {
   // An exit with `to: [map id, entry]` takes you there when you push up inside it (see levels/index.js).
   // The others are only shown for now; touching one names it (or shows its note).
   exits: [
-    { id: 'west', name: 'Forest path to the hunting grounds', kind: 'path', area: [29, 3, 28, 32], to: ['hunting', 'path'] },
-    { id: 'burrow', name: 'Tiny tunnel', kind: 'burrow', area: [20, 1, 31, 32],
+    { id: 'west', name: 'Forest path to the hunting grounds', kind: 'path', area: [29, 3, 44, 48], to: ['hunting', 'path'] },
+    { id: 'burrow', name: 'Tiny tunnel', kind: 'burrow', area: [20, 1, 47, 48],
       note: 'A tiny tunnel under the hill: far too small for you to fit through',
       mouseNote: 'A tiny tunnel under the hill: just right for a mouse' },
-    { id: 'sky', name: 'Sky gate', kind: 'sky', area: [246.5, 3, 12, 15] },
-    { id: 'sunken', name: 'Sunken gate', kind: 'sunken', area: [250, 2, 39, 42] },
-    { id: 'storm', name: 'Storm gate', kind: 'sky', area: [555.5, 3, -1, 2] },
+    { id: 'sky', name: 'Sky gate', kind: 'sky', area: [246.5, 3, 28, 31] },
+    { id: 'sunken', name: 'Sunken gate', kind: 'sunken', area: [250, 2, 55, 58] },
+    { id: 'storm', name: 'Storm gate', kind: 'sky', area: [555.5, 3, 15, 18] },
   ],
 
   // Where you arrive from other maps: [column, ground row, facing (1 right, -1 left)].
   entries: {
-    path: [33.6, 32, 1], // coming back out of the forest path, beside the signpost
+    path: [33.6, 48, 1], // coming back out of the forest path, beside the signpost
   },
 
-  start: [152, 32], // [column, ground row]: in town, next to the obelisk. You come back here when you fall.
+  start: [152, 48], // [column, ground row]: in town, next to the obelisk. You come back here when you fall.
 };
