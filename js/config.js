@@ -179,7 +179,7 @@ export const DRAKE = {
   spacing: 70,         // drakes on the hunt keep this far apart
   loseRange: 800,      // it gives up when you get this far away...
   leash: 1100,         // ...or it strays this far from its patch, and flies home
-  homeHeal: 2,         // health it heals per second on the way home
+  heal: 0.1,           // once it gives up on you, it heals this much per second (1 hit every 10 s, about a minute to heal fully)
   respawnTime: 120,
 };
 

@@ -85,7 +85,7 @@ Big horned flying beasts that guard the skies past the sky city. They fly lazy f
 - **Fire breath**: its mouth glows orange, then it breathes a fan of three fire bolts aimed ahead of you. Your sword cuts fire bolts out of the air.
 - It sees your spells coming and flicks aside, but only every couple of seconds, so a quick second shot can catch it. It can't dodge while winding up an attack, and a hit during the wind-up stops the attack.
 - **Fight back**: meet a dive with your sword to knock it out of the air, dazed. A dive that slams into rock dazes it too (lure it into a wall or the ground). Stars over its head mean it's dazed and harmless for a moment. After each dive it also climbs away for a moment.
-- Below half health it gets **angry** (red eyes): faster, with shorter warnings. Get far enough away and it flies home, healing on the way.
+- Below half health it gets **angry** (red eyes): faster, with shorter warnings. Get far enough away and it flies home, but its wounds heal slowly: one hit every 10 seconds, so about a minute to heal fully. Come back soon and it's still hurt.
 
 A drake takes 6 hits, hits for 20 (30 when diving, 15 for a fire bolt), and drops 10 energy. The numbers are in `DRAKE` in `js/config.js`; they're placed in `drakes` in the level data and live in `js/drakes.js`.
 
