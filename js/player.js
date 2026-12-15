@@ -123,13 +123,13 @@ export function syncHealthBar(p) {
   el.setAttribute('aria-label', `Health ${hp} of ${PLAYER.maxHp}`);
 }
 
-// Small bars above the player's head: breath (in water) and wing stamina (as a bird).
+// Small bars above the player's head: breath (in water) and wing stamina (as a bird or raven).
 export function drawMeters(ctx, p) {
   const bars = [];
   if (!formOf(p).breathesWater && (p.inWater || p.oxygen < SWIM.maxOxygen)) {
     bars.push({ f: p.oxygen / SWIM.maxOxygen, color: '#7fd8ff', icon: drawBubble });
   }
-  if (p.form === 'bird' || p.stamina < BIRD.maxStamina) {
+  if (formOf(p).flies || p.stamina < BIRD.maxStamina) {
     bars.push({ f: p.stamina / BIRD.maxStamina, color: '#ffd76a', icon: drawFeather });
   }
   const w = 40, h = 6, x = p.x - w / 2;
