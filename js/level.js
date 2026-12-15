@@ -16,8 +16,8 @@ export let ENEMY_SPAWNS = [], GEM_SPAWNS = [], PLAYER_START = { x: 0, y: 0 };
 const WATER_GAP = 10; // open water sits this far below the top of its tile
 
 // Tile kinds.
-const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9;
-const KIND = { '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE };
+const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10;
+const KIND = { '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN };
 let tiles = new Uint8Array(0);
 let surfaceOf = [];
 let SKY = null; // the map's sky colours
@@ -63,7 +63,7 @@ function tileAt(c, r) {
 // A burrow (tiny tunnel) is solid for every body except a tiny one (mouse form), which can
 // run along the gap at its bottom (see solidsIn).
 export const BURROW_GAP = 12; // height of the tunnel inside a burrow tile
-const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE || k === PLATE;
+const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE || k === PLATE || k === RUIN;
 const isWaterKind = (k) => k === WATER || k === CAVE_WATER;
 const isOpenKind = (k) => k === AIR || k === CAVE;
 
@@ -167,6 +167,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       if (k === STONE) { drawStone(ctx, x, y, above); continue; }
       if (k === SKYSTONE) { drawSkyStone(ctx, c, r, x, y); continue; }
       if (k === PLATE) { drawPlate(ctx, c, r, x, y); continue; }
+      if (k === RUIN) { drawRuin(ctx, c, r, x, y); continue; }
       if (k === BURROW) { drawBurrow(ctx, x, y, isOpenKind(tileAt(c - 1, r)), isOpenKind(tileAt(c + 1, r))); continue; }
       if (k === BLOCK) drawBlock(ctx, x, y);
       else drawEarth(ctx, c, r, x, y);
@@ -254,6 +255,46 @@ function drawSkyStone(ctx, c, r, x, y) {
       ctx.fillStyle = 'rgba(150, 215, 255, 0.85)';
       ctx.beginPath(); ctx.moveTo(cx - 2, y + TILE + len - 5); ctx.lineTo(cx + 2, y + TILE + len - 5); ctx.lineTo(cx, y + TILE + len + 4); ctx.fill();
     }
+  }
+}
+
+// The ruins of an older sky city: grey-violet stone, cracked and mossy, its old marble paving
+// mostly worn away, its edges crumbling, and dead crystals hanging dark underneath.
+function drawRuin(ctx, c, r, x, y) {
+  const h = hash(c, r);
+  const top = isOpenKind(tileAt(c, r - 1)), bottom = isOpenKind(tileAt(c, r + 1));
+  const left = isOpenKind(tileAt(c - 1, r)), right = isOpenKind(tileAt(c + 1, r));
+  ctx.fillStyle = '#4c4858'; ctx.fillRect(x, y, TILE, TILE);
+  ctx.fillStyle = '#5e596c'; ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+  ctx.strokeStyle = '#363242'; ctx.lineWidth = 1.5; // a crack
+  ctx.beginPath(); ctx.moveTo(x + 6 + (h % 18), y + 4); ctx.lineTo(x + 10 + (h >> 4) % 12, y + 14);
+  ctx.lineTo(x + 4 + (h >> 8) % 20, y + TILE - 6); ctx.stroke();
+  if (top) { // what's left of the paving, worn and patchy, with moss
+    ctx.fillStyle = '#9a94a6'; ctx.fillRect(x, y, TILE, 5);
+    ctx.fillStyle = '#b8b2c2'; ctx.fillRect(x + (h % 3) * 4, y, 14 + (h >> 3) % 10, 2);
+    ctx.fillStyle = '#6b6478'; ctx.fillRect(x + 8 + (h >> 6) % 14, y, 5, 4); // a chipped spot
+    ctx.fillStyle = '#5f8a5a';
+    ctx.fillRect(x + (h >> 2) % 20, y - 2, 8 + (h >> 9) % 6, 3);
+    if (h % 3 === 0) ctx.fillRect(x + 20 + (h >> 5) % 8, y - 3, 3, 4);
+  }
+  for (const [open, side] of [[left, -1], [right, 1]]) { // crumbled edges
+    if (!open) continue;
+    const ex = side < 0 ? x : x + TILE;
+    ctx.fillStyle = '#2f2c3a';
+    ctx.beginPath();
+    ctx.moveTo(ex, y); ctx.lineTo(ex - side * (4 + h % 5), y + 9); ctx.lineTo(ex - side * 2, y + 16);
+    ctx.lineTo(ex - side * (6 + (h >> 3) % 5), y + TILE); ctx.lineTo(ex, y + TILE); ctx.fill();
+  }
+  if (bottom) { // broken underside: jagged rock and dead, dark crystals
+    ctx.fillStyle = '#363242'; ctx.fillRect(x, y + TILE - 5, TILE, 5);
+    const cx = x + 6 + (h % 18), len = 6 + (h >> 4) % 14;
+    ctx.beginPath(); ctx.moveTo(cx - 6, y + TILE); ctx.lineTo(cx + 6, y + TILE); ctx.lineTo(cx + 1, y + TILE + len); ctx.fill();
+    if (h % 2) {
+      ctx.fillStyle = 'rgba(120, 110, 150, 0.8)';
+      ctx.beginPath(); ctx.moveTo(cx + 8, y + TILE); ctx.lineTo(cx + 12, y + TILE); ctx.lineTo(cx + 10, y + TILE + 8); ctx.fill();
+    }
+    ctx.strokeStyle = '#4f6a48'; ctx.lineWidth = 1.5; // a dangling root or vine
+    if (h % 3 === 1) { ctx.beginPath(); ctx.moveTo(x + 24, y + TILE); ctx.quadraticCurveTo(x + 28, y + TILE + 10, x + 22, y + TILE + 18); ctx.stroke(); }
   }
 }
 
