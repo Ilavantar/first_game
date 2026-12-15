@@ -16,8 +16,8 @@ export let ENEMY_SPAWNS = [], GEM_SPAWNS = [], PLAYER_START = { x: 0, y: 0 };
 const WATER_GAP = 10; // open water sits this far below the top of its tile
 
 // Tile kinds.
-const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10;
-const KIND = { '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN };
+const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11;
+const KIND = { '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE };
 let tiles = new Uint8Array(0);
 let surfaceOf = [];
 let SKY = null; // the map's sky colours
@@ -63,7 +63,7 @@ function tileAt(c, r) {
 // A burrow (tiny tunnel) is solid for every body except a tiny one (mouse form), which can
 // run along the gap at its bottom (see solidsIn).
 export const BURROW_GAP = 12; // height of the tunnel inside a burrow tile
-const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE || k === PLATE || k === RUIN;
+const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE || k === PLATE || k === RUIN || k === NACRE;
 const isWaterKind = (k) => k === WATER || k === CAVE_WATER;
 const isOpenKind = (k) => k === AIR || k === CAVE;
 
@@ -147,6 +147,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
   const c0 = Math.max(0, Math.floor(cam.x / TILE)), c1 = Math.min(COLS - 1, Math.floor((cam.x + viewW) / TILE));
   const r0 = Math.floor(cam.y / TILE), r1 = Math.floor((cam.y + viewH) / TILE);
 
+  if (data().deep) drawDeep(ctx, cam, viewW, viewH);
   // Cave backgrounds first, so trees and tiles go on top.
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
@@ -168,6 +169,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       if (k === SKYSTONE) { drawSkyStone(ctx, c, r, x, y); continue; }
       if (k === PLATE) { drawPlate(ctx, c, r, x, y); continue; }
       if (k === RUIN) { drawRuin(ctx, c, r, x, y); continue; }
+      if (k === NACRE) { drawNacre(ctx, c, r, x, y); continue; }
       if (k === BURROW) { drawBurrow(ctx, x, y, isOpenKind(tileAt(c - 1, r)), isOpenKind(tileAt(c + 1, r))); continue; }
       if (k === BLOCK) drawBlock(ctx, x, y);
       else drawEarth(ctx, c, r, x, y);
@@ -181,6 +183,53 @@ export function drawLevel(ctx, cam, viewW, viewH) {
   ctx.fillRect(-400, cam.y - 10, 400, viewH + 20);
   ctx.fillRect(LEVEL_WIDTH, cam.y - 10, 400, viewH + 20);
   ctx.restore();
+}
+
+const data = () => LEVEL ?? {};
+
+// The deep sea: below the old sea floor the water grows darker and darker, hiding the sky and
+// hills behind it. `deep` in the level data is [row where it starts to darken, row where it's darkest].
+function drawDeep(ctx, cam, viewW, viewH) {
+  const [from, to] = data().deep, y0 = from * TILE;
+  if (cam.y + viewH < y0) return;
+  let g = gradients.get('deep');
+  if (!g) {
+    g = ctx.createLinearGradient(0, y0, 0, to * TILE);
+    g.addColorStop(0, 'rgba(6, 18, 40, 0)');
+    g.addColorStop(0.25, 'rgba(6, 18, 40, 0.9)');
+    g.addColorStop(1, '#01040c');
+    gradients.set('deep', g);
+  }
+  ctx.fillStyle = g;
+  const top = Math.max(y0, cam.y);
+  ctx.fillRect(cam.x, top, viewW, cam.y + viewH - top);
+}
+
+// The sea people's nacre stone, dim in the deep: mother-of-pearl blocks with a shimmering band of colour,
+// a scalloped rim where a terrace meets the water, and little shells set into it.
+function drawNacre(ctx, c, r, x, y) {
+  const h = hash(c, r);
+  const top = !isSolidKind(tileAt(c, r - 1));
+  const left = !isSolidKind(tileAt(c - 1, r)), right = !isSolidKind(tileAt(c + 1, r));
+  ctx.fillStyle = '#3e4468'; ctx.fillRect(x, y, TILE, TILE);
+  ctx.fillStyle = '#545c84'; ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 2);
+  ctx.fillStyle = ['#6a6a98', '#5a7894', '#6e6a8c'][h % 3]; // pearly sheen
+  ctx.fillRect(x + 1, y + 6 + (h >> 4) % 14, TILE - 2, 4);
+  ctx.fillStyle = '#464c74'; ctx.fillRect(x + (r % 2 ? 0 : 15), y + 1, 1.5, TILE - 2); // block joints
+  if (h % 5 === 0) { // a shell set into the stone
+    const sx = x + 8 + (h >> 7) % 16, sy = y + 14 + (h >> 11) % 10;
+    ctx.fillStyle = '#8a86a8';
+    ctx.beginPath(); ctx.arc(sx, sy, 4, Math.PI, 0); ctx.lineTo(sx, sy + 3); ctx.fill();
+  }
+  if (top) {
+    ctx.fillStyle = '#8a90b8'; ctx.fillRect(x, y, TILE, 5);
+    ctx.fillStyle = '#4aa0a8'; ctx.fillRect(x, y + 5, TILE, 2);
+    ctx.fillStyle = '#8a90b8'; // scalloped rim
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x + 4 + i * 8, y + 7, 4, 0, Math.PI); ctx.fill(); }
+  }
+  for (const [open, ex] of [[left, x], [right, x + TILE - 3]]) {
+    if (open) { ctx.fillStyle = '#30365a'; ctx.fillRect(ex, y, 3, TILE); }
+  }
 }
 
 function drawBlock(ctx, x, y) {
@@ -441,16 +490,29 @@ export function drawWater(ctx, cam, viewW, viewH, time) {
     }
     prev = cur;
   }
+  // All the water under one surface is filled as one shape, so neighbouring spans of different
+  // heights (a terrace edge, a ledge) don't leave a faint seam between them.
+  const bySurface = new Map();
   for (const w of rects) {
-    let g = gradients.get(w.surface);
+    if (!bySurface.has(w.surface)) bySurface.set(w.surface, []);
+    bySurface.get(w.surface).push(w);
+  }
+  for (const [surface, list] of bySurface) {
+    let g = gradients.get(surface);
     if (!g) {
-      g = ctx.createLinearGradient(0, w.surface, 0, w.surface + 320);
-      g.addColorStop(0, 'rgba(60, 140, 220, 0.55)');
+      g = ctx.createLinearGradient(0, surface, 0, surface + 320);
+      // Water whose top is down in the deep sea (a cave under the rock) is deep-dark all through.
+      const deep = data().deep && surface >= data().deep[0] * TILE;
+      g.addColorStop(0, deep ? 'rgba(20, 50, 120, 0.78)' : 'rgba(60, 140, 220, 0.55)');
       g.addColorStop(1, 'rgba(20, 50, 120, 0.78)');
-      gradients.set(w.surface, g);
+      gradients.set(surface, g);
     }
     ctx.fillStyle = g;
-    ctx.fillRect(w.x, w.y, w.w, w.h);
+    ctx.beginPath();
+    for (const w of list) ctx.rect(w.x, w.y, w.w, w.h);
+    ctx.fill();
+  }
+  for (const w of rects) {
     if (!w.open) continue;
     // Wavy bright surface line
     ctx.strokeStyle = 'rgba(190, 230, 255, 0.85)';

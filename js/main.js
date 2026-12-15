@@ -20,6 +20,7 @@ import { setupCamp, drawCamp, drawCampFront } from './camp.js';
 import { setupDrakes, updateDrakes, updateDrakeRespawns, drawDrakes, drawDrakeNests, drakes, drakeFire, hitDrake, drakeHitPlayer, drakeDamage, drakeBites, drakeNote } from './drakes.js';
 import { setupSkyCity, updateSkyCity, drawSkyCity, skyCityNote } from './skyCity.js';
 import { setupSteamCity, updateSteamCity, drawSteamCity, steamCityNote } from './steamCity.js';
+import { setupSeaCity, updateSeaCity, drawSeaCity, drawSeaDark, drawSeaLights, seaCityNote } from './seaCity.js';
 import { initMainMenu, isMainMenuOpen } from './mainMenu.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 
@@ -65,6 +66,7 @@ function enterMap(id, entry) {
   setupCamp(data);
   setupSkyCity(data);
   setupSteamCity(data);
+  setupSeaCity(data);
   setupGiants(id, data);
   setupDrakes(id, data);
   setupGems(id);
@@ -121,7 +123,7 @@ function update(dt) {
       const n = gems.filter((g) => g.taken).length;
       toast(`${n === gems.length ? 'All gems found!' : `Gem ${n} of ${gems.length}`} · +${ENERGY.perGem} energy`);
     }
-    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? drakeNote(player);
+    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
     if (obeliskUsed() && player.form === 'human') openBuildMenu();
     const exit = exitTaken(player);
@@ -156,6 +158,7 @@ function update(dt) {
   updateVillage(dt);
   updateSkyCity(dt);
   updateSteamCity(dt);
+  updateSeaCity(dt);
   updateShrine(dt);
   updateEnergyOrbs(player, dt, deadT <= 0);
   updateFireballs(dt);
@@ -260,6 +263,7 @@ function draw() {
   drawCamp(ctx, cam, viewW, time);
   drawSkyCity(ctx, cam, viewW, time);
   drawSteamCity(ctx, cam, viewW, time);
+  drawSeaCity(ctx, cam, viewW, time);
   drawDrakeNests(ctx, cam, viewW);
   drawShrine(ctx, cam, viewW, time);
   drawLandmarks(ctx, time);
@@ -272,7 +276,9 @@ function draw() {
   if (deadT <= 0) drawPlayer(ctx, player, time);
   drawCampFront(ctx, cam, viewW, time);
   drawWater(ctx, cam, viewW, viewH, time);
+  if (deadT <= 0) drawSeaDark(ctx, cam, viewW, viewH, player);
   drawTempleLights(ctx, cam, viewW, time);
+  drawSeaLights(ctx, cam, viewW, time);
   drawEffects(ctx);
   if (deadT <= 0) drawMeters(ctx, player);
   ctx.restore();
