@@ -1,4 +1,4 @@
-// Drakes: big, fierce flying beasts that guard the skies past the sky city.
+// Drakes: big, fierce flying beasts that guard the high skies past the sky city.
 //
 // Each one flies lazy figure-eights over its own patch of sky until you come near. Then:
 //   roar:    it rears up and roars (your warning), and calls the other drakes nearby.
@@ -46,7 +46,7 @@ export function setupDrakes(mapId, level) {
   drakeFire.length = 0;
   const D = level.drakeSkies ?? {};
   nests = (D.nests ?? []).map(([c, r], i) => ({ x: c * TILE, y: r * TILE, seed: i }));
-  area = D.area && { x: D.area[0] * TILE, w: D.area[1] * TILE };
+  area = D.area && { x: D.area[0] * TILE, w: D.area[1] * TILE, bottom: (D.area[2] ?? 999) * TILE };
   inArea = false;
 }
 
@@ -68,8 +68,8 @@ export function updateDrakeRespawns(dt, mapId, isHidden) {
 // A message the first time you come into the drake skies, otherwise null.
 export function drakeNote(p) {
   if (!area) return null;
-  const inside = p.x > area.x && p.x < area.x + area.w;
-  const msg = inside && !inArea ? 'The drake skies: something big circles overhead' : null;
+  const inside = p.x > area.x && p.x < area.x + area.w && p.y < area.bottom;
+  const msg = inside && !inArea ? 'The drake skies: something big circles up here' : null;
   inArea = inside;
   return msg;
 }

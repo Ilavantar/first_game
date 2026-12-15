@@ -19,6 +19,7 @@ import { setupGiants, updateGiants, updateGiantRespawns, drawGiants, giants, gia
 import { setupCamp, drawCamp, drawCampFront } from './camp.js';
 import { setupDrakes, updateDrakes, updateDrakeRespawns, drawDrakes, drawDrakeNests, drakes, drakeFire, hitDrake, drakeHitPlayer, drakeDamage, drakeBites, drakeNote } from './drakes.js';
 import { setupSkyCity, updateSkyCity, drawSkyCity, skyCityNote } from './skyCity.js';
+import { setupSteamCity, updateSteamCity, drawSteamCity, steamCityNote } from './steamCity.js';
 import { initMainMenu, isMainMenuOpen } from './mainMenu.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 
@@ -63,6 +64,7 @@ function enterMap(id, entry) {
   setupTemple(data);
   setupCamp(data);
   setupSkyCity(data);
+  setupSteamCity(data);
   setupGiants(id, data);
   setupDrakes(id, data);
   setupGems(id);
@@ -119,7 +121,7 @@ function update(dt) {
       const n = gems.filter((g) => g.taken).length;
       toast(`${n === gems.length ? 'All gems found!' : `Gem ${n} of ${gems.length}`} · +${ENERGY.perGem} energy`);
     }
-    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? drakeNote(player);
+    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
     if (obeliskUsed() && player.form === 'human') openBuildMenu();
     const exit = exitTaken(player);
@@ -153,6 +155,7 @@ function update(dt) {
   });
   updateVillage(dt);
   updateSkyCity(dt);
+  updateSteamCity(dt);
   updateShrine(dt);
   updateEnergyOrbs(player, dt, deadT <= 0);
   updateFireballs(dt);
@@ -256,6 +259,7 @@ function draw() {
   drawTemple(ctx, cam, viewW, time);
   drawCamp(ctx, cam, viewW, time);
   drawSkyCity(ctx, cam, viewW, time);
+  drawSteamCity(ctx, cam, viewW, time);
   drawDrakeNests(ctx, cam, viewW);
   drawShrine(ctx, cam, viewW, time);
   drawLandmarks(ctx, time);

@@ -16,8 +16,8 @@ export let ENEMY_SPAWNS = [], GEM_SPAWNS = [], PLAYER_START = { x: 0, y: 0 };
 const WATER_GAP = 10; // open water sits this far below the top of its tile
 
 // Tile kinds.
-const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8;
-const KIND = { '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE };
+const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9;
+const KIND = { '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE };
 let tiles = new Uint8Array(0);
 let surfaceOf = [];
 let SKY = null; // the map's sky colours
@@ -63,7 +63,7 @@ function tileAt(c, r) {
 // A burrow (tiny tunnel) is solid for every body except a tiny one (mouse form), which can
 // run along the gap at its bottom (see solidsIn).
 export const BURROW_GAP = 12; // height of the tunnel inside a burrow tile
-const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE;
+const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE || k === PLATE;
 const isWaterKind = (k) => k === WATER || k === CAVE_WATER;
 const isOpenKind = (k) => k === AIR || k === CAVE;
 
@@ -166,6 +166,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       const x = c * TILE, y = r * TILE, above = tileAt(c, r - 1);
       if (k === STONE) { drawStone(ctx, x, y, above); continue; }
       if (k === SKYSTONE) { drawSkyStone(ctx, c, r, x, y); continue; }
+      if (k === PLATE) { drawPlate(ctx, c, r, x, y); continue; }
       if (k === BURROW) { drawBurrow(ctx, x, y, isOpenKind(tileAt(c - 1, r)), isOpenKind(tileAt(c + 1, r))); continue; }
       if (k === BLOCK) drawBlock(ctx, x, y);
       else drawEarth(ctx, c, r, x, y);
@@ -253,6 +254,44 @@ function drawSkyStone(ctx, c, r, x, y) {
       ctx.fillStyle = 'rgba(150, 215, 255, 0.85)';
       ctx.beginPath(); ctx.moveTo(cx - 2, y + TILE + len - 5); ctx.lineTo(cx + 2, y + TILE + len - 5); ctx.lineTo(cx, y + TILE + len + 4); ctx.fill();
     }
+  }
+}
+
+// The brass harbour's platforms: riveted iron plates with a brass rim on top and girders
+// underneath. A single row with air above and below is a wooden deck (airships, pontoons).
+function drawPlate(ctx, c, r, x, y) {
+  const top = !isSolidKind(tileAt(c, r - 1)), bottom = !isSolidKind(tileAt(c, r + 1));
+  const left = !isSolidKind(tileAt(c - 1, r)), right = !isSolidKind(tileAt(c + 1, r));
+  if (top && bottom) {
+    ctx.fillStyle = '#5a3a22'; ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = '#7a5232';
+    for (let i = 0; i < 3; i++) ctx.fillRect(x + (left && i === 1 ? 3 : 0), y + 6 + i * 9, TILE - (right && i === 1 ? 3 : 0), 7);
+    ctx.fillStyle = '#4a2e1a'; ctx.fillRect(x + ((c * 11) % 20) + 4, y + 8, 2, 5);
+    ctx.fillStyle = '#c89b4a'; ctx.fillRect(x, y, TILE, 4);
+    ctx.fillStyle = '#e8c070'; ctx.fillRect(x, y, TILE, 1.5);
+    ctx.fillStyle = '#8a6a30'; // railing
+    if (c % 2 === 0) ctx.fillRect(x + 4, y - 12, 3, 12);
+    ctx.fillRect(x, y - 13, TILE, 2);
+    return;
+  }
+  if (top) {
+    ctx.fillStyle = '#2e3038'; ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = '#555a67'; ctx.fillRect(x + 1, y + 6, TILE - 2, TILE - 8);
+    ctx.fillStyle = '#4a4e58'; ctx.fillRect(x + 1, y + 18, TILE - 2, 2);
+    ctx.fillStyle = '#8d93a0';
+    for (const [rx, ry] of [[4, 9], [TILE - 6, 9], [4, TILE - 6], [TILE - 6, TILE - 6]]) ctx.fillRect(x + rx, y + ry, 2, 2);
+    ctx.fillStyle = '#c89b4a'; ctx.fillRect(x, y, TILE, 6);
+    ctx.fillStyle = '#e8c070'; ctx.fillRect(x, y, TILE, 2);
+  } else { // girders under the deck
+    ctx.fillStyle = '#26282f'; ctx.fillRect(x, y, TILE, TILE);
+    ctx.strokeStyle = '#4a4e58'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x + TILE, y + TILE - 2); ctx.moveTo(x + TILE, y + 2); ctx.lineTo(x, y + TILE - 2); ctx.stroke();
+    ctx.fillStyle = '#4a4e58'; ctx.fillRect(x, y, TILE, 3); ctx.fillRect(x, y + TILE - 4, TILE, 4);
+    ctx.fillStyle = '#b8693a'; // a copper pipe along the underside
+    if (bottom) ctx.fillRect(x, y + TILE - 9, TILE, 4);
+  }
+  for (const [open, ex] of [[left, x], [right, x + TILE - 3]]) {
+    if (open) { ctx.fillStyle = '#8a6a30'; ctx.fillRect(ex, y, 3, TILE); }
   }
 }
 
