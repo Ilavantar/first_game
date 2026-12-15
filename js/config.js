@@ -138,6 +138,51 @@ export const GIANT = {
   energy: 40,          // energy orbs it drops
 };
 
+// Drakes in the skies past the sky city (see drakes.js). Faster than you run or fly, so you
+// can't just outpace them: dodge their dives, sidestep their fire, and strike while they recover.
+export const DRAKE = {
+  radius: 20,          // body size for hits (the wings reach a little further for your sword)
+  hp: 6,               // hits to defeat one (sword, fireball, thorn or water bolt: 1 each)
+  energy: 10,          // energy orbs it drops
+  patrolSpeed: 120,    // lazy figure-eights around its patch of sky
+  sightRange: 330,     // it spots you this close...
+  packRange: 900,      // ...and calls the drakes whose patches are this close to its own (if you're in reach)
+  roarTime: 0.6,       // it rears up and roars this long when it spots you (your warning)
+  stalkSpeed: 240,     // circling you while it picks its moment (you run at 200, a bird flies at 210)
+  stalkDist: 165,      // how far from you it circles
+  stalkHeight: 70,     // ...and how far above you
+  attackGap: [1.1, 2.2], // seconds between attacks (random in this range)
+  aimTime: 0.55,       // it hangs still and flashes this long before a dive...
+  diveSpeed: 470,      // ...then dives at where you're going to be
+  diveTurn: 1.2,       // it can only bend its dive a little: sidestep at the last moment
+  diveTime: 1.1,       // the longest a dive lasts
+  crashStun: 1.6,      // a dive into rock stuns it this long: a free chance to hit it
+  parryStun: 1.1,      // meeting its dive with your sword knocks it out of the air, dazed this long
+  recoverTime: 0.7,    // after a dive it climbs away this long before circling again
+  breathTime: 0.5,     // it rears its head and its mouth glows this long before breathing fire
+  breathShots: 3,      // fire bolts per breath, in a fan
+  breathSpread: 0.22,  // radians between the bolts of the fan
+  fireSpeed: 270,
+  fireRadius: 7,
+  fireLife: 2.4,       // seconds a fire bolt flies before it fizzles (your sword can cut them)
+  biteDamage: 20,      // touching a drake
+  diveDamage: 30,      // being hit by its dive
+  fireDamage: 15,
+  dodgeRange: 190,     // it sees your spells coming this far away...
+  dodgeSpeed: 330,     // ...and flicks aside this fast
+  dodgeCooldown: 2.4,  // but only this often: a second shot right after the first can catch it
+  rage: 0.5,           // at this share of its health it gets angry:
+  rageSpeed: 1.2,      // faster,
+  rageTime: 0.65,      // shorter warnings, and shorter gaps between attacks
+  hitGuard: 0.25,      // one sword swing counts as one hit
+  knockback: 200,
+  spacing: 70,         // drakes on the hunt keep this far apart
+  loseRange: 800,      // it gives up when you get this far away...
+  leash: 1100,         // ...or it strays this far from its patch, and flies home
+  homeHeal: 2,         // health it heals per second on the way home
+  respawnTime: 120,
+};
+
 // Energy: dropped by defeated enemies and given by gems. Saved up for upgrades later.
 export const ENERGY = {
   perEnemy: 3,       // orbs dropped by a defeated enemy, 1 energy each
