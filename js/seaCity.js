@@ -9,6 +9,7 @@
 // Everything here is scenery. The layout is data in levels/meadow.js (`seaCity`).
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
+import { onScreen } from './view.js';
 
 const at = ([c, r]) => ({ x: c * TILE, y: r * TILE });
 let area = null, inCity = false, dark = null;
@@ -70,25 +71,24 @@ export function seaCityNote(p) {
   return msg;
 }
 
-const onScreen = (x, w, cam, viewW) => x + w > cam.x && x - w < cam.x + viewW;
 
 // Drawn behind the player and the water, in world coordinates.
 export function drawSeaCity(ctx, cam, viewW, time) {
-  for (const k of kelp) if (onScreen(k.x, 30, cam, viewW)) drawKelp(ctx, k, time, true);
-  for (const s of schools) if (onScreen(s.x, s.range + 40, cam, viewW)) drawSchool(ctx, s, time);
-  for (const c of crystals) if (onScreen(c.x, 30, cam, viewW)) drawCrystal(ctx, c, false);
+  for (const k of kelp) if (onScreen(k.x, k.y, 30, k.h + 60)) drawKelp(ctx, k, time, true);
+  for (const s of schools) if (onScreen(s.x, s.y, s.range + 40, 120)) drawSchool(ctx, s, time);
+  for (const c of crystals) if (onScreen(c.x, c.y, 30, 120)) drawCrystal(ctx, c, false);
   for (const b of buildings) {
-    if (!onScreen(b.x, 300, cam, viewW)) continue;
+    if (!onScreen(b.x, b.y, 300)) continue;
     if (b.kind === 'dome') drawDome(ctx, b, time, false);
     else if (b.kind === 'tower') drawTower(ctx, b, time, false);
     else if (b.kind === 'palace') drawPalace(ctx, b, time, false);
     else if (b.kind === 'gate') drawGate(ctx, b, time, false);
     else if (b.kind === 'statue') drawStatue(ctx, b, time, false);
   }
-  for (const c of coral) if (onScreen(c.x, 30, cam, viewW)) drawCoral(ctx, c, time);
-  for (const l of lamps) if (onScreen(l.x, 20, cam, viewW)) drawLampPost(ctx, l);
-  for (const f of folk) if (onScreen(f.x, 40, cam, viewW)) drawMerfolk(ctx, f);
-  for (const k of kelp) if (onScreen(k.x, 30, cam, viewW)) drawKelp(ctx, k, time, false);
+  for (const c of coral) if (onScreen(c.x, c.y, 30, 120)) drawCoral(ctx, c, time);
+  for (const l of lamps) if (onScreen(l.x, l.y, 20, 160)) drawLampPost(ctx, l);
+  for (const f of folk) if (onScreen(f.x, f.y, 40, 120)) drawMerfolk(ctx, f);
+  for (const k of kelp) if (onScreen(k.x, k.y, 30, k.h + 60)) drawKelp(ctx, k, time, false);
 }
 
 // The dark of the deep: drawn over everything once the water is drawn, deeper means darker,
@@ -114,19 +114,19 @@ export function drawSeaDark(ctx, cam, viewW, viewH, p) {
 
 // Everything that glows, drawn over the water and the dark.
 export function drawSeaLights(ctx, cam, viewW, time) {
-  for (const c of crystals) if (onScreen(c.x, 60, cam, viewW)) drawCrystal(ctx, c, true, time);
+  for (const c of crystals) if (onScreen(c.x, c.y, 60, 160)) drawCrystal(ctx, c, true, time);
   for (const b of buildings) {
-    if (!onScreen(b.x, 300, cam, viewW)) continue;
+    if (!onScreen(b.x, b.y, 300)) continue;
     if (b.kind === 'dome') drawDome(ctx, b, time, true);
     else if (b.kind === 'tower') drawTower(ctx, b, time, true);
     else if (b.kind === 'palace') drawPalace(ctx, b, time, true);
     else if (b.kind === 'gate') drawGate(ctx, b, time, true);
     else if (b.kind === 'statue') drawStatue(ctx, b, time, true);
   }
-  for (const l of lamps) if (onScreen(l.x, 40, cam, viewW)) drawLampLight(ctx, l, time);
-  for (const v of vents) if (onScreen(v.x, 30, cam, viewW)) drawBubbles(ctx, v, time);
-  for (const j of jellies) if (onScreen(j.x, 40, cam, viewW)) drawJelly(ctx, j, time);
-  for (const f of folk) if (onScreen(f.x, 40, cam, viewW)) drawMerfolkGlint(ctx, f, time);
+  for (const l of lamps) if (onScreen(l.x, l.y, 40, 200)) drawLampLight(ctx, l, time);
+  for (const v of vents) if (onScreen(v.x, v.y, 30, 400)) drawBubbles(ctx, v, time);
+  for (const j of jellies) if (onScreen(j.x, j.y, 40, 160)) drawJelly(ctx, j, time);
+  for (const f of folk) if (onScreen(f.x, f.y, 40, 120)) drawMerfolkGlint(ctx, f, time);
 }
 
 function halo(ctx, x, y, r, rgb, a) {

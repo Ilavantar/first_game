@@ -7,6 +7,7 @@
 // (`steamCity`).
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
+import { onScreen } from './view.js';
 
 const at = ([c, r]) => ({ x: c * TILE, y: r * TILE });
 let area = null, inCity = false, buildings = [], airships = [], propellers = [], lamps = [], folk = [], clouds = [];
@@ -60,15 +61,14 @@ export function steamCityNote(p) {
   return msg;
 }
 
-const onScreen = (x, w, cam, viewW) => x + w > cam.x && x - w < cam.x + viewW;
 
 // Drawn behind the player, in world coordinates.
 export function drawSteamCity(ctx, cam, viewW, time) {
-  for (const c of clouds) if (onScreen(c.x, 120 * c.size, cam, viewW)) drawCloud(ctx, c, time);
-  for (const s of airships) if (s.x1 + 80 > cam.x && s.x0 - 80 < cam.x + viewW) drawAirship(ctx, s, time);
-  for (const p of propellers) if (onScreen(p.x, 40, cam, viewW)) drawPropeller(ctx, p, time);
+  for (const c of clouds) if (onScreen(c.x, c.y, 120 * c.size)) drawCloud(ctx, c, time);
+  for (const s of airships) if (onScreen((s.x0 + s.x1) / 2, s.y, (s.x1 - s.x0) / 2 + 80)) drawAirship(ctx, s, time);
+  for (const p of propellers) if (onScreen(p.x, p.y, 40, 200)) drawPropeller(ctx, p, time);
   for (const b of buildings) {
-    if (!onScreen(b.x, 160, cam, viewW)) continue;
+    if (!onScreen(b.x, b.y, 160)) continue;
     if (b.kind === 'workshop') drawWorkshop(ctx, b, time);
     else if (b.kind === 'house') drawHouse(ctx, b, time);
     else if (b.kind === 'clock') drawClock(ctx, b, time);
@@ -78,8 +78,8 @@ export function drawSteamCity(ctx, cam, viewW, time) {
     else if (b.kind === 'gasometer') drawGasometer(ctx, b, time);
     else if (b.kind === 'beacon') drawBeacon(ctx, b, time);
   }
-  for (const l of lamps) if (onScreen(l.x, 20, cam, viewW)) drawLamp(ctx, l, time);
-  for (const f of folk) if (onScreen(f.x, 20, cam, viewW)) drawFolk(ctx, f);
+  for (const l of lamps) if (onScreen(l.x, l.y, 20, 200)) drawLamp(ctx, l, time);
+  for (const f of folk) if (onScreen(f.x, f.y, 20, 120)) drawFolk(ctx, f);
 }
 
 // ---- Pieces ----

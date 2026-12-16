@@ -6,6 +6,7 @@ import { input } from './input.js';
 import { progress } from './progress.js';
 import { wakeSchool } from './buildings.js';
 import { drawWokenBeam } from './shrine.js';
+import { onScreen } from './view.js';
 
 let huts = [], fire = null, obelisk = null, lanterns = [], villagers = [];
 
@@ -59,24 +60,23 @@ export function villageNote(p) {
   return msg;
 }
 
-const onScreen = (x, w, cam, viewW) => x + w > cam.x && x - w < cam.x + viewW;
 
 // Drawn behind the player, in world coordinates.
 export function drawVillage(ctx, cam, viewW, time) {
-  for (const l of lanterns) if (onScreen((l.x1 + l.x2) / 2, (l.x2 - l.x1) / 2 + 40, cam, viewW)) drawLanternPoles(ctx, l);
+  for (const l of lanterns) if (onScreen((l.x1 + l.x2) / 2, l.y, (l.x2 - l.x1) / 2 + 40)) drawLanternPoles(ctx, l);
   for (const h of huts) {
-    if (!onScreen(h.x, 120, cam, viewW)) continue;
+    if (!onScreen(h.x, h.y, 120)) continue;
     if (h.style === 'stilt') drawStiltHut(ctx, h.x, h.y, time);
     else if (h.style === 'tree') drawTreeHouse(ctx, h.x, h.y, time);
     else drawRoundHut(ctx, h.x, h.y, time);
   }
-  for (const l of lanterns) if (onScreen((l.x1 + l.x2) / 2, (l.x2 - l.x1) / 2 + 40, cam, viewW)) drawLanterns(ctx, l, time);
-  if (obelisk && onScreen(obelisk.x, 80, cam, viewW)) {
+  for (const l of lanterns) if (onScreen((l.x1 + l.x2) / 2, l.y, (l.x2 - l.x1) / 2 + 40)) drawLanterns(ctx, l, time);
+  if (obelisk && onScreen(obelisk.x, obelisk.y, 80)) {
     if (progress.obelisks.nature) drawWokenBeam(ctx, obelisk.x - 3, obelisk.y - 118, '160, 255, 130', time);
     drawForestObelisk(ctx, obelisk, time);
   }
-  if (fire && onScreen(fire.x, 60, cam, viewW)) drawFire(ctx, fire.x, fire.y, time);
-  for (const v of villagers) if (onScreen(v.x, 20, cam, viewW)) drawVillager(ctx, v, time);
+  if (fire && onScreen(fire.x, fire.y, 60, 200)) drawFire(ctx, fire.x, fire.y, time);
+  for (const v of villagers) if (onScreen(v.x, v.y, 20, 120)) drawVillager(ctx, v, time);
 }
 
 // A warm window light that flickers a little.

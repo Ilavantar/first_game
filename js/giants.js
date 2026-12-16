@@ -10,6 +10,7 @@ import { TILE } from './level.js';
 import { moveAndCollide, boxOf } from './physics.js';
 import { GIANT } from './config.js';
 import { burst } from './effects.js';
+import { onScreen } from './view.js';
 
 // Each map keeps its own giants (and their wounds) while you're away.
 export let giants = [];
@@ -124,7 +125,7 @@ export function hitGiant(g) {
 
 export function drawGiants(ctx, cam, viewW, time) {
   for (const g of giants) {
-    if (!g.alive || g.x + 120 < cam.x || g.x - 120 > cam.x + viewW) continue;
+    if (!g.alive || !onScreen(g.x, g.y, 120)) continue;
     drawGiant(ctx, g, time);
     drawHealthBar(ctx, g);
   }
