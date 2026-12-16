@@ -24,8 +24,8 @@ const C = {
 // The head held high on an S-bent neck, then the body bends down to the ground and rises in two
 // arches, and the tail runs along the ground to a curl. Smoothed into a curve and cut to length when used.
 const SIT = [
-  [HEAD_FWD + 2, -40], [2, -44], [-8, -40], [-14, -30], [-14, -18], [-18, -10], [-28, -10],
-  [-38, -32], [-48, -40], [-58, -32], [-66, -10], [-76, -9], [-86, -26], [-96, -30], [-106, -22],
+  [HEAD_FWD + 2, -40], [2, -44], [-8, -40], [-14, -30], [-14, -20], [-19, -17], [-28, -17],
+  [-38, -32], [-48, -40], [-58, -32], [-66, -16], [-76, -15], [-86, -26], [-96, -30], [-106, -22],
   [-112, -8], [-130, -6], [-142, -12], [-144, -24], [-136, -28], [-131, -21],
 ];
 
@@ -239,14 +239,14 @@ function drawBody(ctx, p, d, pts, time) {
   });
   const belly = (i) => ({ x: tan[i].y * f, y: -tan[i].x * f }); // underside normal
   const r = (i) => radius(i / (N - 1));
-  const sitting = d.sitK > 0.5 && d.resting === 'sit';
+  const legK = d.resting === 'sit' ? d.sitK * d.sitK * (3 - 2 * d.sitK) : 0; // how far the legs have planted
 
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
   // Far legs (behind the body).
-  drawLegs(ctx, pts, tan, belly, r, f, time, sitting, true);
+  drawLegs(ctx, pts, tan, belly, r, f, time, legK, p.y, true);
 
   // Tail tuft: a flame-like fin at the tip.
   const T = pts[N - 1], tt = tan[N - 1];
@@ -325,7 +325,7 @@ function drawBody(ctx, p, d, pts, time) {
   }
 
   // Near legs.
-  drawLegs(ctx, pts, tan, belly, r, f, time, sitting, false);
+  drawLegs(ctx, pts, tan, belly, r, f, time, legK, p.y, false);
 
   // Head, turned the way the neck runs (never upside down).
   const h = pts[0], n = pts[3];
@@ -339,29 +339,46 @@ function drawBody(ctx, p, d, pts, time) {
 const seg = (ctx, a, b) => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
 const off = (q, n, s) => ({ x: q.x + n.x * s, y: q.y + n.y * s });
 
-// Two pairs of short legs with golden claws. Flying, they paddle; sitting, they stand on the ground.
-function drawLegs(ctx, pts, tan, belly, r, f, time, sitting, far) {
-  for (const [idx, phase] of [[Math.round(N * 0.17), 0], [Math.round(N * 0.5), 1.7]]) {
-    const q = pts[idx], bn = belly(idx), t = tan[idx], R = r(idx);
-    const swing = sitting ? 0 : Math.sin(time * 5 + phase + (far ? Math.PI : 0)) * 0.6;
-    const shoulder = off(q, bn, R * 0.4);
-    const sx = shoulder.x + (far ? t.x * 3 : -t.x * 3), sy = shoulder.y + (far ? t.y * 3 : -t.y * 3);
-    // The leg reaches out from the belly, swept back along the body.
-    let ex = bn.x * 11 + t.x * (5 + swing * 7), ey = bn.y * 11 + t.y * (5 + swing * 7);
-    if (sitting) { ex = (far ? -3 : 3) * f; ey = 12; } // straight down to the ground
-    const kx = sx + ex * 0.5 - t.x * 4, ky = sy + ey * 0.5 - t.y * 4;
+// Where the legs are along the body: flying, a quarter and half way down; settled, the two
+// stretches of body that rest low over the ground (found in the settled pose), so they stand on it.
+const FLY_LEGS = [Math.round(N * 0.17), Math.round(N * 0.5)];
+const SIT_LEGS = (() => {
+  const pose = resample(SIT.map(([x, y]) => ({ x, y })));
+  return [-23, -71].map((x) => pose.reduce((best, q, i) => (Math.abs(q.x - x) < Math.abs(pose[best].x - x) ? i : best), 0));
+})();
+
+// Two pairs of short legs with golden claws. Flying, they paddle; settled on the ground (k: how
+// far it has settled), they stand straight down with the feet flat on the ground (groundY).
+function drawLegs(ctx, pts, tan, belly, r, f, time, k, groundY, far) {
+  for (let leg = 0; leg < 2; leg++) {
+    const fi = FLY_LEGS[leg], si = SIT_LEGS[leg];
+    // Flying leg: out from the belly, swept back along the body, paddling.
+    const q = pts[fi], bn = belly(fi), t = tan[fi], R = r(fi);
+    const swing = Math.sin(time * 5 + leg * 1.7 + (far ? Math.PI : 0)) * 0.6;
+    const side = far ? 3 : -3;
+    const fs = { x: q.x + bn.x * R * 0.4 + t.x * side, y: q.y + bn.y * R * 0.4 + t.y * side };
+    const fe = { x: fs.x + bn.x * 11 + t.x * (5 + swing * 7), y: fs.y + bn.y * 11 + t.y * (5 + swing * 7) };
+    const fk = { x: (fs.x + fe.x) / 2 - t.x * 4, y: (fs.y + fe.y) / 2 - t.y * 4 };
+    // Standing leg: from the low body straight down, knee a little forward, foot on the ground.
+    const sq = pts[si], sR = r(si);
+    const ss = { x: sq.x + (far ? 4 : -4) * f, y: sq.y + sR * 0.3 };
+    const se = { x: ss.x + 3 * f, y: groundY - 2 };
+    const sk = { x: (ss.x + se.x) / 2 + 4 * f, y: (ss.y + se.y) / 2 };
+    const mix = (a, b) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
+    const S = mix(fs, ss), K = mix(fk, sk), E = mix(fe, se);
     ctx.strokeStyle = far ? C.back : C.body;
     ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(kx, ky, sx + ex, sy + ey); ctx.stroke();
-    // Claws
+    ctx.beginPath(); ctx.moveTo(S.x, S.y); ctx.quadraticCurveTo(K.x, K.y, E.x, E.y); ctx.stroke();
+    // Foot and claws: spread flat forward on the ground when standing, hooked back in flight.
+    ctx.fillStyle = far ? C.back : C.body;
+    ctx.beginPath(); ctx.arc(E.x, E.y, 2.8, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = C.claw;
     ctx.lineWidth = 1.5;
-    const cx = sx + ex, cy = sy + ey;
     for (let c = -1; c <= 1; c++) {
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + f * (3 + c * 0.5) + (sitting ? c * 2 * f : -t.x * 2), cy + (sitting ? 2 : 3 + c * 1.5));
-      ctx.stroke();
+      const flyTip = { x: E.x + f * (3 + c * 0.5) - t.x * 2, y: E.y + 3 + c * 1.5 };
+      const sitTip = { x: E.x + f * (4 + c * 1.8), y: groundY - 0.5 - (c + 1) * 0.6 };
+      const tip = mix(flyTip, sitTip);
+      ctx.beginPath(); ctx.moveTo(E.x, E.y); ctx.lineTo(tip.x, tip.y); ctx.stroke();
     }
   }
 }
