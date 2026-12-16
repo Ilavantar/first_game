@@ -3,7 +3,7 @@
 // Workshops, a clock tower, a boiler house, a lookout tower, a factory, a gasometer and a beacon
 // stand on the platforms, propellers spin underneath them, chimneys smoke, and engineers in
 // goggles stroll about. They don't talk yet. Everything here is scenery: only the platforms and
-// decks (`P` tiles, drawn in level.js) are solid. The layout is data in levels/meadow.js
+// decks (`P` tiles, drawn in level.js) are solid. The layout is data in levels/meadow/harbour.js
 // (`steamCity`).
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
@@ -301,9 +301,10 @@ function drawBoiler(ctx, b, time) {
   ctx.fillRect(x + 4, cy - 6, 10, 12);
 }
 
-// The lookout: an iron lattice tower up to the small platform at its top (row `size`).
+// The lookout: an iron lattice tower up to the small platform at its top (`size` tiles up, counting the
+// deck row it stands on).
 function drawLookout(ctx, b, time) {
-  const topY = (b.size + 1) * TILE, w = 3 * TILE - 16, x = b.x - w / 2 + TILE / 2;
+  const topY = b.y - (b.size - 1) * TILE, w = 3 * TILE - 16, x = b.x - w / 2 + TILE / 2;
   const cx = x + w / 2;
   ctx.strokeStyle = IRON; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.moveTo(x, b.y); ctx.lineTo(x + 10, topY); ctx.moveTo(x + w, b.y); ctx.lineTo(x + w - 10, topY); ctx.stroke();

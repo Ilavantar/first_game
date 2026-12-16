@@ -1,5 +1,6 @@
-// The hunting grounds, west of the forest village, through the forest path. Plain data, like
-// levels/meadow.js (see that file for the tile letters and how positions work).
+// The hunting grounds, west of the forest village, through the forest path. Plain data: one map,
+// not split into regions like levels/meadow/ (see meadow/index.js for the tile letters). Positions
+// are [column, row] in tiles, counted from the top-left corner of `map`.
 //
 // You arrive at the west end, out of the forest path, and head east.
 // Layout, left to right:

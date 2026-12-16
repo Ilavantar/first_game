@@ -1,7 +1,7 @@
 // The sunken temple on the lake floor: the ruins of an underwater temple complex around the
-// third obelisk. Scenery for now (nothing here is solid). Laid out as data in levels/meadow.js
+// third obelisk. Scenery for now (nothing here is solid). Laid out as data in levels/meadow/lake.js
 // (`temple`), and drawn before the water so the lake tints it. The deep sea's drowned ruins
-// (`seaRuins`) use the same pieces.
+// (`seaRuins`, in levels/meadow/deepSea.js) use the same pieces.
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
 import { input } from './input.js';

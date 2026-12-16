@@ -1,7 +1,7 @@
 // The temple complex around the town obelisk: the shrine behind it, and the six tower slots,
 // three on each side. What's built comes from `progress` (see buildings.js); this file only
 // draws it, and makes new buildings rise out of the ground. Slot positions are data in
-// levels/meadow.js (`towerSlots`).
+// levels/meadow/town.js (`towerSlots`).
 import { TILE } from './level.js';
 import { progress } from './progress.js';
 import { isSlotOpen, SCHOOLS } from './buildings.js';

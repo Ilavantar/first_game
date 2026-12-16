@@ -1,5 +1,5 @@
 // The forest people's village: huts, a campfire, lanterns and villagers who wander about.
-// It's scenery for now (no talking yet). The layout is data in levels/meadow.js (`village`).
+// It's scenery for now (no talking yet). The layout is data in levels/meadow/village.js.
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
 import { input } from './input.js';

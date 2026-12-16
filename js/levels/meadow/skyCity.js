@@ -1,0 +1,68 @@
+// The flying city of the sky people, floating far above the plains. Its islands are `S` tiles.
+// From the lake's sky gate platform, hop up and east over a floating stone with High jump, or fly.
+// West to east: the gate island, a bridge, the central plaza with the great hall and the sky obelisk,
+// a stepped bridge down to the garden island, and a lone islet high up with a gem.
+//
+// A region of the forest village map: see levels/meadow/index.js for how regions fit together, and
+// levels/world.js for the details. Positions are [column, row] counted from this region's own
+// top-left tile, so the numbers match what you count in `map` below.
+export default {
+  id: 'skyCity',
+  at: { from: 'plains', col: 0, row: -25 },
+  map: [
+    '........................................................................................',
+    '........................................................................................',
+    '........................................................................................',
+    '........................................................................................',
+    '........................................................................................',
+    '........................................................................................',
+    '.....................................................................................RRR',
+    '........................................................................................',
+    '........................................................................................',
+    '........................................................................................',
+    '........................................................................................',
+    '........................................................................................',
+    '........................................................................................',
+    '..............................................................................SSSS......',
+    '...............................................................................SS.......',
+    '........................................................................................',
+    '..........................................................................===...........',
+    '..........................SSSSSSSSSSSSSSSSSSSSSSSSSSS...................................',
+    '.......SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS...SSS................................',
+    '.====...SSSSSSSSSSS........SSSSSSSSSSSSSSSSSSSSSS.......SSSSSSSSSSSSSSSSS...............',
+    '..........SSSSSSS............SSSSSSSSSSSSSSSSSS............SSSSSSSSSSSSS................',
+    '............SSS................SSSSSSSSSSSSSS................SSSSSSSSS..................',
+    '..................................SSSSSSSS.....................SSSSS....................',
+    '....................................SSSS................................................',
+    '........................................................................................',
+  ],
+
+  // Gems to collect: [column, row] of the gem's centre.
+  gems: [[79.5, 12.3]],
+
+  // Flying enemies circle in place: [column, row] of the orbit's centre, orbit radius in units.
+  enemies: [[5, 22.5, 45], [53, 23.5, 50], [75, 20, 45]],
+
+  // See skyCity.js. Positions are [column, row of the deck they stand on]. area: where the city is,
+  // for the welcome message: [first column, width, lowest row]. Buildings: [column, deck row, kind, size].
+  // Kinds: 'gate', 'house', 'tower' (size: height in tiles), 'temple' (the great hall), 'windmill',
+  // 'garden' (size: width in tiles), 'statue'. Lamps: [column, row]. Clouds: [column, row, size].
+  // Folk drift about: [column, deck row, how far they wander in tiles].
+  skyCity: {
+    obelisk: [40, 17],
+    area: [6, 76, 20],
+    buildings: [
+      [9, 18, 'gate'], [13, 18, 'house'], [17, 18, 'tower', 4], [32.5, 17, 'temple'], [45, 17, 'tower', 5.5],
+      [48, 17, 'house'], [60.5, 19, 'windmill'], [65.5, 19, 'garden', 5], [71, 19, 'statue'],
+    ],
+    lamps: [[22.5, 15.6], [37, 13.2], [43, 13.6], [51.5, 15], [55.5, 16.2], [68.5, 16]],
+    clouds: [
+      [3, 19.5, 0.9], [13.5, 22, 1.2], [28, 24.5, 0.9], [38, 24, 1.6], [51, 21.5, 0.8], [65, 23, 1.2],
+      [75, 16.5, 1],
+    ],
+    folk: [
+      [14.5, 18, 2], [24, 18, 1.5], [28.5, 17, 1.2], [37, 17, 0.8], [47, 17, 1.2], [63.5, 19, 2],
+      [68.5, 19, 1.2],
+    ],
+  },
+};

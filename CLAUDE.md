@@ -4,5 +4,5 @@
   It gives every file a content-hash URL so phones never run a stale mix of old and new code
   (GitHub Pages lets browsers cache files for 10 minutes). CI fails if the stamps are out of date.
 - New spells go in `js/spells/` (one file each, listed in `js/spells/index.js`); new player forms in `js/forms/`;
-  levels are data in `js/levels/`; tuning numbers in `js/config.js`. See README.md.
+  levels are data in `js/levels/` (the first map is split into region files in `js/levels/meadow/`, with positions local to each region; run `node tools/check-levels.mjs` after changing a map); tuning numbers in `js/config.js`. See README.md.
 - The game is played on a phone: check touch layouts in portrait and landscape.
