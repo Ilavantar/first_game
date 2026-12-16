@@ -16,7 +16,7 @@ const N = Math.round(DRAGON.length / STEP) + 1;  // sample points from head to t
 const HEAD_FWD = 10;                             // the head sits this far ahead of the body's centre
 
 const C = {
-  back: '#2f78b8', body: '#4ea6e0', core: '#70bdea', light: '#8fd0f5', belly: '#f3d98a', bellyLine: '#c9a650',
+  back: '#2f78b8', body: '#4ea6e0', core: '#70bdea', ring: '#2f78b8', light: '#8fd0f5', belly: '#f3d98a', bellyLine: '#c9a650',
   fin: '#eaf6ff', mane: '#f4fbff', horn: '#ffd45e', claw: '#fff3c4', eye: '#ffe066',
 };
 
@@ -361,22 +361,16 @@ function drawBody(ctx, p, d, pts, time) {
     ctx.fillStyle = C.core;
     strip(i0, j1, -0.45, 0.45);
     ctx.fill();
-    // A chain of golden diamonds down the spine, each pointing along the body.
-    for (let i = i0; i <= j1; i++) {
-      const R = r(i);
-      if (i % 3 || R < 3 || i < 3) continue;
-      const q = pts[i], t = tan[i], n = unit(i), L = 4.5, W = R * 0.38;
+    // Darker rings round the body every few steps, the same from either side, so they show off
+    // every bend and nothing can twist.
+    ctx.fillStyle = C.ring;
+    for (let i = i0; i < j1; i++) {
+      if (i % 4 !== 2 || i < 4) continue;
+      const a0 = rim(i, -1), a1 = rim(i, 1), b0 = rim(i + 1, -1), b1 = rim(i + 1, 1);
       ctx.beginPath();
-      ctx.moveTo(q.x - t.x * L, q.y - t.y * L);
-      ctx.lineTo(q.x + n.x * W, q.y + n.y * W);
-      ctx.lineTo(q.x + t.x * L, q.y + t.y * L);
-      ctx.lineTo(q.x - n.x * W, q.y - n.y * W);
+      ctx.moveTo(a0.x, a0.y); ctx.lineTo(a1.x, a1.y); ctx.lineTo(b1.x, b1.y); ctx.lineTo(b0.x, b0.y);
       ctx.closePath();
-      ctx.fillStyle = C.belly;
       ctx.fill();
-      ctx.strokeStyle = C.bellyLine;
-      ctx.lineWidth = 1;
-      ctx.stroke();
     }
     // Dark outline down both sides.
     ctx.strokeStyle = C.back;
