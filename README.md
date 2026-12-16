@@ -129,7 +129,8 @@ The game is built so new content is added, not rewritten:
 - `js/physics.js`: shared body physics. Any body `{ x, y, w, h, vx, vy }` can move and collide with the level.
 - `js/spellUI.js`: quick slots, spellbook, casting.
 - `js/player.js`: player state, form switching, hits, breath and wing stamina bars.
-- `js/main.js`: canvas, game loop, collisions, camera.
+- `js/main.js`: canvas, game loop, collisions, camera. It also watches the frame rate: on a phone too slow to keep up, it draws the game a little less sharp (fewer pixels to fill each frame), step by step, until it runs smoothly (`RENDER` in `js/config.js`). Fast phones never notice. `game.sharpness` in the browser console shows the level in use.
+- `js/view.js`: the part of the world on screen this frame. Every module that draws scenery asks `onScreen(x, y, ...)` and skips what's off screen, above or below as well as to the sides, since the world stacks areas on top of each other (the drake skies over the harbour over the sea city). Use it for anything new you draw.
 - `tools/stamp.mjs`: run `node tools/stamp.mjs` after changing any JS or CSS. It adds content-hash URLs in `index.html` so phones always load the latest code instead of a cached mix.
 - `js/input.js`: keyboard, touch buttons and joystick.
 - `js/enemies.js`, `js/projectiles.js`, `js/pickups.js`, `js/effects.js`: enemies, fireballs, gems and energy orbs, particles.

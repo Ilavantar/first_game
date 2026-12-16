@@ -1,6 +1,6 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, CAMERA, PLAYER, WORLD, ENERGY, GIANT, DRAKE } from './config.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, GIANT, DRAKE } from './config.js';
 import { drawLevel, drawWater, loadLevel, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar } from './player.js';
@@ -22,6 +22,7 @@ import { setupSkyCity, updateSkyCity, drawSkyCity, skyCityNote } from './skyCity
 import { setupSteamCity, updateSteamCity, drawSteamCity, steamCityNote } from './steamCity.js';
 import { setupSeaCity, updateSeaCity, drawSeaCity, drawSeaDark, drawSeaLights, seaCityNote } from './seaCity.js';
 import { initMainMenu, isMainMenuOpen } from './mainMenu.js';
+import { setView } from './view.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 
 const canvas = document.getElementById('game');
@@ -30,8 +31,9 @@ const ctx = canvas.getContext('2d');
 const cam = { x: 0, y: 0, snap: true };
 let baseCamY = 0; // extra lift of the view in portrait, so the touch buttons don't cover the player
 let scale = 1, viewW = 640, viewH = VIEW_HEIGHT;
+let sharpness = 0; // index into RENDER.steps: goes up (blurrier) on a phone that can't keep up
 function resize() {
-  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const dpr = Math.min(devicePixelRatio || 1, RENDER.steps[sharpness]);
   canvas.width = Math.round(innerWidth * dpr);
   canvas.height = Math.round(innerHeight * dpr);
   // Always show VIEW_HEIGHT world units vertically; width follows the screen shape.
@@ -254,6 +256,7 @@ function updateCamera(dt) {
 }
 
 function draw() {
+  setView(cam, viewW, viewH);
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   drawLevel(ctx, cam, viewW, viewH);
   ctx.save();
@@ -292,17 +295,37 @@ function draw() {
 
 enterMap(FIRST_MAP);
 
+// Watch the frame rate while playing; if it stays low, draw fewer pixels (see RENDER in config.js).
+const fps = { time: 0, frames: 0 };
+function watchFrameRate(gap) {
+  if (gap > 0.25 || sharpness >= RENDER.steps.length - 1) return; // a hiccup or a hidden tab, or already as low as it goes
+  fps.time += gap; fps.frames++;
+  if (fps.time < RENDER.checkEvery) return;
+  const slow = fps.frames / fps.time < RENDER.minFps;
+  fps.time = 0; fps.frames = 0;
+  if (!slow) return;
+  // Step down to the next level that is actually blurrier on this screen, if there is one.
+  const at = (i) => Math.min(devicePixelRatio || 1, RENDER.steps[i]);
+  let next = sharpness + 1;
+  while (next < RENDER.steps.length - 1 && at(next) >= at(sharpness)) next++;
+  if (at(next) < at(sharpness)) { sharpness = next; resize(); }
+  else sharpness = RENDER.steps.length - 1; // nothing lower to go to: stop watching
+}
+
 let last = performance.now();
 function frame(now) {
   // rAF timestamps can be slightly earlier than performance.now() at start-up: never step backwards.
-  const dt = Math.max(0, Math.min(0.033, (now - last) / 1000));
+  const gap = Math.max(0, (now - last) / 1000);
+  const dt = Math.min(0.033, gap);
   last = now;
   pollInput();
-  if (!isMainMenuOpen() && !isPaused() && !isMenuOpen()) update(dt); // the main menu, the spellbook and the obelisk menu pause the game
+  const playing = !isMainMenuOpen() && !isPaused() && !isMenuOpen(); // the main menu, the spellbook and the obelisk menu pause the game
+  if (playing) update(dt);
   draw();
+  if (playing && !travel) watchFrameRate(gap);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
 // Handy for debugging in the console.
-window.game = { player, cam, progress, enterMap, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; }, get drakes() { return drakes; } };
+window.game = { player, cam, progress, enterMap, get sharpness() { return RENDER.steps[sharpness]; }, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; }, get drakes() { return drakes; } };

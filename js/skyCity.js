@@ -9,6 +9,7 @@ import { input } from './input.js';
 import { progress } from './progress.js';
 import { wakeSchool } from './buildings.js';
 import { drawWokenBeam } from './shrine.js';
+import { onScreen } from './view.js';
 
 const at = ([c, r]) => ({ x: c * TILE, y: r * TILE });
 let obelisk = null, area = null, buildings = [], folk = [], lamps = [], clouds = [];
@@ -73,13 +74,12 @@ export function skyCityNote(p) {
   return msg;
 }
 
-const onScreen = (x, w, cam, viewW) => x + w > cam.x && x - w < cam.x + viewW;
 
 // Drawn behind the player, in world coordinates.
 export function drawSkyCity(ctx, cam, viewW, time) {
-  for (const c of clouds) if (onScreen(c.x, 120 * c.size, cam, viewW)) drawCloud(ctx, c, time);
+  for (const c of clouds) if (onScreen(c.x, c.y, 120 * c.size)) drawCloud(ctx, c, time);
   for (const b of buildings) {
-    if (!onScreen(b.x, 140, cam, viewW)) continue;
+    if (!onScreen(b.x, b.y, 140)) continue;
     if (b.kind === 'temple') drawTemple(ctx, b, time);
     else if (b.kind === 'tower') drawTower(ctx, b, time);
     else if (b.kind === 'house') drawHouse(ctx, b, time);
@@ -88,9 +88,9 @@ export function drawSkyCity(ctx, cam, viewW, time) {
     else if (b.kind === 'garden') drawGarden(ctx, b, time);
     else if (b.kind === 'statue') drawStatue(ctx, b, time);
   }
-  if (obelisk && onScreen(obelisk.x, 90, cam, viewW)) drawSkyObelisk(ctx, obelisk, time);
-  for (const l of lamps) if (onScreen(l.x, 20, cam, viewW)) drawLamp(ctx, l, time);
-  for (const f of folk) if (onScreen(f.x, 20, cam, viewW)) drawFolk(ctx, f, time);
+  if (obelisk && onScreen(obelisk.x, obelisk.y, 90)) drawSkyObelisk(ctx, obelisk, time);
+  for (const l of lamps) if (onScreen(l.x, l.y, 20, 200)) drawLamp(ctx, l, time);
+  for (const f of folk) if (onScreen(f.x, f.y, 20, 120)) drawFolk(ctx, f, time);
 }
 
 // A soft cloud drifting a little from side to side.
