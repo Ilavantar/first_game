@@ -13,9 +13,11 @@ const KINDS = {
 
 export const fireballs = []; // every projectile in flight, whatever its kind
 
-export function spawnFireball(x, y, dir, kind = 'fire') {
+// dir: 1 right, -1 left. aim (optional): a unit vector to fly along instead (the phoenix's flame).
+export function spawnFireball(x, y, dir, kind = 'fire', aim = null) {
   const k = KINDS[kind];
-  fireballs.push({ x, y, dir, kind, r: k.radius, speed: k.speed, range: k.range, inWater: k.inWater,
+  const ux = aim ? aim.x : dir, uy = aim ? aim.y : 0;
+  fireballs.push({ x, y, dir: Math.sign(ux) || dir, ux, uy, kind, r: k.radius, speed: k.speed, range: k.range, inWater: k.inWater,
                    pierce: k.pierce, hits: new Set(), dist: 0, dead: false, t: 0 });
 }
 
@@ -32,11 +34,12 @@ export function strike(f, target) {
 export function updateFireballs(dt) {
   for (const f of fireballs) {
     const step = f.speed * dt;
-    f.x += f.dir * step;
+    f.x += f.ux * step;
+    f.y += f.uy * step;
     f.dist += step;
     f.t += dt;
     // Burn out on range, hitting a block / the level edge, or (most kinds) touching water.
-    if (f.dist > f.range || isSolid(f.x + f.dir * f.r * 0.5, f.y) || (!f.inWater && waterAt(f.x, f.y))) {
+    if (f.dist > f.range || isSolid(f.x + f.ux * f.r * 0.5, f.y + f.uy * f.r * 0.5) || (!f.inWater && waterAt(f.x, f.y))) {
       f.dead = true;
     }
   }
@@ -129,8 +132,12 @@ function drawWave(ctx, f) {
   ctx.restore();
 }
 
-// A streak of blue fire, hotter (whiter) at its core.
+// A streak of blue fire, hotter (whiter) at its core, pointing the way it flies.
 function drawPhoenixFlame(ctx, f) {
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  ctx.rotate(Math.atan2(f.uy, f.ux));
+  f = { ...f, x: 0, y: 0, dir: 1 }; // drawn flying right, rotated into place
   for (let i = 1; i <= 4; i++) {
     ctx.fillStyle = `rgba(80, 160, 255, ${0.5 - i * 0.1})`;
     ctx.beginPath();
@@ -145,4 +152,5 @@ function drawPhoenixFlame(ctx, f) {
   ctx.beginPath(); ctx.arc(f.x + f.dir * 2, f.y, f.r * 0.6, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#ffffff';
   ctx.beginPath(); ctx.arc(f.x + f.dir * 3, f.y, f.r * 0.3, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
 }

@@ -89,6 +89,8 @@ function initJoystick() {
     ny < -DEAD ? down('up') : up('up');
     ny > DEAD ? down('down') : up('down');
     ny < -ENTER_PUSH && Math.abs(nx) < -ny * ENTER_SLANT ? down('enter') : up('enter');
+    const n = Math.hypot(nx, ny);
+    stick.x = n > DEAD ? nx / n : 0; stick.y = n > DEAD ? ny / n : 0;
   };
   const move = (e) => {
     if (e.pointerId !== id) return;
@@ -121,7 +123,11 @@ export function pollInput() {
   pressedQueue.clear();
 }
 
+// The joystick's direction as a unit vector ({0, 0} when centred), for aiming.
+const stick = { x: 0, y: 0 };
+
 export const input = {
+  stick,
   held: (name) => !!held[name],
   pressed: (name) => pressed.has(name),
 };
