@@ -88,6 +88,26 @@ export const PHOENIX = {
   chargeReach: 10,     // the charge hits this far around the phoenix's body
 };
 
+// Sky dragon form (sky school level 15, the most a school can reach): a huge wingless serpent
+// dragon that rides the wind, so it never tires. Its long body trails behind its head (only the
+// head and neck can be hit or bump into things); when it settles on the ground it coils up.
+// The sword button bites, and its own spell is Lightning breath.
+export const DRAGON = {
+  w: 40, h: 34,        // the head and neck: what collides and can be hit
+  length: 230,         // the whole body behind the head (about 7 blocks)
+  thickness: 11,       // radius of the body at its widest
+  speed: 270,          // horizontal top speed (the phoenix flies at 210)
+  climb: 240,          // top speed going up
+  dive: 320,           // top speed going down
+  accel: 1000,         // it hovers in place when you let go of the stick
+  sitDelay: 0.3,       // standing still on the ground this long, it settles and coils up...
+  sitTime: 0.55,       // ...taking this long to curl into place
+  biteTime: 0.22,      // the bite strikes like a sword, but reaches further
+  biteCooldown: 0.45,
+  biteReach: 46,       // how far in front of the head
+  biteHeight: 46,
+};
+
 // God mode (test mode only, see spells/godMode.js): fly anywhere with no stamina, and nothing hurts you.
 export const GOD = {
   speed: 320,          // top speed in every direction (faster than the bird, to get around quickly)
@@ -99,6 +119,7 @@ export const FIREBALL = { speed: 420, range: 520, radius: 7 };
 export const THORN = { speed: 560, range: 620, radius: 5, pierce: 2 }; // flies on through 2 enemies
 export const WATER_BOLT = { speed: 360, range: 460, radius: 9 };       // works under water too
 export const WAVE = { speed: 340, range: 480, radius: 22 };            // Magic wave: a tall wave, a much bigger hitbox than a fireball's 7
+export const LIGHTNING = { speed: 760, range: 760, radius: 12, pierce: 2 }; // the sky dragon's breath: fastest and widest, through 2 enemies
 export const PHOENIX_FLAME = { speed: 540, range: 700, radius: 10, pierce: 1 }; // the phoenix's own spell: far, fast, through 1 enemy
 
 export const ENEMY = {

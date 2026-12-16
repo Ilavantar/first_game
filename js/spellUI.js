@@ -8,7 +8,7 @@
 // show in the book as locked, with what unlocks them.
 //
 // While transformed (fish, bird...) the Cast button turns you back into a human. A form with
-// spells of its own (the blue phoenix) swaps the quick slots for those plus a turn-back slot:
+// spells of its own (the blue phoenix, the sky dragon) swaps the quick slots for those plus a turn-back slot:
 // tap one to pick what the Cast button does.
 // The arrow at the start of the bar folds the quick slots away (the book stays), so the bar
 // takes little room on a phone; the choice is remembered too.
@@ -17,6 +17,7 @@ import { input } from './input.js';
 import { setForm, roomForForm, formOf } from './player.js';
 import { burst } from './effects.js';
 import { SPELL_SLOTS } from './config.js';
+import { FORMS } from './forms/index.js';
 import { SPELLS, SPELL_BY_ID, RETURN_ICON, RETURN_COLOR } from './spells/index.js';
 import { isUnlocked, unlockText } from './buildings.js';
 
@@ -280,15 +281,17 @@ export function updateSpells(p, dt) {
     else castSpell(p, SPELL_BY_ID[slots[selected]]);
   }
 
-  render(transformed, !!form.canSword || !!form.canCharge, !!form.canCharge);
+  render(transformed, !!form.canSword || !!form.canCharge, form.canCharge ? 'charge' : form.attackIcon ? p.form : '');
   // Dim the Cast button while the chosen spell recharges.
   const s = SPELL_BY_ID[formSlots ? formSlots[formSel] : transformed ? null : slots[selected]];
   ui.cast.classList.toggle('recharging', !!s && !!recharge[s.id]);
 }
 
 // Update the on-screen controls, touching the DOM only when something changed.
-function render(transformed = false, canSword = !transformed, charges = false) {
-  const state = `${selected}|${transformed}|${canSword}|${charges}|${slots.join()}|${formSlots?.join()}|${formSel}`;
+// attack: '' for the sword, 'charge' for the phoenix's charge, or the id of a form with its own
+// sword-button attack (`attackIcon` and `attackName`, like the sky dragon's bite).
+function render(transformed = false, canSword = !transformed, attack = '') {
+  const state = `${selected}|${transformed}|${canSword}|${attack}|${slots.join()}|${formSlots?.join()}|${formSel}`;
   if (state === ui.state) return;
   ui.state = state;
   ui.bar.classList.toggle('form-mode', !!formSlots);
@@ -316,8 +319,9 @@ function render(transformed = false, canSword = !transformed, charges = false) {
     ui.cast.setAttribute('aria-label', transformed ? 'Turn back into a human' : s ? 'Cast ' + s.name : 'Empty slot');
   }
   ui.sword.classList.toggle('disabled', !canSword);
-  ui.sword.innerHTML = charges ? CHARGE_ICON : swordIcon;
-  ui.sword.setAttribute('aria-label', charges ? 'Charge' : 'Sword');
+  const own = attack && attack !== 'charge' ? FORMS[attack] : null;
+  ui.sword.innerHTML = own ? own.attackIcon : attack ? CHARGE_ICON : swordIcon;
+  ui.sword.setAttribute('aria-label', own ? own.attackName : attack ? 'Charge' : 'Sword');
 }
 
 // A form's own slot: one of its spells, or turning back into a human.
