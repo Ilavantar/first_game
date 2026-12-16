@@ -8,6 +8,7 @@
 //   hurtKnockY?              upward knockback when hit (default PLAYER.knockbackY)
 //   flies?                   uses wing stamina (shows the stamina bar)
 //   tiny?                    fits through tiny tunnels, and giants don't notice it
+//   damageTaken?             share of each hit's damage it takes (the sky dragon: 0.3)
 //   immortal?                takes no damage and no knockback (God mode)
 //   spells?                  ids of the form's own spells: while in it, the spell bar shows just these and turning back
 //   canCharge?               the sword button does something else (the phoenix's charge; it sets p.swordT)

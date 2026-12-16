@@ -168,7 +168,8 @@ export default {
   canSword: true,                  // the sword button bites (attackBox below)
   attackName: 'Bite',
   attackIcon: '<svg viewBox="0 0 24 24"><path d="M2 8c3-4 9-5 14-3l6 3-5 1 2 2-6-1-3 2-2-2-3 1zM2 16c3 3 9 4 14 2l5-3-5-1 1-2-5 1-3-2-2 2-3-1z"/></svg>',
-  spells: ['lightning'],           // its own spell bar (plus turning back)
+  spells: ['lightning', 'dragonFire'], // its own spell bar (plus turning back)
+  damageTaken: DRAGON.damageTaken,  // tough: every hit does far less
 
   update(p, dt) {
     p.inWater = false;
