@@ -9,6 +9,8 @@
 //   unlock: { shrine: 2 }                   the shrine at level 2
 //   unlock: { school: 'nature', level: 5 }  nature towers whose levels add up to 5 ('nature', 'water', 'skies')
 // Until then it shows in the spellbook as locked, with what it needs.
+// A form can have spells of its own (`spells` in its form file, e.g. the blue phoenix): list those
+// in FORM_SPELLS, not SPELLS. They stay out of the spellbook and sit on the spell bar only in that form.
 // A spell with `testOnly: true` exists only in Test mode (main menu): it's hidden from the
 // spellbook in the normal game, and ready to use from the start in Test mode.
 import fireball from './fireball.js';
@@ -21,9 +23,13 @@ import highJump from './highJump.js';
 import mouseForm from './mouseForm.js';
 import ravenForm from './ravenForm.js';
 import godMode from './godMode.js';
+import magicWave from './magicWave.js';
+import phoenixForm from './phoenixForm.js';
+import phoenixFlame from './phoenixFlame.js';
 
-export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, mouseForm, mend, highJump, thornDart, waterBolt]; // God mode first: top of the book in Test mode, hidden otherwise
-export const SPELL_BY_ID = Object.fromEntries(SPELLS.map((s) => [s.id, s]));
+export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, phoenixForm, mouseForm, mend, highJump, thornDart, waterBolt, magicWave];
+export const FORM_SPELLS = [phoenixFlame]; // God mode first: top of the book in Test mode, hidden otherwise
+export const SPELL_BY_ID = Object.fromEntries([...SPELLS, ...FORM_SPELLS].map((s) => [s.id, s]));
 
 // Shown on the cast button while transformed: casting turns you back.
 export const RETURN_ICON = '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M8 9h8l-1 7h-2v6h-2v-6H9z"/></svg>';

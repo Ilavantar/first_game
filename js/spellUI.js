@@ -7,7 +7,9 @@
 // The chosen spells are remembered on this device. Spells not learned yet (see buildings.js)
 // show in the book as locked, with what unlocks them.
 //
-// While transformed (fish, bird...) the Cast button turns you back into a human.
+// While transformed (fish, bird...) the Cast button turns you back into a human. A form with
+// spells of its own (the blue phoenix) swaps the quick slots for those plus a turn-back slot:
+// tap one to pick what the Cast button does.
 // The arrow at the start of the bar folds the quick slots away (the book stays), so the bar
 // takes little room on a phone; the choice is remembered too.
 // Keys: 1-9 pick a slot, Q cycles, K casts, B opens the spellbook, Esc closes it.
@@ -33,6 +35,11 @@ const recharge = {};      // seconds until each spell can be cast again, by spel
 let bookOpen = false;
 let openedAt = 0;         // ignore the tap that opened the book landing on a card under the finger
 let ui = null;
+let formSlots = null;     // while in a form with its own spells: their ids, then 'return'
+let formSel = 0;          // the form slot the Cast button fires
+let formOfSlots = null;   // the form those slots belong to
+let swordIcon = '';       // the sword button's own icon (a form that charges swaps it)
+const CHARGE_ICON = '<svg viewBox="0 0 24 24"><path d="M2 9h9V5l11 7-11 7v-4H2z"/><path d="M2 9h5v6H2z" opacity=".5"/></svg>';
 
 function loadSlots() {
   let saved = null;
@@ -74,6 +81,7 @@ export function initSpells() {
     const el = slotEl(i);
     el.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      if (formSlots) { if (i < formSlots.length) formSel = i; return; } // a form's own spells
       if (bar.classList.contains('locked')) return; // can't switch while transformed
       if (slots[i]) selected = i;
       else openBook(i);
@@ -137,6 +145,7 @@ export function initSpells() {
     toast: document.getElementById('toast'),
     state: '',
   };
+  swordIcon = ui.sword.innerHTML;
   render();
 }
 
@@ -210,6 +219,22 @@ export function toast(msg, ms = 1400) {
 
 export function resetSpells() { cooldown = 0; for (const id in recharge) delete recharge[id]; }
 
+// Turn back into a human (the Cast button while transformed, or a form's turn-back slot).
+function turnBack(p) {
+  if (!roomForForm(p, 'human')) { toast('No room to turn back here'); cooldown = 0.3; return; }
+  setForm(p, 'human');
+  burst(p.x, p.y - p.h / 2, '#ffe0b0', 16);
+  cooldown = 0.3;
+}
+
+// Cast a spell, unless it's still recharging or can't be cast right now (a short message says why).
+function castSpell(p, s) {
+  const fail = !s ? 'Empty slot: open the spellbook' : !isUnlocked(s) ? 'Not learned yet'
+    : recharge[s.id] ? `${s.name} is recharging (${Math.ceil(recharge[s.id])}s)` : s.cast(p);
+  if (fail) { toast(fail); burst(p.x, p.y - p.h / 2, '#888', 6); cooldown = 0.15; }
+  else recharge[s.id] = s.cooldown;
+}
+
 // Spells were just learned (at the town obelisk): say so, and make the spellbook button glow
 // until it's opened. The new spells are marked "New" in the book.
 const newSpells = new Set();
@@ -229,47 +254,77 @@ function cycle() {
 export function updateSpells(p, dt) {
   cooldown -= dt;
   for (const id in recharge) if ((recharge[id] -= dt) <= 0) delete recharge[id];
+  const form = formOf(p);
   const transformed = p.form !== 'human';
+  // A form with its own spells gets its own slots: its spells first, then turning back.
+  if (form.spells) {
+    if (formOfSlots !== p.form) { formSlots = [...form.spells, 'return']; formSel = 0; formOfSlots = p.form; }
+  } else formSlots = formOfSlots = null;
 
-  // Choosing a slot (locked while transformed).
-  if (!transformed) {
+  // Choosing a slot (only a form's own slots while transformed).
+  if (formSlots) {
+    for (let i = 0; i < formSlots.length; i++) if (input.pressed('spell' + (i + 1))) formSel = i;
+    if (input.pressed('nextSpell')) formSel = (formSel + 1) % formSlots.length;
+  } else if (!transformed) {
     for (let i = 0; i < SPELL_SLOTS; i++) if (input.pressed('spell' + (i + 1)) && slots[i]) selected = i;
     if (input.pressed('nextSpell')) cycle();
   }
 
   if (input.pressed('cast') && cooldown <= 0) {
-    if (transformed && !roomForForm(p, 'human')) {
-      toast('No room to turn back here'); cooldown = 0.3;
-    } else if (transformed) {
-      setForm(p, 'human');
-      burst(p.x, p.y - p.h / 2, '#ffe0b0', 16);
-      cooldown = 0.3;
-    } else {
-      // Each spell recharges on its own, so healing with Mend doesn't block a High jump.
-      const s = SPELL_BY_ID[slots[selected]];
-      const fail = !s ? 'Empty slot: open the spellbook' : !isUnlocked(s) ? 'Not learned yet'
-        : recharge[s.id] ? `${s.name} is recharging (${Math.ceil(recharge[s.id])}s)` : s.cast(p);
-      if (fail) { toast(fail); burst(p.x, p.y - p.h / 2, '#888', 6); cooldown = 0.15; }
-      else recharge[s.id] = s.cooldown;
-    }
+    if (formSlots) {
+      const id = formSlots[formSel];
+      if (id === 'return') turnBack(p);
+      else castSpell(p, SPELL_BY_ID[id]);
+    } else if (transformed) turnBack(p);
+    // Each spell recharges on its own, so healing with Mend doesn't block a High jump.
+    else castSpell(p, SPELL_BY_ID[slots[selected]]);
   }
 
-  render(transformed, !!formOf(p).canSword);
+  render(transformed, !!form.canSword || !!form.canCharge, !!form.canCharge);
   // Dim the Cast button while the chosen spell recharges.
-  const s = SPELL_BY_ID[slots[selected]];
-  ui.cast.classList.toggle('recharging', !transformed && !!s && !!recharge[s.id]);
+  const s = SPELL_BY_ID[formSlots ? formSlots[formSel] : transformed ? null : slots[selected]];
+  ui.cast.classList.toggle('recharging', !!s && !!recharge[s.id]);
 }
 
 // Update the on-screen controls, touching the DOM only when something changed.
-function render(transformed = false, canSword = !transformed) {
-  const state = `${selected}|${transformed}|${canSword}|${slots.join()}`;
+function render(transformed = false, canSword = !transformed, charges = false) {
+  const state = `${selected}|${transformed}|${canSword}|${charges}|${slots.join()}|${formSlots?.join()}|${formSel}`;
   if (state === ui.state) return;
   ui.state = state;
-  ui.quick.forEach((el, i) => { fillSlot(el, i); el.classList.toggle('selected', i === selected); });
+  ui.bar.classList.toggle('form-mode', !!formSlots);
+  ui.quick.forEach((el, i) => {
+    if (formSlots) {
+      el.classList.toggle('form-hidden', i >= formSlots.length);
+      if (i < formSlots.length) fillFormSlot(el, i);
+      el.classList.toggle('selected', i === formSel);
+    } else {
+      el.classList.remove('form-hidden');
+      fillSlot(el, i);
+      el.classList.toggle('selected', i === selected);
+    }
+  });
   ui.bar.classList.toggle('locked', transformed);
-  const s = SPELL_BY_ID[slots[selected]];
-  ui.cast.style.setProperty('--spell', transformed ? RETURN_COLOR : s ? s.color : '200, 200, 220');
-  ui.cast.innerHTML = transformed ? RETURN_ICON : s ? s.icon : PLUS_ICON;
-  ui.cast.setAttribute('aria-label', transformed ? 'Turn back into a human' : s ? 'Cast ' + s.name : 'Empty slot');
+  if (formSlots && formSlots[formSel] !== 'return') {
+    const s = SPELL_BY_ID[formSlots[formSel]];
+    ui.cast.style.setProperty('--spell', s.color);
+    ui.cast.innerHTML = s.icon;
+    ui.cast.setAttribute('aria-label', 'Cast ' + s.name);
+  } else {
+    const s = SPELL_BY_ID[slots[selected]];
+    ui.cast.style.setProperty('--spell', transformed ? RETURN_COLOR : s ? s.color : '200, 200, 220');
+    ui.cast.innerHTML = transformed ? RETURN_ICON : s ? s.icon : PLUS_ICON;
+    ui.cast.setAttribute('aria-label', transformed ? 'Turn back into a human' : s ? 'Cast ' + s.name : 'Empty slot');
+  }
   ui.sword.classList.toggle('disabled', !canSword);
+  ui.sword.innerHTML = charges ? CHARGE_ICON : swordIcon;
+  ui.sword.setAttribute('aria-label', charges ? 'Charge' : 'Sword');
+}
+
+// A form's own slot: one of its spells, or turning back into a human.
+function fillFormSlot(el, i) {
+  const id = formSlots[i], s = SPELL_BY_ID[id];
+  el.classList.remove('empty');
+  el.style.setProperty('--spell', s ? s.color : RETURN_COLOR);
+  el.setAttribute('aria-label', s ? s.name : 'Turn back into a human');
+  el.innerHTML = (s ? s.icon : RETURN_ICON) + `<span class="num">${i + 1}</span>`;
 }

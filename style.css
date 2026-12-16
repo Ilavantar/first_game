@@ -74,6 +74,10 @@ body.touch .slot .num { display: none; }
 .fold-btn svg { width: 18px; height: 18px; fill: #f4efe6; opacity: .8; transition: transform .15s; }
 #spells.folded .fold-btn svg { transform: scaleX(-1); }
 #spells.folded .slot:not(.book-btn) { display: none; }
+/* In a form with its own spells (the blue phoenix): just those and the turn-back slot, shown even when folded. */
+#spells.form-mode .slot:not(.book-btn) { opacity: 1; }
+#spells.form-mode .slot.form-hidden { display: none; }
+#spells.form-mode.folded .slot:not(.book-btn):not(.form-hidden) { display: grid; }
 
 /* Spellbook: every spell, pick which go on the quick slots */
 #book {
