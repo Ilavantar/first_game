@@ -63,7 +63,7 @@ export function drawLandmarks(ctx, time) {
     if (e.kind === 'path') drawForestPath(ctx, e, time);
     else if (e.kind === 'sky') drawSkyGate(ctx, e, time);
     else if (e.kind === 'sunken') drawSunkenGate(ctx, e, time);
-    // 'burrow': the tunnel is drawn by the level tiles (see 'm' in levels/meadow.js).
+    // 'burrow': the tunnel is drawn by the level tiles (see 'm' in levels/meadow/hill.js).
   }
 }
 
@@ -101,7 +101,7 @@ function drawObelisk(ctx, o, time) {
 
 // A gap between two trees where the trail turns away from you and winds deeper into the
 // woods: a darker forest floor, distant trunks getting smaller, and the trail narrowing into them.
-// The trees on either side are ordinary level trees (see `trees` in levels/meadow.js).
+// The trees on either side are ordinary level trees (see `trees` in levels/meadow/woods.js).
 const mixDark = (t) => `rgb(${Math.round(42 - 30 * t)}, ${Math.round(34 - 20 * t)}, ${Math.round(30 - 16 * t)})`;
 function drawForestPath(ctx, e, time) {
   const cx = e.x + e.w / 2, ground = e.y + e.h, far = ground - 30;

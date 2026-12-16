@@ -1,0 +1,113 @@
+// Checks the maps for mistakes that are easy to make when editing them by hand:
+//   - regions that overlap, or a key the region builder doesn't know (levels/world.js throws for these)
+//   - map rows of different lengths, or unknown tile letters
+//   - something placed outside its own region, or off the map
+//   - something buried in rock (a gem, an enemy, a drake...), or something that should stand on the
+//     ground (a tree, a building, a lamp post...) floating in the air or sunk into the ground
+//
+// Run it with: node tools/check-levels.mjs   (CI runs it too). It prints every problem it finds and
+// exits with an error if there are any.
+import { RULES, placeRegions } from '../js/levels/world.js';
+
+const problems = [];
+const problem = (where, msg) => problems.push(`${where}: ${msg}`);
+
+let MAPS, REGIONS;
+try {
+  ({ MAPS } = await import('../js/levels/index.js'));
+  ({ REGIONS } = await import('../js/levels/meadow/index.js'));
+} catch (e) {
+  console.error(`The maps don't load: ${e.message}`);
+  process.exit(1);
+}
+
+const TILES = '.,#B=~wmSPRC';
+const SOLID = new Set('#B=mSPRC');
+
+// Things that float (they must not be inside rock) and things that stand on something (the tile
+// at their row is what they stand on, so it must be solid or water, with room above it).
+// Anything not listed is only checked for being inside its region and on the map.
+const FLOATS = new Set(['gems', 'enemies', 'drakes', 'seaCity.jellies', 'seaCity.fish', 'seaCity.folk', 'skyCity.lamps', 'entries', 'start']);
+const STANDS = new Set([
+  'trees', 'obelisk', 'giants', 'camp',
+  'village.huts', 'village.obelisk', 'village.fire', 'village.villagers',
+  'temple.obelisk', 'temple.ruins', 'temple.seaweed', 'seaRuins.ruins', 'seaRuins.seaweed',
+  'skyCity.obelisk', 'skyCity.buildings', 'skyCity.folk',
+  'drakeSkies.ruins', 'drakeSkies.nests',
+  'steamCity.buildings', 'steamCity.lamps', 'steamCity.folk',
+  'seaCity.buildings', 'seaCity.lamps', 'seaCity.coral', 'seaCity.kelp', 'seaCity.vents',
+]);
+
+// Drawn behind the tiles, so they may stand a little back into a slope.
+const BEHIND = new Set(['trees']);
+
+// Calls fn(path, rule, value) for every value in `data` that has a rule.
+function eachValue(data, rules, fn, path = '') {
+  for (const [key, value] of Object.entries(data)) {
+    const rule = rules[key];
+    if (!rule) continue;
+    const name = path + key;
+    if (typeof rule === 'object') { eachValue(value, rule, fn, name + '.'); continue; }
+    if (rule.isList) value.forEach((v, i) => fn(name, rule.item, v, i));
+    else fn(name, rule, value);
+  }
+}
+const show = (v) => JSON.stringify(v);
+
+// 1. Every thing in a region sits inside that region.
+for (const g of REGIONS) {
+  const w = g.map[0].length, h = g.map.length;
+  g.map.forEach((row, r) => {
+    if (row.length !== w) problem(`region '${g.id}'`, `map row ${r} has ${row.length} tiles, expected ${w}`);
+    for (const [c, ch] of [...row].entries()) if (!TILES.includes(ch)) problem(`region '${g.id}'`, `unknown tile '${ch}' at column ${c}, row ${r}`);
+  });
+  if (g.ground !== undefined && (g.ground < 0 || g.ground >= h)) problem(`region '${g.id}'`, `ground row ${g.ground} isn't a row of its map (0-${h - 1})`);
+  eachValue(g, RULES, (name, rule, v) => {
+    for (const [c, r] of rule.spots?.(v) ?? []) {
+      const offC = c !== null && (c < 0 || c >= w), offR = r !== null && (r < 0 || r >= h);
+      if (offC || offR) {
+        problem(`region '${g.id}'`, `${name} ${show(v)} is outside the region (columns 0-${w - 1}, rows 0-${h - 1}). Move it, or put it in the region it's in`);
+      }
+    }
+  });
+}
+
+// 2. Nothing off the map, nothing buried, standing things on the ground. Checked on the built map,
+// but told in the region's own positions, so you can find them in its file.
+function checkThings(where, data, o, map) {
+  const W = map[0].length, H = map.length;
+  const tile = (c, r) => (c < 0 || c >= W || r >= H ? '#' : r < 0 ? '.' : map[Math.floor(r)][Math.floor(c)]);
+  eachValue(data, RULES, (name, rule, v) => {
+    const spots = (rule.spots?.(v) ?? []).map(([c, r]) => [c === null ? null : c + o.c, r === null ? null : r + o.r]);
+    for (const [c, r] of spots) {
+      if ((c !== null && (c < 0 || c >= W)) || (r !== null && r >= H)) problem(where, `${name} ${show(v)} is off the map`);
+    }
+    const [c, r] = spots[0] ?? [];
+    if (c == null || r == null) return;
+    if (FLOATS.has(name) && SOLID.has(tile(c, name === 'start' || name === 'entries' ? r - 1 : r))) {
+      problem(where, `${name} ${show(v)} is buried in rock`);
+    }
+    if (STANDS.has(name)) {
+      const floor = tile(c, r), above = tile(c, r - 1);
+      if (SOLID.has(above) && !BEHIND.has(name)) problem(where, `${name} ${show(v)} is sunk into the ground (its row should be the row it stands on)`);
+      else if (floor === '.' || floor === ',') problem(where, `${name} ${show(v)} stands on thin air (its row should be the row it stands on)`);
+    }
+  });
+}
+for (const [id, data] of Object.entries(MAPS)) {
+  data.map.forEach((row, r) => {
+    if (row.length !== data.map[0].length) problem(`map '${id}'`, `row ${r} has ${row.length} tiles, expected ${data.map[0].length}`);
+  });
+  if (id === 'meadow') {
+    const { pos } = placeRegions(REGIONS);
+    for (const g of REGIONS) checkThings(`region '${g.id}'`, g, pos.get(g.id), data.map);
+  } else {
+    checkThings(`map '${id}'`, data, { c: 0, r: 0 }, data.map);
+  }
+}
+
+if (problems.length) {
+  console.error(`${problems.length} problem${problems.length > 1 ? 's' : ''} in the maps:\n` + problems.map((p) => '  ' + p).join('\n'));
+  process.exit(1);
+}
+console.log(`Maps look fine: ${Object.keys(MAPS).join(', ')} (${REGIONS.length} regions).`);

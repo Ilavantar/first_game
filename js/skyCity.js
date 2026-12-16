@@ -2,7 +2,7 @@
 // pale rock (the `S` tiles in the map, drawn in level.js) with marble halls, towers, windmills
 // and gardens on top, clouds drifting under them, and the sky obelisk on the central plaza.
 // Waking that obelisk lets sky towers be built in town. Everything here is scenery: only the
-// islands themselves are solid. The layout is data in levels/meadow.js (`skyCity`).
+// islands themselves are solid. The layout is data in levels/meadow/skyCity.js.
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
 import { input } from './input.js';

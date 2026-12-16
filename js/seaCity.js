@@ -6,7 +6,7 @@
 //
 // Deep down it gets dark: drawSeaDark dims everything but a pool of light round the player,
 // less so in the city, and drawSeaLights then draws everything that glows on top.
-// Everything here is scenery. The layout is data in levels/meadow.js (`seaCity`).
+// Everything here is scenery. The layout is data in levels/meadow/deepSea.js (`seaCity`).
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
 

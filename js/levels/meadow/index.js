@@ -1,0 +1,51 @@
+// The first map: the forest village and everything around it, from the hill at the west edge to
+// the sea at the east edge, from the high ruins in the sky down to the city at the bottom of the sea.
+//
+// It's built out of regions, one file each in this folder (see levels/world.js for how they work).
+// Every position in a region counts from that region's own top-left tile, so you can change one
+// region without touching the numbers in any other.
+//
+// The ground chain runs west to east, each region right after the one before, with their ground
+// rows lined up:
+//   hill → woods → village → forest → town → lake → plains → sea
+// Widen any of them and everything east of it moves along with it.
+//
+// The rest float above (or hang below) one of those, placed by an offset from its top-left tile:
+//   skyCity      over the plains, far above the ground
+//   harbour      over the sea (the brass harbour)
+//   drakeSkies   over the sky city and the harbour, along the top of the world, to the east edge
+//
+// Tiles, in every region's `map` (one string per row, one character per tile, 32 units each):
+//   .  open air (sky behind)            ,  open air inside a cave (dark rock behind)
+//   #  earth                            B  earth block (the brown bricks of hills and cliffs)
+//   =  floating stone (sky platforms)   ~  water (sky behind)       w  water inside a cave
+//   S  sky stone: the flying city's islands (marble paving on top, a bridge if only one row)
+//   m  a tiny tunnel: solid, except for a gap along its bottom that only mouse form fits through
+//   P  the brass harbour's iron platforms (a wooden deck where it's one row thick: airships, pontoons)
+//   R  ruined sky stone: the broken platforms of an older sky city, where the drakes nest
+//   C  nacre stone: the terraces and paving of the sea people's city, deep under the sea
+// Anything outside the whole map is solid rock below and to the sides, and open sky above.
+//
+// Between and around the regions, the world is open sky above ground level and earth below it.
+// `node tools/check-levels.mjs` (also run by CI) checks the regions don't overlap and that
+// everything sits inside its own region, not buried in rock.
+import { buildWorld } from '../world.js';
+import hill from './hill.js';
+import woods from './woods.js';
+import village from './village.js';
+import forest from './forest.js';
+import town from './town.js';
+import lake from './lake.js';
+import plains from './plains.js';
+import sea from './deepSea.js';
+import skyCity from './skyCity.js';
+import harbour from './harbour.js';
+import drakeSkies from './drakeSkies.js';
+
+export const REGIONS = [hill, woods, village, forest, town, lake, plains, sea, skyCity, harbour, drakeSkies];
+
+export default buildWorld({
+  name: 'Meadow',
+  title: 'The forest village',
+  regions: REGIONS,
+});
