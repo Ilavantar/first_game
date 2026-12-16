@@ -2,6 +2,7 @@
 // a campfire), antlered skulls on posts, and tall grass. Nothing here is solid.
 // Laid out as data in levels/hunting.js (`camp`): [column, ground row, kind, size].
 import { TILE } from './level.js';
+import { onScreen } from './view.js';
 
 let props = [];
 
@@ -16,7 +17,7 @@ const DRAW = { tent: drawTent, fire: drawFire, rack: drawRack, stand: drawStand,
 export function drawCamp(ctx, cam, viewW, time) {
   for (const p of props) {
     const half = p.kind === 'grass' ? p.size * TILE : 90;
-    if (p.x + half < cam.x || p.x - half > cam.x + viewW) continue;
+    if (!onScreen(p.x, p.y, half)) continue;
     if (p.kind !== 'grass') DRAW[p.kind]?.(ctx, p, time);
   }
 }
@@ -26,7 +27,7 @@ export function drawCampFront(ctx, cam, viewW, time) {
   for (const p of props) {
     if (p.kind !== 'grass') continue;
     const w = p.size * TILE;
-    if (p.x + w < cam.x || p.x > cam.x + viewW) continue;
+    if (!onScreen(p.x + w / 2, p.y, w / 2 + 20)) continue;
     drawGrass(ctx, p, w, time);
   }
 }

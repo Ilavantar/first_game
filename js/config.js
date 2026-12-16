@@ -5,6 +5,15 @@ export const TILE = 32;
 export const VIEW_HEIGHT = 360;  // world units visible vertically
 export const MIN_VIEW_W = 420;   // keeps portrait phones from getting a tiny sliver of the level
 
+// Drawing sharpness. The game draws at the screen's own sharpness (capped at `steps[0]` pixels
+// per screen point). On a phone too slow to keep up, it steps down to the next, blurrier level:
+// fewer pixels to fill each frame, which is what slows old phones down most. It never steps back up.
+export const RENDER = {
+  steps: [2, 1.5, 1.25, 1], // pixels per screen point, sharpest first
+  minFps: 45,         // step down when the game runs slower than this ...
+  checkEvery: 2,      // ... averaged over this many seconds of play
+};
+
 export const CAMERA = {
   followX: 6,        // how fast the camera catches up sideways
   followY: 5,        // ... and up / down

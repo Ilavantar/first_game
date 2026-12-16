@@ -8,6 +8,7 @@ import { input } from './input.js';
 import { progress } from './progress.js';
 import { wakeSchool } from './buildings.js';
 import { drawWokenBeam } from './shrine.js';
+import { onScreen } from './view.js';
 
 const at = ([c, r]) => ({ x: c * TILE, y: r * TILE });
 let obelisk = null, ruins = [], seaweed = [];
@@ -40,10 +41,9 @@ export function templeNote(p) {
 const STONE = '#8a95a8', STONE_DARK = '#5f6a80', STONE_LIGHT = '#b4bfd0', MOSS = '#3f7a6a';
 
 export function drawTemple(ctx, cam, viewW, time) {
-  const left = cam.x - 200, right = cam.x + viewW + 200;
-  for (const s of seaweed) if (s.x > left && s.x < right) drawSeaweed(ctx, s, time, true);
+  for (const s of seaweed) if (onScreen(s.x, s.y, 200, s.h + 60)) drawSeaweed(ctx, s, time, true);
   for (const r of ruins) {
-    if (r.x + r.w < left || r.x > right) continue;
+    if (!onScreen(r.x + r.w / 2, r.y, r.w / 2 + 200, r.h + 200)) continue;
     if (r.kind === 'column') drawColumn(ctx, r);
     else if (r.kind === 'arch') drawArch(ctx, r);
     else if (r.kind === 'wall') drawWall(ctx, r);
@@ -52,19 +52,18 @@ export function drawTemple(ctx, cam, viewW, time) {
     else if (r.kind === 'block') drawBlock(ctx, r);
     else if (r.kind === 'head') drawHead(ctx, r);
   }
-  if (obelisk && obelisk.x > left && obelisk.x < right) drawSunkenObelisk(ctx, obelisk, time);
-  for (const s of seaweed) if (s.x > left && s.x < right) drawSeaweed(ctx, s, time, false);
+  if (obelisk && onScreen(obelisk.x, obelisk.y, 200)) drawSunkenObelisk(ctx, obelisk, time);
+  for (const s of seaweed) if (onScreen(s.x, s.y, 200, s.h + 60)) drawSeaweed(ctx, s, time, false);
 }
 
 // The glowing bits, drawn after the water so the lake doesn't dim them.
 export function drawTempleLights(ctx, cam, viewW, time) {
-  const left = cam.x - 200, right = cam.x + viewW + 200;
   for (const r of ruins) {
-    if (r.kind !== 'head' || r.x < left || r.x > right) continue;
+    if (r.kind !== 'head' || !onScreen(r.x, r.y, 200)) continue;
     ctx.fillStyle = `rgba(120, 255, 230, ${0.5 + 0.3 * Math.sin(time * 1.2)})`;
     ctx.fillRect(r.x - 13, r.y - 30, 8, 3); ctx.fillRect(r.x + 5, r.y - 30, 8, 3);
   }
-  if (!obelisk || obelisk.x < left || obelisk.x > right) return;
+  if (!obelisk || !onScreen(obelisk.x, obelisk.y, 200)) return;
   const x = obelisk.x, base = obelisk.y - 12, h = 150, top = base - h;
   const pulse = 0.5 + 0.5 * Math.sin(time * 1.6);
   if (progress.obelisks.water) drawWokenBeam(ctx, x, top, '120, 255, 235', time);

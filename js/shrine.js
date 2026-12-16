@@ -6,6 +6,7 @@ import { TILE } from './level.js';
 import { progress } from './progress.js';
 import { isSlotOpen, SCHOOLS } from './buildings.js';
 import { burst } from './effects.js';
+import { onScreen } from './view.js';
 
 const RISE = 1.4; // seconds a new building (or level) takes to rise
 let center = null, slots = [];
@@ -51,7 +52,7 @@ function rising(ctx, s, x, halfW, h, h0, draw) {
 
 export function drawShrine(ctx, cam, viewW, time) {
   if (!center || !progress.obelisks.town) return;
-  if (center.x + 400 < cam.x || center.x - 400 > cam.x + viewW) return;
+  if (!onScreen(center.x, center.y, 400, 800)) return;
   slots.forEach((x, i) => {
     const t = progress.towers[i], s = towers[i];
     if (!t) { if (isSlotOpen(i)) drawFoundation(ctx, x, center.y, time); return; }

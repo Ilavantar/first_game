@@ -24,6 +24,7 @@
 import { TILE, isSolid, waterAt } from './level.js';
 import { DRAKE } from './config.js';
 import { burst } from './effects.js';
+import { onScreen } from './view.js';
 
 // Each map keeps its own drakes (and their wounds) while you're away.
 export let drakes = [];
@@ -427,14 +428,14 @@ const MEMBRANE_LIT = '#4f7398', HORN = '#ece2c8';
 // The ruins of an older sky city, then the nests on them.
 export function drawDrakeNests(ctx, cam, viewW) {
   for (const r of ruins) {
-    if (r.x + 140 < cam.x || r.x - 140 > cam.x + viewW) continue;
+    if (!onScreen(r.x, r.y, 140)) continue;
     if (r.kind === 'column') drawColumn(ctx, r);
     else if (r.kind === 'arch') drawArch(ctx, r);
     else if (r.kind === 'statue') drawStatue(ctx, r);
     else drawRubble(ctx, r);
   }
   for (const n of nests) {
-    if (n.x + 60 < cam.x || n.x - 60 > cam.x + viewW) continue;
+    if (!onScreen(n.x, n.y, 60, 120)) continue;
     const { x, y } = n;
     // Bones scattered about
     ctx.strokeStyle = '#e8e0cc'; ctx.lineWidth = 3; ctx.lineCap = 'round';
@@ -462,7 +463,7 @@ export function drawDrakeNests(ctx, cam, viewW) {
 
 export function drawDrakes(ctx, cam, viewW, time) {
   for (const d of drakes) {
-    if (!d.alive || d.x + 80 < cam.x || d.x - 80 > cam.x + viewW) continue;
+    if (!d.alive || !onScreen(d.x, d.y, 80, 160)) continue;
     drawDrake(ctx, d, time);
     if (d.hp < DRAKE.hp) drawHealthBar(ctx, d);
   }

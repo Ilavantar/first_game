@@ -10,6 +10,7 @@
 // The kind is the 4th value of an enemy in the level data (bat if left out).
 import { ENEMY_SPAWNS, isSolid } from './level.js';
 import { ENEMY, HUNTER } from './config.js';
+import { onScreen } from './view.js';
 
 // What each kind does: hunts = chases you like the red hunters, hp = hits it takes.
 const KINDS = {
@@ -202,7 +203,7 @@ const LOOK = {
 
 export function drawEnemies(ctx, enemies, time) {
   for (const e of enemies) {
-    if (!e.alive) continue;
+    if (!e.alive || !onScreen(e.x, e.y, 80, 80)) continue;
     const look = LOOK[e.kind] ?? LOOK.bat;
     const hunting = hunts(e) && (e.state === 'notice' || e.state === 'chase');
     // A hunter about to strike shakes and glows.
