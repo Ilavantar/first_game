@@ -295,13 +295,19 @@ function drawBody(ctx, p, d, pts, time) {
   // one edge to the other at its full width, as if we were seeing it from the front.
   const down = (i) => { const s = tan[i].x <= 0 ? 1 : -1; return { x: tan[i].y * s, y: -tan[i].x * s }; }; // unit normal, downward side
   const unit = (i) => ({ x: tan[i].y, y: -tan[i].x });
-  const roll = (i) => Math.max(-1, Math.min(1, unit(i).y * 3)); // +1: belly on the unit side, -1: the other
+  // How far the belly is on the unit-normal side (+1) or the other (-1). It eases over gradually
+  // and is smoothed along the body, so round a loop the belly slides across over a long stretch.
+  const rolls = pts.map((q, i) => { const v = Math.max(-1, Math.min(1, unit(i).y * 1.6)); return v * (1.5 - 0.5 * v * v); });
+  for (let pass = 0; pass < 6; pass++) {
+    const prev = rolls.slice();
+    for (let i = 1; i < N - 1; i++) rolls[i] = (prev[i - 1] + prev[i] * 2 + prev[i + 1]) / 4;
+  }
   // Where an offset s across the body (in radii, + belly side, - back) ends up on the unit normal.
+  // The belly band keeps its full width and the same order of edges, so it never pinches; things on
+  // the back (crest, scales) move across with it.
   const across = (i, s) => {
-    const k = roll(i), sg = k >= 0 ? 1 : -1;
-    // The belly band keeps the same order of edges on both sides, so it never pinches as it slides
-    // across (swapping them made the band cross over itself into a bow tie where the side changes).
-    return s >= 0 ? 0.6 * k + (s - 0.6) : -0.6 * k + sg * (s + 0.6);
+    const k = rolls[i];
+    return s >= 0 ? 0.6 * k + (s - 0.6) : s * k;
   };
   const r = (i) => radius(i / (N - 1));
   const legK = d.resting === 'sit' ? d.sitK * d.sitK * (3 - 2 * d.sitK) : 0; // how far the legs have planted
@@ -365,9 +371,18 @@ function drawBody(ctx, p, d, pts, time) {
     ctx.fillStyle = C.belly; // golden belly plates
     strip(i0, i1, 0.25, 0.95);
     ctx.fill();
-    ctx.strokeStyle = C.light; // sheen along the back
+    // Sheen along the back, in the middle of the blue beside the belly; it fades out where the
+    // belly faces us (body upright), rather than jumping to the other side.
+    ctx.strokeStyle = C.light;
     ctx.lineWidth = 2;
-    line(i0, i1, -0.5, (i, v) => off(pts[i], down(i), v * r(i))); // always on the upper side
+    for (let i = i0; i < i1; i++) {
+      const k = (rolls[i] + rolls[i + 1]) / 2;
+      ctx.globalAlpha = Math.min(1, Math.abs(k) * 2);
+      if (ctx.globalAlpha < 0.05) continue;
+      const sg = k >= 0 ? 1 : -1, at = (j) => off(pts[j], unit(j), (0.6 * rolls[j] - sg * 1.35) / 2 * r(j));
+      seg(ctx, at(i), at(i + 1));
+    }
+    ctx.globalAlpha = 1;
     // Scales: little arcs along the side, and lines between the belly plates.
     ctx.lineWidth = 1;
     for (let i = i0; i < i1; i++) {
