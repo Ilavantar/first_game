@@ -291,9 +291,16 @@ function drawBody(ctx, p, d, pts, time) {
     return { x: (b.x - a.x) / l, y: (b.y - a.y) / l };
   });
   // The underside: always the side facing down, whichever way it flies or turns (no twisting).
-  // Where the body runs straight up or down, the belly narrows to a line down its middle.
+  // Where the body runs straight up or down (round a loop), the golden belly slides across from
+  // one edge to the other at its full width, as if we were seeing it from the front.
   const down = (i) => { const s = tan[i].x <= 0 ? 1 : -1; return { x: tan[i].y * s, y: -tan[i].x * s }; }; // unit normal, downward side
-  const belly = (i) => { const n = down(i), k = Math.min(1, n.y * 3); return { x: n.x * k, y: n.y * k }; };
+  const unit = (i) => ({ x: tan[i].y, y: -tan[i].x });
+  const roll = (i) => Math.max(-1, Math.min(1, unit(i).y * 3)); // +1: belly on the unit side, -1: the other
+  // Where an offset s across the body (in radii, + belly side, - back) ends up on the unit normal.
+  const across = (i, s) => {
+    const k = roll(i), sg = k >= 0 ? 1 : -1;
+    return s >= 0 ? 0.6 * k + sg * (s - 0.6) : -0.6 * k + sg * (s + 0.6);
+  };
   const r = (i) => radius(i / (N - 1));
   const legK = d.resting === 'sit' ? d.sitK * d.sitK * (3 - 2 * d.sitK) : 0; // how far the legs have planted
 
@@ -322,7 +329,7 @@ function drawBody(ctx, p, d, pts, time) {
   // The body in short pieces, from the tail up, so where it crosses itself the nearer piece
   // (towards the head) draws over the one behind, outline and all.
   // The belly, back sheen and crest follow the belly side; the outline keeps the body's full width.
-  const edge = (i, s) => off(pts[i], belly(i), s * r(i));
+  const edge = (i, s) => off(pts[i], unit(i), across(i, s) * r(i));
   const rim = (i, s) => off(pts[i], { x: tan[i].y, y: -tan[i].x }, s * r(i));
   const strip = (i0, i1, s0, s1, at = edge) => { // a band between two offsets (in body radii) across the body
     ctx.beginPath();
@@ -343,7 +350,7 @@ function drawBody(ctx, p, d, pts, time) {
     ctx.fillStyle = C.fin;
     for (let i = i0; i <= i1; i++) {
       if (i % 2 || i < 4 || i > N - 4) continue;
-      const bn = belly(i), t = tan[i], top = edge(i, -0.8), hgt = 3 + r(i) * 0.45 + Math.sin(time * 6 - i * 0.5) * 0.8;
+      const bn = down(i), t = tan[i], top = edge(i, -0.8), hgt = 3 + r(i) * 0.45 + Math.sin(time * 6 - i * 0.5) * 0.8;
       ctx.beginPath();
       ctx.moveTo(top.x - t.x * 3.5, top.y - t.y * 3.5);
       ctx.lineTo(top.x - bn.x * hgt + t.x * 3, top.y - bn.y * hgt + t.y * 3);
@@ -358,7 +365,7 @@ function drawBody(ctx, p, d, pts, time) {
     ctx.fill();
     ctx.strokeStyle = C.light; // sheen along the back
     ctx.lineWidth = 2;
-    line(i0, i1, -0.5);
+    line(i0, i1, -0.5, (i, v) => off(pts[i], down(i), v * r(i))); // always on the upper side
     // Scales: little arcs along the side, and lines between the belly plates.
     ctx.lineWidth = 1;
     for (let i = i0; i < i1; i++) {
