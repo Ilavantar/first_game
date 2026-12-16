@@ -110,7 +110,7 @@ function sitPose(p, d, time) {
 // The dragon's own state, kept on the player while it's a dragon.
 function init(p, time) {
   const d = {
-    headOff: p.facing * HEAD_FWD, sitK: 0, resting: 'sit', stillT: 0, sitFacing: p.facing, headAng: 0, dt: 0, phase: 0, side: p.facing, jaw: 0, trail: null,
+    headOff: p.facing * HEAD_FWD, sitK: 0, resting: 'sit', stillT: 0, sitFacing: p.facing, headAng: 0, dt: 0, phase: 0, jaw: 0, trail: null,
   };
   if (p.onGround) { // cast on the ground: it appears already coiled
     d.sitK = 1;
@@ -191,8 +191,6 @@ export default {
     // The ripple's phase moves on faster the faster it flies. Kept as a running total, so a change
     // of speed (stopping, turning) never makes it jump.
     d.phase += dt * (3 + Math.min(1, Math.hypot(p.vx, p.vy) / 200) * 3);
-    // Which side its belly is on rolls over smoothly when it turns, instead of flipping at once.
-    d.side = approach(d.side, p.facing, 5, dt);
   },
 
   // The bite: a big box in front of the head.
@@ -258,8 +256,10 @@ function drawBody(ctx, p, d, pts, time) {
     const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     return { x: (b.x - a.x) / l, y: (b.y - a.y) / l };
   });
-  const bs = d.side; // f, but rolling smoothly through a turn
-  const belly = (i) => ({ x: tan[i].y * bs, y: -tan[i].x * bs }); // underside normal
+  // The underside: always the side facing down, whichever way it flies or turns (no twisting).
+  // Where the body runs straight up or down, the belly narrows to a line down its middle.
+  const down = (i) => { const s = tan[i].x <= 0 ? 1 : -1; return { x: tan[i].y * s, y: -tan[i].x * s }; }; // unit normal, downward side
+  const belly = (i) => { const n = down(i), k = Math.min(1, n.y * 3); return { x: n.x * k, y: n.y * k }; };
   const r = (i) => radius(i / (N - 1));
   const legK = d.resting === 'sit' ? d.sitK * d.sitK * (3 - 2 * d.sitK) : 0; // how far the legs have planted
 
@@ -268,7 +268,7 @@ function drawBody(ctx, p, d, pts, time) {
   ctx.lineJoin = 'round';
 
   // Far legs (behind the body).
-  drawLegs(ctx, pts, tan, belly, r, f, time, legK, p.y, true);
+  drawLegs(ctx, pts, tan, down, r, f, time, legK, p.y, true);
 
   // Tail tuft: a flame-like fin at the tip.
   const T = pts[N - 1], tt = tan[N - 1];
@@ -287,7 +287,7 @@ function drawBody(ctx, p, d, pts, time) {
 
   // The body in short pieces, from the tail up, so where it crosses itself the nearer piece
   // (towards the head) draws over the one behind, outline and all.
-  // Belly, back sheen and crest roll round with the belly side; the body's own width never changes.
+  // The belly, back sheen and crest follow the belly side; the outline keeps the body's full width.
   const edge = (i, s) => off(pts[i], belly(i), s * r(i));
   const rim = (i, s) => off(pts[i], { x: tan[i].y, y: -tan[i].x }, s * r(i));
   const strip = (i0, i1, s0, s1, at = edge) => { // a band between two offsets (in body radii) across the body
@@ -349,7 +349,7 @@ function drawBody(ctx, p, d, pts, time) {
   }
 
   // Near legs.
-  drawLegs(ctx, pts, tan, belly, r, f, time, legK, p.y, false);
+  drawLegs(ctx, pts, tan, down, r, f, time, legK, p.y, false);
 
   // Head, turned the way the neck runs (never upside down).
   const h = pts[0], n = pts[3];
@@ -373,11 +373,11 @@ const SIT_LEGS = (() => {
 
 // Two pairs of short legs with golden claws. Flying, they paddle; settled on the ground (k: how
 // far it has settled), they stand straight down with the feet flat on the ground (groundY).
-function drawLegs(ctx, pts, tan, belly, r, f, time, k, groundY, far) {
+function drawLegs(ctx, pts, tan, down, r, f, time, k, groundY, far) {
   for (let leg = 0; leg < 2; leg++) {
     const fi = FLY_LEGS[leg], si = SIT_LEGS[leg];
     // Flying leg: out from the belly, swept back along the body, paddling.
-    const q = pts[fi], bn = belly(fi), t = tan[fi], R = r(fi);
+    const q = pts[fi], bn = down(fi), t = tan[fi], R = r(fi);
     const swing = Math.sin(time * 5 + leg * 1.7 + (far ? Math.PI : 0)) * 0.6;
     const side = far ? 3 : -3;
     const fs = { x: q.x + bn.x * R * 0.4 + t.x * side, y: q.y + bn.y * R * 0.4 + t.y * side };
