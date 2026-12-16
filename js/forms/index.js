@@ -11,6 +11,7 @@
 //   immortal?                takes no damage and no knockback (God mode)
 //   spells?                  ids of the form's own spells: while in it, the spell bar shows just these and turning back
 //   canCharge?               the sword button does something else (the phoenix's charge; it sets p.swordT)
+//   attackIcon?, attackName? the sword button's own icon and name for a form with its own attack (the dragon's bite)
 //   attackBox?(p)            the form's own sword-like hit box, or null (see swordBox in player.js)
 // Spells switch forms with setForm(p, id) from player.js.
 import human from './human.js';
@@ -20,5 +21,6 @@ import mouse from './mouse.js';
 import raven from './raven.js';
 import god from './god.js';
 import phoenix from './phoenix.js';
+import dragon from './dragon.js';
 
-export const FORMS = Object.fromEntries([human, fish, bird, mouse, raven, phoenix, god].map((f) => [f.id, f]));
+export const FORMS = Object.fromEntries([human, fish, bird, mouse, raven, phoenix, dragon, god].map((f) => [f.id, f]));

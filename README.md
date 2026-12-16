@@ -38,6 +38,7 @@ You start with no spells: every spell is learned at the town obelisk (see The te
 | Magic wave: a tall wave of sky magic, much bigger (easier to hit with) than a fireball | skies level 1 |
 | White raven: a bird form whose wings last 4 times longer | skies level 2 |
 | Blue phoenix: a flying form whose wings last twice as long as the raven's, with its own charge and spell | skies level 7 |
+| Sky dragon: a huge serpent dragon that flies without ever tiring, with its own bite and spell | skies level 15 (three level-5 sky towers) |
 
 A school's level is the levels of all its towers added up (see below).
 
@@ -47,6 +48,7 @@ A school's level is the levels of all its towers added up (see below).
 - White raven: flies just like the bird form and uses the same stamina bar, but it drains 4 times more slowly (24 seconds of flight instead of 6; `RAVEN.flightTime` in `js/config.js`).
 - Magic wave: slower than a fireball, but its hitbox is about three times as big (`WAVE` in `js/config.js`).
 - Blue phoenix: flies like the raven on the same stamina bar, but for twice as long (48 seconds; `PHOENIX` in `js/config.js`). It has no sword: the sword button (now an arrow) makes it **charge**, a short rush (about 5 blocks) in the direction you face, or diagonally if you hold the stick up or down, that hits whatever it flies through like a sword blow (it also knocks a diving drake out of the air). While you're a phoenix the spell bar holds just two slots: **Phoenix flame**, its own long-range bolt of blue fire that flies where the joystick points (any angle; straight ahead if you don't touch it) and on through 1 enemy, and turning back into a human. Tap a slot to choose what the spell button does (keys 1 and 2, or Q). Phoenix flame isn't in the spellbook.
+- Sky dragon: a huge wingless serpent dragon, long like the dragons of Chinese paintings and the wyrms of European tales (about 7 blocks from snout to tail; azure with a golden belly, white mane and crest, golden antlers and whiskers, and four short clawed legs). It rides the wind: it flies in any direction for as long as you like, hovers when you let go of the stick, and has no stamina bar. Push down to land. Only its head and neck are its body (what bumps into things and gets hit); the rest trails behind along the path its head took, rippling as it flies, and swings round in a U-turn when you turn. Hold still on the ground and it settles: it raises its head on an S-bent neck and bends its body into arches with the tail curled at the end; hover still in the air and it floats in a lazy S. When it moves off, the body uncoils along that shape. The sword button (now jaws) **bites**, a sword blow with a longer reach. Its spell bar holds **Lightning breath**, a fast, wide bolt of lightning that flies where the joystick points and on through 2 enemies, and turning back into a human. Touching water turns it back, like the other flying forms. Its numbers are in `DRAGON` and `LIGHTNING` in `js/config.js`; it lives in `js/forms/dragon.js`.
 
 ## The first level
 

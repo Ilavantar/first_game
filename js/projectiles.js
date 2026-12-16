@@ -1,7 +1,7 @@
-// Spell projectiles: fireballs, thorn darts, water bolts, magic waves and phoenix flames share one list, so every
+// Spell projectiles: fireballs, thorn darts, water bolts, magic waves, phoenix flames and lightning share one list, so every
 // collision check in main.js handles them all. Each kind has its own look and rules.
 import { isSolid, waterAt } from './level.js';
-import { FIREBALL, THORN, WATER_BOLT, WAVE, PHOENIX_FLAME } from './config.js';
+import { FIREBALL, THORN, WATER_BOLT, WAVE, PHOENIX_FLAME, LIGHTNING } from './config.js';
 
 const KINDS = {
   fire: { ...FIREBALL, inWater: false, pierce: 0 },  // burns out in water
@@ -9,6 +9,7 @@ const KINDS = {
   water: { ...WATER_BOLT, inWater: true, pierce: 0 }, // flies through water
   wave: { ...WAVE, inWater: false, pierce: 0 },       // a big wave of sky magic: hard to miss
   phoenix: { ...PHOENIX_FLAME, inWater: false },      // the blue phoenix's flame
+  lightning: { ...LIGHTNING, inWater: false },        // the sky dragon's breath
 };
 
 export const fireballs = []; // every projectile in flight, whatever its kind
@@ -52,6 +53,7 @@ export function drawFireballs(ctx) {
     else if (f.kind === 'water') drawWaterBolt(ctx, f);
     else if (f.kind === 'wave') drawWave(ctx, f);
     else if (f.kind === 'phoenix') drawPhoenixFlame(ctx, f);
+    else if (f.kind === 'lightning') drawLightning(ctx, f);
     else drawFire(ctx, f);
   }
 }
@@ -152,5 +154,34 @@ function drawPhoenixFlame(ctx, f) {
   ctx.beginPath(); ctx.arc(f.x + f.dir * 2, f.y, f.r * 0.6, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#ffffff';
   ctx.beginPath(); ctx.arc(f.x + f.dir * 3, f.y, f.r * 0.3, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// A crackling bolt of lightning: a jagged white-blue streak, re-forked every frame, in a glow.
+function drawLightning(ctx, f) {
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  ctx.rotate(Math.atan2(f.uy, f.ux));
+  const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, f.r * 2.2);
+  glow.addColorStop(0, 'rgba(200, 235, 255, 0.7)');
+  glow.addColorStop(1, 'rgba(120, 180, 255, 0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.ellipse(-6, 0, f.r * 2.6, f.r * 1.6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.lineJoin = 'round';
+  for (const [w, color] of [[5, 'rgba(120, 190, 255, 0.6)'], [2, '#f4fbff']]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w;
+    ctx.beginPath();
+    ctx.moveTo(f.r, 0);
+    for (let x = f.r - 7; x > -38; x -= 7) ctx.lineTo(x, (Math.random() - 0.5) * f.r * 1.4);
+    ctx.stroke();
+  }
+  // A forked spark or two
+  ctx.strokeStyle = '#cfe8ff';
+  ctx.lineWidth = 1.2;
+  for (let i = 0; i < 2; i++) {
+    const x = -8 - Math.random() * 20, y = (Math.random() - 0.5) * f.r;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 6, y + (Math.random() - 0.5) * 14); ctx.stroke();
+  }
   ctx.restore();
 }
