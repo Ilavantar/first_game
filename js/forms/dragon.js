@@ -110,7 +110,7 @@ function sitPose(p, d, time) {
 // The dragon's own state, kept on the player while it's a dragon.
 function init(p, time) {
   const d = {
-    headOff: p.facing * HEAD_FWD, sitK: 0, resting: 'sit', stillT: 0, sitFacing: p.facing, headAng: 0, dt: 0, jaw: 0, trail: null,
+    headOff: p.facing * HEAD_FWD, sitK: 0, resting: 'sit', stillT: 0, sitFacing: p.facing, headAng: 0, dt: 0, phase: 0, side: p.facing, jaw: 0, trail: null,
   };
   if (p.onGround) { // cast on the ground: it appears already coiled
     d.sitK = 1;
@@ -178,17 +178,21 @@ export default {
     }
     // Settle: still for a moment, it coils up on the ground or floats in a lazy S in the air.
     const resting = p.onGround ? 'sit' : 'hover';
-    const still = Math.abs(p.vx) < 15 && Math.abs(p.vy) < (p.onGround ? 80 : 15) && p.swordT <= 0;
+    // Turned round, or moved between ground and air: let go of the old pose first (it eases back
+    // into the trailing body), then settle into the new one.
+    const still = Math.abs(p.vx) < 15 && Math.abs(p.vy) < (p.onGround ? 80 : 15) && p.swordT <= 0 &&
+      (d.sitK === 0 || (resting === d.resting && p.facing === d.sitFacing));
     d.stillT = still ? d.stillT + dt : 0;
-    if (d.sitK > 0 && (resting !== d.resting || (still && d.sitFacing !== p.facing))) { // landed, or turned round:
-      if (d.shown) d.trail = d.shown.map((q) => ({ ...q }));                              // settle again from the shape it's in
-      d.sitK = 0;
-    }
     if (d.stillT > DRAGON.sitDelay) {
       if (d.sitK === 0) { d.sitFacing = p.facing; d.resting = resting; }
       d.sitK = Math.min(1, d.sitK + dt / DRAGON.sitTime);
     } else d.sitK = Math.max(0, d.sitK - dt / (DRAGON.sitTime * 0.6));
     d.jaw = approach(d.jaw, p.swordT > 0 ? 1 : 0, 9, dt);
+    // The ripple's phase moves on faster the faster it flies. Kept as a running total, so a change
+    // of speed (stopping, turning) never makes it jump.
+    d.phase += dt * (3 + Math.min(1, Math.hypot(p.vx, p.vy) / 200) * 3);
+    // Which side its belly is on rolls over smoothly when it turns, instead of flipping at once.
+    d.side = approach(d.side, p.facing, 5, dt);
   },
 
   // The bite: a big box in front of the head.
@@ -209,9 +213,22 @@ export default {
   },
 };
 
+// Round off sharp corners in the path (where the head doubled back on itself), so the body
+// swings through a turn instead of whipping round a point.
+function smooth(pts, passes) {
+  for (let k = 0; k < passes; k++) {
+    const prev = pts.map((q) => ({ ...q }));
+    for (let i = 2; i < pts.length - 1; i++) {
+      pts[i].x = (prev[i - 1].x + prev[i].x * 2 + prev[i + 1].x) / 4;
+      pts[i].y = (prev[i - 1].y + prev[i].y * 2 + prev[i + 1].y) / 4;
+    }
+  }
+  return pts;
+}
+
 // The body's points this frame: the trailing path (rippling) blended with the coiled pose.
 function body(p, d, time) {
-  const fly = alongPath(d.trail, p.facing);
+  const fly = smooth(alongPath(d.trail, p.facing), 3);
   const k = d.sitK * d.sitK * (3 - 2 * d.sitK); // ease in and out
   const moving = Math.min(1, Math.hypot(p.vx, p.vy) / 200);
   const amp = (4 + moving * 5) * (1 - k);
@@ -222,7 +239,11 @@ function body(p, d, time) {
     const env = Math.min(1, s / 60);
     const a = fly[Math.max(0, i - 1)], b = fly[Math.min(N - 1, i + 1)];
     const tx = b.x - a.x, ty = b.y - a.y, l = Math.hypot(tx, ty) || 1;
-    const w = Math.sin(s / 34 - time * (3 + moving * 3)) * amp * env;
+    // ...but not round tight bends (a U-turn), where it would flip from side to side as the body slides through.
+    const a2 = fly[Math.max(0, i - 3)], b2 = fly[Math.min(N - 1, i + 3)];
+    const ux = q.x - a2.x, uy = q.y - a2.y, vx = b2.x - q.x, vy = b2.y - q.y;
+    const straight = Math.max(0, (ux * vx + uy * vy) / ((Math.hypot(ux, uy) * Math.hypot(vx, vy)) || 1));
+    const w = Math.sin(s / 34 - d.phase) * amp * env * straight;
     let x = q.x - ty / l * w, y = q.y + tx / l * w;
     if (sit) { x += (sit[i].x - x) * k; y += (sit[i].y - y) * k; }
     return { x, y };
@@ -237,7 +258,8 @@ function drawBody(ctx, p, d, pts, time) {
     const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     return { x: (b.x - a.x) / l, y: (b.y - a.y) / l };
   });
-  const belly = (i) => ({ x: tan[i].y * f, y: -tan[i].x * f }); // underside normal
+  const bs = d.side; // f, but rolling smoothly through a turn
+  const belly = (i) => ({ x: tan[i].y * bs, y: -tan[i].x * bs }); // underside normal
   const r = (i) => radius(i / (N - 1));
   const legK = d.resting === 'sit' ? d.sitK * d.sitK * (3 - 2 * d.sitK) : 0; // how far the legs have planted
 
