@@ -83,7 +83,41 @@ function alongPath(path, facing) {
 }
 
 // Where the head is. Turning round, it swings over in an arc, so the body follows in a U-turn.
-const headPos = (p, d) => ({ x: p.x + d.headOff, y: p.y - p.h / 2 - 3 - (1 - (d.headOff / HEAD_FWD) ** 2) * 26 });
+// Where the head is drawn: just ahead of the body's centre, or out on its turning loop.
+const headPos = (p, d) => ({ x: p.x + d.offX, y: p.y - p.h / 2 - 3 + d.offY });
+
+// Turning round in the air, the head swims a half-loop up and over (like an eel turning) and
+// the body follows it round, so it never folds back over itself; then the head eases back
+// down to the dragon. Only the drawing loops: the dragon itself (what collides and gets hit)
+// turns on the spot as before. Turning on the ground, the head just swings round.
+function steerHead(p, d, dt) {
+  if (p.facing !== d.lastFacing) {
+    d.lastFacing = p.facing;
+    d.loop = p.onGround ? null
+      : { t: 0, sx: d.offX, sy: d.offY, oldF: -p.facing, endX: p.facing * HEAD_FWD };
+  }
+  const L = d.loop;
+  if (!L) {
+    d.offX = approach(d.offX, p.facing * HEAD_FWD, 80, dt);
+    d.offY = approach(d.offY, 0, 160, dt);
+    return;
+  }
+  const R = DRAGON.loopRadius, T = DRAGON.loopTime, D = DRAGON.loopDrop;
+  L.t += dt;
+  if (L.t < T) {
+    const a = Math.PI * L.t / T;
+    d.offX = L.sx + L.oldF * R * Math.sin(a) + (L.endX - L.sx) * (1 - Math.cos(a)) / 2;
+    d.offY = L.sy - R * (1 - Math.cos(a));
+  } else if (L.t < T + D) {
+    const u = (L.t - T) / D, e = u * u * (3 - 2 * u);
+    d.offX = L.endX;
+    d.offY = (L.sy - 2 * R) * (1 - e);
+  } else {
+    d.loop = null;
+    d.offX = L.endX;
+    d.offY = 0;
+  }
+}
 
 // Hovering in the air (no stick for a moment): stretched out behind in a lazy, swaying S.
 function hoverPose(p, d, time) {
@@ -110,7 +144,7 @@ function sitPose(p, d, time) {
 // The dragon's own state, kept on the player while it's a dragon.
 function init(p, time) {
   const d = {
-    headOff: p.facing * HEAD_FWD, sitK: 0, resting: 'sit', stillT: 0, sitFacing: p.facing, headAng: 0, dt: 0, phase: 0, jaw: 0, trail: null,
+    offX: p.facing * HEAD_FWD, offY: 0, lastFacing: p.facing, loop: null, headF: p.facing, sitK: 0, resting: 'sit', stillT: 0, sitFacing: p.facing, headAng: 0, dt: 0, phase: 0, jaw: 0, trail: null,
   };
   if (p.onGround) { // cast on the ground: it appears already coiled
     d.sitK = 1;
@@ -164,7 +198,7 @@ export default {
     const d = p.dragon;
     if (!d) return;
     const dt = d.dt;
-    d.headOff = approach(d.headOff, p.facing * HEAD_FWD, 80, dt); // the head swings round when it turns
+    steerHead(p, d, dt);
     const h = headPos(p, d);
     const last = d.trail[0];
     if (Math.hypot(h.x - last.x, h.y - last.y) > 120) { p.dragon = init(p, clock); return; } // moved by magic
@@ -351,12 +385,17 @@ function drawBody(ctx, p, d, pts, time) {
   // Near legs.
   drawLegs(ctx, pts, tan, down, r, f, time, legK, p.y, false);
 
-  // Head, turned the way the neck runs (never upside down).
+  // Head, turned the way the neck runs (never upside down): it faces the way it's going along
+  // its loop, and flips over only once the neck has clearly turned.
   const h = pts[0], n = pts[3];
-  let ang = Math.atan2(h.y - n.y, (h.x - n.x) * f);
-  ang = Math.max(-1, Math.min(1, ang));
+  if (Math.abs(h.x - n.x) > 2) d.headF = Math.sign(h.x - n.x);
+  else if (!d.loop && d.sitK > 0) d.headF = f;
+  const hf = d.headF;
+  let ang = Math.atan2(h.y - n.y, (h.x - n.x) * hf);
+  ang = Math.max(-1.3, Math.min(1.3, ang));
+  if (hf !== d.drawnF) { d.drawnF = hf; d.headAng = ang; } // just flipped: no swing from the old angle
   d.headAng += (ang - d.headAng) * Math.min(1, (d.dt || 0.016) * 10);
-  drawHead(ctx, h, f, d.headAng, d.jaw, time, p.swordT > 0);
+  drawHead(ctx, h, hf, d.headAng, d.jaw, time, p.swordT > 0);
   ctx.restore();
 }
 
