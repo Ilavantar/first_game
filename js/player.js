@@ -33,6 +33,7 @@ export function createPlayer() {
 // Lose health (never below 0). main.js respawns the player when it reaches 0.
 export function damagePlayer(p, amount) {
   if (amount <= 0 || p.hp <= 0 || formOf(p).immortal) return;
+  amount *= formOf(p).damageTaken ?? 1; // tough forms (the sky dragon) take less from every hit
   p.hp = Math.max(0, p.hp - amount);
   p.hitFlash = 0.25;
 }

@@ -118,6 +118,7 @@ export const DRAGON = {
   biteCooldown: 0.45,
   biteReach: 46,       // how far in front of the head
   biteHeight: 46,
+  damageTaken: 0.3,    // it takes this share of any hit: about 3 times the health of a human
 };
 
 // God mode (test mode only, see spells/godMode.js): fly anywhere with no stamina, and nothing hurts you.
@@ -131,6 +132,8 @@ export const FIREBALL = { speed: 420, range: 520, radius: 7 };
 export const THORN = { speed: 560, range: 620, radius: 5, pierce: 2 }; // flies on through 2 enemies
 export const WATER_BOLT = { speed: 360, range: 460, radius: 9 };       // works under water too
 export const WAVE = { speed: 340, range: 480, radius: 22 };            // Magic wave: a tall wave, a much bigger hitbox than a fireball's 7
+// The sky dragon's Dragon fire: a dense fan of fire bolts, like a drake's breath (3 bolts) but far more.
+export const DRAGON_FIRE = { shots: 9, spread: 0.09, speed: 430, range: 430, radius: 7 };
 export const LIGHTNING = { speed: 760, range: 760, radius: 12, pierce: 2 }; // the sky dragon's breath: fastest and widest, through 2 enemies
 export const PHOENIX_FLAME = { speed: 540, range: 700, radius: 10, pierce: 1 }; // the phoenix's own spell: far, fast, through 1 enemy
 

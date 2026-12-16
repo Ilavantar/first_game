@@ -1,7 +1,7 @@
 // Spell projectiles: fireballs, thorn darts, water bolts, magic waves, phoenix flames and lightning share one list, so every
 // collision check in main.js handles them all. Each kind has its own look and rules.
 import { isSolid, waterAt } from './level.js';
-import { FIREBALL, THORN, WATER_BOLT, WAVE, PHOENIX_FLAME, LIGHTNING } from './config.js';
+import { FIREBALL, THORN, WATER_BOLT, WAVE, PHOENIX_FLAME, LIGHTNING, DRAGON_FIRE } from './config.js';
 
 const KINDS = {
   fire: { ...FIREBALL, inWater: false, pierce: 0 },  // burns out in water
@@ -10,6 +10,7 @@ const KINDS = {
   wave: { ...WAVE, inWater: false, pierce: 0 },       // a big wave of sky magic: hard to miss
   phoenix: { ...PHOENIX_FLAME, inWater: false },      // the blue phoenix's flame
   lightning: { ...LIGHTNING, inWater: false },        // the sky dragon's breath
+  dragonFire: { ...DRAGON_FIRE, inWater: false, pierce: 0 }, // the sky dragon's fan of fire
 };
 
 export const fireballs = []; // every projectile in flight, whatever its kind
@@ -54,6 +55,7 @@ export function drawFireballs(ctx) {
     else if (f.kind === 'wave') drawWave(ctx, f);
     else if (f.kind === 'phoenix') drawPhoenixFlame(ctx, f);
     else if (f.kind === 'lightning') drawLightning(ctx, f);
+    else if (f.kind === 'dragonFire') drawDragonFire(ctx, f);
     else drawFire(ctx, f);
   }
 }
@@ -183,5 +185,25 @@ function drawLightning(ctx, f) {
     const x = -8 - Math.random() * 20, y = (Math.random() - 0.5) * f.r;
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 6, y + (Math.random() - 0.5) * 14); ctx.stroke();
   }
+  ctx.restore();
+}
+
+// One bolt of the sky dragon's fire: a golden-white flame streaking the way it flies.
+function drawDragonFire(ctx, f) {
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  ctx.rotate(Math.atan2(f.uy, f.ux));
+  for (let i = 1; i <= 3; i++) {
+    ctx.fillStyle = `rgba(255, ${170 - i * 30}, 60, ${0.5 - i * 0.12})`;
+    ctx.beginPath();
+    ctx.arc(-i * 6, Math.sin(f.t * 35 + i) * 1.2, f.r - i, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#ffb347';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, f.r + 2 + Math.sin(f.t * 40), f.r * 0.85, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff3c0';
+  ctx.beginPath(); ctx.arc(1.5, 0, f.r * 0.45, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }

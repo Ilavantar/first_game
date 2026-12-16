@@ -28,9 +28,10 @@ import phoenixForm from './phoenixForm.js';
 import phoenixFlame from './phoenixFlame.js';
 import dragonForm from './dragonForm.js';
 import lightning from './lightning.js';
+import dragonFire from './dragonFire.js';
 
 export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, phoenixForm, dragonForm, mouseForm, mend, highJump, thornDart, waterBolt, magicWave];
-export const FORM_SPELLS = [phoenixFlame, lightning]; // God mode first: top of the book in Test mode, hidden otherwise
+export const FORM_SPELLS = [phoenixFlame, lightning, dragonFire]; // God mode first: top of the book in Test mode, hidden otherwise
 export const SPELL_BY_ID = Object.fromEntries([...SPELLS, ...FORM_SPELLS].map((s) => [s.id, s]));
 
 // Shown on the cast button while transformed: casting turns you back.
