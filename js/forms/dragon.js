@@ -287,16 +287,18 @@ function drawBody(ctx, p, d, pts, time) {
 
   // The body in short pieces, from the tail up, so where it crosses itself the nearer piece
   // (towards the head) draws over the one behind, outline and all.
+  // Belly, back sheen and crest roll round with the belly side; the body's own width never changes.
   const edge = (i, s) => off(pts[i], belly(i), s * r(i));
-  const strip = (i0, i1, s0, s1) => { // a band between two offsets (in body radii) across the body
+  const rim = (i, s) => off(pts[i], { x: tan[i].y, y: -tan[i].x }, s * r(i));
+  const strip = (i0, i1, s0, s1, at = edge) => { // a band between two offsets (in body radii) across the body
     ctx.beginPath();
-    for (let i = i0; i <= i1; i++) { const q = edge(i, s0); i === i0 ? ctx.moveTo(q.x, q.y) : ctx.lineTo(q.x, q.y); }
-    for (let i = i1; i >= i0; i--) { const q = edge(i, s1); ctx.lineTo(q.x, q.y); }
+    for (let i = i0; i <= i1; i++) { const q = at(i, s0); i === i0 ? ctx.moveTo(q.x, q.y) : ctx.lineTo(q.x, q.y); }
+    for (let i = i1; i >= i0; i--) { const q = at(i, s1); ctx.lineTo(q.x, q.y); }
     ctx.closePath();
   };
-  const line = (i0, i1, s) => {
+  const line = (i0, i1, s, at = edge) => {
     ctx.beginPath();
-    for (let i = i0; i <= i1; i++) { const q = edge(i, s); i === i0 ? ctx.moveTo(q.x, q.y) : ctx.lineTo(q.x, q.y); }
+    for (let i = i0; i <= i1; i++) { const q = at(i, s); i === i0 ? ctx.moveTo(q.x, q.y) : ctx.lineTo(q.x, q.y); }
     ctx.stroke();
   };
   const PIECE = 6;
@@ -315,7 +317,7 @@ function drawBody(ctx, p, d, pts, time) {
       ctx.fill();
     }
     ctx.fillStyle = C.body;
-    strip(i0, i1, -1, 1);
+    strip(i0, i1, -1, 1, rim);
     ctx.fill();
     ctx.fillStyle = C.belly; // golden belly plates
     strip(i0, i1, 0.25, 0.95);
@@ -342,8 +344,8 @@ function drawBody(ctx, p, d, pts, time) {
     // Dark outline down both sides.
     ctx.strokeStyle = C.back;
     ctx.lineWidth = 1.6;
-    line(i0, i1, -1);
-    line(i0, i1, 1);
+    line(i0, i1, -1, rim);
+    line(i0, i1, 1, rim);
   }
 
   // Near legs.
