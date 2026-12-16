@@ -25,6 +25,17 @@ export function inputY() {
   return dir;
 }
 
+// Where the player aims, as a unit vector: the joystick's exact angle, else the held arrow keys,
+// else straight ahead. Also turns the player to face that way.
+export function aimDir(p) {
+  let x = input.stick.x, y = input.stick.y;
+  if (!x && !y) { x = inputX(p); y = inputY(); }
+  if (!x && !y) return { x: p.facing, y: 0 };
+  if (x) p.facing = Math.sign(x);
+  const n = Math.hypot(x, y);
+  return { x: x / n, y: y / n };
+}
+
 export function steerX(p, top, accel, dt) {
   const dir = inputX(p);
   if (controlLocked(p)) return;
