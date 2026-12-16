@@ -4,7 +4,13 @@ import { PLAYER_START, waterAt } from './level.js';
 import { PLAYER, SWIM, BIRD } from './config.js';
 import { moveAndCollide, pushOut, roomFor } from './physics.js';
 import { FORMS } from './forms/index.js';
-export { swordBox } from './forms/human.js';
+import { swordBox as humanSwordBox } from './forms/human.js';
+
+// What strikes like a sword right now: the sword, or a form's own attack (the phoenix's charge).
+export function swordBox(p) {
+  const f = FORMS[p.form];
+  return f.attackBox ? f.attackBox(p) : humanSwordBox(p);
+}
 
 export function createPlayer() {
   const f = FORMS.human;
@@ -44,6 +50,7 @@ export function setForm(p, id) {
   // Standing on the ground, the feet stay there; otherwise the body changes size around its middle.
   p.y = p.onGround ? p.y : cy + p.h / 2;
   p.swordT = 0;
+  p.charging = false;
   p.canCutJump = false;
   pushOut(p); // e.g. turning human under a low platform: nudge out of the block
 }

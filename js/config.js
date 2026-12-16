@@ -77,6 +77,17 @@ export const RAVEN = {
   flightTime: 24,      // seconds of flight on a full bar (the bird gets BIRD.maxStamina)
 };
 
+// Blue phoenix form (sky school level 7): flies like the raven but its wings last twice as long.
+// It can't swing a sword: the sword button makes it charge instead, a short burst of speed
+// that strikes whatever it flies through (like a sword hit). Its own spell is Phoenix flame.
+export const PHOENIX = {
+  flightTime: 48,      // seconds of flight on a full bar (twice the raven's RAVEN.flightTime)
+  chargeSpeed: 640,    // speed of the charge
+  chargeTime: 0.24,    // how long it lasts (about 5 blocks); shorter than an enemy's hit guard, so one charge = one hit
+  chargeCooldown: 0.8, // time between charges
+  chargeReach: 10,     // the charge hits this far around the phoenix's body
+};
+
 // God mode (test mode only, see spells/godMode.js): fly anywhere with no stamina, and nothing hurts you.
 export const GOD = {
   speed: 320,          // top speed in every direction (faster than the bird, to get around quickly)
@@ -87,6 +98,8 @@ export const FIREBALL = { speed: 420, range: 520, radius: 7 };
 // Spells unlocked at the towers (see spells/thornDart.js and spells/waterBolt.js).
 export const THORN = { speed: 560, range: 620, radius: 5, pierce: 2 }; // flies on through 2 enemies
 export const WATER_BOLT = { speed: 360, range: 460, radius: 9 };       // works under water too
+export const WAVE = { speed: 340, range: 480, radius: 22 };            // Magic wave: a tall wave, a much bigger hitbox than a fireball's 7
+export const PHOENIX_FLAME = { speed: 540, range: 700, radius: 10, pierce: 1 }; // the phoenix's own spell: far, fast, through 1 enemy
 
 export const ENEMY = {
   radius: 13,

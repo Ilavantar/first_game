@@ -35,7 +35,9 @@ You start with no spells: every spell is learned at the town obelisk (see The te
 | Thorn dart: a fast thorn that flies through 2 enemies | nature level 1 |
 | Mouse form: tiny, fits through tiny tunnels, and giants don't notice it (no swimming: water turns you back) | nature level 3 |
 | Bird form | nature level 5 |
+| Magic wave: a tall wave of sky magic, much bigger (easier to hit with) than a fireball | skies level 1 |
 | White raven: a bird form whose wings last 4 times longer | skies level 2 |
+| Blue phoenix: a flying form whose wings last twice as long as the raven's, with its own charge and spell | skies level 7 |
 
 A school's level is the levels of all its towers added up (see below).
 
@@ -43,6 +45,8 @@ A school's level is the levels of all its towers added up (see below).
 - Bird form: fly in any direction (jump also flaps up). Wings tire after a few seconds in the air (yellow bar); land on anything to rest them. Touching water turns you back.
 - God mode (Test mode only, hidden in the normal game; `GOD` in `js/config.js`): fly in any direction for as long as you like (you hover when you let go of the stick), go under water without needing air, and take no damage or knockback from anything (enemies, giants, drakes, falls, drowning). Casting it heals you fully, and the sword still works. The spell button turns you back into a human, like the other forms; going through an exit to another map does too.
 - White raven: flies just like the bird form and uses the same stamina bar, but it drains 4 times more slowly (24 seconds of flight instead of 6; `RAVEN.flightTime` in `js/config.js`).
+- Magic wave: slower than a fireball, but its hitbox is about three times as big (`WAVE` in `js/config.js`).
+- Blue phoenix: flies like the raven on the same stamina bar, but for twice as long (48 seconds; `PHOENIX` in `js/config.js`). It has no sword: the sword button (now an arrow) makes it **charge**, a short rush (about 5 blocks) in the direction you face, or diagonally if you hold the stick up or down, that hits whatever it flies through like a sword blow (it also knocks a diving drake out of the air). While you're a phoenix the spell bar holds just two slots: **Phoenix flame**, its own long-range bolt of blue fire that flies on through 1 enemy, and turning back into a human. Tap a slot to choose what the spell button does (keys 1 and 2, or Q). Phoenix flame isn't in the spellbook.
 
 ## The first level
 
@@ -118,7 +122,7 @@ The game is built so new content is added, not rewritten:
 - `js/camp.js`: the hunting grounds' scenery (tents, fire, racks, lookouts, skulls, tall grass), listed in `camp` in the level data.
 - `js/village.js`: the forest people's village. Its huts, obelisk, campfire, lanterns and villagers are listed in `village` in the level data.
 - `js/spells/`: one file per spell, listed in `spells/index.js`. A spell is `{ id, name, description, color, icon, cooldown, cast(player) }`. Add a file and one line to the list; the spellbook and slots pick it up.
-- `js/forms/`: one file per player form (human, fish, bird, mouse, white raven), listed in `forms/index.js`. A form is `{ id, w, h, update, draw, ... }`. A shape-shift spell just calls `setForm(player, 'id')`.
+- `js/forms/`: one file per player form (human, fish, bird, mouse, white raven, blue phoenix), listed in `forms/index.js`. A form is `{ id, w, h, update, draw, ... }`. A shape-shift spell just calls `setForm(player, 'id')`. A form can have spells of its own (`spells: [...]`, listed in `FORM_SPELLS` in `js/spells/index.js`), which replace the quick slots while in that form.
 - `js/physics.js`: shared body physics. Any body `{ x, y, w, h, vx, vy }` can move and collide with the level.
 - `js/spellUI.js`: quick slots, spellbook, casting.
 - `js/player.js`: player state, form switching, hits, breath and wing stamina bars.

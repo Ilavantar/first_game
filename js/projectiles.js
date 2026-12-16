@@ -1,12 +1,14 @@
-// Spell projectiles: fireballs, thorn darts and water bolts share one list, so every
+// Spell projectiles: fireballs, thorn darts, water bolts, magic waves and phoenix flames share one list, so every
 // collision check in main.js handles them all. Each kind has its own look and rules.
 import { isSolid, waterAt } from './level.js';
-import { FIREBALL, THORN, WATER_BOLT } from './config.js';
+import { FIREBALL, THORN, WATER_BOLT, WAVE, PHOENIX_FLAME } from './config.js';
 
 const KINDS = {
   fire: { ...FIREBALL, inWater: false, pierce: 0 },  // burns out in water
   thorn: { ...THORN, inWater: false },
   water: { ...WATER_BOLT, inWater: true, pierce: 0 }, // flies through water
+  wave: { ...WAVE, inWater: false, pierce: 0 },       // a big wave of sky magic: hard to miss
+  phoenix: { ...PHOENIX_FLAME, inWater: false },      // the blue phoenix's flame
 };
 
 export const fireballs = []; // every projectile in flight, whatever its kind
@@ -45,6 +47,8 @@ export function drawFireballs(ctx) {
   for (const f of fireballs) {
     if (f.kind === 'thorn') drawThorn(ctx, f);
     else if (f.kind === 'water') drawWaterBolt(ctx, f);
+    else if (f.kind === 'wave') drawWave(ctx, f);
+    else if (f.kind === 'phoenix') drawPhoenixFlame(ctx, f);
     else drawFire(ctx, f);
   }
 }
@@ -95,4 +99,50 @@ function drawWaterBolt(ctx, f) {
   ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r + wob, f.r - wob, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#d6f0ff';
   ctx.beginPath(); ctx.arc(f.x + f.dir * 2, f.y - 2, f.r * 0.35, 0, Math.PI * 2); ctx.fill();
+}
+
+// A tall crescent of shimmering sky magic, as big as its hitbox, with fading echoes behind it.
+function drawWave(ctx, f) {
+  const d = f.dir, r = f.r, pulse = Math.sin(f.t * 18) * 1.5;
+  ctx.save();
+  for (let i = 3; i >= 0; i--) {
+    const x = f.x - d * i * 9;
+    ctx.fillStyle = i ? `rgba(170, 225, 255, ${0.28 - i * 0.07})` : 'rgba(150, 215, 255, 0.75)';
+    ctx.beginPath();
+    ctx.moveTo(x, f.y - r - pulse);
+    ctx.quadraticCurveTo(x + d * (r * 1.4), f.y, x, f.y + r + pulse);
+    ctx.quadraticCurveTo(x + d * (r * 0.1), f.y, x, f.y - r - pulse);
+    ctx.fill();
+  }
+  // Bright leading edge and sparkles
+  ctx.strokeStyle = '#f2fbff';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(f.x, f.y - r - pulse);
+  ctx.quadraticCurveTo(f.x + d * (r * 1.4), f.y, f.x, f.y + r + pulse);
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  for (let i = 0; i < 3; i++) {
+    const a = f.t * 9 + i * 2.1;
+    ctx.fillRect(f.x + d * (4 + Math.sin(a) * 4), f.y + Math.cos(a * 1.3) * r * 0.8, 2, 2);
+  }
+  ctx.restore();
+}
+
+// A streak of blue fire, hotter (whiter) at its core.
+function drawPhoenixFlame(ctx, f) {
+  for (let i = 1; i <= 4; i++) {
+    ctx.fillStyle = `rgba(80, 160, 255, ${0.5 - i * 0.1})`;
+    ctx.beginPath();
+    ctx.arc(f.x - f.dir * i * 8, f.y + Math.sin(f.t * 30 + i) * 1.5, f.r - i * 1.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#3f8cff';
+  ctx.beginPath();
+  ctx.ellipse(f.x, f.y, f.r + 3 + Math.sin(f.t * 40), f.r, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#9fdcff';
+  ctx.beginPath(); ctx.arc(f.x + f.dir * 2, f.y, f.r * 0.6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(f.x + f.dir * 3, f.y, f.r * 0.3, 0, Math.PI * 2); ctx.fill();
 }
