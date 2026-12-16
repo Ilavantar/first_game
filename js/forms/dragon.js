@@ -385,6 +385,17 @@ function drawBody(ctx, p, d, pts, time) {
       seg(ctx, at(i), at(i + 1));
     }
     ctx.globalAlpha = 1;
+    // Faint lines between the belly plates, see-through so they hint at plates without breaking
+    // up the smooth belly.
+    ctx.lineWidth = 0.8;
+    for (let i = i0; i < j1; i++) {
+      if (r(i) < 3 || i < 3) continue;
+      if (i % 2 === 0) {
+        ctx.strokeStyle = 'rgba(170, 130, 50, 0.3)';
+        const a = edge(i, 0.35), b = edge(i, 0.85);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+    }
     // Dark outline down both sides.
     ctx.strokeStyle = C.back;
     ctx.lineWidth = 1.6;
