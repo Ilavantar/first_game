@@ -299,7 +299,9 @@ function drawBody(ctx, p, d, pts, time) {
   // Where an offset s across the body (in radii, + belly side, - back) ends up on the unit normal.
   const across = (i, s) => {
     const k = roll(i), sg = k >= 0 ? 1 : -1;
-    return s >= 0 ? 0.6 * k + sg * (s - 0.6) : -0.6 * k + sg * (s + 0.6);
+    // The belly band keeps the same order of edges on both sides, so it never pinches as it slides
+    // across (swapping them made the band cross over itself into a bow tie where the side changes).
+    return s >= 0 ? 0.6 * k + (s - 0.6) : -0.6 * k + sg * (s + 0.6);
   };
   const r = (i) => radius(i / (N - 1));
   const legK = d.resting === 'sit' ? d.sitK * d.sitK * (3 - 2 * d.sitK) : 0; // how far the legs have planted
