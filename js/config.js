@@ -111,6 +111,9 @@ export const DRAGON = {
   accel: 1000,         // it hovers in place when you let go of the stick
   sitDelay: 0.3,       // standing still on the ground this long, it settles and coils up...
   sitTime: 0.55,       // ...taking this long to curl into place
+  loopRadius: 30,      // turning round in the air, the head swims a half-loop this big (about 2 blocks tall)...
+  loopTime: 0.4,       // ...taking this long,
+  loopDrop: 0.35,      // then eases back down to the dragon in this long (drawing only: the dragon turns at once)
   biteTime: 0.22,      // the bite strikes like a sword, but reaches further
   biteCooldown: 0.45,
   biteReach: 46,       // how far in front of the head
