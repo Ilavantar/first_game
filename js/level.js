@@ -173,7 +173,8 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       if (k === BURROW) { drawBurrow(ctx, x, y, isOpenKind(tileAt(c - 1, r)), isOpenKind(tileAt(c + 1, r))); continue; }
       if (k === BLOCK) drawBlock(ctx, x, y);
       else drawEarth(ctx, c, r, x, y);
-      if (isOpenKind(above)) { ctx.fillStyle = '#6fbf5a'; ctx.fillRect(x, y - 2, TILE, 6); } // grass
+      if (above === AIR) { ctx.fillStyle = '#6fbf5a'; ctx.fillRect(x, y - 2, TILE, 6); } // grass
+      else if (above === CAVE) { ctx.fillStyle = '#5a4c44'; ctx.fillRect(x, y, TILE, 5); } // bare rock floor of a cave
       else if (isWaterKind(above)) { ctx.fillStyle = '#3a2d22'; ctx.fillRect(x, y, TILE, 6); } // lake bed
     }
   }
