@@ -1,4 +1,4 @@
-// What the player has earned: energy, and what they've woken and built (see buildings.js).
+// What the player has earned: energy, what they carry, and what they've woken and built (see buildings.js).
 // Kept in one place so the obelisk menu can read and spend it without touching the rest of
 // the game. It lasts for the session and is kept when the player dies.
 
@@ -9,6 +9,7 @@ export const progress = {
   obelisks: { town: false, nature: false, water: false, skies: false },
   shrine: 0,     // 0 until the town obelisk wakes, then the shrine's level (1-4)
   towers: [null, null, null, null, null, null], // each slot, left to right: null or { school, level }
+  inventory: { pearl: 0, drakeEgg: 0 }, // what you carry, by item id (see inventory.js)
   testMode: false, // started from the main menu's Test mode: test-only spells (God mode) are available
 };
 
