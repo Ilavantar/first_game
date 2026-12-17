@@ -17,7 +17,7 @@ import { updateVillage, drawVillage, villageNote, setupVillage } from './village
 import { drawTemple, drawTempleLights, templeNote, setupTemple } from './temple.js';
 import { setupGiants, updateGiants, updateGiantRespawns, drawGiants, giants, giantHitBoxes, hitGiant } from './giants.js';
 import { setupCamp, drawCamp, drawCampFront } from './camp.js';
-import { setupDrakes, updateDrakes, updateDrakeRespawns, drawDrakes, drawDrakeNests, drakes, drakeFire, hitDrake, drakeHitPlayer, drakeDamage, drakeBites, drakeNote } from './drakes.js';
+import { setupDrakes, updateDrakes, updateDrakeRespawns, drawDrakes, drawDrakeNests, drakes, drakeFire, hitDrake, drakeHitPlayer, drakeDamage, drakeBites, drakeNote, takeDrakeEggs } from './drakes.js';
 import { setupSharks, updateSharks, updateSharkRespawns, drawSharks, drawSharkLights, sharks, hitShark, sharkBites, sharkJaws, sharkHitPlayer } from './sharks.js';
 import { setupSkyCity, updateSkyCity, drawSkyCity, skyCityNote } from './skyCity.js';
 import { setupSteamCity, updateSteamCity, drawSteamCity, steamCityNote } from './steamCity.js';
@@ -25,6 +25,8 @@ import { setupSeaCity, updateSeaCity, drawSeaCity, drawSeaDark, drawSeaLights, s
 import { initMainMenu, isMainMenuOpen } from './mainMenu.js';
 import { setView } from './view.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
+import { initInventory, isInventoryOpen, addItem } from './inventory.js';
+import { setupClams, updateClams, drawClams, drawClamLights } from './clams.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -51,6 +53,7 @@ addEventListener('resize', resize);
 resize();
 initInput();
 initSpells();
+initInventory();
 initMainMenu();
 
 // Maps: only one is loaded at a time. Each map keeps its own enemies (and gems, in pickups.js),
@@ -73,6 +76,7 @@ function enterMap(id, entry) {
   setupGiants(id, data);
   setupDrakes(id, data);
   setupSharks(id, data);
+  setupClams(id, data);
   setupGems(id);
   clearEnergyOrbs();
   fireballs.length = 0;
@@ -127,6 +131,10 @@ function update(dt) {
       const n = gems.filter((g) => g.taken).length;
       toast(`${n === gems.length ? 'All gems found!' : `Gem ${n} of ${gems.length}`} · +${ENERGY.perGem} energy`);
     }
+    // Pearls and drake eggs go into the bag.
+    const pearls = updateClams(player, dt), eggs = takeDrakeEggs(boxOf(player));
+    if (pearls) toast(`Pearl! ${bagNote('pearl', pearls)}`, 2000);
+    if (eggs) toast(`Drake egg! ${bagNote('drakeEgg', eggs)}`, 2000);
     const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
     if (obeliskUsed() && player.form === 'human') openBuildMenu();
@@ -260,6 +268,15 @@ function update(dt) {
   updateCamera(dt);
 }
 
+// Puts what you picked up in the bag, and says how many you carry (the first time, where to look).
+let bagShown = false;
+function bagNote(id, n) {
+  const have = addItem(id, n);
+  if (bagShown) return `${have} in your bag`;
+  bagShown = true;
+  return 'In your bag: tap the bag button to see it';
+}
+
 const overlapsBox = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
 // Camera follows the player anywhere in the world, clamped to its left and right edges.
@@ -297,6 +314,7 @@ function draw() {
   drawShrine(ctx, cam, viewW, time);
   drawLandmarks(ctx, time);
   drawGems(ctx, time);
+  drawClams(ctx, time);
   drawGiants(ctx, cam, viewW, time);
   drawEnemies(ctx, enemies, time);
   drawDrakes(ctx, cam, viewW, time);
@@ -310,6 +328,7 @@ function draw() {
   drawTempleLights(ctx, cam, viewW, time);
   drawSeaLights(ctx, cam, viewW, time);
   drawSharkLights(ctx, time);
+  drawClamLights(ctx, time);
   drawEffects(ctx);
   if (deadT <= 0) drawMeters(ctx, player);
   ctx.restore();
@@ -347,7 +366,7 @@ function frame(now) {
   const dt = Math.min(0.033, gap);
   last = now;
   pollInput();
-  const playing = !isMainMenuOpen() && !isPaused() && !isMenuOpen(); // the main menu, the spellbook and the obelisk menu pause the game
+  const playing = !isMainMenuOpen() && !isPaused() && !isMenuOpen() && !isInventoryOpen(); // the main menu, the spellbook, the bag and the obelisk menu pause the game
   if (playing) update(dt);
   draw();
   if (playing && !travel) watchFrameRate(gap);

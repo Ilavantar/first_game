@@ -19,7 +19,8 @@ The menu lives in `js/mainMenu.js`.
 - Spells: tap a quick slot to pick the spell the spell button casts. Tap the book (or an empty slot) to open the spellbook, which lists every spell: tap a slot, then a spell, to put it there. The game pauses while the book is open, and your slots are remembered. The arrow at the start of the spell bar folds the quick slots away to save space (the book stays); tap it again to bring them back.
 - While transformed, the spell button turns you back into a human.
 - Push up (to use an obelisk or go through an exit): push the joystick firmly almost straight up. Running with the stick tilted a little up doesn't count. On a keyboard, the up arrow.
-- Keyboard: arrows/WASD move, Space jump, J sword, 1-4 or Q pick spell, K cast, B spellbook, Esc close.
+- Bag: the bag button, at the end of the spell bar after the book, shows what you carry (pearls and drake eggs, see The bag below). It glows when something new goes in. The game pauses while it's open.
+- Keyboard: arrows/WASD move, Space jump, J sword, 1-4 or Q pick spell, K cast, B spellbook, I bag, Esc close.
 
 ## Spells
 
@@ -66,13 +67,14 @@ From left to right:
 - **Plains under the sky city**: past the lake the cliff steps down to open plains, and far above them floats the **flying city of the sky people**: islands of pale rock with crystals hanging from their undersides and clouds drifting below. It floats high, well out of reach from the ground. Get there with **High jump** or **bird form**: from the sky gate's platform, climb a stair of floating stones (leap up and east onto the first, then up and west onto the second, then up and east round the tip of the gate island), about 6 blocks each. West to east: the **gate island** (a winged gateway, a house and a tower), a bridge to the **central plaza** (the great hall with its golden dome, a tall tower, and the **sky obelisk**: a crystal spire floating over a marble dais, ringed by turning bands of light; push up at it to wake it for sky towers), a stepped bridge down to the **garden island** (a windmill, blossom trees, a fountain and a winged statue), and a lone islet high above with a gem. Robed **sky people** in golden beaked masks drift about on small wings. They don't talk yet.
 
 - **The brass harbour**: past the plains lies the open sea, and well to the east, high above the water, floats a **steampunk city**: iron platforms held up by spinning propellers, with brick workshops, a clock tower, a boiler house, a factory, a gasometer, a beacon and a lookout tower, lit by gas lamps, where engineers in goggles stroll about (they don't talk yet). It floats about 30 blocks above the water, well clear of both the sea and the drakes. **Airships** (wooden decks under striped balloons) are moored lower down in three tiers, making staircases between the platforms and the sea. Swim out from the shore to the pontoons just above the water, then High jump from airship to airship, up and east (about 7 blocks each), and onto the platforms, or fly.
-- **The drake skies**: just up and to the right of the sky city's lone islet, the scattered **ruins of an older sky city** begin: broken platforms with toppled columns, half-fallen arches and a headless statue, strung across the skies to the east edge, well above the harbour. The drakes' **nests** sit on them (a gem lies in one), and the **storm gate** stands on the last, with a gem beside it. Eight **drakes** patrol the skies over the ruins (see below); you can spot them from the lone islet, and they come for you once you step onto the ruins. To get there, High jump from the garden island to a floating stone, then up to the lone islet, up two stepping stones and onto the first ruin, then from ruin to ruin (the tall lookout tower at the harbour's east end also leads up), or fly. Higher still, the **upper right corner of the sky** belongs to the drakes too: a second layer of ruins floats far above the sky city and on to the east edge, with more nests (a gem lies in one, above the sky city) and eight more drakes. These high ruins are out of High jump's reach: only **bird form** or the **white raven** can get there.
+- **The drake skies**: just up and to the right of the sky city's lone islet, the scattered **ruins of an older sky city** begin: broken platforms with toppled columns, half-fallen arches and a headless statue, strung across the skies to the east edge, well above the harbour. The drakes' **nests** sit on them (a gem lies in one; each nest holds three **drake eggs**: touch one to take it into your bag), and the **storm gate** stands on the last, with a gem beside it. Eight **drakes** patrol the skies over the ruins (see below); you can spot them from the lone islet, and they come for you once you step onto the ruins. To get there, High jump from the garden island to a floating stone, then up to the lone islet, up two stepping stones and onto the first ruin, then from ruin to ruin (the tall lookout tower at the harbour's east end also leads up), or fly. Higher still, the **upper right corner of the sky** belongs to the drakes too: a second layer of ruins floats far above the sky city and on to the east edge, with more nests (a gem lies in one, above the sky city) and eight more drakes. These high ruins are out of High jump's reach: only **bird form** or the **white raven** can get there.
 
 - **The deep sea**: the sea under the harbour is deep. Dive down and the light fades:
   - Under the shelf by the shore, a shaft leads into a cave with a **drowned shrine** (an arch, a column and a great stone head) and a gem. It opens onto the cliff past the shelf.
   - The floor drops away down a cliff of ledges with **drowned ruins** on them. Inside the cliff, a shaft from the second ledge leads to the **crystal grotto**, lit by violet crystals, with old steps and a gem, and on through a tunnel to the city.
   - At the very bottom, 66 rows under the surface and right below the brass harbour, lies the **city of the sea people**: domed houses and spiral shell towers of pearly nacre on terraces, a coral gate, pearl lamps, kelp and coral, a statue of a sea king with a glowing trident, and a palace with three domes and a great glowing pearl (a gem waits in its doorway). Merfolk swim about (they don't talk yet) and jellyfish drift overhead. East of the city lies a **ruin field** (a gem by the stone head), and a grotto in the east wall hides one more gem.
   - **Sharks** guard the city: schools of them patrol a ring round it (see Sharks below), so every way down to it crosses one.
+  - Out in the sharks' waters, seven **stone ledges** float over the city and the ruin field, each with a **giant clam** on it. A clam opens and shuts slowly on its own rhythm, a pearl glowing inside; swim into it while it's open to take the **pearl** (it goes into your bag). A clam with its pearl still in it gleams faintly even while shut, so you can spot them in the dark. Timing is in `CLAM` in `js/config.js`.
   - It's far too deep for one breath: you need **fish form** (or God mode). Deep down it gets dark except for a pool of light around you, less so in the city, which glows.
 
 The gates only say where they lead for now. There are sixteen gems: four on sky platforms, one in the underwater tunnel, one in the cave cavern under the plains, one under the sky city, one on its high islet, one in a drake's nest, one by the storm gate and one in a nest in the high ruins above the sky city, and five in the deep sea (the drowned shrine, the crystal grotto, the ruin field, the east grotto and the palace doorway).
@@ -117,6 +119,10 @@ The guards of the deep sea. Schools of sharks patrol a ring round the city of th
 
 A shark drops 5 energy. The numbers are in `SHARK` in `js/config.js`; the schools are `sharks` in the level data ([column, row of the lane, how far it reaches to each side, how many sharks]) and live in `js/sharks.js`.
 
+## The bag
+
+Your bag holds what you pick up that isn't energy: **pearls** from the giant clams in the sharks' waters, and **drake eggs** from the nests in the drake skies (three in each of the fourteen nests). Each kind shows with its count; kinds you have none of yet are hidden. What you've taken stays taken when you leave the map and come back, and the bag keeps its contents when you die. Like your energy, it lasts for the session. It lives in `js/inventory.js` (the item list is `ITEMS`: add an entry there for a new kind), the counts in `progress.inventory`.
+
 ## Code layout
 
 The game is built so new content is added, not rewritten:
@@ -135,8 +141,10 @@ The game is built so new content is added, not rewritten:
 - `js/giants.js`: the giants: patrol, club smash, health bar.
 - `js/steamCity.js`: the brass harbour's buildings, airships, propellers, lamps and engineers, listed in `steamCity` in the level data (the platforms and decks themselves are `P` tiles in the map).
 - `js/seaCity.js`: the city of the sea people and the deep sea round it: buildings, palace, lamps, kelp, coral, crystals, jellyfish, fish, merfolk, and the darkness of the deep with the glowing things drawn over it, listed in `seaCity` in the level data. The drowned ruins on the way down are `seaRuins`, drawn by `js/temple.js` with the sunken temple's pieces; `deep` sets where the water starts to darken.
+- `js/clams.js`: the giant clams and their pearls (`clams` in the level data: [column, row of the ledge]).
+- `js/inventory.js`: the bag: its button, its panel and `addItem(id, n)`.
 - `js/sharks.js`: the sharks that guard the sea city: patrol, hunting (circle, lunge), and the check-levels helper that says where each shark of a school lives (`sharks` in the level data).
-- `js/drakes.js`: the drakes: patrol, hunting AI (stalk, dive, fire breath, dodging), their fire bolts, and the ruins and nests they live in (`drakes` and `drakeSkies` in the level data).
+- `js/drakes.js`: the drakes: patrol, hunting AI (stalk, dive, fire breath, dodging), their fire bolts, and the ruins and nests they live in, with the eggs you can take (`drakes` and `drakeSkies` in the level data).
 - `js/camp.js`: the hunting grounds' scenery (tents, fire, racks, lookouts, skulls, tall grass), listed in `camp` in the level data.
 - `js/village.js`: the forest people's village. Its huts, obelisk, campfire, lanterns and villagers are listed in `village` in the level data.
 - `js/spells/`: one file per spell, listed in `spells/index.js`. A spell is `{ id, name, description, color, icon, cooldown, cast(player) }`. Add a file and one line to the list; the spellbook and slots pick it up.
@@ -149,7 +157,7 @@ The game is built so new content is added, not rewritten:
 - `tools/stamp.mjs`: run `node tools/stamp.mjs` after changing any JS or CSS. It adds content-hash URLs in `index.html` so phones always load the latest code instead of a cached mix.
 - `js/input.js`: keyboard, touch buttons and joystick.
 - `js/enemies.js`, `js/projectiles.js`, `js/pickups.js`, `js/effects.js`: enemies, fireballs, gems and energy orbs, particles.
-- `js/progress.js`: what the player has earned (`progress.energy`, the woken `obelisks`, the `shrine` level and the `towers`), with `addEnergy` and `spendEnergy`.
+- `js/progress.js`: what the player has earned (`progress.energy`, the `inventory`, the woken `obelisks`, the `shrine` level and the `towers`), with `addEnergy` and `spendEnergy`.
 
 ## The temple complex
 

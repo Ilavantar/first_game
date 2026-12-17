@@ -61,10 +61,11 @@ body.touch #spells { top: auto; bottom: calc(env(safe-area-inset-bottom) + 176px
 .slot.selected { background: rgba(var(--spell), .55); border-color: #fff; transform: scale(1.08); }
 .slot .num { position: absolute; right: -2px; bottom: -4px; font-size: 11px; opacity: .8; }
 body.touch .slot .num { display: none; }
-#spells.locked .slot:not(.selected) { opacity: .35; }
+#spells.locked .slot:not(.selected):not(.bag-btn) { opacity: .35; }
 .slot.empty { border-style: dashed; background: rgba(255, 255, 255, .05); }
 .slot.empty svg { opacity: .5; }
 .slot.book-btn { --spell: 230, 200, 140; border-radius: 12px; }
+.slot.bag-btn { --spell: 200, 160, 110; border-radius: 12px; }
 /* Fold arrow: hides the quick slots (not the book) so the bar takes little room. */
 #spells { align-items: center; }
 .fold-btn {
@@ -73,11 +74,11 @@ body.touch .slot .num { display: none; }
 }
 .fold-btn svg { width: 18px; height: 18px; fill: #f4efe6; opacity: .8; transition: transform .15s; }
 #spells.folded .fold-btn svg { transform: scaleX(-1); }
-#spells.folded .slot:not(.book-btn) { display: none; }
+#spells.folded .slot:not(.book-btn):not(.bag-btn) { display: none; }
 /* In a form with its own spells (the blue phoenix): just those and the turn-back slot, shown even when folded. */
 #spells.form-mode .slot:not(.book-btn) { opacity: 1; }
 #spells.form-mode .slot.form-hidden { display: none; }
-#spells.form-mode.folded .slot:not(.book-btn):not(.form-hidden) { display: grid; }
+#spells.form-mode.folded .slot:not(.book-btn):not(.bag-btn):not(.form-hidden) { display: grid; }
 
 /* Spellbook: every spell, pick which go on the quick slots */
 #book {
@@ -272,10 +273,44 @@ body.test-mode #hud::after {
 body:not(.test-mode) #book .card.test-only { display: none; }
 
 /* A new spell was learned: the spellbook button glows until it's opened, and new spells are marked */
-.slot.book-btn.attention { animation: bookGlow 1s ease-in-out infinite alternate; border-color: #ffe08a; }
+.slot.book-btn.attention, .slot.bag-btn.attention { animation: bookGlow 1s ease-in-out infinite alternate; border-color: #ffe08a; }
 @keyframes bookGlow { from { box-shadow: 0 0 0 0 rgba(255, 224, 138, .2); } to { box-shadow: 0 0 14px 5px rgba(255, 224, 138, .85); background: rgba(255, 224, 138, .45); } }
 #book .card.new { border-color: #ffe08a; }
 #book .card.new .badge { color: #ffe08a; font-weight: 600; opacity: 1; }
 #book .card .needs { color: #ffd27a; opacity: 1; }
 #book .card .needs:empty { display: none; }
-@media (prefers-reduced-motion: reduce) { .slot.book-btn.attention { animation: none; box-shadow: 0 0 10px 4px rgba(255, 224, 138, .8); } }
+@media (prefers-reduced-motion: reduce) { .slot.book-btn.attention, .slot.bag-btn.attention { animation: none; box-shadow: 0 0 10px 4px rgba(255, 224, 138, .8); } }
+
+/* The bag: what you carry. Same look as the spellbook. */
+#bag {
+  position: fixed; inset: 0; display: none; place-items: center; z-index: 5;
+  background: rgba(5, 8, 20, .6);
+  padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 12px)
+           calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);
+}
+#bag.open { display: grid; grid-template-rows: minmax(0, 1fr); }
+#bag .panel {
+  width: min(460px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 10px;
+  background: #1d2440; border: 2px solid rgba(200, 160, 110, .55); border-radius: 18px; padding: 14px;
+}
+#bag header { display: flex; align-items: center; justify-content: space-between; }
+#bag h2 { margin: 0; font-size: 18px; }
+#bag .close {
+  width: 40px; height: 40px; border-radius: 50%; border: 0; font-size: 18px; color: inherit;
+  background: rgba(255, 255, 255, .1);
+}
+#bag .grid { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; touch-action: pan-y; min-height: 0; }
+#bag .card {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; min-height: 60px; border-radius: 12px;
+  background: rgba(var(--item), .1); border: 2px solid rgba(var(--item), .35);
+}
+#bag .card[hidden], #bag .empty[hidden] { display: none; }
+#bag .card .icon {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(var(--item), .2);
+}
+#bag .card svg { width: 30px; height: 30px; }
+#bag .card .text { flex: 1; display: flex; flex-direction: column; }
+#bag .card small { opacity: .75; font-size: 12px; line-height: 1.3; }
+#bag .card .count { flex: none; font-size: 20px; font-weight: 700; }
+#bag .empty { margin: 4px 0; text-align: center; font-size: 13px; opacity: .7; }

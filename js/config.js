@@ -265,6 +265,16 @@ export const SHARK = {
   respawnTime: 120,
 };
 
+// Giant clams on the ledges in the sharks' waters (see clams.js). Each opens and shuts on its own
+// rhythm; you can take its pearl only while it's open enough. Times in seconds.
+export const CLAM = {
+  shut: 3.2,         // stays shut this long...
+  opening: 0.8,      // ...eases open...
+  open: 2.6,         // ...gapes this long...
+  closing: 0.25,     // ...and snaps shut
+  takeFrom: 0.55,    // how open it must be (0-1) to reach in for the pearl
+};
+
 // Energy: dropped by defeated enemies and given by gems. Saved up for upgrades later.
 export const ENERGY = {
   perEnemy: 3,       // orbs dropped by a defeated enemy, 1 energy each
