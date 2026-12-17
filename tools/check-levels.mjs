@@ -27,7 +27,7 @@ const SOLID = new Set('#B=mSPRC');
 // Things that float (they must not be inside rock) and things that stand on something (the tile
 // at their row is what they stand on, so it must be solid or water, with room above it).
 // Anything not listed is only checked for being inside its region and on the map.
-const FLOATS = new Set(['gems', 'enemies', 'drakes', 'seaCity.jellies', 'seaCity.fish', 'seaCity.folk', 'skyCity.lamps', 'entries', 'start']);
+const FLOATS = new Set(['gems', 'enemies', 'drakes', 'sharks', 'seaCity.jellies', 'seaCity.fish', 'seaCity.folk', 'skyCity.lamps', 'entries', 'start']);
 const STANDS = new Set([
   'trees', 'obelisk', 'giants', 'camp',
   'village.huts', 'village.obelisk', 'village.fire', 'village.villagers',
@@ -103,6 +103,49 @@ for (const [id, data] of Object.entries(MAPS)) {
     for (const g of REGIONS) checkThings(`region '${g.id}'`, g, pos.get(g.id), data.map);
   } else {
     checkThings(`map '${id}'`, data, { c: 0, r: 0 }, data.map);
+  }
+}
+
+// 3. The sharks close every way down to the sea city: no swim from the open sea (the top row of the
+// region's water) into the city's area stays out of sight of every shark. Counted conservatively: a
+// shark only counts where it sees you from both ends of its cruise, and a little margin is kept.
+const { sharkHomes } = await import('../js/sharks.js');
+const { SHARK, TILE } = await import('../js/config.js');
+for (const g of REGIONS) {
+  const area = g.seaCity?.area;
+  if (!g.sharks || !area) continue;
+  const W = g.map[0].length, H = g.map.length;
+  const wet = (c, r) => c >= 0 && c < W && r >= 0 && r < H && (g.map[r][c] === '~' || g.map[r][c] === 'w');
+  const sight = (SHARK.sightRange - SHARK.bob * TILE - 24) / TILE;
+  const homes = sharkHomes(g.sharks);
+  const seen = (c, r) => homes.some((h) => {
+    const x = c + 0.5, y = r + 0.5;
+    return Math.hypot(x - (h.c - h.half), y - h.r) < sight && Math.hypot(x - (h.c + h.half), y - h.r) < sight;
+  });
+  for (const h of homes) if (!wet(Math.floor(h.c), Math.floor(h.r))) problem(`region '${g.id}'`, `a shark of the school at row ${h.r} lives in rock, at column ${h.c.toFixed(1)}`);
+  const inCity = (c, r) => c >= area[0] && c < area[0] + area[1] && r >= area[2];
+  const done = new Uint8Array(W * H);
+  const queue = [];
+  for (let c = 0; c < W; c++) if (wet(c, 0) && !seen(c, 0)) { done[c] = 1; queue.push([c, 0]); }
+  const from = new Map();
+  let leak = null;
+  while (queue.length && !leak) {
+    const [c, r] = queue.shift();
+    if (inCity(c, r)) { leak = [c, r]; break; }
+    for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) {
+      const nc = c + dc, nr = r + dr;
+      if (!wet(nc, nr) || done[nr * W + nc] || seen(nc, nr)) continue;
+      if (dc && dr && !wet(c + dc, r) && !wet(c, r + dr)) continue; // no squeezing through a corner
+      done[nr * W + nc] = 1;
+      from.set(nr * W + nc, [c, r]);
+      queue.push([nc, nr]);
+    }
+  }
+  if (leak) {
+    const path = [];
+    for (let p = leak; p; p = from.get(p[1] * W + p[0])) path.unshift(p);
+    const via = path.filter((_, i) => i % Math.max(1, Math.floor(path.length / 8)) === 0 || i === path.length - 1);
+    problem(`region '${g.id}'`, `a swimmer can reach the sea city without passing a shark, e.g. via ${via.map(show).join(' ')}. Add a school (sharks) there`);
   }
 }
 

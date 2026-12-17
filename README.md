@@ -70,6 +70,7 @@ From left to right:
   - Under the shelf by the shore, a shaft leads into a cave with a **drowned shrine** (an arch, a column and a great stone head) and a gem. It opens onto the cliff past the shelf.
   - The floor drops away down a cliff of ledges with **drowned ruins** on them. Inside the cliff, a shaft from the second ledge leads to the **crystal grotto**, lit by violet crystals, with old steps and a gem, and on through a tunnel to the city.
   - At the very bottom, 66 rows under the surface and right below the brass harbour, lies the **city of the sea people**: domed houses and spiral shell towers of pearly nacre on terraces, a coral gate, pearl lamps, kelp and coral, a statue of a sea king with a glowing trident, and a palace with three domes and a great glowing pearl (a gem waits in its doorway). Merfolk swim about (they don't talk yet) and jellyfish drift overhead. East of the city lies a **ruin field** (a gem by the stone head), and a grotto in the east wall hides one more gem.
+  - **Sharks** guard the city: schools of them patrol a ring round it (see Sharks below), so every way down to it crosses one.
   - It's far too deep for one breath: you need **fish form** (or God mode). Deep down it gets dark except for a pool of light around you, less so in the city, which glows.
 
 The gates only say where they lead for now. There are fifteen gems: four on sky platforms, one in the underwater tunnel, one under the sky city, one on its high islet, one in a drake's nest, one by the storm gate and one in a nest in the high ruins above the sky city, and five in the deep sea (the drowned shrine, the crystal grotto, the ruin field, the east grotto and the palace doorway).
@@ -103,6 +104,17 @@ Big horned flying beasts that rule the skies to the upper right of the sky city,
 
 A drake takes 6 hits, hits for 20 (30 when diving, 15 for a fire bolt), and drops 10 energy. The numbers are in `DRAKE` in `js/config.js`; they're placed in `drakes` in the level data and live in `js/drakes.js`.
 
+## Sharks
+
+The guards of the deep sea. Schools of sharks patrol a ring round the city of the sea people: a line over the city from the cliff to the ruin field, a wall down to the floor between the city and the ruin field, and a school in the mouth of the tunnel from the crystal grotto. So whichever way you swim down (straight from the surface, through the crystal grotto, or along the floor from the east grotto), you cross one. `node tools/check-levels.mjs` checks that: it fails if any swim from the surface into the city stays out of every shark's sight.
+
+- They cruise back and forth along their lane. Swim within about 8 blocks and one turns to face you and shakes (your warning), and its whole school comes.
+- They **circle** you faster than a fish can swim (235 against 200), so you can't outswim them, then hold still while their eyes flare red and **lunge** straight at you. Only the lunge bites (25): swerve out of its way and it shoots past. A hit while it lines up stops the lunge.
+- Fish form can't fight, and a human can't hold their breath down there for long, so getting past them takes stronger magic under water. A water bolt or a sword hit does 1 of their 3 hits.
+- Leave the water, get far enough away, or lure one too far from home and it swims back. Their eyes glow, so you see them coming in the dark.
+
+A shark drops 5 energy. The numbers are in `SHARK` in `js/config.js`; the schools are `sharks` in the level data ([column, row of the lane, how far it reaches to each side, how many sharks]) and live in `js/sharks.js`.
+
 ## Code layout
 
 The game is built so new content is added, not rewritten:
@@ -110,7 +122,7 @@ The game is built so new content is added, not rewritten:
 - `js/config.js`: every tuning number (speeds, jump height, flight time, cooldowns...).
 - `js/levels/index.js`: every map by id. An exit with `to: [map id, entry]` leads to that map's named entry spot (`entries`).
 - `js/levels/meadow/`: the first map, built out of **regions**, one file each: `hill`, `woods`, `village`, `forest`, `town`, `lake`, `plains` and `deepSea` run west to east along the ground (each starts where the one before ends, with their ground rows lined up), and `skyCity`, `harbour` and `drakeSkies` float above them. Each region has its own `map`, a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water, `m` tiny tunnel, solid except for mouse form, `S` sky stone: the sky city's islands, a bridge where it's one row thick, `P` the brass harbour's iron platforms, a wooden deck where it's one row thick, `R` the ruined platforms of an older sky city, `C` the sea people's nacre terraces), and lists its gems, enemies, trees, buildings, exits and so on as `[column, row]` positions counted from **its own top-left tile**. So you can widen, deepen or move one region without changing a single number in any other: widen the village and everything east of it moves along. `meadow/index.js` lists the regions and explains how they fit together; between them the world is open sky above ground level and earth below. `js/levels/world.js` builds the regions into the one big map the game plays.
-- `tools/check-levels.mjs`: run `node tools/check-levels.mjs` after changing a map (CI runs it too). It finds regions that overlap, things placed outside their region or off the map, gems, enemies and drakes buried in rock, and trees, buildings or lamps floating in the air or sunk into the ground, and says which region and which entry.
+- `tools/check-levels.mjs`: run `node tools/check-levels.mjs` after changing a map (CI runs it too). It finds regions that overlap, gaps in the sharks' ring round the sea city, things placed outside their region or off the map, gems, enemies and drakes buried in rock, and trees, buildings or lamps floating in the air or sunk into the ground, and says which region and which entry.
 - `js/levels/hunting.js`: the hunting grounds. Enemies take a 4th value, `'hunter'` for the red ones. A map can set its own `sky` colours.
 - `js/level.js`: builds the tile grid of the loaded map (`loadLevel`) and draws it. Collision, water checks and drawing only look at the tiles near the player or on screen, and enemies away from the screen pause, so the world can grow without slowing the game down.
 - `js/landmarks.js`: the town obelisk (push up to open its menu) and the exits to other maps (drawn, and named when you touch them).
@@ -121,6 +133,7 @@ The game is built so new content is added, not rewritten:
 - `js/giants.js`: the giants: patrol, club smash, health bar.
 - `js/steamCity.js`: the brass harbour's buildings, airships, propellers, lamps and engineers, listed in `steamCity` in the level data (the platforms and decks themselves are `P` tiles in the map).
 - `js/seaCity.js`: the city of the sea people and the deep sea round it: buildings, palace, lamps, kelp, coral, crystals, jellyfish, fish, merfolk, and the darkness of the deep with the glowing things drawn over it, listed in `seaCity` in the level data. The drowned ruins on the way down are `seaRuins`, drawn by `js/temple.js` with the sunken temple's pieces; `deep` sets where the water starts to darken.
+- `js/sharks.js`: the sharks that guard the sea city: patrol, hunting (circle, lunge), and the check-levels helper that says where each shark of a school lives (`sharks` in the level data).
 - `js/drakes.js`: the drakes: patrol, hunting AI (stalk, dive, fire breath, dodging), their fire bolts, and the ruins and nests they live in (`drakes` and `drakeSkies` in the level data).
 - `js/camp.js`: the hunting grounds' scenery (tents, fire, racks, lookouts, skulls, tall grass), listed in `camp` in the level data.
 - `js/village.js`: the forest people's village. Its huts, obelisk, campfire, lanterns and villagers are listed in `village` in the level data.
