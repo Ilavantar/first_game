@@ -85,6 +85,16 @@ export default {
   // Gems to collect: [column, row] of the gem's centre.
   gems: [[7, 17], [21.5, 44], [234.5, 60], [195.5, 65], [110, 59.3]],
 
+  // Schools of sharks that guard the sea city (see sharks.js): [column, row of the lane, how far the lane
+  // reaches to each side, how many sharks]. A ring round the city, so every way down crosses one: a
+  // line over it from the cliff to the ruin field, a wall down to the floor on its east side, and
+  // one school in the mouth of the crystal grotto's tunnel. tools/check-levels.mjs checks for gaps.
+  sharks: [
+    [56, 44, 16, 4], [88, 40, 16, 4], [120, 40, 16, 4], [152, 40, 16, 4], // the line over the city
+    [172, 47, 6, 2], [172, 59, 6, 2], // the wall down to the floor, between the city and the ruin field
+    [57, 56, 5, 2], // the mouth of the tunnel from the crystal grotto
+  ],
+
   // Where the water starts to darken, hiding the sky: [row it starts, row it's darkest].
   deep: [8, 44],
 

@@ -238,6 +238,33 @@ export const DRAKE = {
   respawnTime: 120,
 };
 
+// Sharks in the deep sea (see sharks.js). Schools of them patrol a ring round the city of the sea
+// people, so whichever way you swim down to it you cross one. They out-swim a fish (200) and fish
+// form can't fight back: crossing them takes stronger magic under water.
+export const SHARK = {
+  radius: 18,          // body size for hits
+  hp: 3,               // hits to defeat one (sword or water bolt: 1 each)
+  energy: 5,           // energy orbs it drops
+  patrolSpeed: 70,     // cruising back and forth along its own short stretch of the school's lane
+  bob: 0.4,            // tiles it rises and sinks while cruising
+  sightRange: 270,     // it notices you this close (only while you're in the water)...
+  noticeTime: 0.4,     // ...and turns toward you, shaking, this long (your warning)
+  circleSpeed: 235,    // circling you while it picks its moment: a fish swims at 200, so you can't outswim it
+  circleDist: 120,     // how far from you it circles
+  attackGap: [0.9, 1.8], // seconds of circling between lunges (random in this range)
+  aimTime: 0.35,       // it holds still and its eyes flare this long before a lunge...
+  lungeSpeed: 420,     // ...then lunges straight at where you are
+  lungeTime: 0.55,     // the longest a lunge lasts
+  biteDamage: 25,      // only its lunge bites
+  hitGuard: 0.25,      // one sword swing counts as one hit
+  knockback: 240,
+  spacing: 46,         // sharks on the hunt keep this far apart
+  loseRange: 560,      // it gives up when you get this far away, or leave the water...
+  leash: 720,          // ...or it strays this far from home, and swims back
+  returnSpeed: 140,
+  respawnTime: 120,
+};
+
 // Energy: dropped by defeated enemies and given by gems. Saved up for upgrades later.
 export const ENERGY = {
   perEnemy: 3,       // orbs dropped by a defeated enemy, 1 energy each
