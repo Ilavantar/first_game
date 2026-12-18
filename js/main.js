@@ -26,6 +26,8 @@ import { initMainMenu, isMainMenuOpen } from './mainMenu.js';
 import { setView } from './view.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 import { initInventory, isInventoryOpen, addItem } from './inventory.js';
+import { setupTraders, updateTraders, drawTraders, drawTraderTalk } from './traders.js';
+import { openTradeMenu, isTradeOpen } from './tradeMenu.js';
 import { setupClams, updateClams, drawClams, drawClamLights } from './clams.js';
 
 const canvas = document.getElementById('game');
@@ -77,6 +79,7 @@ function enterMap(id, entry) {
   setupDrakes(id, data);
   setupSharks(id, data);
   setupClams(id, data);
+  setupTraders(data);
   setupGems(id);
   clearEnergyOrbs();
   fireballs.length = 0;
@@ -138,6 +141,8 @@ function update(dt) {
     const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
     if (obeliskUsed() && player.form === 'human') openBuildMenu();
+    const trader = updateTraders(player, dt);
+    if (trader) openTradeMenu(trader);
     const exit = exitTaken(player);
     if (exit) { travel = { t: 0, to: exit.to, switched: false }; return; }
     if (player.hp <= 0) { // out of health: respawn at the start after a moment
@@ -312,6 +317,7 @@ function draw() {
   drawSeaCity(ctx, cam, viewW, time);
   drawDrakeNests(ctx, cam, viewW);
   drawShrine(ctx, cam, viewW, time);
+  drawTraders(ctx, time);
   drawLandmarks(ctx, time);
   drawGems(ctx, time);
   drawClams(ctx, time);
@@ -330,6 +336,7 @@ function draw() {
   drawSharkLights(ctx, time);
   drawClamLights(ctx, time);
   drawEffects(ctx);
+  drawTraderTalk(ctx);
   if (deadT <= 0) drawMeters(ctx, player);
   ctx.restore();
   if (travel) { // fade to black and back when changing maps
@@ -366,7 +373,7 @@ function frame(now) {
   const dt = Math.min(0.033, gap);
   last = now;
   pollInput();
-  const playing = !isMainMenuOpen() && !isPaused() && !isMenuOpen() && !isInventoryOpen(); // the main menu, the spellbook, the bag and the obelisk menu pause the game
+  const playing = !isMainMenuOpen() && !isPaused() && !isMenuOpen() && !isInventoryOpen() && !isTradeOpen(); // the main menu, the spellbook, the bag, the obelisk menu and a trader's stall pause the game
   if (playing) update(dt);
   draw();
   if (playing && !travel) watchFrameRate(gap);
