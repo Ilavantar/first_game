@@ -182,6 +182,26 @@ export const HUNTER = {
   spreadSpeed: 160,  // ...pushing apart this fast
 };
 
+// Spitters: amber flyers of the hunting grounds that hang back and shoot instead of lunging.
+// They fly with the hunters' packs (one spotting you calls the rest, either way), keep their
+// distance above you and to one side, then puff up with a glowing mouth (the warning) and spit
+// a glob of amber at where you're going. Your sword cuts their spit out of the air.
+export const SPITTER = {
+  hp: 1,
+  sightRange: 260,  // they fly higher than the hunters, so they see further (and call the pack)
+  range: 190,        // they hover about this far to the side of you...
+  height: 120,       // ...and this far above
+  speed: 170,        // slower than you run (200), so you can catch one
+  reload: [1.4, 2.4], // seconds (picked at random) between shots
+  firstShot: [0.6, 1.2], // seconds before the first shot once it starts hunting
+  windup: 0.5,       // it puffs up and its mouth glows this long before it spits: your cue to move
+  shotSpeed: 260,    // the glob flies this fast (a little faster than you run: sidestep it, don't outrun it)
+  shotRadius: 6,
+  shotLife: 2.2,     // seconds before a glob that hits nothing fades
+  lead: 0.35,        // it aims where you'll be this many seconds later if you keep moving
+  shotDamage: 12,
+};
+
 // Giants in the hunting grounds: they block the way. One hit takes all your health, and their
 // health bar is so long that beating one is nearly hopeless.
 export const GIANT = {

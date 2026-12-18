@@ -23,6 +23,8 @@
 //                 giant takes all your health, and they're all but impossible to beat (see giants.js)
 //
 // Green hunters hunt just like the red ones but take two hits to defeat.
+// Amber spitters join the packs from the ridge on, more of them the further east you go: they
+// keep their distance and spit globs at you instead of lunging (see SPITTER in config.js).
 // Red hunters circle like the purple bats, but fly straight at you when you come close, and
 // a hunter that spots you sets off the rest of its pack (see enemies.js and HUNTER in config.js).
 
@@ -72,9 +74,12 @@ export default {
 
   gems: [[146.5, 13.3], [131.5, 22.4], [179.5, 21.4], [297.5, 19.3]],
 
-  // [column, row, orbit radius, kind]: 'hunter' is the red one, the rest are purple bats.
+  // [column, row, orbit radius, kind]: 'hunter' is the red one, 'spitter' the amber one that
+  // hangs back and shoots, the rest are purple bats.
   // None close to where you come in. First a lone hunter, then packs that grow as you go east.
   // A pack's members sit close together, so when one spots you they all come.
+  // Spitters fly a little higher than the rest of their pack: none in the first packs, then one
+  // per pack, then two, and three in the last pack before the giants.
   enemies: [
     // a lone one, to show what they do
     [32, 16.5, 40, 'hunter'],
@@ -82,20 +87,27 @@ export default {
     [43.5, 17, 30, 'hunter'], [47, 16.5, 30, 'hunter'],
     // three on the ridge
     [67.5, 13.5, 30, 'hunter'], [71, 13, 30, 'hunter'], [74.5, 13.8, 30, 'hunter'],
+    [71, 10.5, 24, 'spitter'],
     // three over the camp
     [83, 15.5, 30, 'hunter'], [87, 15, 30, 'hunter'], [91, 15.8, 30, 'hunter'],
+    [87, 12, 24, 'spitter'],
     // four over the hill
     [107.5, 15.5, 28, 'hunter'], [110.5, 14.8, 28, 'hunter'], [113.5, 14.5, 28, 'hunter'], [116.5, 15.2, 28, 'hunter'],
+    [112, 11.5, 24, 'spitter'],
     // a pair over the pond
     [126.5, 16.5, 30, 'hunter'], [134, 16, 30, 'hunter'],
+    [130.5, 13, 24, 'spitter'],
     // the green hunters' woods, past the cliff: a lone green first
     [168, 16.5, 40, 'green'],
     // a pair of greens over the creek
     [177.5, 17, 30, 'green'], [182, 16.5, 30, 'green'],
+    [180, 13.5, 24, 'spitter'],
     // a mixed pack on the rise
     [189, 15.5, 30, 'hunter'], [192, 15, 30, 'green'], [195, 15.2, 30, 'green'], [198, 15.8, 30, 'hunter'],
+    [190.5, 12, 24, 'spitter'], [196.5, 12.5, 24, 'spitter'],
     // three greens before the giants' ground
     [215, 16, 30, 'green'], [218.5, 15.5, 30, 'green'], [222, 16.2, 30, 'green'],
+    [214, 12.5, 24, 'spitter'], [218.5, 12, 24, 'spitter'], [223, 12.5, 24, 'spitter'],
     // purple bats
     [102, 15, 45], [146, 11, 40], [205, 15, 45],
   ],
