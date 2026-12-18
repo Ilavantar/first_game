@@ -144,19 +144,37 @@ export const ENEMY = {
   // ...and it only comes back while its spot is out of view, so it never pops in in front of you.
 };
 
-// The red hunters of the hunting grounds: they circle like the others until you come close,
-// then fly straight at you. Slower than you run, so you can get away.
+// The red hunters of the hunting grounds: they circle like the others until you come close.
+// Then they hunt: hover around you just out of reach, weaving, then flash (the warning) and
+// lunge at where you're going to be, overshoot, swing round and do it again.
+// Between lunges they're slower than you run, so you can get away.
 export const HUNTER = {
   sightRange: 170,   // they notice you this close (about 5 blocks: still on screen on a portrait phone)
-  noticeTime: 0.45,  // they freeze and flash this long before diving at you
-  chaseSpeed: 150,   // you run at 200, so running away works
-  turn: 4,           // how quickly they turn toward you
+  noticeTime: 0.45,  // they freeze and flash this long before they start hunting
+  stalkRange: 115,   // they hover about this far from you, mostly above...
+  stalkSpeed: 185,   // ...flying this fast (you run at 200, so running away works)
+  stalkTime: [0.7, 1.5], // they hover this long (seconds, picked at random) between lunges
+  weave: 18,         // how far they bob up and down while hovering
+  windupTime: 0.32,  // they freeze, shake and glow this long before each lunge: your cue to dodge or swing
+  lungeSpeed: 340,   // a lunge is fast, straight, and can't turn...
+  lungeTime: 0.5,    // ...and lasts this long, so they shoot past you if you dodge
+  lead: 0.3,         // they aim where you'll be this many seconds later if you keep moving
+  turn: 4,           // how quickly they turn while hovering
   loseRange: 480,    // they give up when you get this far away...
   leash: 640,        // ...or when they stray this far from home
   returnSpeed: 110,
   bounce: 220,       // speed they bounce away at after hitting you
-  recoverTime: 0.8,  // they back off this long before diving again
+  recoverTime: 0.6,  // after a lunge (or bouncing off you) they drift this long before hovering again
+  // Green hunters are tougher and craftier: shorter waits, a quicker warning, a faster lunge,
+  // a second lunge straight back at you after the first, and they dodge your spells.
   greenHp: 2,        // green hunters take this many hits
+  greenStalkTime: [0.45, 1.0],
+  greenWindup: 0.26,
+  greenLungeSpeed: 380,
+  greenRelunge: 0.18, // the warning before their second lunge, straight after the first
+  dodgeRange: 160,   // greens sidestep a spell coming at them from this close...
+  dodgeSpeed: 280,
+  dodgeCooldown: 1.4, // ...but only once in this long
   hitGuard: 0.3,     // after a hit that doesn't kill, it can't be hit again for this long (one swing = one hit)
   knockback: 260,    // how hard a hit that doesn't kill throws it back
   packRange: 200,    // when one spots you, hunters whose spots are this close to its own come too
