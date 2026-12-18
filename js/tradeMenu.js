@@ -1,15 +1,16 @@
 // A trader's window, opened by pushing up beside a trader (see traders.js); the game pauses while
 // it's open. It starts with their greeting and two choices:
 //   Talk   hear what they have to say (their `talk` lines),
-//   Trade  sell what's in your bag for energy: everything they buy, with how many you have and
-//          what they pay for one (TRADE in config.js).
+//   Sell   sell what's in your bag for energy: only the things you have (and they buy), with how
+//          many you have and what they pay for one (TRADE in config.js).
+// (A Buy choice can go next to Sell later.)
 import { progress, addEnergy } from './progress.js';
 import { ITEMS } from './inventory.js';
 import { toast } from './spellUI.js';
 
 const ENERGY = '<i class="orb"></i>';
 let el = null, open = false, openedAt = 0, trader = null;
-let page = 'hello'; // 'hello', 'talk' or 'trade'
+let page = 'hello'; // 'hello', 'talk' or 'sell'
 
 export const isTradeOpen = () => open;
 
@@ -65,25 +66,23 @@ function render() {
   const head = `<header><h2>${trader.name}</h2><span class="have">${ENERGY}${progress.energy}</span>
     <button class="close" data-act="close" aria-label="Close">✕</button></header>`;
   let body;
-  if (page === 'trade') body = tradePage() + `<div class="choices">${choice('hello', 'Back')}</div>`;
-  else if (page === 'talk') body = say(trader.talk) + `<div class="choices">${choice('trade', 'Trade')}${choice('hello', 'Back')}</div>`;
-  else body = say([trader.greeting]) + `<div class="choices">${choice('talk', 'Talk')}${choice('trade', 'Trade')}</div>`;
+  if (page === 'sell') body = sellPage() + `<div class="choices">${choice('hello', 'Back')}</div>`;
+  else if (page === 'talk') body = say(trader.talk) + `<div class="choices">${choice('sell', 'Sell')}${choice('hello', 'Back')}</div>`;
+  else body = say([trader.greeting]) + `<div class="choices">${choice('talk', 'Talk')}${choice('sell', 'Sell')}</div>`;
   el.innerHTML = `<div class="panel" role="dialog" aria-label="${trader.name}" style="--trader:${trader.color}">${head}${body}</div>`;
 }
 
-function tradePage() {
-  // What they pay most for comes first.
-  const rows = Object.entries(trader.prices).sort((a, b) => b[1] - a[1]).map(([id, price]) => {
+function sellPage() {
+  // Only what you have, what they pay most for first.
+  const rows = Object.entries(trader.prices).filter(([id]) => progress.inventory[id] > 0).sort((a, b) => b[1] - a[1]).map(([id, price]) => {
     const it = ITEMS[id], have = progress.inventory[id] ?? 0;
     return `<div class="card" style="--item:${it.color}">
       <span class="icon">${ownIds(it.icon)}</span>
       <span class="text"><b>${it.plural}</b><small>${ENERGY}${price} each · you have ${have}</small></span>
       <span class="sell">
-        <button data-act="one" data-item="${id}" ${have ? '' : 'disabled'}>Sell 1</button>
+        <button data-act="one" data-item="${id}">Sell 1</button>
         <button data-act="all" data-item="${id}" ${have > 1 ? '' : 'disabled'}>All${have > 1 ? ` <span class="cost">${ENERGY}${have * price}</span>` : ''}</button>
       </span></div>`;
   }).join('');
-  const any = Object.keys(trader.prices).some((id) => progress.inventory[id] > 0);
-  return `<div class="grid">${rows}</div>
-    ${any ? '' : '<p class="empty">You have nothing they want yet. Come back with something in your bag.</p>'}`;
+  return `<div class="grid">${rows}</div>${rows ? '' : '<p class="empty">Nothing to sell.</p>'}`;
 }

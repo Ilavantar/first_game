@@ -128,7 +128,7 @@ Your bag holds what you pick up that isn't energy: **pearls** from the giant cla
 Two traders buy what's in your bag for energy: the **forest trader** at a leaf-roofed stall in the forest people's village, and the **harbour trader** at a striped kiosk in the brass harbour. Walk up to one and a small "Push up to talk" sign shows over their head. Push up to open their window (the game pauses): they greet you, and you choose:
 
 - **Talk**: hear what they have to say. The forest trader remembers when the merchants of the sky city came down to trade and brought drake eggs; the sky people stopped coming to the forest, and drake eggs have become a rare delicacy there. The harbour trader tells you to dive into the ocean for the giant clams' pearls.
-- **Trade**: each thing they buy shows what they pay and how many you have, with **Sell 1** and **All**. The forest trader pays most for **drake eggs**, the harbour trader for **pearls**.
+- **Sell**: lists only the things you have, each with what they pay and how many you have, and **Sell 1** and **All** (with nothing in your bag the list is empty). The forest trader pays most for **drake eggs**, the harbour trader for **pearls**.
 
 Prices are in `TRADE` in `js/config.js`. Traders are placed in `traders` in the level data ([column, ground row, kind]); each kind's look and words (`greeting`, `talk`) are in `js/traders.js`, and the window is `js/tradeMenu.js`.
 
