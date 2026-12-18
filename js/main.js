@@ -1,11 +1,11 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, GIANT, DRAKE, SHARK } from './config.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, GIANT, DRAKE, SHARK, SPITTER } from './config.js';
 import { drawLevel, drawWater, loadLevel, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar } from './player.js';
 import { boxOf } from './physics.js';
-import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer } from './enemies.js';
+import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyShots, clearEnemyShots } from './enemies.js';
 import { fireballs, updateFireballs, drawFireballs, strike } from './projectiles.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
 import { updateGems, drawGems, gems, setupGems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs, clearEnergyOrbs } from './pickups.js';
@@ -83,6 +83,7 @@ function enterMap(id, entry) {
   setupGems(id);
   clearEnergyOrbs();
   fireballs.length = 0;
+  clearEnemyShots();
   if (!enemiesByMap.has(id)) enemiesByMap.set(id, createEnemies());
   enemies = enemiesByMap.get(id);
   // entry: a named spot in the map's `entries` ([column, ground row, facing]); none means its start.
@@ -257,6 +258,16 @@ function update(dt) {
       burst(j.x, j.y, '#ff6a6a', 12);
       hurtPlayer(player, s.x, SHARK.biteDamage);
       sharkHitPlayer(s);
+    }
+  }
+  // Spitters' globs: your sword cuts them too.
+  for (const b of enemyShots) {
+    if (b.dead || deadT > 0) continue;
+    if (sb && circleHitsBox(b.x, b.y, b.r + 4, sb)) { b.dead = true; burst(b.x, b.y, '#ffe080', 6); continue; }
+    if (circleHitsBox(b.x, b.y, b.r - 1, body)) {
+      b.dead = true;
+      burst(b.x, b.y, '#ffb21a', 10);
+      hurtPlayer(player, b.x, SPITTER.shotDamage);
     }
   }
   // Their fire: your sword cuts it out of the air.
