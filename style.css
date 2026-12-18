@@ -316,7 +316,7 @@ body:not(.test-mode) #book .card.test-only { display: none; }
 #bag .empty { margin: 4px 0; text-align: center; font-size: 13px; opacity: .7; }
 
 /* A trader's stall: sell what's in your bag. Same look as the bag, in the trader's colour. */
-body:has(#trade.open) #toast, body.trader-talk #toast { top: auto; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%); }
+body:has(#trade.open) #toast { top: auto; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%); }
 #trade {
   position: fixed; inset: 0; display: none; place-items: center; z-index: 6;
   background: rgba(5, 8, 20, .6);
@@ -357,3 +357,13 @@ body:has(#trade.open) #toast, body.trader-talk #toast { top: auto; bottom: calc(
 #trade .sell button[disabled] { opacity: .4; cursor: default; }
 #trade .cost { display: inline-flex; align-items: center; padding-left: 6px; border-left: 1px solid rgba(255, 255, 255, .25); }
 #trade .empty { margin: 4px 0; text-align: center; font-size: 13px; opacity: .7; }
+#trade .say {
+  display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-radius: 12px; overflow-y: auto; min-height: 0;
+  background: rgba(var(--trader), .08); border-left: 3px solid rgba(var(--trader), .7);
+}
+#trade .say p { margin: 0; font-size: 15px; line-height: 1.4; }
+#trade .choices { display: flex; gap: 8px; justify-content: flex-end; }
+#trade .choice {
+  min-width: 96px; min-height: 44px; padding: 6px 16px; border-radius: 12px; font-weight: 600;
+  background: rgba(var(--trader), .2); border: 2px solid rgba(var(--trader), .65);
+}

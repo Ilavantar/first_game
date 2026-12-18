@@ -1,22 +1,24 @@
-// Traders: people at a market stall who buy what's in your bag for energy. Walk up to one and
-// they speak to you (a speech bubble over their head); push up while they're talking to open
-// their stall (tradeMenu.js). There's one in the forest people's village and one in the brass
+// Traders: people at a market stall who buy what's in your bag for energy. Walk up to one and a
+// small "Push up to talk" sign shows over their head; push up to open their window (tradeMenu.js),
+// where you can talk with them or trade. There's one in the forest people's village and one in the brass
 // harbour. They're placed in `traders` in the level data: [column, ground row, kind], and each
 // kind (below) has its own look and words. What they pay is in TRADE in config.js.
 import { TILE, TRADE } from './config.js';
 import { boxOf } from './physics.js';
 import { input } from './input.js';
-import { onScreen, view } from './view.js';
+import { onScreen } from './view.js';
 import { drawVillager } from './village.js';
 import { drawFolk } from './steamCity.js';
 
 export const TRADER_KINDS = {
   forest: {
     name: 'Forest trader',
-    lines: [
-      'The merchants of the sky city used to trade with me. They brought me drake eggs, baskets of them!',
-      'But up there drake eggs became a delicacy, and now they keep every one for their own tables.',
-      'Find me some, and I\'ll pay you well.',
+    greeting: 'Welcome, traveller. Something to sell?',
+    // What they say when you choose Talk, one paragraph each.
+    talk: [
+      'The merchants of the sky city used to come down to trade with me. They brought me drake eggs, baskets of them.',
+      'But the sky people stopped coming to the forest, and now drake eggs have become a rare delicacy down here.',
+      'If you find any, bring them to me. I\'ll pay you well.',
     ],
     stall: (ctx, t, time) => drawForestStall(ctx, t, time),
     person: (ctx, t, time) => drawVillager(ctx, { x: t.x, y: t.y, dir: t.dir, size: 1.2, pause: 1, step: 0, home: t.x,
@@ -25,7 +27,8 @@ export const TRADER_KINDS = {
   },
   steam: {
     name: 'Harbour trader',
-    lines: [
+    greeting: 'Good day! Buying and selling, best prices in the harbour.',
+    talk: [
       'Pearls, friend, that\'s what I\'m after. The ocean under us is full of them.',
       'Dive in and find the giant clams down in the deep. Bring me their pearls and I\'ll pay you for every one!',
     ],
@@ -41,7 +44,7 @@ export let traders = [];
 export function setupTraders(level) {
   traders = (level.traders ?? []).map(([c, r, kind]) => ({
     x: c * TILE, y: r * TILE, kind, ...TRADER_KINDS[kind], prices: TRADE.prices[kind] ?? {},
-    dir: -1, near: false, talk: 0, // talk: how far the speech bubble has faded in (0-1)
+    dir: -1, near: false, sign: 0, // sign: how far the "Push up to talk" sign has faded in (0-1)
   }));
 }
 
@@ -49,16 +52,13 @@ export function setupTraders(level) {
 // pushes up beside one, otherwise null.
 export function updateTraders(p, dt) {
   const b = boxOf(p);
-  let used = null, talking = false;
+  let used = null;
   for (const t of traders) {
     t.near = Math.abs(p.x - t.x) < TRADE.near * TILE && b.y < t.y && b.y + b.h > t.y - 3 * TILE;
     if (t.near) t.dir = p.x < t.x ? -1 : 1;
-    t.talk = Math.max(0, Math.min(1, t.talk + (t.near ? dt * 4 : -dt * 3)));
-    talking ||= t.near;
+    t.sign = Math.max(0, Math.min(1, t.sign + (t.near ? dt * 4 : -dt * 3)));
     if (t.near && input.pressed('enter')) used = t;
   }
-  // While a trader talks, messages show at the bottom of the screen so they don't cover the bubble.
-  document.body.classList.toggle('trader-talk', talking);
   return used;
 }
 
@@ -71,61 +71,27 @@ export function drawTraders(ctx, time) {
   }
 }
 
-// Speech bubbles, drawn over everything else in the world (after the player).
-export function drawTraderTalk(ctx) {
-  for (const t of traders) if (t.talk > 0 && onScreen(t.x, t.y, 200, 300)) drawBubble(ctx, t);
+// The "Push up to talk" signs, drawn over everything else in the world (after the player).
+export function drawTraderSigns(ctx) {
+  for (const t of traders) if (t.sign > 0 && onScreen(t.x, t.y, 100, 200)) drawSign(ctx, t);
 }
 
-const FONT = 11, LINE = 14, PAD = 9, MAX_W = 220;
-
-// Splits text into lines no wider than `w`.
-function wrap(ctx, text, w) {
-  const out = [];
-  let line = '';
-  for (const word of text.split(' ')) {
-    const next = line ? `${line} ${word}` : word;
-    if (line && ctx.measureText(next).width > w) { out.push(line); line = word; } else line = next;
-  }
-  if (line) out.push(line);
-  return out;
-}
-
-function drawBubble(ctx, t) {
+function drawSign(ctx, t) {
   ctx.save();
-  ctx.globalAlpha = t.talk;
-  ctx.font = `${FONT}px system-ui, sans-serif`;
-  // Wrapped once, then kept (the font never changes).
-  t.wrapped ??= t.lines.flatMap((l, i) => [...(i ? [''] : []), ...wrap(ctx, l, MAX_W - PAD * 2)]);
-  const lines = t.wrapped;
-  const w = Math.min(MAX_W, Math.max(...lines.map((l) => ctx.measureText(l).width)) + PAD * 2);
-  const hintH = 16;
-  const h = lines.reduce((s, l) => s + (l ? LINE : LINE * 0.45), 0) + PAD * 2 + hintH;
-  const tipY = t.y - 52 - (1 - t.talk) * 6; // rises a little as it fades in
-  const top = tipY - 8 - h;
-  // Keep it on screen (portrait screens are narrow).
-  const x = Math.max(view.x + 6, Math.min(view.x + view.w - w - 6, t.x - w / 2));
-  const y = Math.max(view.y + 6, top);
-  ctx.fillStyle = 'rgba(14, 18, 34, 0.88)';
+  ctx.globalAlpha = t.sign;
+  ctx.font = 'bold 10px system-ui, sans-serif';
+  const text = 'Push up to talk';
+  const w = ctx.measureText(text).width + 22, h = 17;
+  const x = t.x - w / 2, y = t.y - 78 - (1 - t.sign) * 5; // over the stall's roof, rising as it fades in
+  ctx.fillStyle = 'rgba(14, 18, 34, 0.82)';
   ctx.strokeStyle = `rgba(${t.color}, 0.8)`;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 8);
-  ctx.fill(); ctx.stroke();
-  // The tail, pointing down at the speaker.
-  const tx = Math.max(x + 12, Math.min(x + w - 12, t.x));
-  ctx.beginPath();
-  ctx.moveTo(tx - 6, y + h - 0.5); ctx.lineTo(t.x, Math.max(y + h + 8, tipY)); ctx.lineTo(tx + 6, y + h - 0.5);
-  ctx.fillStyle = 'rgba(14, 18, 34, 0.88)'; ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(tx - 6, y + h); ctx.lineTo(t.x, Math.max(y + h + 8, tipY)); ctx.lineTo(tx + 6, y + h);
-  ctx.stroke();
-  ctx.textBaseline = 'top';
-  let ly = y + PAD;
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = `rgb(${t.color})`; // a little up arrow
+  ctx.beginPath(); ctx.moveTo(x + 8, y + 11.5); ctx.lineTo(x + 11.5, y + 5.5); ctx.lineTo(x + 15, y + 11.5); ctx.fill();
   ctx.fillStyle = '#f2efe6';
-  for (const l of lines) { if (l) ctx.fillText(l, x + PAD, ly); ly += l ? LINE : LINE * 0.45; }
-  ctx.font = `bold ${FONT}px system-ui, sans-serif`;
-  ctx.fillStyle = `rgb(${t.color})`;
-  ctx.fillText('Push up to trade', x + PAD, ly + 3);
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + 18, y + h / 2 + 0.5);
   ctx.restore();
 }
 

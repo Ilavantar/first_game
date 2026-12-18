@@ -125,12 +125,12 @@ Your bag holds what you pick up that isn't energy: **pearls** from the giant cla
 
 ## Traders
 
-Two traders buy what's in your bag for energy: the **forest trader** at a leaf-roofed stall in the forest people's village, and the **harbour trader** at a striped kiosk in the brass harbour. Walk up to one and they speak to you in a bubble over their head:
+Two traders buy what's in your bag for energy: the **forest trader** at a leaf-roofed stall in the forest people's village, and the **harbour trader** at a striped kiosk in the brass harbour. Walk up to one and a small "Push up to talk" sign shows over their head. Push up to open their window (the game pauses): they greet you, and you choose:
 
-- The forest trader remembers when the merchants of the sky city traded with them and brought drake eggs, until drake eggs became a delicacy up there and the merchants kept them all. They pay most for **drake eggs**.
-- The harbour trader tells you to dive into the ocean for the giant clams' **pearls**, and pays most for those.
+- **Talk**: hear what they have to say. The forest trader remembers when the merchants of the sky city came down to trade and brought drake eggs; the sky people stopped coming to the forest, and drake eggs have become a rare delicacy there. The harbour trader tells you to dive into the ocean for the giant clams' pearls.
+- **Trade**: each thing they buy shows what they pay and how many you have, with **Sell 1** and **All**. The forest trader pays most for **drake eggs**, the harbour trader for **pearls**.
 
-Push up beside a trader to open their stall (the game pauses): each thing they buy shows what they pay and how many you have, with **Sell 1** and **All**. Prices are in `TRADE` in `js/config.js`. Traders are placed in `traders` in the level data ([column, ground row, kind]); each kind's look and words are in `js/traders.js`, and the stall's panel is `js/tradeMenu.js`.
+Prices are in `TRADE` in `js/config.js`. Traders are placed in `traders` in the level data ([column, ground row, kind]); each kind's look and words (`greeting`, `talk`) are in `js/traders.js`, and the window is `js/tradeMenu.js`.
 
 ## Code layout
 
@@ -152,7 +152,7 @@ The game is built so new content is added, not rewritten:
 - `js/seaCity.js`: the city of the sea people and the deep sea round it: buildings, palace, lamps, kelp, coral, crystals, jellyfish, fish, merfolk, and the darkness of the deep with the glowing things drawn over it, listed in `seaCity` in the level data. The drowned ruins on the way down are `seaRuins`, drawn by `js/temple.js` with the sunken temple's pieces; `deep` sets where the water starts to darken.
 - `js/clams.js`: the giant clams and their pearls (`clams` in the level data: [column, row of the ledge]).
 - `js/inventory.js`: the bag: its button, its panel and `addItem(id, n)`.
-- `js/traders.js`: the traders, their stalls and speech bubbles (`traders` in the level data). `js/tradeMenu.js`: a trader's stall, where you sell.
+- `js/traders.js`: the traders, their stalls and words (`traders` in the level data). `js/tradeMenu.js`: a trader's window, to talk or sell.
 - `js/sharks.js`: the sharks that guard the sea city: patrol, hunting (circle, lunge), and the check-levels helper that says where each shark of a school lives (`sharks` in the level data).
 - `js/drakes.js`: the drakes: patrol, hunting AI (stalk, dive, fire breath, dodging), their fire bolts, and the ruins and nests they live in, with the eggs you can take (`drakes` and `drakeSkies` in the level data).
 - `js/camp.js`: the hunting grounds' scenery (tents, fire, racks, lookouts, skulls, tall grass), listed in `camp` in the level data.
