@@ -308,3 +308,15 @@ export const MEND = { heal: 40 };  // health restored by the Mend spell
 // Enough to reach the lowest sky platform from the lake shore, then hop from platform to platform.
 // No protection from falls: miss a platform and the fall hurts as usual.
 export const HIGH_JUMP = { speed: 1000 };
+
+// Traders (see traders.js): what each one pays for the things in your bag, in energy per item.
+// Each trader pays most for what they want most: the forest trader for drake eggs, the brass
+// harbour's trader for pearls. `near` is how close (in tiles, side to side) you must be for
+// them to speak to you.
+export const TRADE = {
+  near: 3.5,
+  prices: {
+    forest: { drakeEgg: 20, pearl: 15 },
+    steam: { pearl: 40, drakeEgg: 8 },
+  },
+};

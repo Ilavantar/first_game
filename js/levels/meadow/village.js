@@ -29,6 +29,9 @@ export default {
   // 'back' trees are drawn only in the dim back layer.
   trees: [[1, 14, 3], [3, 14, 2], [28.5, 14, 1], [47, 14, 2]],
 
+  // A trader who buys what's in your bag (see traders.js): [column, ground row, kind].
+  traders: [[35.5, 14, 'forest']],
+
   // See village.js. Huts: [column of the centre, ground row, style] ('round', 'stilt', 'tree').
   // Obelisk, fire: [column, ground row]. Lanterns: [from column, to column, row they hang from].
   // Villagers wander back and forth: [column, ground row, how far they wander in tiles].
@@ -37,6 +40,6 @@ export default {
     obelisk: [23.5, 14],
     fire: [17.5, 14],
     lanterns: [[5.5, 12, 11.2], [39, 44.5, 11.2]],
-    villagers: [[8.5, 14, 2], [15.5, 14, 1.5], [20, 14, 1.5], [27, 14, 2], [35.5, 14, 2], [42, 14, 1.5]],
+    villagers: [[8.5, 14, 2], [15.5, 14, 1.5], [20, 14, 1.5], [27, 14, 2], [38.5, 14, 1], [42.5, 14, 1.2]],
   },
 };

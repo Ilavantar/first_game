@@ -64,6 +64,9 @@ export default {
     '..........PPPP................................PPPP..........................PPPP..............................PPPP..............................................................................................................................',
   ],
 
+  // A trader who buys what's in your bag (see traders.js): [column, deck row, kind].
+  traders: [[86.5, 20, 'steam']],
+
   // See steamCity.js. Positions are [column, row of the deck they stand on]. area: for the welcome
   // message: [first column, width, lowest row]. Buildings: [column, deck row, kind, size]. Kinds:
   // 'workshop', 'house', 'clock' (size: height in tiles), 'boiler', 'lookout' (size: height in tiles
@@ -86,7 +89,7 @@ export default {
       [157, 18],
     ],
     folk: [
-      [50.5, 21, 1.5], [58, 21, 2], [87, 20, 1.2], [110.5, 19, 1.2], [119, 19, 1.2], [126, 19, 1.5],
+      [50.5, 21, 1.5], [58, 21, 2], [92, 20, 1.2], [110.5, 19, 1.2], [119, 19, 1.2], [126, 19, 1.5],
       [148.5, 18, 1],
     ],
     clouds: [
