@@ -26,7 +26,7 @@ import { initMainMenu, isMainMenuOpen } from './mainMenu.js';
 import { setView } from './view.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 import { initInventory, isInventoryOpen, addItem } from './inventory.js';
-import { setupTraders, updateTraders, drawTraders, drawTraderTalk } from './traders.js';
+import { setupTraders, updateTraders, drawTraders, drawTraderSigns } from './traders.js';
 import { openTradeMenu, isTradeOpen } from './tradeMenu.js';
 import { setupClams, updateClams, drawClams, drawClamLights } from './clams.js';
 
@@ -336,7 +336,7 @@ function draw() {
   drawSharkLights(ctx, time);
   drawClamLights(ctx, time);
   drawEffects(ctx);
-  drawTraderTalk(ctx);
+  drawTraderSigns(ctx);
   if (deadT <= 0) drawMeters(ctx, player);
   ctx.restore();
   if (travel) { // fade to black and back when changing maps
