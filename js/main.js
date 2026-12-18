@@ -138,7 +138,7 @@ function update(dt) {
   // Only enemies near the player move and fight; the rest wait, however big the world is.
   const near = enemies.filter((e) => Math.abs(e.cx - player.x) < viewW + WORLD.activeMargin &&
                                      Math.abs(e.cy - player.y) < viewH + WORLD.activeMargin);
-  updateEnemies(near, dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2 } : null);
+  updateEnemies(near, dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs);
   // Defeated enemies come back only after a long wait, and only where you can't see them appear.
   // Enemies in the maps you're not in count down too, and can come back any time.
   for (const [id, list] of enemiesByMap) {

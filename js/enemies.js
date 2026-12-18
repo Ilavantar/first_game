@@ -1,10 +1,14 @@
 // Flying enemies. Every kind circles its spot in the air until something sets it off:
 //   bat:    the purple one. Only ever circles.
 //   hunter: the red one, found in the hunting grounds. When you come close it stops,
-//           flashes, and flies straight at you. If you get far enough away (or it strays too
-//           far from home) it gives up and flies back to circle its spot again.
-//   green:  a tougher hunter. It hunts just like the red one, but takes two hits to defeat:
-//           the first knocks it back and cracks its shell.
+//           flashes, and starts hunting: it hovers around you just out of reach, weaving up
+//           and down, then shakes and glows (the warning) and lunges fast and straight at
+//           where you're going to be. If you dodge, it shoots past, swings round and hovers
+//           again. If you get far enough away (or it strays too far from home) it gives up
+//           and flies back to circle its spot again.
+//   green:  a tougher, craftier hunter. It takes two hits to defeat (the first knocks it back
+//           and cracks its shell), waits less and warns you more briefly, lunges faster,
+//           turns round for a second lunge straight after the first, and sidesteps spells.
 //           Hunters live in packs: when one spots you, the others close by come too, and
 //           they keep a little apart from each other instead of piling up in one spot.
 // The kind is the 4th value of an enemy in the level data (bat if left out).
@@ -30,7 +34,8 @@ export function createEnemies() {
     speed: (i % 2 ? -1 : 1) * ENEMY.orbitSpeed, // radians per second, alternating direction
     x: s.x, y: s.y, r: R,
     vx: 0, vy: 0,
-    state: 'circle', // hunters: circle -> notice -> chase -> home -> circle
+    state: 'circle', // hunters: circle -> notice -> stalk -> windup -> lunge -> recover -> stalk ... -> home -> circle
+    side: 0, weaveT: 0, lunges: 0, aimX: 0, aimY: 0, dodgeT: 0,
     stateT: 0,
     hp: KINDS[s.kind]?.hp ?? 1,
     hitT: 0, // > 0 just after a hit that didn't kill it: one sword swing only counts once
@@ -54,16 +59,19 @@ export function updateRespawns(enemies, dt, isHidden) {
   }
 }
 
-// target: the point to chase (the player's middle), or null when there is nothing to chase.
-export function updateEnemies(enemies, dt, target) {
+// target: { x, y, vx, vy } of the player's middle, or null when there is nothing to chase.
+// shots: the player's projectiles in flight (green hunters dodge them).
+export function updateEnemies(enemies, dt, target, shots = []) {
   const spotted = [];
   for (const e of enemies) {
     if (!e.alive) continue;
     e.flashT -= dt;
     e.hitT -= dt;
+    e.dodgeT -= dt;
     if (!hunts(e)) { circle(e, dt); continue; }
     const before = e.state;
     updateHunter(e, dt, target);
+    if (e.kind === 'green') dodge(e, shots);
     if (before === 'circle' && e.state === 'notice') spotted.push(e);
   }
   // A hunter that spots you calls its pack: the hunters whose spots are close to its own
@@ -116,20 +124,59 @@ function circle(e, dt) {
 
 const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
 
+const ACTIVE = new Set(['stalk', 'windup', 'lunge', 'recover']); // hunting you, once it has noticed you
+const green = (e) => e.kind === 'green';
+const pick = ([lo, hi]) => lo + Math.random() * (hi - lo);
+
 function updateHunter(e, dt, t) {
   e.stateT -= dt;
   const toPlayer = t ? dist(e.x, e.y, t.x, t.y) : Infinity;
+  // Gives up when you're gone, far away, or it has strayed too far from home (never mid-lunge).
+  if (ACTIVE.has(e.state) && e.state !== 'lunge' &&
+      (!t || toPlayer > HUNTER.loseRange || dist(e.x, e.y, e.cx, e.cy) > HUNTER.leash)) {
+    e.state = 'home';
+  }
   if (e.state === 'circle') {
     circle(e, dt);
     if (toPlayer < HUNTER.sightRange) { e.state = 'notice'; e.stateT = HUNTER.noticeTime; }
   } else if (e.state === 'notice') {
-    // Freeze for a moment with a flash: a fair warning before it comes at you.
+    // Freeze for a moment with a flash: a fair warning before it comes for you.
     if (!t) e.state = 'home';
-    else if (e.stateT <= 0) e.state = 'chase';
-  } else if (e.state === 'chase') {
-    if (!t || toPlayer > HUNTER.loseRange || dist(e.x, e.y, e.cx, e.cy) > HUNTER.leash) { e.state = 'home'; return; }
-    if (e.stateT > 0) { fly(e, dt); slow(e, dt); return; } // bounced off you: drift back before diving again
-    steer(e, t.x, t.y, HUNTER.chaseSpeed, dt);
+    else if (e.stateT <= 0) startStalk(e, t);
+  } else if (e.state === 'stalk') {
+    // Hover on a ring around you, mostly above, drifting round it and bobbing, out of sword reach.
+    e.weaveT += dt;
+    e.side += e.drift * dt;
+    if (e.side < -Math.PI + 0.35 || e.side > -0.35) { e.drift = -e.drift; e.side = Math.max(-Math.PI + 0.35, Math.min(-0.35, e.side)); }
+    const hx = t.x + Math.cos(e.side) * HUNTER.stalkRange;
+    const hy = t.y + Math.sin(e.side) * HUNTER.stalkRange * 0.8 + Math.sin(e.weaveT * 5) * HUNTER.weave;
+    steer(e, hx, hy, HUNTER.stalkSpeed, dt);
+    if (e.stateT <= 0) {
+      e.state = 'windup';
+      e.stateT = green(e) ? HUNTER.greenWindup : HUNTER.windupTime;
+      e.lunges = green(e) ? 2 : 1;
+    }
+  } else if (e.state === 'windup') {
+    // Brake, shake and glow: the warning. It aims at the last moment, where you'll be.
+    slow(e, dt, 8); fly(e, dt);
+    if (e.stateT <= 0) {
+      const ax = t.x + (t.vx ?? 0) * HUNTER.lead - e.x, ay = t.y + (t.vy ?? 0) * HUNTER.lead * 0.5 - e.y;
+      const d = Math.hypot(ax, ay) || 1, sp = green(e) ? HUNTER.greenLungeSpeed : HUNTER.lungeSpeed;
+      e.vx = (ax / d) * sp; e.vy = (ay / d) * sp;
+      e.state = 'lunge'; e.stateT = HUNTER.lungeTime; e.lunges--;
+    }
+  } else if (e.state === 'lunge') {
+    // Straight and fast, no turning: dodge it and it shoots past you.
+    fly(e, dt);
+    const stuck = Math.hypot(e.vx, e.vy) < 40; // ran into the ground or a wall
+    if (e.stateT <= 0 || stuck) {
+      if (e.lunges > 0 && t) { e.state = 'windup'; e.stateT = HUNTER.greenRelunge; } // a green turns for another go
+      else { e.state = 'recover'; e.stateT = HUNTER.recoverTime; }
+    }
+  } else if (e.state === 'recover') {
+    // Bounced off you, or a lunge is spent: drift and slow, then hover again.
+    fly(e, dt); slow(e, dt, 3);
+    if (e.stateT <= 0) startStalk(e, t);
   } else if (e.state === 'home') {
     // Fly back to the spot on its orbit, then circle again.
     const hx = e.cx + Math.cos(e.angle) * e.orbit, hy = e.cy + Math.sin(e.angle) * e.orbit;
@@ -138,6 +185,36 @@ function updateHunter(e, dt, t) {
     if (t && toPlayer < HUNTER.sightRange * 0.8 && dist(e.x, e.y, e.cx, e.cy) < HUNTER.leash * 0.5) {
       e.state = 'notice'; e.stateT = HUNTER.noticeTime * 0.5;
     }
+  }
+}
+
+// Start hovering round the player, on the side of the ring it's already on (above you).
+function startStalk(e, t) {
+  if (!t) { e.state = 'home'; return; }
+  e.state = 'stalk';
+  e.stateT = pick(green(e) ? HUNTER.greenStalkTime : HUNTER.stalkTime);
+  const a = Math.atan2(Math.min(e.y - t.y, -10), e.x - t.x);
+  e.side = Math.max(-Math.PI + 0.35, Math.min(-0.35, a));
+  e.drift = (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random() * 0.6); // radians per second round the ring
+}
+
+// Green hunters sidestep a spell flying at them (up or down, whichever is open).
+function dodge(e, shots) {
+  if (e.dodgeT > 0 || !(e.state === 'stalk' || e.state === 'recover' || e.state === 'windup')) return;
+  for (const f of shots) {
+    if (f.dead || f.hits.has(e)) continue;
+    const ahead = (e.x - f.x) * f.ux + (e.y - f.y) * f.uy; // how far ahead of the shot it is
+    if (ahead <= 0 || ahead > HUNTER.dodgeRange) continue;
+    const off = (e.x - f.x) * -f.uy + (e.y - f.y) * f.ux;  // how far to the side of its path
+    if (Math.abs(off) > R + f.r + 8) continue;
+    let s = off >= 0 ? 1 : -1;                        // away from the path...
+    const px = -f.uy * s, py = f.ux * s;
+    if (isSolid(e.x + px * 36, e.y + py * 36)) s = -s; // ...unless that way is blocked
+    e.vx = -f.uy * s * HUNTER.dodgeSpeed;
+    e.vy = f.ux * s * HUNTER.dodgeSpeed;
+    e.dodgeT = HUNTER.dodgeCooldown;
+    if (e.state !== 'recover') { e.state = 'recover'; e.stateT = 0.35; }
+    return;
   }
 }
 
@@ -150,8 +227,8 @@ function steer(e, tx, ty, speed, dt) {
   fly(e, dt);
 }
 
-function slow(e, dt) {
-  const k = Math.max(0, 1 - dt * 3);
+function slow(e, dt, rate = 3) {
+  const k = Math.max(0, 1 - dt * rate);
   e.vx *= k; e.vy *= k;
 }
 
@@ -166,11 +243,13 @@ function fly(e, dt) {
 // The enemy just hit the player: a hunter bounces off and backs away for a moment,
 // so it doesn't sit on top of you.
 export function enemyHitPlayer(e) {
-  if (!hunts(e) || e.state !== 'chase') return;
+  if (!hunts(e) || !ACTIVE.has(e.state)) return;
   const s = Math.hypot(e.vx, e.vy) || 1;
   e.vx = (-e.vx / s) * HUNTER.bounce;
   e.vy = (-e.vy / s) * HUNTER.bounce - 60;
+  e.state = 'recover';
   e.stateT = HUNTER.recoverTime;
+  e.lunges = 0;
 }
 
 // The player hit the enemy (sword or fireball), from point (fromX, fromY).
@@ -185,8 +264,9 @@ export function hitEnemy(e, fromX, fromY) {
   const dx = e.x - fromX, dy = e.y - fromY, d = Math.hypot(dx, dy) || 1;
   e.vx = (dx / d) * HUNTER.knockback;
   e.vy = (dy / d) * HUNTER.knockback - 40;
-  if (e.state === 'circle' || e.state === 'home') e.state = 'chase'; // now it's angry
+  e.state = 'recover'; // now it's angry: it hunts you after this
   e.stateT = HUNTER.recoverTime;
+  e.lunges = 0;
   return 'hurt';
 }
 
@@ -205,13 +285,14 @@ export function drawEnemies(ctx, enemies, time) {
   for (const e of enemies) {
     if (!e.alive || !onScreen(e.x, e.y, 80, 80)) continue;
     const look = LOOK[e.kind] ?? LOOK.bat;
-    const hunting = hunts(e) && (e.state === 'notice' || e.state === 'chase');
+    const hunting = hunts(e) && (e.state === 'notice' || ACTIVE.has(e.state));
+    const warning = e.state === 'notice' || e.state === 'windup';
     // A hunter about to strike shakes and glows.
-    const shake = e.state === 'notice' ? Math.sin(time * 70) * 1.5 : 0;
+    const shake = warning ? Math.sin(time * 70) * (e.state === 'windup' ? 2.5 : 1.5) : 0;
     const x = e.x + shake, y = e.y;
     if (hunting) {
       const glow = e.kind === 'green' ? '90, 255, 110' : '255, 70, 40';
-      ctx.fillStyle = `rgba(${glow}, ${e.state === 'notice' ? 0.35 + 0.25 * Math.sin(time * 30) : 0.22})`;
+      ctx.fillStyle = `rgba(${glow}, ${warning ? 0.4 + 0.3 * Math.sin(time * 30) : 0.22})`;
       ctx.beginPath(); ctx.arc(x, y, R + 7, 0, Math.PI * 2); ctx.fill();
     }
     // Body
