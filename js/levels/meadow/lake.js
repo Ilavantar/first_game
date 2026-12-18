@@ -1,7 +1,8 @@
 // A big lake with sky platforms above it, and the ruins of a sunken temple with the third
-// obelisk on its floor. A sky gate sits on the highest platform, and a sunken gate is at the far end
-// of an underwater tunnel in the bottom right corner. The tunnel is 26 tiles long under solid rock:
-// a human swims about 3 tiles a second and has 6 seconds of breath, so only fish form can reach the end.
+// obelisk on its floor. A sky gate sits on the highest platform, and an underwater tunnel leaves the
+// bottom right corner for the caves under the plains (caves.js), which lead on to the sea. The tunnel
+// is 26 tiles long under solid rock: a human swims about 3 tiles a second and has 6 seconds of
+// breath, so only fish form can reach the end.
 //
 // A region of the forest village map: see levels/meadow/index.js for how regions fit together, and
 // levels/world.js for the details. Positions are [column, row] counted from this region's own
@@ -16,7 +17,7 @@ export default {
     '......................................................................',
     '......................................................................',
     '......................................................................',
-    '...............................................................======.',
+    '...............................................................=======',
     '......................................................................',
     '......................................................................',
     '.........................................................====.........',
@@ -81,6 +82,5 @@ export default {
   // The others are only shown for now; touching one names it (or shows its note).
   exits: [
     { id: 'sky', name: 'Sky gate', kind: 'sky', area: [64.5, 3, 2, 5] },
-    { id: 'sunken', name: 'Sunken gate', kind: 'sunken', area: [68, 2, 29, 32] },
   ],
 };

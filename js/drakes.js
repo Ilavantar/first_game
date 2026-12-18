@@ -29,6 +29,7 @@ import { onScreen } from './view.js';
 // Each map keeps its own drakes (and their wounds) while you're away.
 export let drakes = [];
 const drakesByMap = new Map();
+const eggsByMap = new Map(); // which eggs are still in each map's nests: one [bool, bool, bool] per nest
 export const drakeFire = []; // fire bolts in flight
 let nests = [], ruins = [], area = null, inArea = false;
 let target = null; // the player's middle and speed this frame, or null
@@ -46,7 +47,9 @@ export function setupDrakes(mapId, level) {
   drakes = drakesByMap.get(mapId);
   drakeFire.length = 0;
   const D = level.drakeSkies ?? {};
-  nests = (D.nests ?? []).map(([c, r], i) => ({ x: c * TILE, y: r * TILE, seed: i }));
+  if (!eggsByMap.has(mapId)) eggsByMap.set(mapId, (D.nests ?? []).map(() => [true, true, true]));
+  const eggs = eggsByMap.get(mapId);
+  nests = (D.nests ?? []).map(([c, r], i) => ({ x: c * TILE, y: r * TILE, seed: i, eggs: eggs[i] }));
   ruins = (D.ruins ?? []).map(([c, r, kind, size], i) => ({ x: c * TILE, y: r * TILE, kind, size: size ?? 1, seed: i }));
   area = D.area && { x: D.area[0] * TILE, w: D.area[1] * TILE, bottom: (D.area[2] ?? 999) * TILE };
   inArea = false;
@@ -425,6 +428,28 @@ function drawRubble(ctx, r) {
 const SCALE = '#3e5c7c', SCALE_DARK = '#28405a', BELLY = '#d8a050', MEMBRANE = '#2c4560';
 const MEMBRANE_LIT = '#4f7398', HORN = '#ece2c8';
 
+// Where egg i of a nest lies (its middle).
+const eggAt = (n, i) => ({ x: n.x - 12 + i * 12, y: n.y - 14 - (i % 2) * 3 });
+
+// Drake eggs: touch one to take it (it goes into your bag, see inventory.js). Each nest holds three.
+// box: the player's box. Returns how many eggs were taken this frame.
+export function takeDrakeEggs(box) {
+  let got = 0;
+  for (const n of nests) {
+    if (box.x > n.x + 40 || box.x + box.w < n.x - 40 || box.y > n.y + 10 || box.y + box.h < n.y - 40) continue;
+    for (let i = 0; i < 3; i++) {
+      if (!n.eggs[i]) continue;
+      const e = eggAt(n, i);
+      if (e.x + 6 > box.x && e.x - 6 < box.x + box.w && e.y + 8 > box.y && e.y - 8 < box.y + box.h) {
+        n.eggs[i] = false;
+        got++;
+        burst(e.x, e.y, '#d0dcea', 12);
+      }
+    }
+  }
+  return got;
+}
+
 // The ruins of an older sky city, then the nests on them.
 export function drawDrakeNests(ctx, cam, viewW) {
   for (const r of ruins) {
@@ -447,8 +472,12 @@ export function drawDrakeNests(ctx, cam, viewW) {
     // Eggs, then the bowl of sticks in front of them
     const eggs = ['#c8d8e8', '#b8cce0', '#d0dcea'];
     for (let i = 0; i < 3; i++) {
+      if (!n.eggs[i]) continue;
+      const e = eggAt(n, i);
       ctx.fillStyle = eggs[(i + n.seed) % 3];
-      ctx.beginPath(); ctx.ellipse(x - 12 + i * 12, y - 14 - (i % 2) * 3, 6, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(e.x, e.y, 6, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(70, 100, 140, .45)'; // speckles
+      ctx.beginPath(); ctx.arc(e.x - 2, e.y - 3, 1.2, 0, Math.PI * 2); ctx.arc(e.x + 2, e.y + 1, 1, 0, Math.PI * 2); ctx.fill();
     }
     ctx.fillStyle = '#5a4028';
     ctx.beginPath(); ctx.ellipse(x, y - 6, 30, 9, 0, 0, Math.PI); ctx.fill();

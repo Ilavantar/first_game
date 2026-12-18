@@ -395,7 +395,7 @@ function drawLamp(ctx, l, time) {
 }
 
 // An engineer: long coat, goggles on a top hat (or on the forehead), little boots.
-function drawFolk(ctx, f) {
+export function drawFolk(ctx, f) {
   const { x, y } = f, step = f.pause > 0 ? 0 : Math.sin(f.step) * 2, d = f.dir;
   ctx.fillStyle = IRON_DARK;
   ctx.fillRect(x - 5 + step, y - 6, 4, 6); ctx.fillRect(x + 1 - step, y - 6, 4, 6);

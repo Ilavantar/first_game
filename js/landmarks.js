@@ -62,7 +62,6 @@ export function drawLandmarks(ctx, time) {
   for (const e of exits) {
     if (e.kind === 'path') drawForestPath(ctx, e, time);
     else if (e.kind === 'sky') drawSkyGate(ctx, e, time);
-    else if (e.kind === 'sunken') drawSunkenGate(ctx, e, time);
     // 'burrow': the tunnel is drawn by the level tiles (see 'm' in levels/meadow/hill.js).
   }
 }
@@ -191,24 +190,5 @@ function drawSkyGate(ctx, e, time) {
   for (let i = 0; i < 5; i++) {
     const a = time * 1.5 + i * 1.26;
     ctx.fillRect(cx + Math.cos(a) * 16 - 1, bottom - e.h / 2 + Math.sin(a) * 22 - 1, 3, 3);
-  }
-}
-
-// A sunken archway in the rock at the end of the underwater tunnel.
-function drawSunkenGate(ctx, e, time) {
-  const pulse = 0.5 + 0.5 * Math.sin(time * 2);
-  ctx.fillStyle = `rgba(80, 255, 210, ${0.25 + 0.25 * pulse})`;
-  ctx.fillRect(e.x + 14, e.y + 10, e.w - 14, e.h - 10);
-  ctx.fillStyle = '#4a5a6a';
-  ctx.fillRect(e.x + 6, e.y + 8, 8, e.h - 8);
-  ctx.fillRect(e.x + 6, e.y + 2, e.w - 6, 8);
-  // Rising bubbles
-  ctx.strokeStyle = 'rgba(200, 255, 240, 0.7)';
-  ctx.lineWidth = 1;
-  for (let i = 0; i < 4; i++) {
-    const by = e.y + e.h - ((time * 30 + i * 22) % (e.h - 12));
-    ctx.beginPath();
-    ctx.arc(e.x + 26 + i * 8, by, 2 + (i % 2), 0, Math.PI * 2);
-    ctx.stroke();
   }
 }

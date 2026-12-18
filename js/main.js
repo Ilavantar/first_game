@@ -1,6 +1,6 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, GIANT, DRAKE } from './config.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, GIANT, DRAKE, SHARK } from './config.js';
 import { drawLevel, drawWater, loadLevel, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar } from './player.js';
@@ -17,13 +17,18 @@ import { updateVillage, drawVillage, villageNote, setupVillage } from './village
 import { drawTemple, drawTempleLights, templeNote, setupTemple } from './temple.js';
 import { setupGiants, updateGiants, updateGiantRespawns, drawGiants, giants, giantHitBoxes, hitGiant } from './giants.js';
 import { setupCamp, drawCamp, drawCampFront } from './camp.js';
-import { setupDrakes, updateDrakes, updateDrakeRespawns, drawDrakes, drawDrakeNests, drakes, drakeFire, hitDrake, drakeHitPlayer, drakeDamage, drakeBites, drakeNote } from './drakes.js';
+import { setupDrakes, updateDrakes, updateDrakeRespawns, drawDrakes, drawDrakeNests, drakes, drakeFire, hitDrake, drakeHitPlayer, drakeDamage, drakeBites, drakeNote, takeDrakeEggs } from './drakes.js';
+import { setupSharks, updateSharks, updateSharkRespawns, drawSharks, drawSharkLights, sharks, hitShark, sharkBites, sharkJaws, sharkHitPlayer } from './sharks.js';
 import { setupSkyCity, updateSkyCity, drawSkyCity, skyCityNote } from './skyCity.js';
 import { setupSteamCity, updateSteamCity, drawSteamCity, steamCityNote } from './steamCity.js';
 import { setupSeaCity, updateSeaCity, drawSeaCity, drawSeaDark, drawSeaLights, seaCityNote } from './seaCity.js';
 import { initMainMenu, isMainMenuOpen } from './mainMenu.js';
 import { setView } from './view.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
+import { initInventory, isInventoryOpen, addItem } from './inventory.js';
+import { setupTraders, updateTraders, drawTraders, drawTraderSigns } from './traders.js';
+import { openTradeMenu, isTradeOpen } from './tradeMenu.js';
+import { setupClams, updateClams, drawClams, drawClamLights } from './clams.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -50,6 +55,7 @@ addEventListener('resize', resize);
 resize();
 initInput();
 initSpells();
+initInventory();
 initMainMenu();
 
 // Maps: only one is loaded at a time. Each map keeps its own enemies (and gems, in pickups.js),
@@ -71,6 +77,9 @@ function enterMap(id, entry) {
   setupSeaCity(data);
   setupGiants(id, data);
   setupDrakes(id, data);
+  setupSharks(id, data);
+  setupClams(id, data);
+  setupTraders(data);
   setupGems(id);
   clearEnergyOrbs();
   fireballs.length = 0;
@@ -125,9 +134,15 @@ function update(dt) {
       const n = gems.filter((g) => g.taken).length;
       toast(`${n === gems.length ? 'All gems found!' : `Gem ${n} of ${gems.length}`} · +${ENERGY.perGem} energy`);
     }
+    // Pearls and drake eggs go into the bag.
+    const pearls = updateClams(player, dt), eggs = takeDrakeEggs(boxOf(player));
+    if (pearls) toast(`Pearl! ${bagNote('pearl', pearls)}`, 2000);
+    if (eggs) toast(`Drake egg! ${bagNote('drakeEgg', eggs)}`, 2000);
     const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
     if (obeliskUsed() && player.form === 'human') openBuildMenu();
+    const trader = updateTraders(player, dt);
+    if (trader) openTradeMenu(trader);
     const exit = exitTaken(player);
     if (exit) { travel = { t: 0, to: exit.to, switched: false }; return; }
     if (player.hp <= 0) { // out of health: respawn at the start after a moment
@@ -156,6 +171,14 @@ function update(dt) {
   updateDrakeRespawns(dt, mapId, (d) => {
     const mx = d.rx + 80, my = d.ry + 80;
     return d.hx + mx < cam.x || d.hx - mx > cam.x + viewW || d.hy + my < cam.y || d.hy - my > cam.y + viewH;
+  });
+  // Sharks guard the deep sea; they only hunt you while you're in the water.
+  const sharkNote = updateSharks(dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, inWater: !!player.inWater } : null,
+    (s) => Math.abs(s.x - player.x) < viewW + WORLD.activeMargin && Math.abs(s.y - player.y) < viewH + WORLD.activeMargin);
+  if (sharkNote) toast(sharkNote, 3200);
+  updateSharkRespawns(dt, mapId, (s) => {
+    const m = s.half + 120;
+    return s.hx + m < cam.x || s.hx - m > cam.x + viewW || s.hy + m < cam.y || s.hy - m > cam.y + viewH;
   });
   updateVillage(dt);
   updateSkyCity(dt);
@@ -220,6 +243,22 @@ function update(dt) {
       if (player.hurtT <= 0) { hurtPlayer(player, d.x, drakeDamage(d)); drakeHitPlayer(d); }
     }
   }
+  // Sharks: a sword or a water bolt hurts them; only their lunge bites.
+  for (const s of sharks) {
+    if (!s.alive) continue;
+    let hit = null;
+    if (deadT <= 0 && sb && circleHitsBox(s.x, s.y, s.r + 6, sb)) hit = hitShark(s, player.x, player.y - player.h / 2);
+    const f = fireballs.find((f) => !f.dead && !f.hits.has(s) && (f.x - s.x) ** 2 + (f.y - s.y) ** 2 < (s.r + f.r) ** 2);
+    if (f) { strike(f, s); hit = hitShark(s, f.x, f.y) ?? hit; }
+    if (hit === 'killed') { burst(s.x, s.y, '#bfe8ff', 24); dropEnergy(s.x, s.y, SHARK.energy); continue; }
+    if (hit === 'hurt') burst(s.x, s.y, '#d8e4f0', 8);
+    const j = sharkJaws(s);
+    if (deadT <= 0 && sharkBites(s) && player.hurtT <= 0 && circleHitsBox(j.x, j.y, j.r, body)) {
+      burst(j.x, j.y, '#ff6a6a', 12);
+      hurtPlayer(player, s.x, SHARK.biteDamage);
+      sharkHitPlayer(s);
+    }
+  }
   // Their fire: your sword cuts it out of the air.
   for (const b of drakeFire) {
     if (b.dead || deadT > 0) continue;
@@ -232,6 +271,15 @@ function update(dt) {
   }
 
   updateCamera(dt);
+}
+
+// Puts what you picked up in the bag, and says how many you carry (the first time, where to look).
+let bagShown = false;
+function bagNote(id, n) {
+  const have = addItem(id, n);
+  if (bagShown) return `${have} in your bag`;
+  bagShown = true;
+  return 'In your bag: tap the bag button to see it';
 }
 
 const overlapsBox = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -269,11 +317,14 @@ function draw() {
   drawSeaCity(ctx, cam, viewW, time);
   drawDrakeNests(ctx, cam, viewW);
   drawShrine(ctx, cam, viewW, time);
+  drawTraders(ctx, time);
   drawLandmarks(ctx, time);
   drawGems(ctx, time);
+  drawClams(ctx, time);
   drawGiants(ctx, cam, viewW, time);
   drawEnemies(ctx, enemies, time);
   drawDrakes(ctx, cam, viewW, time);
+  drawSharks(ctx, time);
   drawEnergyOrbs(ctx, time);
   drawFireballs(ctx);
   if (deadT <= 0) drawPlayer(ctx, player, time);
@@ -282,7 +333,10 @@ function draw() {
   if (deadT <= 0) drawSeaDark(ctx, cam, viewW, viewH, player);
   drawTempleLights(ctx, cam, viewW, time);
   drawSeaLights(ctx, cam, viewW, time);
+  drawSharkLights(ctx, time);
+  drawClamLights(ctx, time);
   drawEffects(ctx);
+  drawTraderSigns(ctx);
   if (deadT <= 0) drawMeters(ctx, player);
   ctx.restore();
   if (travel) { // fade to black and back when changing maps
@@ -319,7 +373,7 @@ function frame(now) {
   const dt = Math.min(0.033, gap);
   last = now;
   pollInput();
-  const playing = !isMainMenuOpen() && !isPaused() && !isMenuOpen(); // the main menu, the spellbook and the obelisk menu pause the game
+  const playing = !isMainMenuOpen() && !isPaused() && !isMenuOpen() && !isInventoryOpen() && !isTradeOpen(); // the main menu, the spellbook, the bag, the obelisk menu and a trader's stall pause the game
   if (playing) update(dt);
   draw();
   if (playing && !travel) watchFrameRate(gap);
@@ -328,4 +382,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Handy for debugging in the console.
-window.game = { player, cam, progress, enterMap, get sharpness() { return RENDER.steps[sharpness]; }, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; }, get drakes() { return drakes; } };
+window.game = { player, cam, progress, enterMap, get sharpness() { return RENDER.steps[sharpness]; }, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; }, get drakes() { return drakes; }, get sharks() { return sharks; } };

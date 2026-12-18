@@ -14,6 +14,7 @@
 //   skyCity      over the plains, far above the ground
 //   harbour      over the sea (the brass harbour)
 //   drakeSkies   over the sky city and the harbour, along the top of the world, to the east edge
+//   caves        under the plains, from the lake's underwater tunnel across to the sea
 //
 // Tiles, in every region's `map` (one string per row, one character per tile, 32 units each):
 //   .  open air (sky behind)            ,  open air inside a cave (dark rock behind)
@@ -41,8 +42,9 @@ import sea from './deepSea.js';
 import skyCity from './skyCity.js';
 import harbour from './harbour.js';
 import drakeSkies from './drakeSkies.js';
+import caves from './caves.js';
 
-export const REGIONS = [hill, woods, village, forest, town, lake, plains, sea, skyCity, harbour, drakeSkies];
+export const REGIONS = [hill, woods, village, forest, town, lake, plains, sea, skyCity, harbour, drakeSkies, caves];
 
 export default buildWorld({
   name: 'Meadow',

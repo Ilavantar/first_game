@@ -340,7 +340,7 @@ const MASK_WOOD = ['#3a2a20', '#2c3528', '#40262a', '#2a2a38']; // dark, so the 
 const MASK_PAINT = ['#c8673f', '#6aa7c4', '#a98bd0', '#7fbf6a'];
 
 // A small forest person: a leaf hood, a leafy cloak, and a carved mask with yellow eyes.
-function drawVillager(ctx, v, time) {
+export function drawVillager(ctx, v, time) {
   const s = v.size, x = v.x, y = v.y, d = v.dir;
   const walking = v.pause <= 0;
   const swing = walking ? Math.sin(v.step) * 3 : 0;

@@ -1,5 +1,6 @@
 // The flying city of the sky people, floating far above the plains. Its islands are `S` tiles.
-// From the lake's sky gate platform, hop up and east over a floating stone with High jump, or fly.
+// It floats high: from the lake's sky gate platform, High jump up a stair of floating stones (up and
+// east, then up and west round the gate island's tip, about 6 rows each), or fly.
 // West to east: the gate island, a bridge, the central plaza with the great hall and the sky obelisk,
 // a stepped bridge down to the garden island, and a lone islet high up with a gem.
 //
@@ -8,7 +9,7 @@
 // top-left tile, so the numbers match what you count in `map` below.
 export default {
   id: 'skyCity',
-  at: { from: 'plains', col: 0, row: -25 },
+  at: { from: 'plains', col: 0, row: -39 },
   map: [
     '........................................................................................',
     '........................................................................................',
@@ -29,12 +30,18 @@ export default {
     '..........................................................................===...........',
     '..........................SSSSSSSSSSSSSSSSSSSSSSSSSSS...................................',
     '.......SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS...SSS................................',
-    '.====...SSSSSSSSSSS........SSSSSSSSSSSSSSSSSSSSSS.......SSSSSSSSSSSSSSSSS...............',
+    '........SSSSSSSSSSS........SSSSSSSSSSSSSSSSSSSSSS.......SSSSSSSSSSSSSSSSS...............',
     '..........SSSSSSS............SSSSSSSSSSSSSSSSSS............SSSSSSSSSSSSS................',
     '............SSS................SSSSSSSSSSSSSS................SSSSSSSSS..................',
     '..................................SSSSSSSS.....................SSSSS....................',
     '....................................SSSS................................................',
+    '===.....................................................................................',
     '........................................................................................',
+    '........................................................................................',
+    '........................................................................................',
+    '........................................................................................',
+    '........................................................................................',
+    '.....===................................................................................',
   ],
 
   // Gems to collect: [column, row] of the gem's centre.
