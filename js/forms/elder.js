@@ -107,47 +107,46 @@ export default {
     ctx.fillStyle = glow;
     ctx.beginPath(); ctx.arc(10, 0, 110, 0, Math.PI * 2); ctx.fill();
 
-    // Flapping in the air, folded on the ground (raised up over the back).
-    const flap = mix(0.8, 0.3 + 0.7 * beat, air);
-    const spread = mix(0.18, 1, air);
-    drawWing(ctx, { x: 4, y: -16 }, flap + 0.12, spread * 0.92, true);
+    // Beating in the air; on the ground held half-raised over the back, swaying a little as it breathes.
+    const flap = mix(1.0 + Math.sin(time * 1.8) * 0.05, 0.8 + 0.55 * beat, air);
+    drawWing(ctx, { x: 2, y: -18 }, flap + 0.1, 0.9, true);
     drawLegs(ctx, p, d, air, time, true);
     drawTail(ctx, d, air, time);
     drawTorso(ctx, d, time);
     const head = drawNeck(ctx, air, p, time);
     drawHead(ctx, head, d, time);
     drawLegs(ctx, p, d, air, time, false);
-    drawWing(ctx, { x: 10, y: -18 }, flap, spread, false);
+    drawWing(ctx, { x: 10, y: -20 }, flap, 1, false);
     if (p.swordT > 0) drawSlash(ctx, 1 - p.swordT / ELDER.clawTime);
     ctx.restore();
   },
 };
 
-// One great bat wing: an arm out to the wrist, four long fingers, and the membrane between them.
-// angle: how far it's raised (up is positive); spread: how far the fingers fan (small = folded).
-function drawWing(ctx, S, angle, spread, far) {
-  const L = mix(0.62, 1, spread); // folded, the arm bends in
-  const pt = (x, y) => { const q = rot(x * L, y * L, angle); return { x: S.x + q.x, y: S.y + q.y }; };
-  const E = pt(-30, -10), W = pt(-66, -18);
-  const tips = [
-    [Math.PI + 0.12, 74], [Math.PI - 0.32, 78], [Math.PI - 0.78, 66], [Math.PI - 1.22, 52],
-  ].map(([a, len]) => {
-    const aa = Math.PI + 0.12 - (Math.PI + 0.12 - a) * spread + angle; // folded, the fingers close up along the first
-    const l = len * mix(0.75, 1, spread);
-    return { x: W.x + Math.cos(aa) * l, y: W.y + Math.sin(aa) * l };
-  });
-  const root = { x: -40, y: 8 }; // where the membrane meets the flank
+// One great bat wing, seen from the side. It's laid out along two axes: the span (from the
+// shoulder out to the wingtip) and the chord (from the arm back towards the tail). Seen from the
+// side, the span swings up and down as it beats and looks shorter the flatter it is (raise: its
+// height above level, in radians); the chord always runs back along the body. The membrane joins
+// the back just behind the shoulder, so the inner part of the wing stays narrow.
+// size: 1 for the near wing, a little less for the far one.
+function drawWing(ctx, S, raise, size, far) {
+  const span = 160 * size, chord = 82 * size;
+  const U = { x: -0.18 * span, y: -Math.sin(raise) * span }; // shoulder to wingtip
+  const V = { x: -chord, y: 0.1 * chord };                       // towards the tail
+  const at = (s, c) => ({ x: S.x + U.x * s + V.x * c, y: S.y + U.y * s + V.y * c });
+  const E = at(0.32, 0.12), W = at(0.58, -0.12);                 // elbow, wrist
+  const tips = [at(1, 0.12), at(0.86, 0.42), at(0.64, 0.64), at(0.38, 0.74)];
+  const root = at(0.02, 0.56);                                   // where the membrane meets the back
   ctx.fillStyle = far ? C.wingFar : C.wing;
-  ctx.globalAlpha = far ? 1 : 0.94;
+  ctx.globalAlpha = far ? 1 : 0.95;
   ctx.beginPath();
   ctx.moveTo(S.x, S.y);
   ctx.lineTo(E.x, E.y);
   ctx.lineTo(W.x, W.y);
   ctx.lineTo(tips[0].x, tips[0].y);
-  for (let k = 1; k <= tips.length; k++) {
+  for (let k = 1; k <= tips.length; k++) { // the trailing edge: scalloped between the fingers
     const a = tips[k - 1], b = k < tips.length ? tips[k] : root;
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-    ctx.quadraticCurveTo(mx + (W.x - mx) * 0.28, my + (W.y - my) * 0.28, b.x, b.y);
+    ctx.quadraticCurveTo(mx + (W.x - mx) * 0.22, my + (W.y - my) * 0.22, b.x, b.y);
   }
   ctx.closePath();
   ctx.fill();
@@ -156,16 +155,21 @@ function drawWing(ctx, S, angle, spread, far) {
   if (!far) {
     ctx.strokeStyle = 'rgba(255, 170, 110, 0.25)';
     ctx.lineWidth = 1;
-    for (const t of tips) { ctx.beginPath(); ctx.moveTo(mix(W.x, t.x, 0.3), mix(W.y, t.y, 0.3)); ctx.lineTo(mix(root.x, t.x, 0.6), mix(root.y, t.y, 0.6)); ctx.stroke(); }
+    for (let k = 0; k < tips.length - 1; k++) {
+      const a = tips[k], b = tips[k + 1], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      ctx.beginPath(); ctx.moveTo(mix(W.x, m.x, 0.25), mix(W.y, m.y, 0.25)); ctx.lineTo(mix(W.x, m.x, 0.85), mix(W.y, m.y, 0.85)); ctx.stroke();
+    }
   }
   ctx.strokeStyle = far ? '#2a0a0a' : C.bone;
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 6 * size;
   ctx.beginPath(); ctx.moveTo(S.x, S.y); ctx.lineTo(E.x, E.y); ctx.lineTo(W.x, W.y); ctx.stroke();
-  ctx.lineWidth = 2.2;
-  for (const t of tips) { ctx.beginPath(); ctx.moveTo(W.x, W.y); ctx.lineTo(t.x, t.y); ctx.stroke(); }
-  // The thumb claw at the wrist.
+  for (const [k, t] of tips.entries()) {
+    ctx.lineWidth = (3 - k * 0.4) * size;
+    ctx.beginPath(); ctx.moveTo(W.x, W.y); ctx.lineTo(t.x, t.y); ctx.stroke();
+  }
+  // The thumb claw at the wrist, hooked forward.
   ctx.fillStyle = C.claw;
-  ctx.beginPath(); ctx.moveTo(W.x - 2, W.y); ctx.lineTo(W.x + 3, W.y - 9); ctx.lineTo(W.x + 4, W.y + 1); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(W.x - 3, W.y + 1); ctx.quadraticCurveTo(W.x + 4, W.y - 4, W.x + 9, W.y - 2); ctx.lineTo(W.x + 2, W.y + 3); ctx.fill();
 }
 
 // A thick body part drawn as a tapering tube through pts, with radius r(u) (u: 0 to 1 along it).
@@ -290,26 +294,36 @@ function drawHead(ctx, h, d, time) {
   ctx.fillStyle = C.horn;
   ctx.beginPath(); ctx.moveTo(-6, -8); ctx.quadraticCurveTo(-22, -22, -40, -20); ctx.quadraticCurveTo(-24, -16, -10, -2); ctx.fill();
   ctx.beginPath(); ctx.moveTo(-8, 2); ctx.quadraticCurveTo(-20, 2, -28, 10); ctx.quadraticCurveTo(-18, 4, -6, 7); ctx.fill();
-  // Lower jaw.
-  ctx.save();
-  ctx.translate(-2, 6);
-  ctx.rotate(d.jaw * 0.5);
-  ctx.fillStyle = C.back;
-  ctx.beginPath(); ctx.moveTo(-4, -3); ctx.lineTo(30, 1); ctx.quadraticCurveTo(30, 7, 24, 8); ctx.lineTo(-4, 7); ctx.fill();
-  ctx.fillStyle = C.belly;
-  ctx.fillRect(0, 4, 22, 3);
-  ctx.fillStyle = '#ffffff';
-  for (let x = 6; x < 28; x += 5) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 1.5, -4); ctx.lineTo(x + 3, 0); ctx.fill(); }
-  ctx.restore();
-  // Fire in the open mouth.
-  if (d.jaw > 0.2) {
-    ctx.fillStyle = `rgba(255, 190, 70, ${d.jaw * 0.9})`;
-    ctx.beginPath(); ctx.ellipse(18, 7, 10 * d.jaw, 4 * d.jaw, 0.25, 0, Math.PI * 2); ctx.fill();
+  // Inside of the mouth, the lower jaw (hinged under the back of the skull, opening to breathe
+  // fire) and the fire inside. Drawn before the skull, so the hinge tucks under it.
+  const open = d.jaw * 0.42;
+  const jawTip = rot(31, 1, open);
+  if (d.jaw > 0.05) {
+    ctx.fillStyle = '#3a0606';
+    ctx.beginPath(); ctx.moveTo(-4, 5); ctx.lineTo(31, 5); ctx.lineTo(jawTip.x - 4, jawTip.y + 5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = `rgba(255, 190, 70, ${d.jaw * 0.85})`;
+    ctx.beginPath(); ctx.ellipse(14, 9 + open * 8, 11 * d.jaw, 3.5 * d.jaw, open * 0.6, 0, Math.PI * 2); ctx.fill();
   }
+  ctx.save();
+  ctx.translate(-4, 5);
+  ctx.rotate(open);
+  ctx.fillStyle = '#ffffff'; // lower teeth, with a big fang at the front
+  for (let x = 9; x < 26; x += 5) { ctx.beginPath(); ctx.moveTo(x, 0.5); ctx.lineTo(x + 1.3, -3.5); ctx.lineTo(x + 2.6, 0.5); ctx.fill(); }
+  ctx.beginPath(); ctx.moveTo(27, 0.5); ctx.lineTo(28.5, -6); ctx.lineTo(30, 0.5); ctx.fill();
+  ctx.fillStyle = C.body;
+  ctx.strokeStyle = C.back;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(-2, -1); ctx.lineTo(31, 0); ctx.quadraticCurveTo(34, 3, 30, 5.5);
+  ctx.quadraticCurveTo(16, 8.5, -2, 11); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = C.belly; // golden scales under the chin
+  ctx.beginPath(); ctx.moveTo(2, 9.5); ctx.quadraticCurveTo(16, 7.5, 27, 5); ctx.quadraticCurveTo(16, 6, 2, 7); ctx.fill();
+  ctx.restore();
   // Skull and snout.
   ctx.fillStyle = C.back;
   ctx.beginPath(); ctx.ellipse(0, 0, 15, 13, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(4, -10); ctx.quadraticCurveTo(22, -10, 34, -2); ctx.quadraticCurveTo(36, 4, 32, 6); ctx.lineTo(4, 8); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(4, -10); ctx.quadraticCurveTo(22, -10, 34, -2); ctx.quadraticCurveTo(36, 4, 32, 6); ctx.lineTo(4, 7); ctx.fill();
   ctx.fillStyle = C.body;
   ctx.beginPath(); ctx.ellipse(0, 0, 13.5, 11.5, 0, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.moveTo(4, -8.5); ctx.quadraticCurveTo(21, -8.5, 32, -1.5); ctx.quadraticCurveTo(33.5, 3, 30, 4.5); ctx.lineTo(4, 6.5); ctx.fill();
