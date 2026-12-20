@@ -1,9 +1,9 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
 import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, GIANT, DRAKE, SHARK, SPITTER } from './config.js';
-import { drawLevel, drawWater, loadLevel, LEVEL_WIDTH, TILE } from './level.js';
+import { drawLevel, drawWater, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
-import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf } from './player.js';
+import { createPlayer, setForm, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf } from './player.js';
 import { boxOf } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyShots, clearEnemyShots } from './enemies.js';
 import { fireballs, updateFireballs, drawFireballs, strike } from './projectiles.js';
@@ -12,6 +12,7 @@ import { updateGems, drawGems, gems, setupGems, dropEnergy, updateEnergyOrbs, dr
 import { progress, syncEnergyCount } from './progress.js';
 import { updateLandmarks, drawLandmarks, setupLandmarks, exitTaken, obeliskUsed } from './landmarks.js';
 import { setupShrine, updateShrine, drawShrine } from './shrine.js';
+import { setupSoul, updateSoul, drawMeditationShrines, drawSoulScenery, drawSoulFront, drawSoulBackdrop } from './soul.js';
 import { openBuildMenu, isMenuOpen } from './buildMenu.js';
 import { updateVillage, drawVillage, villageNote, setupVillage } from './village.js';
 import { drawTemple, drawTempleLights, templeNote, setupTemple } from './temple.js';
@@ -69,6 +70,8 @@ function enterMap(id, entry) {
   loadLevel(data);
   setupLandmarks(data);
   setupShrine(data);
+  setupSoul(data);
+  setBackdrop(data.soul ? drawSoulBackdrop : null);
   setupVillage(data);
   setupTemple(data);
   setupCamp(data);
@@ -86,8 +89,9 @@ function enterMap(id, entry) {
   clearEnemyShots();
   if (!enemiesByMap.has(id)) enemiesByMap.set(id, createEnemies());
   enemies = enemiesByMap.get(id);
-  // entry: a named spot in the map's `entries` ([column, ground row, facing]); none means its start.
-  const at = entry ? data.entries[entry] : data.start;
+  // entry: a named spot in the map's `entries`, or the spot itself ([column, ground row, facing]);
+  // none means its start.
+  const at = Array.isArray(entry) ? entry : entry ? data.entries[entry] : data.start;
   Object.assign(player, createPlayer(), { hp: player.hp ?? PLAYER.maxHp }); // you arrive as a human, with the health you had
   player.x = at[0] * TILE; player.y = at[1] * TILE; player.fallTop = player.y;
   if (at[2]) player.facing = at[2];
@@ -97,16 +101,17 @@ function enterMap(id, entry) {
 
 // Going through an exit: fade to black, switch maps, fade back in.
 const FADE = 0.3;
-let travel = null; // { t, to: [map, entry], switched }
+let travel = null; // { t, to: [map, entry], switched, fade (seconds each way, FADE if not set) }
 function updateTravel(dt) {
   travel.t += dt;
-  if (!travel.switched && travel.t >= FADE) {
+  if (!travel.switched && travel.t >= (travel.fade ?? FADE)) {
     enterMap(...travel.to);
+    if (travel.form) setForm(player, travel.form); // you arrive as a human, unless the trip says otherwise
     travel.switched = true;
     const name = MAPS[mapId].title;
     if (name) toast(name, 2200);
   }
-  if (travel.t >= FADE * 2) travel = null;
+  if (travel.t >= (travel.fade ?? FADE) * 2) travel = null;
 }
 
 const player = {};
@@ -142,6 +147,10 @@ function update(dt) {
     const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
     if (obeliskUsed() && player.form === 'human') openBuildMenu();
+    // Meditating at a shrine takes you into the soul palace; the lotus there brings you back.
+    const soul = updateSoul(player, mapId);
+    if (soul?.note) toast(soul.note, 2600);
+    if (soul?.go) { travel = { t: 0, to: soul.go, form: soul.form, switched: false, fade: 0.8 }; return; } // a slow, dreamy fade
     const trader = updateTraders(player, dt);
     if (trader) openTradeMenu(trader);
     const exit = exitTaken(player);
@@ -328,9 +337,12 @@ function draw() {
   drawSteamCity(ctx, cam, viewW, time);
   drawSeaCity(ctx, cam, viewW, time);
   drawDrakeNests(ctx, cam, viewW);
+  drawSoulScenery(ctx, time);
   drawShrine(ctx, cam, viewW, time);
+  drawMeditationShrines(ctx, time);
   drawTraders(ctx, time);
   drawLandmarks(ctx, time);
+  drawSoulFront(ctx, cam, viewW, viewH, time);
   drawGems(ctx, time);
   drawClams(ctx, time);
   drawGiants(ctx, cam, viewW, time);
@@ -352,7 +364,8 @@ function draw() {
   if (deadT <= 0) drawMeters(ctx, player);
   ctx.restore();
   if (travel) { // fade to black and back when changing maps
-    ctx.fillStyle = `rgba(0, 0, 0, ${Math.max(0, 1 - Math.abs(travel.t - FADE) / FADE)})`;
+    const f = travel.fade ?? FADE;
+    ctx.fillStyle = `rgba(0, 0, 0, ${Math.max(0, 1 - Math.abs(travel.t - f) / f)})`;
     ctx.fillRect(0, 0, viewW, viewH);
   }
   syncEnergyCount();

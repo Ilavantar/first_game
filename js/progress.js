@@ -5,9 +5,10 @@
 export const progress = {
   energy: 0,     // current energy, ready to spend
   earned: 0,     // total ever collected (for stats or unlocks)
-  // Obelisks the player has woken: the town one (with energy), and the school ones by visiting.
+  // Obelisks the player has woken: the soul obelisk ('town', with energy, in the soul palace), and the
+  // school ones by visiting.
   obelisks: { town: false, nature: false, water: false, skies: false },
-  shrine: 0,     // 0 until the town obelisk wakes, then the shrine's level (1-4)
+  shrine: 0,     // 0 until the soul obelisk wakes, then the soul palace temple's level (1-10)
   towers: [null, null, null, null, null, null], // each slot, left to right: null or { school, level }
   inventory: { pearl: 0, drakeEgg: 0 }, // what you carry, by item id (see inventory.js)
   testMode: false, // started from the main menu's Test mode: test-only spells (God mode) are available

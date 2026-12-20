@@ -29,6 +29,9 @@ export default {
   // 'back' trees are drawn only in the dim back layer.
   trees: [[1, 14, 3], [3, 14, 2], [28.5, 14, 1], [47, 14, 2]],
 
+  // A meditation shrine, to enter your soul palace (see soul.js): [column, ground row].
+  shrines: [[26, 14]],
+
   // A trader who buys what's in your bag (see traders.js): [column, ground row, kind].
   traders: [[35.5, 14, 'forest']],
 

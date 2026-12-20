@@ -63,6 +63,7 @@ export const RULES = {
   camp: list(point),
   underwater: list(point),
   traders: list(point),
+  shrines: list(point),
   obelisk: point,
   towerSlots: list(col),
   start: point,
