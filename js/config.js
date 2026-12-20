@@ -352,7 +352,7 @@ export const SPELL_SLOTS = 4; // quick slots on screen; the rest live in the spe
 // The soul obelisk, its temple (the shrine in the code) and the six towers around it, in the soul palace (see buildings.js).
 // Costs are in energy.
 export const BUILD = {
-  activateCost: 30,             // waking the soul obelisk; a small temple appears
+  activateCost: 30,             // waking the town obelisk; it opens the soul palace, where a small temple appears
   // Shrine levels 2-10 (level 1 comes with the obelisk). The shrine opens tower slots and
   // limits how far towers can be upgraded.
   shrineCosts: [50, 80, 120, 170, 230, 300, 380, 470, 570],

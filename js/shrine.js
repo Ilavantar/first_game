@@ -369,7 +369,7 @@ function drawFoundation(ctx, x, ground, time, open, awake) {
 // ---- The markings of the woken obelisks, on the temple's beam: one sigil for each of the four
 // obelisks, in its colour, glowing once it's woken and only faintly carved while it sleeps. From each
 // lit sigil an energy line runs down the column below it to the floor, and lit sigils are joined
-// along the beam by a flowing thread of light. The soul obelisk's own (gold) is in the middle.
+// along the beam by a flowing thread of light. The town obelisk's own (gold) is next to the middle.
 const MARKS = [
   { id: 'nature', at: -0.62, rgb: '150, 255, 120', glyph: 'leaf' },
   { id: 'town', at: -0.2, rgb: '255, 225, 140', glyph: 'eye' },

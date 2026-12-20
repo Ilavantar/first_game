@@ -146,7 +146,9 @@ function update(dt) {
     if (eggs) toast(`Drake egg! ${bagNote('drakeEgg', eggs)}`, 2000);
     const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
-    if (obeliskUsed() && player.form === 'human') openBuildMenu();
+    const ob = obeliskUsed();
+    if (ob === 'menu' && player.form === 'human') openBuildMenu();
+    else if (ob === 'awake') toast('The town obelisk is awake: meditate at a shrine to enter your soul palace', 2600);
     // Meditating at a shrine takes you into the soul palace; the lotus there brings you back.
     const soul = updateSoul(player, mapId);
     if (soul?.note) toast(soul.note, 2600);

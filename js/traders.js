@@ -47,7 +47,7 @@ export const TRADER_KINDS = {
     menu: 'obelisks',
     greeting: 'I keep the old stones. Shall I wake the obelisks for you?',
     talk: [
-      'Four obelisks hold the old magic: the one in your own soul (meditate at a shrine to go there), the forest obelisk in the village, the sunken obelisk under the lake, and the sky obelisk in the flying city.',
+      'Four obelisks hold the old magic: the one here in town, which opens your soul, the forest obelisk in the village, the sunken obelisk under the lake, and the sky obelisk in the flying city.',
       'I can wake any of them from here. It\'s a trick only for testing, mind you.',
     ],
     stall: (ctx, t, time) => drawKeeperStones(ctx, t, time),

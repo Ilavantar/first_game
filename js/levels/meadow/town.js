@@ -1,5 +1,5 @@
-// Open ground for the player's town, with a meditation shrine that leads into the soul palace
-// (where the temple complex is built). You start here, and come back here when you fall.
+// Open ground for the player's town, with the town obelisk (wake it to open your soul) and a
+// meditation shrine that leads into the soul palace (where the temple complex is built). You start here, and come back here when you fall.
 //
 // A region of the forest village map: see levels/meadow/index.js for how regions fit together, and
 // levels/world.js for the details. Positions are [column, row] counted from this region's own
@@ -26,14 +26,19 @@ export default {
     '################################################',
   ],
 
+  // The town obelisk: [column, ground row]. Push up at it to wake it (for energy): that opens your
+  // soul, so the meditation shrines lead into the soul palace (see soul.js and buildings.js).
+  obelisk: [24, 14],
+
   // Meditation shrines: [column, ground row]. Push up at one to meditate and enter your soul palace,
-  // where you build the temple and towers (see soul.js). There's one in every city, and this one here.
-  shrines: [[24, 14]],
+  // where you build the temple and towers (see soul.js). There's one in every city, and this one here,
+  // a few steps east of the obelisk.
+  shrines: [[30, 14]],
 
   // Test mode only: the obelisk keeper, who wakes every obelisk for you (see traders.js).
   // [column, ground row, kind].
   traders: [[6, 14, 'keeper']],
 
-  // [column, ground row]: next to the shrine. You come back here when you fall.
+  // [column, ground row]: next to the obelisk. You come back here when you fall.
   start: [18, 14],
 };

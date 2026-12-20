@@ -4,6 +4,7 @@
 // row]). Push up at one to meditate: you sink into your own soul, the soul palace (levels/soul.js),
 // a floating island in an ethereal sky where you build the temple and towers (buildings.js). You
 // arrive on a lotus of light; push up on it to wake from meditation, back at the shrine you left.
+// The shrines stay still and dark until you wake the town obelisk, which opens your soul.
 //
 // The island is in layers round the temple (LAYERS in buildings.js), each walled off by a veil of
 // light until the temple grows enough to awaken it. This file keeps the veils in step with the temple
@@ -12,6 +13,7 @@
 import { TILE, setVeilLayers } from './level.js';
 import { SOUL } from './config.js';
 import { input } from './input.js';
+import { progress } from './progress.js';
 import { boxOf } from './physics.js';
 import { soulLayers } from './buildings.js';
 import { onScreen } from './view.js';
@@ -43,11 +45,15 @@ export function updateSoul(p, mapId) {
   let note = null;
   for (const s of shrines) {
     const near = isNear(b, s);
+    if (near && push && !progress.obelisks.town) { s.near = near; return { note: 'The shrine is still: wake the town obelisk first to open your soul' }; }
     if (near && push) {
       back = { map: mapId, at: [s.x / TILE + 0.8, s.y / TILE, 1], form: p.form };
       return { go: ['soul', 'arrive'], note: 'You close your eyes and meditate...' };
     }
-    if (near && !s.near) note = 'A meditation shrine: push up to meditate and enter your soul palace';
+    if (near && !s.near) {
+      note = progress.obelisks.town ? 'A meditation shrine: push up to meditate and enter your soul palace'
+        : 'A meditation shrine, still and dark: wake the town obelisk to open your soul';
+    }
     s.near = near;
   }
   if (!palace) return note && { note };
@@ -71,7 +77,7 @@ export function drawMeditationShrines(ctx, time) {
 }
 
 function drawMeditationShrine(ctx, s, time) {
-  const { x, y } = s, pulse = 0.5 + 0.5 * Math.sin(time * 2 + x);
+  const { x, y } = s, open = progress.obelisks.town, pulse = open ? 0.5 + 0.5 * Math.sin(time * 2 + x) : 0;
   if (s.near) {
     ctx.fillStyle = `rgba(190, 160, 255, ${0.12 + 0.08 * pulse})`;
     ctx.beginPath(); ctx.ellipse(x, y - 34, 40, 46, 0, 0, Math.PI * 2); ctx.fill();
@@ -90,14 +96,18 @@ function drawMeditationShrine(ctx, s, time) {
   ctx.fillStyle = `rgba(220, 200, 255, ${0.6 + 0.3 * pulse})`;
   ctx.beginPath(); ctx.arc(x, y - 69, 3.5, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#c9c2dc'; ctx.beginPath(); ctx.arc(x + 1.6, y - 70, 3, 0, Math.PI * 2); ctx.fill();
-  // The soul flame, bobbing inside the niche
-  const fy = y - 33 + Math.sin(time * 1.8 + x) * 2;
-  const g = ctx.createRadialGradient(x, fy, 0, x, fy, 16);
-  g.addColorStop(0, `rgba(210, 190, 255, ${0.55 + 0.25 * pulse})`); g.addColorStop(1, 'rgba(150, 110, 255, 0)');
-  ctx.fillStyle = g; ctx.fillRect(x - 16, fy - 16, 32, 32);
-  ctx.fillStyle = '#e8e0ff';
-  ctx.beginPath(); ctx.moveTo(x, fy - 9 - pulse * 2); ctx.quadraticCurveTo(x + 5, fy, x, fy + 4); ctx.quadraticCurveTo(x - 5, fy, x, fy - 9 - pulse * 2); ctx.fill();
-  ctx.fillStyle = '#9fe8ff'; ctx.beginPath(); ctx.arc(x, fy + 0.5, 1.8, 0, Math.PI * 2); ctx.fill();
+  // The soul flame, bobbing inside the niche (only a faint ember until the town obelisk wakes)
+  if (open) {
+    const fy = y - 33 + Math.sin(time * 1.8 + x) * 2;
+    const g = ctx.createRadialGradient(x, fy, 0, x, fy, 16);
+    g.addColorStop(0, `rgba(210, 190, 255, ${0.55 + 0.25 * pulse})`); g.addColorStop(1, 'rgba(150, 110, 255, 0)');
+    ctx.fillStyle = g; ctx.fillRect(x - 16, fy - 16, 32, 32);
+    ctx.fillStyle = '#e8e0ff';
+    ctx.beginPath(); ctx.moveTo(x, fy - 9 - pulse * 2); ctx.quadraticCurveTo(x + 5, fy, x, fy + 4); ctx.quadraticCurveTo(x - 5, fy, x, fy - 9 - pulse * 2); ctx.fill();
+    ctx.fillStyle = '#9fe8ff'; ctx.beginPath(); ctx.arc(x, fy + 0.5, 1.8, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.fillStyle = 'rgba(160, 140, 220, 0.35)'; ctx.beginPath(); ctx.arc(x, y - 30, 2, 0, Math.PI * 2); ctx.fill();
+  }
   // Lotus cushion in front, and incense bowls with smoke
   drawLotus(ctx, x, y, time, 0.55, false);
   for (const d of [-1, 1]) {

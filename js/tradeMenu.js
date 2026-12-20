@@ -63,7 +63,7 @@ function sell(id, n) {
 // The obelisks the keeper can wake, in the order you meet them.
 const TOWN_ICON = '<svg viewBox="0 0 24 24"><path d="M12 1 15 6 14 20H10L9 6zM6 21h12v2H6z"/></svg>';
 const OBELISKS = {
-  town: { name: 'Soul obelisk', where: 'In your soul palace: lets you build the temple and towers', color: '255, 215, 120', icon: TOWN_ICON },
+  town: { name: 'Town obelisk', where: 'In town: opens your soul palace, to build the temple and towers', color: '255, 215, 120', icon: TOWN_ICON },
   nature: { name: 'Forest obelisk', where: 'In the village: nature towers', ...schoolLook(SCHOOLS.nature) },
   water: { name: 'Sunken obelisk', where: 'Under the lake: water towers', ...schoolLook(SCHOOLS.water) },
   skies: { name: 'Sky obelisk', where: 'In the flying city: sky towers', ...schoolLook(SCHOOLS.skies) },

@@ -2,9 +2,11 @@
 // (called the shrine in the code: progress.shrine), and the six tower slots around it. Only rules and
 // costs live here (the numbers are in BUILD in config.js); buildMenu.js is the menu and shrine.js
 // draws the buildings in the world. The soul palace is its own map (levels/soul.js), reached by
-// meditating at a shrine (soul.js). The soul obelisk keeps the id 'town' in progress.obelisks.
+// meditating at a shrine (soul.js), once the town obelisk is awake.
 //
-//   - Wake the soul obelisk (BUILD.activateCost energy): a small temple (level 1) appears.
+//   - Wake the town obelisk, in town (BUILD.activateCost energy): it opens your soul (the shrines
+//     lead into the soul palace) and a small temple (level 1) appears there. The soul obelisk at the
+//     palace's heart shares its awake flag, 'town' in progress.obelisks.
 //   - Upgrade the temple (levels 2-10): opens tower slots one at a time, from the middle out
 //     (BUILD.slotAt), caps how high towers can go (BUILD.towerLevelAt), and teaches the
 //     spells that need that temple level. The slots lie in the layers of the soul (LAYERS), and
