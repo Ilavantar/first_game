@@ -12,7 +12,7 @@ import { updateGems, drawGems, gems, setupGems, dropEnergy, updateEnergyOrbs, dr
 import { progress, syncEnergyCount } from './progress.js';
 import { updateLandmarks, drawLandmarks, setupLandmarks, exitTaken, obeliskUsed } from './landmarks.js';
 import { setupShrine, updateShrine, drawShrine } from './shrine.js';
-import { setupSoul, updateSoul, drawMeditationShrines, drawSoulScenery, drawSoulFront, drawSoulBackdrop } from './soul.js';
+import { setupSoul, updateSoul, drawMeditationShrines, drawSoulScenery, drawSoulFront, drawSoulBackdrop, drawSoulLotus } from './soul.js';
 import { openBuildMenu, isMenuOpen } from './buildMenu.js';
 import { updateVillage, drawVillage, villageNote, setupVillage } from './village.js';
 import { drawTemple, drawTempleLights, templeNote, setupTemple } from './temple.js';
@@ -340,6 +340,7 @@ function draw() {
   drawSoulScenery(ctx, time);
   drawShrine(ctx, cam, viewW, time);
   drawMeditationShrines(ctx, time);
+  drawSoulLotus(ctx, time);
   drawTraders(ctx, time);
   drawLandmarks(ctx, time);
   drawSoulFront(ctx, cam, viewW, viewH, time);

@@ -137,21 +137,11 @@ function drawLotus(ctx, x, y, time, scale, bright) {
 
 // ---- The soul palace.
 
-// Behind the buildings: the island's glow, the lotus, the animals' sleeping roosts, and crystals
+// Behind the buildings: the animals' sleeping roosts, and crystals
 // and rune stones floating round the island.
 export function drawSoulScenery(ctx, time) {
   if (!palace) return;
   const P = palace;
-  if (onScreen(P.lotus.x, P.lotus.y, 60, 60)) {
-    drawLotus(ctx, P.lotus.x, P.lotus.y, time, 1, true);
-    if (P.lotus.near) {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-      for (let i = 0; i < 4; i++) {
-        const t = (time * 0.6 + i / 4) % 1;
-        ctx.fillRect(P.lotus.x - 12 + i * 8, P.lotus.y - 10 - t * 40, 2, 2);
-      }
-    }
-  }
   for (const r of P.roosts) if (onScreen(r.x, r.y, 60, 80)) drawRoost(ctx, r, time);
   // Shards of soul stone drifting round the island, above and below it
   for (let i = 0; i < 14; i++) {
@@ -189,6 +179,20 @@ function drawRoost(ctx, r, time) {
   ctx.beginPath(); ctx.ellipse(x, y - 50, 14, 10, 0, 0, Math.PI * 2); ctx.stroke();
   ctx.fillStyle = `rgba(190, 170, 255, ${0.15 + 0.1 * Math.sin(time + x)})`;
   ctx.beginPath(); ctx.arc(x, y - 50, 3, 0, Math.PI * 2); ctx.fill();
+}
+
+// The lotus, drawn in front of the buildings so nothing hides it.
+export function drawSoulLotus(ctx, time) {
+  const l = palace?.lotus;
+  if (!l || !onScreen(l.x, l.y, 60, 60)) return;
+  drawLotus(ctx, l.x, l.y, time, 1, true);
+  if (l.near) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+    for (let i = 0; i < 4; i++) {
+      const t = (time * 0.6 + i / 4) % 1;
+      ctx.fillRect(l.x - 12 + i * 8, l.y - 10 - t * 40, 2, 2);
+    }
+  }
 }
 
 // In front: the mist over the layers still asleep, and the veil of light at the edge of the awake ones.
