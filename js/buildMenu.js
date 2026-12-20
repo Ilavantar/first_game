@@ -75,12 +75,12 @@ const teaches = (list) => list.length
 const pips = (n, max) => `<span class="pips">${'●'.repeat(n)}${'○'.repeat(max - n)}</span>`;
 
 function render() {
-  const head = `<header><h2>Soul obelisk</h2><span class="have">${ENERGY}${progress.energy}</span>
+  const head = `<header><h2>${progress.obelisks.town ? 'Soul obelisk' : 'Town obelisk'}</h2><span class="have">${ENERGY}${progress.energy}</span>
     <button class="close" data-act="close" aria-label="Close">✕</button></header>`;
   if (!progress.obelisks.town) {
-    el.innerHTML = `<div class="panel" role="dialog" aria-label="Soul obelisk">${head}
-      <div class="detail"><h3>The obelisk of your soul sleeps</h3>
-      <p>Pour energy into it to wake it. A small temple will rise behind it, and you'll be able to build here.</p>
+    el.innerHTML = `<div class="panel" role="dialog" aria-label="Town obelisk">${head}
+      <div class="detail"><h3>The town obelisk sleeps</h3>
+      <p>Pour energy into it to wake it. It opens your soul: then meditate at any shrine to enter your soul palace, where a small temple rises and you can build.</p>
       <div class="actions">${costBtn('wake', '', 'Wake the obelisk', BUILD.activateCost)}</div></div></div>`;
     return;
   }

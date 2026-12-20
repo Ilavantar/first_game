@@ -1,8 +1,10 @@
-// Landmarks: the soul obelisk and the passages to other maps.
+// Landmarks: the town obelisk, the soul obelisk and the passages to other maps.
 // An exit with `to` takes you to another map when you push up inside it; the others only
-// name themselves when touched for now. Pushing up at the soul obelisk (at the heart of the soul
-// palace, levels/soul.js) opens its menu (buildMenu.js): first to wake it, then to build the
-// temple complex around it.
+// name themselves when touched for now. Both obelisks are an `obelisk` in their map's data:
+//   - the town obelisk, in the material world (levels/meadow/town.js): push up to wake it (for energy,
+//     in buildMenu.js). Waking it opens your soul: until then the meditation shrines stay shut (soul.js).
+//   - the soul obelisk, at the heart of the soul palace (levels/soul.js, a map with `soul`): push up
+//     to open the build menu for the temple complex. It shares the town obelisk's 'town' awake flag.
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
 import { input } from './input.js';
@@ -16,7 +18,8 @@ export let exits = [];
 // Called whenever a map is loaded.
 export function setupLandmarks(level) {
   const ob = level.obelisk;
-  obelisk = ob && { x: (ob[0] + 0.5) * TILE, y: ob[1] * TILE, w: 26 * SOUL.obeliskScale, h: 96 * SOUL.obeliskScale, near: false };
+  const S = level.soul ? SOUL.obeliskScale : 1;
+  obelisk = ob && { x: (ob[0] + 0.5) * TILE, y: ob[1] * TILE, w: 26 * S, h: 96 * S, scale: S, soul: !!level.soul, near: false };
   exits = (level.exits ?? []).map(({ id, name, kind, note, mouseNote, to, sign, area: [c, w, top, bottom] }) => ({
     id, name, kind, note, mouseNote, to, sign: sign ?? 'right',
     x: c * TILE, y: top * TILE, w: w * TILE, h: (bottom - top) * TILE, inside: false,
@@ -30,9 +33,11 @@ export function exitTaken(p) {
   return exits.find((e) => e.to && touches(b, e)) ?? null;
 }
 
-// True when the player is at the soul obelisk and pushing up (open its menu).
+// When the player is at an obelisk and pushing up: 'menu' to open the obelisk menu (to wake the town
+// obelisk, or to build at the soul obelisk), 'awake' at the town obelisk once it's woken; else null.
 export function obeliskUsed() {
-  return !!obelisk?.near && input.pressed('enter');
+  if (!obelisk?.near || !input.pressed('enter')) return null;
+  return obelisk.soul || !progress.obelisks.town ? 'menu' : 'awake';
 }
 
 const touches = (a, b, m = 0) =>
@@ -45,8 +50,9 @@ export function updateLandmarks(p) {
   if (obelisk) {
     const near = touches(b, { x: obelisk.x - obelisk.w / 2, y: obelisk.y - obelisk.h, w: obelisk.w, h: obelisk.h }, 24);
     if (near && !obelisk.near) {
-      msg = progress.obelisks.town ? 'The soul obelisk: push up to build'
-        : `The obelisk of your soul sleeps: push up to wake it (${BUILD.activateCost} energy)`;
+      msg = obelisk.soul ? 'The soul obelisk: push up to build'
+        : progress.obelisks.town ? 'The town obelisk is awake: meditate at a shrine to enter your soul palace'
+        : `The town obelisk sleeps: push up to wake it (${BUILD.activateCost} energy)`;
     }
     obelisk.near = near;
   }
@@ -67,17 +73,19 @@ export function drawLandmarks(ctx, time) {
   }
 }
 
-// Drawn bigger than life (SOUL.obeliskScale): the shapes below are at life size, scaled about its foot.
+// The soul obelisk is drawn bigger than life (SOUL.obeliskScale), in moonstone; the town one at life
+// size in grey stone. The shapes below are at life size, scaled about its foot.
 function drawObelisk(ctx, o, time) {
-  const S = SOUL.obeliskScale;
+  const S = o.scale;
   ctx.save();
   ctx.translate(o.x, o.y); ctx.scale(S, S);
-  drawObeliskAt(ctx, { x: 0, y: 0, h: o.h / S, near: o.near }, time);
+  drawObeliskAt(ctx, { x: 0, y: 0, h: o.h / S, near: o.near, soul: o.soul }, time);
   ctx.restore();
 }
 
 function drawObeliskAt(ctx, o, time) {
   const { x, y, h } = o;
+  const C = o.soul ? ['#7d70bf', '#b3a8e0', '#e4defa', '#a99ddc'] : ['#5b6480', '#7d88a8', '#8f9bc0', '#6c7697'];
   const pulse = 0.55 + 0.45 * Math.sin(time * 2.2);
   const awake = progress.obelisks.town;
   if (awake) drawWokenBeam(ctx, x, y - h, '255, 225, 150', time);
@@ -87,17 +95,17 @@ function drawObeliskAt(ctx, o, time) {
     ctx.beginPath(); ctx.ellipse(x, y - h / 2, 40, h / 2 + 18, 0, 0, Math.PI * 2); ctx.fill();
   }
   // Plinth
-  ctx.fillStyle = '#7d70bf';
+  ctx.fillStyle = C[0];
   ctx.fillRect(x - 22, y - 10, 44, 10);
-  ctx.fillStyle = '#b3a8e0';
+  ctx.fillStyle = C[1];
   ctx.fillRect(x - 18, y - 16, 36, 7);
   // Tapered shaft with a pointed cap
-  ctx.fillStyle = '#e4defa';
+  ctx.fillStyle = C[2];
   ctx.beginPath();
   ctx.moveTo(x - 11, y - 16); ctx.lineTo(x + 11, y - 16);
   ctx.lineTo(x + 7, y - h + 10); ctx.lineTo(x, y - h); ctx.lineTo(x - 7, y - h + 10);
   ctx.fill();
-  ctx.fillStyle = '#a99ddc'; // shaded side
+  ctx.fillStyle = C[3]; // shaded side
   ctx.beginPath();
   ctx.moveTo(x + 3, y - 16); ctx.lineTo(x + 11, y - 16); ctx.lineTo(x + 7, y - h + 10); ctx.lineTo(x, y - h);
   ctx.fill();
