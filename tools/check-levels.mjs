@@ -21,15 +21,15 @@ try {
   process.exit(1);
 }
 
-const TILES = '.,#B=~wmSPRC';
-const SOLID = new Set('#B=mSPRC');
+const TILES = '.,#B=~wmSPRCA234';
+const SOLID = new Set('#B=mSPRCA');
 
 // Things that float (they must not be inside rock) and things that stand on something (the tile
 // at their row is what they stand on, so it must be solid or water, with room above it).
 // Anything not listed is only checked for being inside its region and on the map.
 const FLOATS = new Set(['gems', 'enemies', 'drakes', 'sharks', 'seaCity.jellies', 'seaCity.fish', 'seaCity.folk', 'skyCity.lamps', 'entries', 'start']);
 const STANDS = new Set([
-  'trees', 'obelisk', 'giants', 'camp', 'clams', 'traders',
+  'trees', 'obelisk', 'giants', 'camp', 'clams', 'traders', 'shrines',
   'village.huts', 'village.obelisk', 'village.fire', 'village.villagers',
   'temple.obelisk', 'temple.ruins', 'temple.seaweed', 'seaRuins.ruins', 'seaRuins.seaweed',
   'skyCity.obelisk', 'skyCity.buildings', 'skyCity.folk',

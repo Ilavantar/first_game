@@ -137,6 +137,9 @@ export default {
     ],
   },
 
+  // A meditation shrine in the sea city, to enter your soul palace (see soul.js): [column, floor row].
+  shrines: [[146.5, 62]],
+
   // See seaCity.js. Positions are [column, row of the floor they stand on] unless noted. area: for
   // the welcome message: [first column, width, top row]. dark: [row the dark begins, row it's darkest].
   // Buildings: [column, floor row, kind, size]: 'dome' (size: scale), 'tower' (size: height in tiles),

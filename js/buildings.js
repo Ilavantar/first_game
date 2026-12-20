@@ -1,11 +1,14 @@
-// The town obelisk's building rules: waking the obelisk, the shrine, and the six tower slots
-// around it. Only rules and costs live here (the numbers are in BUILD in config.js);
-// buildMenu.js is the menu and shrine.js draws the buildings in the world.
+// The soul palace's building rules: waking the soul obelisk at its heart, the temple behind it
+// (called the shrine in the code: progress.shrine), and the six tower slots around it. Only rules and
+// costs live here (the numbers are in BUILD in config.js); buildMenu.js is the menu and shrine.js
+// draws the buildings in the world. The soul palace is its own map (levels/soul.js), reached by
+// meditating at a shrine (soul.js). The soul obelisk keeps the id 'town' in progress.obelisks.
 //
-//   - Wake the town obelisk (BUILD.activateCost energy): a small shrine (level 1) appears.
-//   - Upgrade the shrine (levels 2-10): opens tower slots one at a time, from the middle out
+//   - Wake the soul obelisk (BUILD.activateCost energy): a small temple (level 1) appears.
+//   - Upgrade the temple (levels 2-10): opens tower slots one at a time, from the middle out
 //     (BUILD.slotAt), caps how high towers can go (BUILD.towerLevelAt), and teaches the
-//     spells that need that shrine level.
+//     spells that need that temple level. The slots lie in the layers of the soul (LAYERS), and
+//     opening a layer's first slot awakens that layer: the island you can walk on grows.
 //   - Build a tower in an open slot. Each school (nature, water, skies) needs its own obelisk
 //     woken first: the forest obelisk, the sunken obelisk, and the sky obelisk in the flying
 //     city. At most BUILD.towersPerSchool towers of each school.
@@ -31,6 +34,17 @@ export const SCHOOLS = {
   },
 };
 
+// The layers of the soul, from the heart outward. Each holds tower slots (SLOT_LAYER), and the soul
+// palace's ground reaches as far as the outermost awakened one (its veils: levels/soul.js). A 4th
+// layer, past the outer soul, is kept for the spell-casting animals' own buildings, to come.
+export const LAYERS = {
+  1: { name: 'The heart', about: 'the innermost layer of your soul' },
+  2: { name: 'The spirit', about: 'the middle layer of your soul' },
+  3: { name: 'The outer soul', about: 'the outermost layer, which only the most powerful mages awaken' },
+};
+// The layer each tower slot lies in, left to right: the heart's two either side of the temple, then out.
+export const SLOT_LAYER = [3, 2, 1, 1, 2, 3];
+
 export const SLOT_COUNT = 6;
 export const SHRINE_MAX = BUILD.shrineCosts.length + 1;
 export const TOWER_MAX = BUILD.towerCosts.length;
@@ -43,6 +57,12 @@ export const isSlotOpen = (i) => progress.shrine > 0 && progress.shrine >= slotO
 export const openSlots = (shrine = progress.shrine) => (shrine > 0 ? BUILD.slotAt.filter((l) => l <= shrine).length : 0);
 // The highest level towers can reach with the shrine at this level.
 export const towerCap = (shrine = progress.shrine) => BUILD.towerLevelAt.filter((l) => l <= shrine).length;
+
+// The temple level that awakens a layer (its first slot opens), and how many layers are awake now
+// (the heart always is: you can walk round the temple before you've woken anything).
+export const layerOpensAt = (layer) => Math.min(...SLOT_LAYER.flatMap((l, i) => (l === layer ? [slotOpensAt(i)] : [])));
+export const soulLayers = (shrine = progress.shrine) =>
+  Math.max(1, ...Object.keys(LAYERS).map(Number).filter((l) => shrine > 0 && shrine >= layerOpensAt(l)));
 
 const short = (cost) => `Needs ${cost - progress.energy} more energy`;
 
@@ -58,7 +78,7 @@ export function wakeObelisk() {
 export const shrineCost = () => (progress.shrine > 0 && progress.shrine < SHRINE_MAX ? BUILD.shrineCosts[progress.shrine - 1] : null);
 export function upgradeShrine() {
   const cost = shrineCost();
-  if (cost == null) return 'The shrine is complete';
+  if (cost == null) return 'The temple is complete';
   if (!spendEnergy(cost)) return short(cost);
   progress.shrine++;
   return null;
@@ -68,7 +88,7 @@ export const towerCount = (school) => progress.towers.filter((t) => t?.school ==
 
 // Why a tower of this school can't go in slot i right now (null if it can).
 export function cantBuild(i, school) {
-  if (!isSlotOpen(i)) return `Opens at shrine level ${slotOpensAt(i)}`;
+  if (!isSlotOpen(i)) return `Opens at temple level ${slotOpensAt(i)}`;
   if (progress.towers[i]) return 'This slot is taken';
   const S = SCHOOLS[school];
   if (!progress.obelisks[school]) return `Wake ${S.obelisk} first`;
@@ -89,10 +109,10 @@ export const towerCost = (i) => {
   const t = progress.towers[i];
   return t && t.level < TOWER_MAX ? BUILD.towerCosts[t.level] : null;
 };
-// Why tower i can't go up a level because of the shrine (null if the shrine allows it).
+// Why tower i can't go up a level because of the temple (null if the temple allows it).
 export const towerCapped = (i) => {
   const t = progress.towers[i];
-  return t && t.level < TOWER_MAX && t.level >= towerCap() ? `Needs shrine level ${BUILD.towerLevelAt[t.level]}` : null;
+  return t && t.level < TOWER_MAX && t.level >= towerCap() ? `Needs temple level ${BUILD.towerLevelAt[t.level]}` : null;
 };
 export function upgradeTower(i) {
   const cost = towerCost(i);
@@ -115,8 +135,8 @@ export function wakeSchool(school) {
   return true;
 }
 
-// Test mode's obelisk keeper (traders.js) wakes any obelisk for free. The town one raises the
-// shrine, just like paying to wake it. Returns true if it was asleep.
+// Test mode's obelisk keeper (traders.js) wakes any obelisk for free. The soul obelisk ('town') raises
+// the temple, just like paying to wake it. Returns true if it was asleep.
 export function wakeForTest(id) {
   if (progress.obelisks[id]) return false;
   progress.obelisks[id] = true;
@@ -136,11 +156,11 @@ export function isUnlocked(spell) {
 export function unlockText(spell) {
   const u = spell.unlock;
   if (!u) return '';
-  if (u.shrine) return `Shrine level ${u.shrine}`;
+  if (u.shrine) return `Temple level ${u.shrine}`;
   return `${SCHOOLS[u.school].name} towers: levels adding up to ${u.level} (now ${schoolLevel(u.school)})`;
 }
 
-// Spells that a shrine level, or a school reaching a level, would teach.
+// Spells that a temple level, or a school reaching a level, would teach.
 export const spellsForShrine = (level) => SPELLS.filter((s) => s.unlock?.shrine === level);
 export const spellsForSchool = (school, level) =>
   SPELLS.filter((s) => s.unlock?.school === school && s.unlock.level === level);

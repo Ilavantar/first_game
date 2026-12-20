@@ -10,7 +10,7 @@ The game opens on a main menu (the world waits behind it):
 
 - **Play**: the normal game.
 - **Test mode**: the same game, but you start with 10,000 energy (`ENERGY.testModeStart` in `js/config.js`) to try out building. A TEST tag shows next to the energy counter, and you have the **God mode** spell from the start (see Spells).
-  An **obelisk keeper** (a robed figure with a crystal staff) also stands at the west end of town, a few steps left of where you start. Push up beside them to open their window: **Obelisks** lists the four obelisks (town, forest, sunken and sky), each asleep or awake, with a **Wake** button for each and **Wake all**, free of charge. Waking the town one raises the shrine, just like paying to wake it. The keeper isn't there in the normal game.
+  An **obelisk keeper** (a robed figure with a crystal staff) also stands at the west end of town, a few steps left of where you start. Push up beside them to open their window: **Obelisks** lists the four obelisks (your soul's, forest, sunken and sky), each asleep or awake, with a **Wake** button for each and **Wake all**, free of charge. Waking the soul obelisk raises the temple in your soul palace, just like paying to wake it. The keeper isn't there in the normal game.
 
 The menu lives in `js/mainMenu.js`.
 
@@ -25,13 +25,13 @@ The menu lives in `js/mainMenu.js`.
 
 ## Spells
 
-You start with no spells: every spell is learned at the town obelisk (see The temple complex).
+You start with no spells: every spell is learned at the temple complex in your soul palace (see The soul palace).
 
 | Spell | Learned at |
 |---|---|
-| Fireball: shoots forward | shrine level 2 |
-| Mend: heals 40 | shrine level 4 |
-| High jump: leap up to 10 blocks from solid ground (hold the spell button for the full height, let go to stop rising). No protection from falls | shrine level 5 |
+| Fireball: shoots forward | temple level 2 |
+| Mend: heals 40 | temple level 4 |
+| High jump: leap up to 10 blocks from solid ground (hold the spell button for the full height, let go to stop rising). No protection from falls | temple level 5 |
 | Water bolt: a ball of water that also flies under water | water level 1 |
 | Fish form | water level 2 |
 | Thorn dart: a fast thorn that flies through 2 enemies | nature level 1 |
@@ -62,7 +62,7 @@ From left to right:
 - **Woods**, where a **forest path** turns away between the trees, deeper into the forest, at the village's left edge. Stand in it and push up (joystick up, or the up arrow) to go to the hunting grounds.
 - **Village** of the forest people: huts (round, on stilts, and one built around a huge old tree), a green **forest obelisk** in the middle (a mossy standing stone with a glowing rune and a crystal on top; push up at it to wake it for nature towers), a campfire, strings of lanterns, and masked villagers with yellow eyes who wander about. They don't talk yet, except the **forest trader** at their market stall (see Traders below).
 - **Forest** between the village and town.
-- **Town**: open ground around the town obelisk, where you build your temple complex (see below). You start here.
+- **Town**: open ground with a **meditation shrine**, the way into your soul palace, where you build your temple complex (see below). You start here.
 - **Lake**: a big, deep lake with sky platforms above it that only bird form or the High jump spell can reach (with High jump, leap from the shore onto the lowest one, then from platform to platform; a full leap that lands low hurts, so let go early on shorter hops). A **sky gate** stands on the highest platform. In the bottom right corner, an underwater tunnel leads into the **caves under the plains** (see below). The tunnel is too long to swim on one breath as a human, so you need fish form. On the lake floor lie the ruins of a **sunken temple** (columns, a gateway, broken walls, a great stone head) around the third obelisk, the **sunken obelisk**: a spiralling pearl spire with rings of light rising around it. Push up at it to wake it for water towers: it's a short dive from the surface right above it, so you can reach it as a human before you have fish form.
 
 - **Caves under the plains**: the lake's underwater tunnel comes up in a flooded grotto with an air pocket over it. Leap out of the water onto the ledge and walk on east through dry passages to a cavern where **bats** circle among glowing violet crystals (a gem floats over its highest rock). Past it the passage drops into a sinkhole pool, and from its bottom a flooded passage runs east under the shore into the cave of the **drowned shrine** in the deep sea (see below), so you can swim on down to the city of the sea people. You'll want fish form again for the flooded part.
@@ -147,9 +147,11 @@ The game is built so new content is added, not rewritten:
 - `tools/check-levels.mjs`: run `node tools/check-levels.mjs` after changing a map (CI runs it too). It finds regions that overlap, gaps in the sharks' ring round the sea city, things placed outside their region or off the map, gems, enemies and drakes buried in rock, and trees, buildings or lamps floating in the air or sunk into the ground, and says which region and which entry.
 - `js/levels/hunting.js`: the hunting grounds. Enemies take a 4th value, `'hunter'` for the red ones (`'green'`, `'spitter'` for the others). A map can set its own `sky` colours.
 - `js/level.js`: builds the tile grid of the loaded map (`loadLevel`) and draws it. Collision, water checks and drawing only look at the tiles near the player or on screen, and enemies away from the screen pause, so the world can grow without slowing the game down.
-- `js/landmarks.js`: the town obelisk (push up to open its menu) and the exits to other maps (drawn, and named when you touch them).
-- `js/buildings.js`: the rules of the temple complex: waking the obelisk, shrine and tower levels, which slots are open, which spells are unlocked. Costs are in `BUILD` in `js/config.js`.
-- `js/buildMenu.js`: the obelisk's menu. `js/shrine.js`: draws the shrine and towers in town (tower slot columns are `towerSlots` in the level data).
+- `js/landmarks.js`: the soul obelisk in the soul palace (push up to open its menu) and the exits to other maps (drawn, and named when you touch them).
+- `js/buildings.js`: the rules of the temple complex: waking the obelisk, temple (`shrine` in the code) and tower levels, which slots are open, the layers of the soul (`LAYERS`, `SLOT_LAYER`, `soulLayers()`), which spells are unlocked. Costs are in `BUILD` in `js/config.js`.
+- `js/buildMenu.js`: the obelisk's menu. `js/shrine.js`: draws the temple, its obelisk markings and the towers in the soul palace, bigger than life (`SOUL` in `js/config.js`; tower slot columns are `towerSlots` in the level data).
+- `js/soul.js`: meditation shrines (`shrines` in the level data: [column, ground row]), travelling into the soul palace and back, and the palace's scenery: its sky, the lotus, the veils and the mist over sleeping layers.
+- `js/levels/soul.js`: the soul palace map, built from a few numbers (centre, ground row, how far each layer's veil stands). Its own tiles: `A` soul stone, and `2` `3` `4` veils that stay solid until that layer of the soul is awake (`setVeilLayers` in `js/level.js`); `roof: true` closes the top of the map.
 - `js/temple.js`: the sunken temple ruins and obelisk, listed in `temple` in the level data.
 - `js/skyCity.js`: the flying city's buildings, lanterns, clouds, sky people and the sky obelisk, listed in `skyCity` in the level data (the islands themselves are `S` tiles in the map).
 - `js/giants.js`: the giants: patrol, club smash, health bar.
@@ -172,20 +174,28 @@ The game is built so new content is added, not rewritten:
 - `tools/stamp.mjs`: run `node tools/stamp.mjs` after changing any JS or CSS. It adds content-hash URLs in `index.html` so phones always load the latest code instead of a cached mix.
 - `js/input.js`: keyboard, touch buttons and joystick.
 - `js/enemies.js`, `js/projectiles.js`, `js/pickups.js`, `js/effects.js`: enemies, fireballs, gems and energy orbs, particles.
-- `js/progress.js`: what the player has earned (`progress.energy`, the `inventory`, the woken `obelisks`, the `shrine` level and the `towers`), with `addEnergy` and `spendEnergy`.
+- `js/progress.js`: what the player has earned (`progress.energy`, the `inventory`, the woken `obelisks`, the `shrine` (temple) level and the `towers`), with `addEnergy` and `spendEnergy`.
+
+## The soul palace
+
+Your temple and towers aren't built in the world: they stand in your own soul. **Meditation shrines** (a pale stone niche with a violet soul flame, a lotus cushion and incense) stand in town, in the forest people's village, in the sky city, in the brass harbour and in the city of the sea people. Push up at one to meditate: the world fades and you wake inside the **soul palace**, a floating island of glowing violet crystal under a sky of nebulae, aurora and drifting motes of light, with far-off islets and a pale soul moon. You arrive on a **lotus** of light; push up on it to wake from meditation, back at the shrine you left, in the form you were in.
+
+The island is built in **layers of the soul** round the temple, each holding two tower slots, one on each side: **the heart** (open from the start), **the spirit**, and **the outer soul**, which only the most powerful mages awaken. A layer still asleep lies behind a shimmering **veil** of light, a wall you can't pass, in thick mist. Upgrading the temple until a layer's first slot opens awakens it: the veil lifts and the ground you can walk on grows (the spirit at temple level 5, the outer soul at 9). Past the outer soul there is a 4th ring of the island, with sleeping **roosts**: it's kept for the spell-casting animals (the phoenix, the dragons...) and their own buildings, to come.
 
 ## The temple complex
 
-Push up at the town obelisk to open its menu (the game pauses).
+At the heart of the soul palace stands the **soul obelisk**. Push up at it to open its menu (the game pauses).
 
-- **Wake the obelisk** for 30 energy. A small **shrine** rises behind it.
+- **Wake the obelisk** for 30 energy. A small **temple** rises behind it.
+
+The temple carries the **markings of the woken obelisks** on the beam above its columns: four sigils, one for each obelisk (the forest's green leaf, your soul's gold eye, the sunken obelisk's blue drop and the sky obelisk's wind). A sleeping obelisk's sigil is only faintly carved; a woken one glows in its colour, with a line of energy flowing down the column below it, and the lit sigils are joined by a thread of light.
 
 All costs and limits are in `BUILD` in `js/config.js`, to tune freely.
-- **Upgrade the shrine** (levels 2 to 10). It opens the **tower slots** one at a time, from the middle outward: the 1st at shrine level 1, then at levels 2, 5, 7, 9 and 10. It also caps tower levels: towers can reach level 2 at shrine level 3, then level 3 at 5, level 4 at 7 and level 5 at 9. Level 2 teaches **Fireball**, level 4 **Mend**. The shrine changes look at levels 3, 6 and 10 (the great shrine).
-- **Build towers** in open slots (40 energy), three on each side of the shrine. There are three schools, each needing its own obelisk woken first: **nature** (the forest obelisk in the village), **water** (the sunken obelisk in the lake) and **skies** (the sky obelisk in the flying city). Up to three towers of one school; with six slots you can't max every school, so you choose which to develop.
-- **Upgrade towers** (levels 2 to 5, up to the shrine's cap); they grow taller. A school's **level** is the levels of all its towers added up: two level-2 towers count the same as one level-4 tower, and three level-5 towers make 15, the most, which will unlock every spell of the school. Spells unlock as the school level grows (see Spells).
+- **Upgrade the temple** (levels 2 to 10). It opens the **tower slots** one at a time, from the middle outward (layer by layer): the 1st at temple level 1, then at levels 2, 5, 7, 9 and 10. It also caps tower levels: towers can reach level 2 at temple level 3, then level 3 at 5, level 4 at 7 and level 5 at 9. Level 2 teaches **Fireball**, level 4 **Mend**. The temple changes look at levels 3, 6 and 10 (the great temple).
+- **Build towers** in open slots (40 energy), three on each side of the temple. There are three schools, each needing its own obelisk woken first: **nature** (the forest obelisk in the village), **water** (the sunken obelisk in the lake) and **skies** (the sky obelisk in the flying city). Up to three towers of one school; with six slots you can't max every school, so you choose which to develop.
+- **Upgrade towers** (levels 2 to 5, up to the temple's cap); they grow taller. A school's **level** is the levels of all its towers added up: two level-2 towers count the same as one level-4 tower, and three level-5 towers make 15, the most, which will unlock every spell of the school. Spells unlock as the school level grows (see Spells).
 
-When a spell is learned, a message tells you to check the spellbook, and the spellbook button glows until you open it; new spells are marked "New!" there. Spells not learned yet show in the spellbook as locked, with the shrine level or school level they need (and the school level you have now). What you build lasts for the session, like your energy.
+When a spell is learned, a message tells you to check the spellbook, and the spellbook button glows until you open it; new spells are marked "New!" there. Spells not learned yet show in the spellbook as locked, with the temple level or school level they need (and the school level you have now). What you build lasts for the session, like your energy.
 
 ## Enemies and energy
 

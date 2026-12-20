@@ -1,12 +1,13 @@
-// Landmarks: the town obelisk and the passages to other maps.
+// Landmarks: the soul obelisk and the passages to other maps.
 // An exit with `to` takes you to another map when you push up inside it; the others only
-// name themselves when touched for now. Pushing up at the town obelisk opens its menu
-// (buildMenu.js): first to wake it, then to build the temple complex around it.
+// name themselves when touched for now. Pushing up at the soul obelisk (at the heart of the soul
+// palace, levels/soul.js) opens its menu (buildMenu.js): first to wake it, then to build the
+// temple complex around it.
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
 import { input } from './input.js';
 import { progress } from './progress.js';
-import { BUILD } from './config.js';
+import { BUILD, SOUL } from './config.js';
 import { drawWokenBeam } from './shrine.js';
 
 export let obelisk = null;
@@ -15,7 +16,7 @@ export let exits = [];
 // Called whenever a map is loaded.
 export function setupLandmarks(level) {
   const ob = level.obelisk;
-  obelisk = ob && { x: (ob[0] + 0.5) * TILE, y: ob[1] * TILE, w: 26, h: 96, near: false };
+  obelisk = ob && { x: (ob[0] + 0.5) * TILE, y: ob[1] * TILE, w: 26 * SOUL.obeliskScale, h: 96 * SOUL.obeliskScale, near: false };
   exits = (level.exits ?? []).map(({ id, name, kind, note, mouseNote, to, sign, area: [c, w, top, bottom] }) => ({
     id, name, kind, note, mouseNote, to, sign: sign ?? 'right',
     x: c * TILE, y: top * TILE, w: w * TILE, h: (bottom - top) * TILE, inside: false,
@@ -29,7 +30,7 @@ export function exitTaken(p) {
   return exits.find((e) => e.to && touches(b, e)) ?? null;
 }
 
-// True when the player is at the town obelisk and pushing up (open its menu).
+// True when the player is at the soul obelisk and pushing up (open its menu).
 export function obeliskUsed() {
   return !!obelisk?.near && input.pressed('enter');
 }
@@ -44,8 +45,8 @@ export function updateLandmarks(p) {
   if (obelisk) {
     const near = touches(b, { x: obelisk.x - obelisk.w / 2, y: obelisk.y - obelisk.h, w: obelisk.w, h: obelisk.h }, 24);
     if (near && !obelisk.near) {
-      msg = progress.obelisks.town ? 'The obelisk: push up to build'
-        : `The obelisk sleeps: push up to wake it (${BUILD.activateCost} energy)`;
+      msg = progress.obelisks.town ? 'The soul obelisk: push up to build'
+        : `The obelisk of your soul sleeps: push up to wake it (${BUILD.activateCost} energy)`;
     }
     obelisk.near = near;
   }
@@ -66,7 +67,16 @@ export function drawLandmarks(ctx, time) {
   }
 }
 
+// Drawn bigger than life (SOUL.obeliskScale): the shapes below are at life size, scaled about its foot.
 function drawObelisk(ctx, o, time) {
+  const S = SOUL.obeliskScale;
+  ctx.save();
+  ctx.translate(o.x, o.y); ctx.scale(S, S);
+  drawObeliskAt(ctx, { x: 0, y: 0, h: o.h / S, near: o.near }, time);
+  ctx.restore();
+}
+
+function drawObeliskAt(ctx, o, time) {
   const { x, y, h } = o;
   const pulse = 0.55 + 0.45 * Math.sin(time * 2.2);
   const awake = progress.obelisks.town;

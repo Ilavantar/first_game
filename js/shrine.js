@@ -1,10 +1,12 @@
-// The temple complex around the town obelisk: the shrine behind it, and the six tower slots,
-// three on each side. What's built comes from `progress` (see buildings.js); this file only
-// draws it, and makes new buildings rise out of the ground. Slot positions are data in
-// levels/meadow/town.js (`towerSlots`).
+// The temple complex in the soul palace: the temple (the shrine in the code) behind the soul obelisk,
+// and the six tower slots, three on each side. What's built comes from `progress` (see buildings.js);
+// this file only draws it, bigger than life (SOUL in config.js), and makes new buildings rise out of
+// the ground. Slot positions are data in levels/soul.js (`towerSlots`). The temple carries the
+// markings of the woken obelisks (drawMarkings).
 import { TILE } from './level.js';
+import { SOUL } from './config.js';
 import { progress } from './progress.js';
-import { isSlotOpen, SCHOOLS } from './buildings.js';
+import { isSlotOpen, SCHOOLS, SLOT_LAYER, soulLayers } from './buildings.js';
 import { burst } from './effects.js';
 import { onScreen } from './view.js';
 
@@ -13,7 +15,7 @@ let center = null, slots = [];
 let shrine = { level: 0, from: 0, t: RISE };
 let towers = [];
 
-// Called whenever a map is loaded (only the town has the complex).
+// Called whenever a map is loaded (only the soul palace has the complex).
 export function setupShrine(level) {
   const ob = level.obelisk;
   center = ob && level.towerSlots ? { x: (ob[0] + 0.5) * TILE, y: ob[1] * TILE } : null;
@@ -40,30 +42,51 @@ export function updateShrine(dt) {
 
 const eased = (s) => 1 - (1 - s.t / RISE) ** 3;
 
-// Draws a building of height `h` (now) / `h0` (before this level), rising out of the ground.
-function rising(ctx, s, x, halfW, h, h0, draw) {
-  if (s.t >= RISE) { draw(); return; }
+// Draws a building of height `h` (now) / `h0` (before this level) standing at x on the ground,
+// `scale` times life size, rising out of the ground. `draw` draws it at life size with its foot at 0, 0.
+function rising(ctx, s, x, scale, halfW, h, h0, draw) {
   ctx.save();
-  ctx.beginPath(); ctx.rect(x - halfW - 20, center.y - 400, halfW * 2 + 40, 400); ctx.clip(); // nothing shows below ground
-  ctx.translate(0, (h - h0) * (1 - eased(s)) + Math.sin(s.t * 60) * 0.8 * (1 - eased(s)));
+  ctx.translate(x, center.y); ctx.scale(scale, scale);
+  if (s.t < RISE) {
+    ctx.beginPath(); ctx.rect(-halfW - 20, -400, halfW * 2 + 40, 400); ctx.clip(); // nothing shows below ground
+    ctx.translate(0, (h - h0) * (1 - eased(s)) + Math.sin(s.t * 60) * 0.8 * (1 - eased(s)));
+  }
   draw();
   ctx.restore();
 }
 
 export function drawShrine(ctx, cam, viewW, time) {
-  if (!center || !progress.obelisks.town) return;
-  if (!onScreen(center.x, center.y, 400, 800)) return;
+  if (!center) return;
+  if (!onScreen(center.x, center.y, 1000, 800)) return;
+  const layers = soulLayers();
   slots.forEach((x, i) => {
     const t = progress.towers[i], s = towers[i];
-    if (!t) { if (isSlotOpen(i)) drawFoundation(ctx, x, center.y, time); return; }
+    if (!onScreen(x, center.y, 80, 400)) return;
+    if (!t) {
+      // An open slot has a foundation ready to build on; a closed one a sleeping rune plate
+      // (dimmer still past the veil of a layer that's not awake yet).
+      ctx.save(); ctx.translate(x, center.y); ctx.scale(SOUL.towerScale, SOUL.towerScale);
+      drawFoundation(ctx, 0, 0, time, isSlotOpen(i), SLOT_LAYER[i] <= layers);
+      ctx.restore();
+      return;
+    }
     const h = towerHeight(t.level), h0 = s.from ? towerHeight(s.from) : 0;
-    rising(ctx, s, x, 22, h, h0, () => drawTower(ctx, x, center.y, t.school, t.level, time));
+    rising(ctx, s, x, SOUL.towerScale, 22, h, h0, () => drawTower(ctx, 0, 0, t.school, t.level, time));
   });
   if (shrine.level > 0) {
     const L = look(shrine.level), from = shrine.from && look(shrine.from);
-    rising(ctx, shrine, center.x, shrineHalfW(L), shrineHeight(L), from ? shrineHeight(from) : 0,
-      () => drawShrineAt(ctx, center.x, center.y, L, time));
-  }
+    rising(ctx, shrine, center.x, SOUL.templeScale, shrineHalfW(L), shrineHeight(L), from ? shrineHeight(from) : 0,
+      () => drawShrineAt(ctx, 0, 0, L, time));
+  } else drawSleepingDais(ctx, time);
+}
+
+// Before the soul obelisk wakes: only a round dais of soul stone, its runes asleep, where the temple will rise.
+function drawSleepingDais(ctx, time) {
+  const { x, y } = center, S = SOUL.templeScale;
+  ctx.fillStyle = '#3d3170'; ctx.fillRect(x - 60 * S, y - 5, 120 * S, 5);
+  ctx.fillStyle = '#4b3d86'; ctx.fillRect(x - 54 * S, y - 9, 108 * S, 4);
+  ctx.fillStyle = `rgba(190, 170, 255, ${0.2 + 0.1 * Math.sin(time * 1.5)})`;
+  for (let i = -3; i <= 3; i++) ctx.fillRect(x + i * 14 * S - 3, y - 4, 6, 2);
 }
 
 // ---- The shrine: a small columned shrine, growing to a great tiered temple. It has 10 levels
@@ -72,7 +95,7 @@ const look = (level) => (level >= 10 ? 4 : level >= 6 ? 3 : level >= 3 ? 2 : 1);
 
 const shrineHalfW = (L) => 40 + 20 * (L - 1);
 const colHeight = (L) => 54 + 14 * (L - 1);
-const shrineHeight = (L) => 4 * L + colHeight(L) + 8 + 16 + 6 * L + (L >= 3 ? 40 : 0) + (L >= 4 ? 30 : 0);
+const shrineHeight = (L) => 4 * L + colHeight(L) + 12 + 16 + 6 * L + (L >= 3 ? 40 : 0) + (L >= 4 ? 30 : 0);
 
 function drawShrineAt(ctx, x, ground, L, time) {
   const hw = shrineHalfW(L), pulse = 0.5 + 0.5 * Math.sin(time * 1.5);
@@ -101,10 +124,11 @@ function drawShrineAt(ctx, x, ground, L, time) {
     ctx.fillStyle = SHADE; ctx.fillRect(cx + 1, top, 3, ch);
     ctx.fillStyle = trim; ctx.fillRect(cx - 5, top, 10, 3); ctx.fillRect(cx - 5, floor - 3, 10, 3);
   }
-  // Beam across the columns, then the roof
-  ctx.fillStyle = STONE; ctx.fillRect(x - hw - 3, top - 8, hw * 2 + 6, 8);
+  // Beam across the columns, carrying the markings of the woken obelisks, then the roof
+  ctx.fillStyle = STONE; ctx.fillRect(x - hw - 3, top - 12, hw * 2 + 6, 12);
   ctx.fillStyle = trim; ctx.fillRect(x - hw - 3, top - 2, hw * 2 + 6, 2);
-  let roofBase = top - 8;
+  drawMarkings(ctx, x, hw, top, floor, n, time);
+  let roofBase = top - 12;
   const roof = (half, rh) => {
     ctx.fillStyle = ROOF;
     ctx.beginPath(); ctx.moveTo(x - half, roofBase); ctx.lineTo(x, roofBase - rh); ctx.lineTo(x + half, roofBase); ctx.fill();
@@ -235,12 +259,70 @@ function drawSkyCrystal(ctx, x, tip, time) {
   }
 }
 
-// An open building slot: a flat stone foundation with a faint rune.
-function drawFoundation(ctx, x, ground, time) {
-  ctx.fillStyle = '#8f8878'; ctx.fillRect(x - 20, ground - 5, 40, 5);
-  ctx.fillStyle = '#a9a291'; ctx.fillRect(x - 17, ground - 7, 34, 2);
-  ctx.fillStyle = `rgba(255, 225, 150, ${0.3 + 0.2 * Math.sin(time * 2 + x)})`;
+// A building slot: a flat stone foundation with a rune, glowing gold while it's open to build on,
+// a dim violet while it waits for the temple to grow (and dimmer still in a layer still asleep).
+function drawFoundation(ctx, x, ground, time, open, awake) {
+  ctx.fillStyle = open ? '#8f8878' : '#3f3670'; ctx.fillRect(x - 20, ground - 5, 40, 5);
+  ctx.fillStyle = open ? '#a9a291' : '#4d4384'; ctx.fillRect(x - 17, ground - 7, 34, 2);
+  const a = (open ? 0.3 : awake ? 0.14 : 0.07) + (open ? 0.2 : 0.06) * Math.sin(time * 2 + x);
+  ctx.fillStyle = open ? `rgba(255, 225, 150, ${a})` : `rgba(190, 170, 255, ${a})`;
   ctx.fillRect(x - 6, ground - 4, 12, 2); ctx.fillRect(x - 1, ground - 6, 2, 5);
+}
+
+// ---- The markings of the woken obelisks, on the temple's beam: one sigil for each of the four
+// obelisks, in its colour, glowing once it's woken and only faintly carved while it sleeps. From each
+// lit sigil an energy line runs down the column below it to the floor, and lit sigils are joined
+// along the beam by a flowing thread of light. The soul obelisk's own (gold) is in the middle.
+const MARKS = [
+  { id: 'nature', at: -0.62, rgb: '150, 255, 120', glyph: 'leaf' },
+  { id: 'town', at: -0.2, rgb: '255, 225, 140', glyph: 'eye' },
+  { id: 'water', at: 0.2, rgb: '110, 210, 255', glyph: 'drop' },
+  { id: 'skies', at: 0.62, rgb: '255, 240, 190', glyph: 'wind' },
+];
+function drawMarkings(ctx, x, hw, top, floor, cols, time) {
+  const y = top - 6, lit = MARKS.filter((m) => progress.obelisks[m.id]);
+  const pulse = (i) => 0.65 + 0.35 * Math.sin(time * 2.4 + i * 1.3);
+  // The thread joining the lit sigils, with sparks running along it
+  if (lit.length > 1) {
+    const a = x + lit[0].at * hw, b = x + lit[lit.length - 1].at * hw;
+    ctx.fillStyle = 'rgba(230, 220, 255, 0.55)'; ctx.fillRect(a, y - 0.5, b - a, 1);
+    for (let i = 0; i < 3; i++) {
+      const t = (time * 0.35 + i / 3) % 1;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)'; ctx.fillRect(a + (b - a) * t - 1, y - 1, 2, 2);
+    }
+  }
+  MARKS.forEach((m, i) => {
+    const mx = x + m.at * hw, on = !!progress.obelisks[m.id];
+    if (on) {
+      // The energy line down to the floor (the nearest column), flowing downwards
+      const col = Math.round(((mx - (x - hw + 6)) / (hw * 2 - 12)) * (cols - 1));
+      const cx = x - hw + 6 + (col * (hw * 2 - 12)) / (cols - 1);
+      ctx.fillStyle = `rgba(${m.rgb}, 0.5)`;
+      ctx.fillRect(mx - 0.5, y + 4, 1, 4); ctx.fillRect(Math.min(mx, cx), y + 7, Math.abs(cx - mx) + 1, 1);
+      ctx.fillRect(cx - 0.5, y + 7, 1, floor - y - 7);
+      for (let k = 0; k < 2; k++) {
+        const t = (time * 0.5 + k / 2 + i * 0.17) % 1;
+        ctx.fillStyle = `rgba(${m.rgb}, ${0.9 * (1 - t)})`; ctx.fillRect(cx - 1, y + 7 + (floor - y - 7) * t, 2, 3);
+      }
+      ctx.fillStyle = `rgba(${m.rgb}, ${0.22 * pulse(i)})`;
+      ctx.beginPath(); ctx.arc(mx, y, 8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = on ? '#2a2246' : 'rgba(0, 0, 0, 0.18)';
+    ctx.beginPath(); ctx.arc(mx, y, 4.6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = on ? `rgba(${m.rgb}, ${pulse(i)})` : 'rgba(80, 74, 66, 0.45)';
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(mx, y, 4.6, 0, Math.PI * 2); ctx.stroke();
+    drawGlyph(ctx, m.glyph, mx, y);
+  });
+}
+
+function drawGlyph(ctx, glyph, x, y) {
+  ctx.beginPath();
+  if (glyph === 'leaf') { ctx.moveTo(x, y - 3); ctx.quadraticCurveTo(x + 3, y, x, y + 3); ctx.quadraticCurveTo(x - 3, y, x, y - 3); ctx.fill(); }
+  else if (glyph === 'drop') { ctx.moveTo(x, y - 3); ctx.lineTo(x + 2, y + 0.5); ctx.arc(x, y + 1, 2, 0, Math.PI); ctx.lineTo(x, y - 3); ctx.fill(); }
+  else if (glyph === 'eye') { ctx.ellipse(x, y, 3, 1.6, 0, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, 0.9, 0, Math.PI * 2); ctx.fill(); }
+  else { ctx.moveTo(x - 3, y - 1); ctx.quadraticCurveTo(x, y - 3, x + 3, y - 1); ctx.moveTo(x - 3, y + 1.5); ctx.quadraticCurveTo(x, y - 0.5, x + 3, y + 1.5); ctx.stroke(); }
 }
 
 // A beam of light over a woken obelisk (the forest and sunken ones, and the town one).

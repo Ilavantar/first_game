@@ -349,10 +349,10 @@ export const ENERGY = {
 
 export const SPELL_SLOTS = 4; // quick slots on screen; the rest live in the spellbook
 
-// The town obelisk, its shrine and the six towers around it (see buildings.js).
+// The soul obelisk, its temple (the shrine in the code) and the six towers around it, in the soul palace (see buildings.js).
 // Costs are in energy.
 export const BUILD = {
-  activateCost: 30,             // waking the town obelisk; a small shrine appears
+  activateCost: 30,             // waking the soul obelisk; a small temple appears
   // Shrine levels 2-10 (level 1 comes with the obelisk). The shrine opens tower slots and
   // limits how far towers can be upgraded.
   shrineCosts: [50, 80, 120, 170, 230, 300, 380, 470, 570],
@@ -361,6 +361,11 @@ export const BUILD = {
   towerLevelAt: [1, 3, 5, 7, 9],  // shrine level that allows tower level 1, 2 ... 5
   towersPerSchool: 3,           // 6 slots, 3 schools: you can't max every school, so you choose
 };
+
+// The soul palace (see soul.js, levels/soul.js and shrine.js): how much bigger than life its
+// buildings are drawn, and how close (in tiles, side to side) you must be to a meditation shrine
+// or the lotus to use it.
+export const SOUL = { templeScale: 1.7, towerScale: 1.5, obeliskScale: 1.2, near: 1.1 };
 
 export const MEND = { heal: 40 };  // health restored by the Mend spell
 

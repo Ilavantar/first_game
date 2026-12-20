@@ -46,15 +46,15 @@ export function updateVillage(dt) {
 }
 
 // A message when the player first comes up to the forest obelisk, otherwise null.
-// Pushing up there wakes it, so nature towers can be built at the town obelisk.
+// Pushing up there wakes it, so nature towers can be built in the soul palace.
 export function villageNote(p) {
   if (!obelisk) return null;
   const b = boxOf(p);
   const near = b.x < obelisk.x + 40 && b.x + b.w > obelisk.x - 40 && b.y < obelisk.y && b.y + b.h > obelisk.y - 120;
   let msg = null;
-  if (near && input.pressed('enter') && wakeSchool('nature')) msg = 'The forest obelisk wakes: nature towers can now be built in town';
+  if (near && input.pressed('enter') && wakeSchool('nature')) msg = 'The forest obelisk wakes: nature towers can now be built in your soul palace';
   else if (near && !obelisk.near) {
-    msg = progress.obelisks.nature ? 'The forest obelisk: its nature magic flows to your town' : 'The forest obelisk: push up to wake it';
+    msg = progress.obelisks.nature ? 'The forest obelisk: its nature magic flows into your soul' : 'The forest obelisk: push up to wake it';
   }
   obelisk.near = near;
   return msg;

@@ -64,6 +64,9 @@ export default {
     '..........PPPP................................PPPP..........................PPPP..............................PPPP..............................................................................................................................',
   ],
 
+  // A meditation shrine, to enter your soul palace (see soul.js): [column, deck row].
+  shrines: [[57.8, 21]],
+
   // A trader who buys what's in your bag (see traders.js): [column, deck row, kind].
   traders: [[86.5, 20, 'steam']],
 
