@@ -9,6 +9,8 @@
 //   flies?                   uses wing stamina (shows the stamina bar)
 //   tiny?                    fits through tiny tunnels, and giants don't notice it
 //   damageTaken?             share of each hit's damage it takes (the sky dragon: 0.3)
+//   steady?                  never knocked back by hits (the elder dragon)
+//   attackPower?             how many ordinary hits its sword-button attack counts as (default 1)
 //   immortal?                takes no damage and no knockback (God mode)
 //   spells?                  ids of the form's own spells: while in it, the spell bar shows just these and turning back
 //   canCharge?               the sword button does something else (the phoenix's charge; it sets p.swordT)
@@ -23,5 +25,6 @@ import raven from './raven.js';
 import god from './god.js';
 import phoenix from './phoenix.js';
 import dragon from './dragon.js';
+import elder from './elder.js';
 
-export const FORMS = Object.fromEntries([human, fish, bird, mouse, raven, phoenix, dragon, god].map((f) => [f.id, f]));
+export const FORMS = Object.fromEntries([human, fish, bird, mouse, raven, phoenix, dragon, elder, god].map((f) => [f.id, f]));

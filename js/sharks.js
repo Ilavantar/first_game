@@ -209,9 +209,9 @@ export function sharkHitPlayer(s) {
 
 // The player hit it (sword or water bolt), from point (fromX, fromY).
 // Returns 'killed', 'hurt', or null when it was just hit and can't be hit again yet.
-export function hitShark(s, fromX, fromY) {
+export function hitShark(s, fromX, fromY, power = 1) { // power: how many ordinary hits this blow counts as
   if (s.hitT > 0) return null;
-  s.hp -= 1;
+  s.hp -= power;
   if (s.hp <= 0) { s.alive = false; s.respawnT = SHARK.respawnTime; return 'killed'; }
   s.hitT = SHARK.hitGuard;
   s.flashT = 0.25;

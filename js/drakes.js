@@ -342,11 +342,11 @@ export const drakeDamage = (d) => (d.state === 'dive' ? DRAKE.diveDamage : DRAKE
 // The player hit a drake from (fromX, fromY), with the sword if melee. Returns 'killed', 'hurt',
 // or null when it was just hit (one sword swing counts once). Meeting a dive with your sword
 // knocks it out of the air, dazed.
-export function hitDrake(d, fromX, fromY, melee = false) {
+export function hitDrake(d, fromX, fromY, melee = false, power = 1) { // power: how many ordinary hits this blow counts as
   if (!d.alive || d.hitT > 0) return null;
   d.hitT = DRAKE.hitGuard;
   d.flashT = 0.15;
-  d.hp -= 1;
+  d.hp -= power;
   if (d.hp <= 0) { d.alive = false; d.respawnT = DRAKE.respawnTime; return 'killed'; }
   if (melee && d.state === 'dive') {
     d.state = 'stunned';
