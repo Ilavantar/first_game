@@ -339,6 +339,7 @@ body:has(#trade.open) #toast { top: auto; bottom: calc(env(safe-area-inset-botto
 #trade .close { width: 40px; height: 40px; border-radius: 50%; border: 0; font-size: 18px; background: rgba(255, 255, 255, .1); }
 #trade .grid { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; touch-action: pan-y; min-height: 0; }
 #trade .card {
+  flex: none;
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 12px; min-height: 60px; border-radius: 12px;
   background: rgba(var(--item), .1); border: 2px solid rgba(var(--item), .35);
 }
@@ -367,3 +368,4 @@ body:has(#trade.open) #toast { top: auto; bottom: calc(env(safe-area-inset-botto
   min-width: 96px; min-height: 44px; padding: 6px 16px; border-radius: 12px; font-weight: 600;
   background: rgba(var(--trader), .2); border: 2px solid rgba(var(--trader), .65);
 }
+#trade .choice[disabled] { opacity: .4; cursor: default; }

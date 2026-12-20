@@ -115,6 +115,15 @@ export function wakeSchool(school) {
   return true;
 }
 
+// Test mode's obelisk keeper (traders.js) wakes any obelisk for free. The town one raises the
+// shrine, just like paying to wake it. Returns true if it was asleep.
+export function wakeForTest(id) {
+  if (progress.obelisks[id]) return false;
+  progress.obelisks[id] = true;
+  if (id === 'town') progress.shrine = Math.max(progress.shrine, 1);
+  return true;
+}
+
 // Spells with `unlock` must be earned (see spells/index.js).
 export function isUnlocked(spell) {
   if (spell.testOnly) return progress.testMode; // only in Test mode, and there from the start

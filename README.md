@@ -10,6 +10,7 @@ The game opens on a main menu (the world waits behind it):
 
 - **Play**: the normal game.
 - **Test mode**: the same game, but you start with 10,000 energy (`ENERGY.testModeStart` in `js/config.js`) to try out building. A TEST tag shows next to the energy counter, and you have the **God mode** spell from the start (see Spells).
+  An **obelisk keeper** (a robed figure with a crystal staff) also stands at the west end of town, a few steps left of where you start. Push up beside them to open their window: **Obelisks** lists the four obelisks (town, forest, sunken and sky), each asleep or awake, with a **Wake** button for each and **Wake all**, free of charge. Waking the town one raises the shrine, just like paying to wake it. The keeper isn't there in the normal game.
 
 The menu lives in `js/mainMenu.js`.
 
@@ -132,7 +133,7 @@ Two traders buy what's in your bag for energy: the **forest trader** at a leaf-r
 - **Talk**: hear what they have to say. The forest trader remembers when the merchants of the sky city came down to trade and brought drake eggs; the sky people stopped coming to the forest, and drake eggs have become a rare delicacy there. The harbour trader tells you to dive into the ocean for the giant clams' pearls.
 - **Sell**: lists only the things you have, each with what they pay and how many you have, and **Sell 1** and **All** (with nothing in your bag the list is empty). The forest trader pays most for **drake eggs**, the harbour trader for **pearls**.
 
-Prices are in `TRADE` in `js/config.js`. Traders are placed in `traders` in the level data ([column, ground row, kind]); each kind's look and words (`greeting`, `talk`) are in `js/traders.js`, and the window is `js/tradeMenu.js`.
+A kind marked `testOnly` (the obelisk keeper, see Main menu) is only there in Test mode, and its `menu: 'obelisks'` swaps Sell for the Obelisks page. Prices are in `TRADE` in `js/config.js`. Traders are placed in `traders` in the level data ([column, ground row, kind]); each kind's look and words (`greeting`, `talk`) are in `js/traders.js`, and the window is `js/tradeMenu.js`.
 
 ## Code layout
 
