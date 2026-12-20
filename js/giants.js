@@ -106,7 +106,7 @@ export function giantHitBoxes(g) {
 
 // The player hit a giant. Returns 'killed', 'hurt', or null if it can't be hit yet (one swing = one hit).
 // Returns 'blocked' when it's walking home: then it shrugs hits off.
-export function hitGiant(g) {
+export function hitGiant(g, power = 1) { // power: how many ordinary hits this blow counts as
   if (!g.alive || g.hitT > 0) return null;
   g.hitT = GIANT.hitGuard;
   if (g.state === 'return') return 'blocked';
@@ -116,7 +116,7 @@ export function hitGiant(g) {
   const far = target && Math.abs(target.x + target.w / 2 - g.x) > GIANT.reach * 1.5;
   if (far && (g.state === 'walk' || g.state === 'chase' || g.state === 'charge')) { g.state = 'charge'; g.stateT = GIANT.chargeTime; }
   else if (g.state === 'walk') g.state = 'chase';
-  g.hp -= 1;
+  g.hp -= power;
   if (g.hp > 0) return 'hurt';
   g.alive = false;
   g.respawnT = GIANT.respawnTime;

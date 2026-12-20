@@ -1,7 +1,7 @@
-// Spell projectiles: fireballs, thorn darts, water bolts, magic waves, phoenix flames and lightning share one list, so every
+// Spell projectiles (each with a power: how many ordinary hits it counts as, 1 for most): fireballs, thorn darts, water bolts, magic waves, phoenix flames and lightning share one list, so every
 // collision check in main.js handles them all. Each kind has its own look and rules.
 import { isSolid, waterAt } from './level.js';
-import { FIREBALL, THORN, WATER_BOLT, WAVE, PHOENIX_FLAME, LIGHTNING, DRAGON_FIRE } from './config.js';
+import { FIREBALL, THORN, WATER_BOLT, WAVE, PHOENIX_FLAME, LIGHTNING, DRAGON_FIRE, INFERNO, ROAR } from './config.js';
 
 const KINDS = {
   fire: { ...FIREBALL, inWater: false, pierce: 0 },  // burns out in water
@@ -11,6 +11,8 @@ const KINDS = {
   phoenix: { ...PHOENIX_FLAME, inWater: false },      // the blue phoenix's flame
   lightning: { ...LIGHTNING, inWater: false },        // the sky dragon's breath
   dragonFire: { ...DRAGON_FIRE, inWater: false, pierce: 0 }, // the sky dragon's fan of fire
+  inferno: { ...INFERNO, inWater: false },            // the elder dragon's breath: huge bolts that hit 4 times as hard
+  roar: { ...ROAR, inWater: false },                  // the elder dragon's roar: a ring blasting out all round
 };
 
 export const fireballs = []; // every projectile in flight, whatever its kind
@@ -20,7 +22,7 @@ export function spawnFireball(x, y, dir, kind = 'fire', aim = null) {
   const k = KINDS[kind];
   const ux = aim ? aim.x : dir, uy = aim ? aim.y : 0;
   fireballs.push({ x, y, dir: Math.sign(ux) || dir, ux, uy, kind, r: k.radius, speed: k.speed, range: k.range, inWater: k.inWater,
-                   pierce: k.pierce, hits: new Set(), dist: 0, dead: false, t: 0 });
+                   pierce: k.pierce, power: k.power ?? 1, hits: new Set(), dist: 0, dead: false, t: 0 });
 }
 
 // A projectile has struck `target`: it's spent, unless it can fly on through (thorn darts).
@@ -56,6 +58,8 @@ export function drawFireballs(ctx) {
     else if (f.kind === 'phoenix') drawPhoenixFlame(ctx, f);
     else if (f.kind === 'lightning') drawLightning(ctx, f);
     else if (f.kind === 'dragonFire') drawDragonFire(ctx, f);
+    else if (f.kind === 'inferno') drawInferno(ctx, f);
+    else if (f.kind === 'roar') drawRoar(ctx, f);
     else drawFire(ctx, f);
   }
 }
@@ -205,5 +209,45 @@ function drawDragonFire(ctx, f) {
   ctx.fill();
   ctx.fillStyle = '#fff3c0';
   ctx.beginPath(); ctx.arc(1.5, 0, f.r * 0.45, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// One bolt of the elder dragon's inferno: a big roiling ball of red-gold fire with a long smoky tail.
+function drawInferno(ctx, f) {
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  ctx.rotate(Math.atan2(f.uy, f.ux));
+  for (let i = 4; i >= 1; i--) {
+    ctx.fillStyle = `rgba(${230 - i * 20}, ${90 - i * 15}, 30, ${0.55 - i * 0.11})`;
+    ctx.beginPath();
+    ctx.arc(-i * 9, Math.sin(f.t * 30 + i * 1.7) * 2.5, f.r - i * 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#e8401c';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, f.r + 4 + Math.sin(f.t * 40) * 1.5, f.r, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffa22e';
+  ctx.beginPath(); ctx.ellipse(2, 0, f.r * 0.8, f.r * 0.65, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff2b0';
+  ctx.beginPath(); ctx.arc(4, 0, f.r * 0.35, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// A piece of the elder dragon's roar: together the pieces make one ring of fiery force that
+// swells out from the dragon and fades as it goes.
+function drawRoar(ctx, f) {
+  const R = f.dist + 10, cx = f.x - f.ux * R, cy = f.y - f.uy * R;
+  const a = Math.atan2(f.uy, f.ux), half = Math.PI / ROAR.shots * 1.02;
+  const fade = Math.max(0, 1 - f.dist / f.range);
+  ctx.save();
+  ctx.lineCap = 'butt';
+  for (const [w, color] of [[f.r * 1.4, `rgba(255, 120, 40, ${0.35 * fade})`], [f.r * 0.5, `rgba(255, 220, 150, ${0.8 * fade})`]]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, a - half, a + half);
+    ctx.stroke();
+  }
   ctx.restore();
 }

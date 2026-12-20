@@ -3,7 +3,7 @@ import { initInput, pollInput } from './input.js';
 import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, GIANT, DRAKE, SHARK, SPITTER } from './config.js';
 import { drawLevel, drawWater, loadLevel, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
-import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar } from './player.js';
+import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf } from './player.js';
 import { boxOf } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyShots, clearEnemyShots } from './enemies.js';
 import { fireballs, updateFireballs, drawFireballs, strike } from './projectiles.js';
@@ -191,11 +191,12 @@ function update(dt) {
   updateEffects(dt);
 
   const sb = swordBox(player);
+  const sp = formOf(player).attackPower ?? 1; // how hard the sword (or a form's own attack) hits
   const body = boxOf(player);
   for (const e of near) {
     if (!e.alive) continue;
     if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r, sb)) {
-      const hit = hitEnemy(e, player.x, player.y - player.h / 2);
+      const hit = hitEnemy(e, player.x, player.y - player.h / 2, sp);
       if (hit === 'killed') { burst(e.x, e.y, '#c79bff'); dropEnergy(e.x, e.y); }
       else if (hit === 'hurt') burst(e.x, e.y, '#bff5a0', 8); // a tough one: cracked, not beaten
       continue;
@@ -203,7 +204,7 @@ function update(dt) {
     const f = fireballs.find((f) => !f.dead && !f.hits.has(e) && (f.x - e.x) ** 2 + (f.y - e.y) ** 2 < (e.r + f.r) ** 2);
     if (f) {
       strike(f, e);
-      const hit = hitEnemy(e, f.x, f.y);
+      const hit = hitEnemy(e, f.x, f.y, f.power);
       if (hit === 'killed') { burst(e.x, e.y, '#ffb060'); dropEnergy(e.x, e.y); }
       else if (hit === 'hurt') burst(e.x, e.y, '#bff5a0', 8);
       continue;
@@ -219,9 +220,9 @@ function update(dt) {
     if (!g.alive) continue;
     const gb = boxOf(g);
     let hit = null;
-    if (deadT <= 0 && sb && overlapsBox(sb, gb)) hit = hitGiant(g);
+    if (deadT <= 0 && sb && overlapsBox(sb, gb)) hit = hitGiant(g, sp);
     const f = fireballs.find((f) => !f.dead && !f.hits.has(g) && circleHitsBox(f.x, f.y, f.r, gb));
-    if (f) { strike(f, g); hit = hitGiant(g) ?? hit; }
+    if (f) { strike(f, g); hit = hitGiant(g, f.power) ?? hit; }
     if (hit === 'killed') { burst(g.x, g.y - g.h / 2, '#e0402a', 40); dropEnergy(g.x, g.y - g.h / 2, GIANT.energy); continue; }
     if (hit === 'hurt') burst(f ? f.x : g.x, g.y - g.h * 0.6, '#d8d0c0', 5);
     if (hit === 'blocked') burst(f ? f.x : g.x, g.y - g.h * 0.6, '#9aa4b0', 3); // shrugged off
@@ -235,9 +236,9 @@ function update(dt) {
   for (const d of drakes) {
     if (!d.alive) continue;
     let hit = null, fx = player.x, fy = player.y - player.h / 2;
-    if (deadT <= 0 && sb && circleHitsBox(d.x, d.y, d.r + 6, sb)) hit = hitDrake(d, fx, fy, true);
+    if (deadT <= 0 && sb && circleHitsBox(d.x, d.y, d.r + 6, sb)) hit = hitDrake(d, fx, fy, true, sp);
     const f = fireballs.find((f) => !f.dead && !f.hits.has(d) && (f.x - d.x) ** 2 + (f.y - d.y) ** 2 < (d.r + f.r) ** 2);
-    if (f) { strike(f, d); fx = f.x; fy = f.y; hit = hitDrake(d, fx, fy) ?? hit; }
+    if (f) { strike(f, d); fx = f.x; fy = f.y; hit = hitDrake(d, fx, fy, false, f.power) ?? hit; }
     if (hit === 'killed') { burst(d.x, d.y, '#ffb060', 30); dropEnergy(d.x, d.y, DRAKE.energy); continue; }
     if (hit === 'hurt' || hit === 'parried') burst(d.x, d.y, '#d8e4f0', hit === 'parried' ? 16 : 8);
     if (deadT <= 0 && drakeBites(d) && circleHitsBox(d.x, d.y, d.r - 4, body)) {
@@ -248,9 +249,9 @@ function update(dt) {
   for (const s of sharks) {
     if (!s.alive) continue;
     let hit = null;
-    if (deadT <= 0 && sb && circleHitsBox(s.x, s.y, s.r + 6, sb)) hit = hitShark(s, player.x, player.y - player.h / 2);
+    if (deadT <= 0 && sb && circleHitsBox(s.x, s.y, s.r + 6, sb)) hit = hitShark(s, player.x, player.y - player.h / 2, sp);
     const f = fireballs.find((f) => !f.dead && !f.hits.has(s) && (f.x - s.x) ** 2 + (f.y - s.y) ** 2 < (s.r + f.r) ** 2);
-    if (f) { strike(f, s); hit = hitShark(s, f.x, f.y) ?? hit; }
+    if (f) { strike(f, s); hit = hitShark(s, f.x, f.y, f.power) ?? hit; }
     if (hit === 'killed') { burst(s.x, s.y, '#bfe8ff', 24); dropEnergy(s.x, s.y, SHARK.energy); continue; }
     if (hit === 'hurt') burst(s.x, s.y, '#d8e4f0', 8);
     const j = sharkJaws(s);

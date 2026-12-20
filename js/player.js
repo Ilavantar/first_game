@@ -104,6 +104,7 @@ export function hurtPlayer(p, fromX, amount = PLAYER.hitDamage) {
   if (p.hurtT > 0 || formOf(p).immortal) return;
   damagePlayer(p, amount);
   p.hurtT = PLAYER.hurtTime;
+  if (formOf(p).steady) return; // too big to be knocked about (the elder dragon)
   p.vx = (p.x < fromX ? -1 : 1) * PLAYER.knockbackX;
   p.vy = -(formOf(p).hurtKnockY ?? PLAYER.knockbackY);
   p.onGround = false;

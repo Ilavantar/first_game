@@ -121,6 +121,26 @@ export const DRAGON = {
   damageTaken: 0.3,    // it takes this share of any hit: about 3 times the health of a human
 };
 
+// Elder dragon form (sky school level 15, see spells/elderForm.js): a huge four-legged dragon
+// with great bat wings, the opposite of the sky dragon's serpent. Its whole body is solid (it
+// bumps into things and gets hit everywhere), it flies tirelessly on wing beats, walks on the
+// ground, shrugs off knockback and takes a tiny share of any hit. Its claws and spells hit
+// many times harder than anything else (`power`: how many ordinary hits one blow counts as).
+export const ELDER = {
+  w: 84, h: 60,        // its body: over 2.5 blocks wide and almost 2 tall (a human is 22 x 36)
+  speed: 240,          // horizontal top speed in the air
+  walkSpeed: 150,      // on the ground it stalks
+  climb: 220,          // top speed going up
+  dive: 330,           // top speed going down
+  accel: 800,          // heavy: it takes a moment to get going (and hovers when you let go)
+  clawTime: 0.26,      // the sword button rakes its claws in a huge sweep in front of it
+  clawCooldown: 0.5,
+  clawReach: 86,       // how far in front of its body the claws reach
+  clawHeight: 110,
+  clawPower: 8,        // one claw strike counts as 8 sword hits
+  damageTaken: 0.12,   // it takes this share of any hit: about 8 times the health of a human
+};
+
 // God mode (test mode only, see spells/godMode.js): fly anywhere with no stamina, and nothing hurts you.
 export const GOD = {
   speed: 320,          // top speed in every direction (faster than the bird, to get around quickly)
@@ -134,6 +154,9 @@ export const WATER_BOLT = { speed: 360, range: 460, radius: 9 };       // works 
 export const WAVE = { speed: 340, range: 480, radius: 22 };            // Magic wave: a tall wave, a much bigger hitbox than a fireball's 7
 // The sky dragon's Dragon fire: a dense fan of fire bolts, like a drake's breath (3 bolts) but far more.
 export const DRAGON_FIRE = { shots: 9, spread: 0.09, speed: 430, range: 430, radius: 7 };
+// The elder dragon's own spells (spells/inferno.js, spells/dragonRoar.js). power: hits each counts as.
+export const INFERNO = { shots: 11, spread: 0.075, speed: 470, range: 560, radius: 13, pierce: 2, power: 4 };
+export const ROAR = { shots: 32, speed: 380, range: 280, radius: 18, pierce: 99, power: 4 }; // a ring that blasts out all round
 export const LIGHTNING = { speed: 760, range: 760, radius: 12, pierce: 2 }; // the sky dragon's breath: fastest and widest, through 2 enemies
 export const PHOENIX_FLAME = { speed: 540, range: 700, radius: 10, pierce: 1 }; // the phoenix's own spell: far, fast, through 1 enemy
 
