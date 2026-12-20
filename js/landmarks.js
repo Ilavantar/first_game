@@ -87,17 +87,17 @@ function drawObeliskAt(ctx, o, time) {
     ctx.beginPath(); ctx.ellipse(x, y - h / 2, 40, h / 2 + 18, 0, 0, Math.PI * 2); ctx.fill();
   }
   // Plinth
-  ctx.fillStyle = '#5b6480';
+  ctx.fillStyle = '#7d70bf';
   ctx.fillRect(x - 22, y - 10, 44, 10);
-  ctx.fillStyle = '#7d88a8';
+  ctx.fillStyle = '#b3a8e0';
   ctx.fillRect(x - 18, y - 16, 36, 7);
   // Tapered shaft with a pointed cap
-  ctx.fillStyle = '#8f9bc0';
+  ctx.fillStyle = '#e4defa';
   ctx.beginPath();
   ctx.moveTo(x - 11, y - 16); ctx.lineTo(x + 11, y - 16);
   ctx.lineTo(x + 7, y - h + 10); ctx.lineTo(x, y - h); ctx.lineTo(x - 7, y - h + 10);
   ctx.fill();
-  ctx.fillStyle = '#6c7697'; // shaded side
+  ctx.fillStyle = '#a99ddc'; // shaded side
   ctx.beginPath();
   ctx.moveTo(x + 3, y - 16); ctx.lineTo(x + 11, y - 16); ctx.lineTo(x + 7, y - h + 10); ctx.lineTo(x, y - h);
   ctx.fill();

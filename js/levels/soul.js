@@ -16,14 +16,14 @@
 // can walk on grows outward. The outermost ring of the island (past veil 4) is the 4th layer, kept for
 // the spell-casting animals' own buildings (the phoenix, the dragons...): nothing opens it yet, so
 // for now it shows as sleeping roosts in the mist. Give it slots and an opening level when they come.
-const C = 34;          // the centre column: the obelisk, with the temple behind it
+const C = 38;          // the centre column: the obelisk, with the temple behind it
 const G = 26;          // the ground row: the top of the island
-const REACH = 32;      // how far the island reaches to each side of the centre, in tiles
+const REACH = 36;      // how far the island reaches to each side of the centre, in tiles
 const DEPTH = 14;      // rows of void under the ground row (the island hangs in it)
 
 // Where each layer ends: the column (counted out from the centre) of the veil you cross to leave it.
 // The 4th veil is the edge of everything you can walk on for now.
-export const VEILS = { 2: 10, 3: 16, 4: 22 };
+export const VEILS = { 2: 12, 3: 19, 4: 26 };
 
 const W = 2 * C + 1, H = G + DEPTH;
 const rows = Array.from({ length: H }, () => Array(W).fill('.'));
@@ -53,18 +53,19 @@ export default {
   obelisk: [C, G],
   // The six tower slots, left to right, two in each layer (heart, spirit, outer soul: see SLOT_LAYER
   // in buildings.js). The column each tower stands on.
-  towerSlots: [C - 19, C - 13, C - 7.5, C + 7.5, C + 13, C + 19],
+  towerSlots: [C - 22.5, C - 15, C - 8.5, C + 8.5, C + 15, C + 22.5],
 
   soul: {
     centre: [C, G],
     // The lotus you arrive on; push up there to wake from meditation and go back. [column, ground row].
-    lotus: [C - 4, G],
+    // Out past the heart's left tower, clear of the temple however big it grows.
+    lotus: [C - 10.5, G],
     // The animals' roosts that will fill the 4th layer one day: [column, ground row]. Drawn asleep.
-    roosts: [[C - 25.5, G], [C - 29.5, G], [C + 25.5, G], [C + 29.5, G]],
+    roosts: [[C - 29.5, G], [C - 33, G], [C + 29.5, G], [C + 33, G]],
     veils: VEILS,
     reach: REACH,
   },
 
-  start: [C - 4, G],
-  entries: { arrive: [C - 4, G, 1] },
+  start: [C - 10.5, G],
+  entries: { arrive: [C - 10.5, G, 1] },
 };
