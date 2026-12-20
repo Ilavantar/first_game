@@ -3,7 +3,10 @@
 // where you can talk with them or trade. There's one in the forest people's village and one in the brass
 // harbour. They're placed in `traders` in the level data: [column, ground row, kind], and each
 // kind (below) has its own look and words. What they pay is in TRADE in config.js.
+// A kind with `testOnly` is only there in Test mode (the obelisk keeper in town, whose window wakes
+// the obelisks instead of trading: its `menu` names that page in tradeMenu.js).
 import { TILE, TRADE } from './config.js';
+import { progress } from './progress.js';
 import { boxOf } from './physics.js';
 import { input } from './input.js';
 import { onScreen } from './view.js';
@@ -36,7 +39,25 @@ export const TRADER_KINDS = {
     person: (ctx, t) => drawFolk(ctx, { x: t.x, y: t.y, dir: t.dir, pause: 1, step: 0, coat: '#3a4a6a', hat: true }),
     color: '232, 192, 112',
   },
+  // Test mode only: a robed keeper in town who wakes every obelisk for you, so you can try out
+  // the towers without travelling to each one first.
+  keeper: {
+    name: 'Obelisk keeper',
+    testOnly: true,
+    menu: 'obelisks',
+    greeting: 'I keep the old stones. Shall I wake the obelisks for you?',
+    talk: [
+      'Four obelisks hold the old magic: the one here in town, the forest obelisk in the village, the sunken obelisk under the lake, and the sky obelisk in the flying city.',
+      'I can wake any of them from here. It\'s a trick only for testing, mind you.',
+    ],
+    stall: (ctx, t, time) => drawKeeperStones(ctx, t, time),
+    person: (ctx, t, time) => drawKeeper(ctx, t, time),
+    color: '190, 150, 255',
+  },
 };
+
+// Kinds that are only there in Test mode stay hidden (and silent) in the normal game.
+const present = (t) => !t.testOnly || progress.testMode;
 
 export let traders = [];
 
@@ -54,6 +75,7 @@ export function updateTraders(p, dt) {
   const b = boxOf(p);
   let used = null;
   for (const t of traders) {
+    if (!present(t)) continue;
     t.near = Math.abs(p.x - t.x) < TRADE.near * TILE && b.y < t.y && b.y + b.h > t.y - 3 * TILE;
     if (t.near) t.dir = p.x < t.x ? -1 : 1;
     t.sign = Math.max(0, Math.min(1, t.sign + (t.near ? dt * 4 : -dt * 3)));
@@ -65,7 +87,7 @@ export function updateTraders(p, dt) {
 // Drawn behind the player, in world coordinates.
 export function drawTraders(ctx, time) {
   for (const t of traders) {
-    if (!onScreen(t.x, t.y, 80, 120)) continue;
+    if (!present(t) || !onScreen(t.x, t.y, 80, 120)) continue;
     t.stall(ctx, t, time);
     t.person(ctx, t, time);
   }
@@ -73,7 +95,7 @@ export function drawTraders(ctx, time) {
 
 // The "Push up to talk" signs, drawn over everything else in the world (after the player).
 export function drawTraderSigns(ctx) {
-  for (const t of traders) if (t.sign > 0 && onScreen(t.x, t.y, 100, 200)) drawSign(ctx, t);
+  for (const t of traders) if (present(t) && t.sign > 0 && onScreen(t.x, t.y, 100, 200)) drawSign(ctx, t);
 }
 
 function drawSign(ctx, t) {
@@ -82,7 +104,7 @@ function drawSign(ctx, t) {
   ctx.font = 'bold 10px system-ui, sans-serif';
   const text = 'Push up to talk';
   const w = ctx.measureText(text).width + 22, h = 17;
-  const x = t.x - w / 2, y = t.y - 78 - (1 - t.sign) * 5; // over the stall's roof, rising as it fades in
+  const x = t.x - w / 2, y = t.y - (t.testOnly ? 70 : 78) - (1 - t.sign) * 5; // over the stall's roof, rising as it fades in
   ctx.fillStyle = 'rgba(14, 18, 34, 0.82)';
   ctx.strokeStyle = `rgba(${t.color}, 0.8)`;
   ctx.lineWidth = 1;
@@ -169,4 +191,51 @@ function drawSteamStall(ctx, t, time) {
   ctx.strokeStyle = '#c89b4a'; ctx.lineWidth = 1; ctx.strokeRect(x + 17, y - 17, 20, 13);
   ctx.fillStyle = '#c8b090'; ctx.beginPath(); ctx.arc(x + 27, y - 7, 6, Math.PI, 0); ctx.fill();
   ctx.fillStyle = '#f2ecf8'; ctx.beginPath(); ctx.arc(x + 27, y - 9, 2.5, 0, Math.PI * 2); ctx.fill();
+}
+
+// The obelisk keeper: four little rune stones beside them, one for each obelisk, glowing in its
+// school's colour once it's awake (the town one gold).
+const KEEPER_STONES = [['town', '255, 215, 120'], ['nature', '160, 255, 130'], ['water', '120, 220, 255'], ['skies', '240, 220, 140']];
+function drawKeeperStones(ctx, t, time) {
+  KEEPER_STONES.forEach(([id, color], i) => {
+    const x = t.x + 18 + i * 9 + (i > 1 ? 4 : 0), y = t.y, h = 12 + (i % 2) * 4, awake = progress.obelisks[id];
+    ctx.fillStyle = '#6a6478';
+    ctx.beginPath(); ctx.moveTo(x - 3.5, y); ctx.lineTo(x - 2.5, y - h); ctx.lineTo(x, y - h - 3); ctx.lineTo(x + 2.5, y - h); ctx.lineTo(x + 3.5, y); ctx.fill();
+    const glow = awake ? 0.7 + 0.3 * Math.sin(time * 3 + i) : 0.25;
+    ctx.fillStyle = `rgba(${color}, ${glow})`;
+    ctx.fillRect(x - 1, y - h + 3, 2, 4);
+    if (awake) {
+      ctx.fillStyle = `rgba(${color}, 0.18)`;
+      ctx.beginPath(); ctx.arc(x, y - h + 5, 6, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+}
+
+// A tall figure in a violet hooded robe, leaning on a staff with a floating crystal.
+function drawKeeper(ctx, t, time) {
+  const x = t.x, y = t.y, d = t.dir, bob = Math.sin(time * 2) * 0.8;
+  // Staff, in front of them
+  const sx = x + d * 11;
+  ctx.fillStyle = '#5a3e2a'; ctx.fillRect(sx - 1.2, y - 46, 2.4, 46);
+  ctx.fillStyle = 'rgba(200, 160, 255, 0.25)';
+  ctx.beginPath(); ctx.arc(sx, y - 52 + bob, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#d8c0ff';
+  ctx.beginPath(); ctx.moveTo(sx, y - 58 + bob); ctx.lineTo(sx + 3.5, y - 52 + bob); ctx.lineTo(sx, y - 46 + bob); ctx.lineTo(sx - 3.5, y - 52 + bob); ctx.fill();
+  // Robe
+  ctx.fillStyle = '#4a3470';
+  ctx.beginPath(); ctx.moveTo(x - 10, y); ctx.lineTo(x - 7, y - 30); ctx.quadraticCurveTo(x, y - 38, x + 7, y - 30); ctx.lineTo(x + 10, y); ctx.fill();
+  ctx.fillStyle = '#6a4c9a'; ctx.fillRect(x - 1, y - 30, 2, 30); // a lighter seam
+  ctx.fillStyle = '#c8a24a'; ctx.fillRect(x - 7, y - 20, 14, 2); // golden sash
+  // Hood with a shadowed face and two glowing eyes
+  ctx.fillStyle = '#3a2858';
+  ctx.beginPath(); ctx.arc(x, y - 38, 7.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x - 7, y - 40); ctx.lineTo(x - d * 2, y - 49); ctx.lineTo(x + 7, y - 40); ctx.fill();
+  ctx.fillStyle = '#140e22';
+  ctx.beginPath(); ctx.ellipse(x + d * 2.5, y - 37, 4.5, 5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#e0ccff';
+  ctx.fillRect(x + d * 2.5 - 2.5, y - 38, 1.6, 1.6); ctx.fillRect(x + d * 2.5 + 1, y - 38, 1.6, 1.6);
+  // Hand on the staff
+  ctx.fillStyle = '#4a3470';
+  ctx.beginPath(); ctx.ellipse(x + d * 7, y - 27, 4, 3, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#c8a890'; ctx.beginPath(); ctx.arc(sx, y - 27, 2, 0, Math.PI * 2); ctx.fill();
 }
