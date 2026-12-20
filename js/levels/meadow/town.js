@@ -33,6 +33,10 @@ export default {
   // The six tower slots, left to right: the column each tower stands on, three on each side.
   towerSlots: [12, 15.5, 19, 29, 32.5, 36],
 
+  // Test mode only: the obelisk keeper, who wakes every obelisk for you (see traders.js).
+  // [column, ground row, kind].
+  traders: [[6, 14, 'keeper']],
+
   // [column, ground row]: next to the obelisk. You come back here when you fall.
   start: [18, 14],
 };
