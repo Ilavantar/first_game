@@ -107,16 +107,16 @@ export default {
     ctx.fillStyle = glow;
     ctx.beginPath(); ctx.arc(10, 0, 110, 0, Math.PI * 2); ctx.fill();
 
-    // Beating in the air; on the ground held half-raised over the back, swaying a little as it breathes.
-    const flap = mix(1.0 + Math.sin(time * 1.8) * 0.05, 0.8 + 0.55 * beat, air);
-    drawWing(ctx, { x: 2, y: -18 }, flap + 0.1, 0.9, true);
+    // Beating in the air; on the ground folded up along the back (fold: 0 open, 1 folded).
+    const flap = 0.8 + 0.55 * beat, fold = 1 - air;
+    drawWing(ctx, { x: 2, y: -18 }, flap + 0.1, 0.9, true, fold, time);
     drawLegs(ctx, p, d, air, time, true);
     drawTail(ctx, d, air, time);
     drawTorso(ctx, d, time);
     const head = drawNeck(ctx, air, p, time);
     drawHead(ctx, head, d, time);
     drawLegs(ctx, p, d, air, time, false);
-    drawWing(ctx, { x: 10, y: -20 }, flap, 1, false);
+    drawWing(ctx, { x: 10, y: -20 }, flap, 1, false, fold, time);
     if (p.swordT > 0) drawSlash(ctx, 1 - p.swordT / ELDER.clawTime);
     ctx.restore();
   },
@@ -128,7 +128,15 @@ export default {
 // height above level, in radians); the chord always runs back along the body. The membrane joins
 // the back just behind the shoulder, so the inner part of the wing stays narrow.
 // size: 1 for the near wing, a little less for the far one.
-function drawWing(ctx, S, raise, size, far) {
+// Folded (fold 1), the forearm swings up so the wrist stands as a knuckle over the shoulder, and
+// the fingers lie back along the spine with the membrane gathered between them, draped over the
+// flank. In between, every joint eases from one pose to the other.
+const FOLDED = { // relative to the shoulder, in local units (x forward, y down)
+  E: { x: -16, y: 8 }, W: { x: 4, y: -30 },
+  tips: [{ x: -100, y: -18 }, { x: -94, y: -8 }, { x: -84, y: 1 }, { x: -70, y: 8 }],
+  root: { x: -48, y: 10 },
+};
+function drawWing(ctx, S, raise, size, far, fold = 0, time = 0) {
   const span = 160 * size, chord = 82 * size;
   const U = { x: -0.18 * span, y: -Math.sin(raise) * span }; // shoulder to wingtip
   const V = { x: -chord, y: 0.1 * chord };                       // towards the tail
@@ -136,6 +144,13 @@ function drawWing(ctx, S, raise, size, far) {
   const E = at(0.32, 0.12), W = at(0.58, -0.12);                 // elbow, wrist
   const tips = [at(1, 0.12), at(0.86, 0.42), at(0.64, 0.64), at(0.38, 0.74)];
   const root = at(0.02, 0.56);                                   // where the membrane meets the back
+  if (fold > 0) {
+    const k = ease(Math.min(1, fold));
+    const breathe = Math.sin(time * 1.8) * 1.2; // the folded wing rises and falls with its breath
+    const to = (q, F) => { q.x = mix(q.x, S.x + F.x * size, k); q.y = mix(q.y, S.y + F.y * size + breathe * (F.y < 0 ? 1 : 0.5), k); };
+    to(E, FOLDED.E); to(W, FOLDED.W); to(root, FOLDED.root);
+    tips.forEach((t, i) => to(t, FOLDED.tips[i]));
+  }
   ctx.fillStyle = far ? C.wingFar : C.wing;
   ctx.globalAlpha = far ? 1 : 0.95;
   ctx.beginPath();
