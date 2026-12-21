@@ -1,7 +1,8 @@
 // Spell projectiles (each with a power: how many ordinary hits it counts as, 1 for most): fireballs, thorn darts, water bolts, magic waves, phoenix flames and lightning share one list, so every
 // collision check in main.js handles them all. Each kind has its own look and rules.
 import { isSolid, waterAt } from './level.js';
-import { FIREBALL, THORN, WATER_BOLT, WAVE, PHOENIX_FLAME, LIGHTNING, DRAGON_FIRE, INFERNO, ROAR } from './config.js';
+import { FIREBALL, THORN, WATER_BOLT, WAVE, PHOENIX_FLAME, LIGHTNING, DRAGON_FIRE, INFERNO, ROAR, QUAKE, BOULDER } from './config.js';
+import { burst } from './effects.js';
 
 const KINDS = {
   fire: { ...FIREBALL, inWater: false, pierce: 0 },  // burns out in water
@@ -13,6 +14,8 @@ const KINDS = {
   dragonFire: { ...DRAGON_FIRE, inWater: false, pierce: 0 }, // the sky dragon's fan of fire
   inferno: { ...INFERNO, inWater: false },            // the elder dragon's breath: huge bolts that hit 4 times as hard
   roar: { ...ROAR, inWater: false },                  // the elder dragon's roar: a ring blasting out all round
+  quake: { ...QUAKE, inWater: false, grounded: true }, // the earth golem's shockwaves: roll along the ground, stop at a drop
+  boulder: { ...BOULDER, inWater: false },            // the earth golem's boulder: thrown in an arc (gravity)
 };
 
 export const fireballs = []; // every projectile in flight, whatever its kind
@@ -22,7 +25,8 @@ export function spawnFireball(x, y, dir, kind = 'fire', aim = null) {
   const k = KINDS[kind];
   const ux = aim ? aim.x : dir, uy = aim ? aim.y : 0;
   fireballs.push({ x, y, dir: Math.sign(ux) || dir, ux, uy, kind, r: k.radius, speed: k.speed, range: k.range, inWater: k.inWater,
-                   pierce: k.pierce, power: k.power ?? 1, hits: new Set(), dist: 0, dead: false, t: 0 });
+                   pierce: k.pierce, power: k.power ?? 1, gravity: k.gravity ?? 0, grounded: !!k.grounded,
+                   hits: new Set(), dist: 0, dead: false, t: 0 });
 }
 
 // A projectile has struck `target`: it's spent, unless it can fly on through (thorn darts).
@@ -37,6 +41,12 @@ export function strike(f, target) {
 
 export function updateFireballs(dt) {
   for (const f of fireballs) {
+    if (f.gravity) { // heavy shots (the golem's boulder) drop as they fly
+      const vx = f.ux * f.speed, vy = f.uy * f.speed + f.gravity * dt;
+      f.speed = Math.hypot(vx, vy);
+      f.ux = vx / f.speed; f.uy = vy / f.speed;
+      f.dir = Math.sign(vx) || f.dir;
+    }
     const step = f.speed * dt;
     f.x += f.ux * step;
     f.y += f.uy * step;
@@ -45,7 +55,10 @@ export function updateFireballs(dt) {
     // Burn out on range, hitting a block / the level edge, or (most kinds) touching water.
     if (f.dist > f.range || isSolid(f.x + f.ux * f.r * 0.5, f.y + f.uy * f.r * 0.5) || (!f.inWater && waterAt(f.x, f.y))) {
       f.dead = true;
+      if (f.kind === 'boulder') { burst(f.x, f.y, '#8a8577', 14); burst(f.x, f.y, '#c8b48a', 8); } // it shatters
     }
+    // A shockwave rolling along the ground stops where the ground ends.
+    if (f.grounded && !isSolid(f.x, f.y + f.r + 8)) f.dead = true;
   }
   for (let i = fireballs.length - 1; i >= 0; i--) if (fireballs[i].dead) fireballs.splice(i, 1);
 }
@@ -60,6 +73,8 @@ export function drawFireballs(ctx) {
     else if (f.kind === 'dragonFire') drawDragonFire(ctx, f);
     else if (f.kind === 'inferno') drawInferno(ctx, f);
     else if (f.kind === 'roar') drawRoar(ctx, f);
+    else if (f.kind === 'quake') drawQuake(ctx, f);
+    else if (f.kind === 'boulder') drawBoulder(ctx, f);
     else drawFire(ctx, f);
   }
 }
@@ -249,5 +264,55 @@ function drawRoar(ctx, f) {
     ctx.arc(cx, cy, R, a - half, a + half);
     ctx.stroke();
   }
+  ctx.restore();
+}
+
+// One of the earth golem's shockwaves: a ripple of heaving ground with rocks jumping out of it,
+// fading as it rolls on.
+function drawQuake(ctx, f) {
+  const fade = Math.max(0, 1 - f.dist / f.range), d = f.dir, floor = f.y + f.r;
+  ctx.save();
+  ctx.fillStyle = `rgba(150, 120, 80, ${0.55 * fade})`;
+  ctx.beginPath();
+  ctx.moveTo(f.x - d * 34, floor);
+  ctx.quadraticCurveTo(f.x - d * 10, floor - f.r * 1.3, f.x + d * 6, floor - f.r * 0.6);
+  ctx.quadraticCurveTo(f.x + d * 14, floor - 4, f.x + d * 16, floor);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = `rgba(230, 210, 160, ${0.8 * fade})`;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(f.x - d * 30, floor - 2); ctx.quadraticCurveTo(f.x - d * 8, floor - f.r * 1.2, f.x + d * 6, floor - f.r * 0.6); ctx.stroke();
+  ctx.fillStyle = `rgba(138, 133, 119, ${fade})`;
+  for (let i = 0; i < 4; i++) { // chunks of rock tossed up
+    const ph = (f.t * 5 + i * 0.27) % 1, x = f.x - d * (i * 8 + ph * 6), y = floor - Math.sin(ph * Math.PI) * (10 + i * 4);
+    ctx.fillRect(x - 2.5, y - 2.5, 5, 5);
+  }
+  ctx.restore();
+}
+
+// The golem's boulder: a tumbling lump of rock with a tuft of moss, and dust trailing behind it.
+function drawBoulder(ctx, f) {
+  for (let i = 1; i <= 3; i++) {
+    ctx.fillStyle = `rgba(180, 165, 130, ${0.35 - i * 0.09})`;
+    ctx.beginPath(); ctx.arc(f.x - f.ux * i * 10, f.y - f.uy * i * 10, f.r * (1 - i * 0.18), 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  ctx.rotate(f.t * 9 * f.dir);
+  const r = f.r;
+  ctx.fillStyle = '#5a564c';
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2, rr = r * (0.88 + ((i * 37) % 5) * 0.04);
+    i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(rr, 0);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#8a8577';
+  ctx.beginPath(); ctx.arc(-1.5, -1.5, r * 0.78, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#aaa594';
+  ctx.beginPath(); ctx.arc(-4, -4, r * 0.35, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#5d8c36';
+  ctx.beginPath(); ctx.ellipse(2, r * 0.55, r * 0.5, r * 0.25, 0.3, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }

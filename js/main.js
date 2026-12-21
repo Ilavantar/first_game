@@ -233,6 +233,7 @@ function update(dt) {
   const sb = swordBox(player);
   const sp = formOf(player).attackPower ?? 1; // how hard the sword (or a form's own attack) hits
   const body = boxOf(player);
+  const shotProof = !!formOf(player).shotProof; // the earth golem: shots fired at it bounce off
   for (const e of near) {
     if (!e.alive) continue;
     if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r, sb)) {
@@ -294,6 +295,7 @@ function update(dt) {
     if (sb && circleHitsBox(q.x, q.y, q.r + 4, sb)) { q.dead = true; burst(q.x, q.y, '#ffe0a0', 6); continue; }
     if (circleHitsBox(q.x, q.y, q.r - 1, body)) {
       q.dead = true;
+      if (shotProof) { burst(q.x, q.y, '#c8c0a8', 6); continue; } // bounces off the golem's stone
       burst(q.x, q.y, '#ff8a5a', 10);
       hurtPlayer(player, q.x, THORNBACK.quillDamage);
     }
@@ -334,6 +336,7 @@ function update(dt) {
     if (sb && circleHitsBox(b.x, b.y, b.r + 4, sb)) { b.dead = true; burst(b.x, b.y, '#ffe080', 6); continue; }
     if (circleHitsBox(b.x, b.y, b.r - 1, body)) {
       b.dead = true;
+      if (shotProof) { burst(b.x, b.y, '#c8c0a8', 6); continue; }
       burst(b.x, b.y, '#ffb21a', 10);
       hurtPlayer(player, b.x, SPITTER.shotDamage);
     }
@@ -344,6 +347,7 @@ function update(dt) {
     if (sb && circleHitsBox(b.x, b.y, b.r + 4, sb)) { b.dead = true; burst(b.x, b.y, '#ffd070', 6); continue; }
     if (circleHitsBox(b.x, b.y, b.r - 1, body)) {
       b.dead = true;
+      if (shotProof) { burst(b.x, b.y, '#c8c0a8', 6); continue; }
       burst(b.x, b.y, '#ff8a3a', 10);
       hurtPlayer(player, b.x, DRAKE.fireDamage);
     }
