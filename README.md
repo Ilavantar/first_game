@@ -126,7 +126,9 @@ A shark drops 5 energy. The numbers are in `SHARK` in `js/config.js`; the school
 
 ## The bag
 
-Your bag holds what you pick up that isn't energy: **pearls** from the giant clams in the sharks' waters, **drake eggs** from the nests in the drake skies (three in each of the fourteen nests), and everything you gather (see Things to gather below). Each kind shows with its count; kinds you have none of yet are hidden. What you've taken stays taken when you leave the map and come back, and the bag keeps its contents when you die. Like your energy, it lasts for the session. It lives in `js/inventory.js` (the item list is `ITEMS`: add an entry there for a new kind), the counts in `progress.inventory`.
+Your bag holds what you pick up that isn't energy: **pearls** from the giant clams in the sharks' waters, **drake eggs** from the nests in the drake skies (three in each of the fourteen nests), and everything you gather (see Things to gather below). Each kind shows with its count; kinds you have none of yet are hidden. What you've taken stays taken when you leave the map and come back. Like your energy, it lasts for the session. It lives in `js/inventory.js` (the item list is `ITEMS`: add an entry there for a new kind), the counts in `progress.inventory`.
+
+When you die, your bag spills, like in Minecraft: everything in it bursts out where you fell, one glowing, slowly spinning stack for each kind (a second copy shows behind it when there's more than one), and the bag is empty when you respawn. Go back and touch the stacks (they slide to you when you're close) to put everything back in your bag. They fall and rest on the ground, hover where they are in water, and wait 5 minutes, counted only while you're on that map, blinking for the last 15 seconds before they're gone for good. Die again on the way and the first spill stays where it is. Your energy isn't spilled. The numbers are in `DEATH_DROP` in `js/config.js`; it lives in `js/deathDrops.js`.
 
 ## Things to gather
 
@@ -179,6 +181,7 @@ The game is built so new content is added, not rewritten:
 - `js/seaCity.js`: the city of the sea people and the deep sea round it: buildings, palace, lamps, kelp, coral, crystals, jellyfish, fish, merfolk, and the darkness of the deep with the glowing things drawn over it, listed in `seaCity` in the level data. The drowned ruins on the way down are `seaRuins`, drawn by `js/temple.js` with the sunken temple's pieces; `deep` sets where the water starts to darken.
 - `js/clams.js`: the giant clams and their pearls (`clams` in the level data: [column, row of the ledge]).
 - `js/inventory.js`: the bag: its button, its panel and `addItem(id, n)`.
+- `js/deathDrops.js`: what spills out of the bag when you die, and picking it back up.
 - `js/traders.js`: the traders, their stalls and words (`traders` in the level data). `js/tradeMenu.js`: a trader's window, to talk or sell.
 - `js/sharks.js`: the sharks that guard the sea city: patrol, hunting (circle, lunge), and the check-levels helper that says where each shark of a school lives (`sharks` in the level data).
 - `js/drakes.js`: the drakes: patrol, hunting AI (stalk, dive, fire breath, dodging), their fire bolts, and the ruins and nests they live in, with the eggs you can take (`drakes` and `drakeSkies` in the level data).
@@ -229,7 +232,7 @@ The red bar in the top-left corner is your health (100). You lose it:
 - from long falls as a human: falls of up to 5 blocks are safe, then it's 10 per extra block (water, and bird or fish form, break a fall),
 - 15 per second while drowning, once the oxygen bar is empty.
 
-At 0 you respawn at the start with full health. The amounts are in `PLAYER` in `js/config.js`.
+At 0 you respawn at the start with full health, and your bag spills where you fell (see The bag). The amounts are in `PLAYER` in `js/config.js`.
 
 ## Water
 

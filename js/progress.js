@@ -1,6 +1,6 @@
 // What the player has earned: energy, what they carry, and what they've woken and built (see buildings.js).
 // Kept in one place so the obelisk menu can read and spend it without touching the rest of
-// the game. It lasts for the session and is kept when the player dies.
+// the game. It lasts for the session and is kept when the player dies (except the bag, see deathDrops.js).
 
 export const progress = {
   energy: 0,     // current energy, ready to spend
