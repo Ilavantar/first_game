@@ -17,6 +17,7 @@ export const RECIPES = [
   { id: 'tideElixir', level: 3, needs: { seaGrapes: 2, pearl: 1 } },
   { id: 'emberDraught', level: 3, needs: { drakeEgg: 1, redcap: 2, sage: 1 } },
   { id: 'coralCharm', level: 4, needs: { starCoral: 2, pearl: 1 } },
+  { id: 'amberElixir', level: 4, needs: { caveAmber: 2, glowcap: 2 } },
   { id: 'stormPhial', level: 4, needs: { stormOrchid: 2, drakeEgg: 1, cloudbell: 1 } },
   { id: 'giantsBrew', level: 5, needs: { giantTruffle: 1, drakeEgg: 2, redcap: 2 } },
   { id: 'sunPearl', level: 5, needs: { pearl: 2, drakeEgg: 2, starCoral: 1, stormOrchid: 1, glowcap: 2 } },

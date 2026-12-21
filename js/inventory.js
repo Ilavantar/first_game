@@ -83,6 +83,7 @@ const TONIC_ICON = potion('#d8443a', '#ffb0a0');
 const DRAUGHT_ICON = potion('#9cc8f4', '#ffffff', '<path d="M8 6.5c-1.5-1-3.5-.5-4 1 1.6-.4 2.6 0 4 1M16 6.5c1.5-1 3.5-.5 4 1-1.6-.4-2.6 0-4 1" fill="#eef4fa"/>');
 const TIDE_ICON = potion('#2fb89a', '#c8fff0');
 const EMBER_ICON = potion('#ff8a1e', '#ffe27a', '<path d="M12 9.5c1.5 1.4 1.8 2.8.4 4 .1-1.1-.7-1.7-1.3-1.9.4 1-.3 1.6-.9 1.8-.9-1.6.3-2.9 1.8-3.9z" fill="#ffd24a"/>');
+const AMBER_ELIXIR_ICON = potion('#f0a020', '#fff0b0', '<path d="M11 14.5c.8-.9 2-.9 2.6 0M12.3 14.3l-.6-1.2M12.9 14.2l.6-1.2" stroke="#6a3604" stroke-width=".8" fill="none"/>');
 const STORM_ICON = potion('#8a58e0', '#e8d8ff', '<path d="M12.8 11 10.6 15h1.8l-1.2 3.2 3.2-4.4h-1.8l1.4-2.8z" fill="#ffe25a"/>');
 const GIANT_BREW_ICON = `<svg viewBox="0 0 24 24"><path d="M5 7h14l-1.4 14.5c-.1.9-.9 1.5-1.8 1.5H8.2c-.9 0-1.7-.6-1.8-1.5z" fill="#7a4e2e"/>
   <path d="M5.3 10h13.4M5.9 16h12.2" stroke="#4a2e1a" stroke-width="1.4"/><path d="M19 9.5h1.5a2.5 2.5 0 0 1 0 5H18.6" stroke="#7a4e2e" stroke-width="1.8" fill="none"/>
@@ -153,6 +154,8 @@ export const ITEMS = {
     description: 'An amulet of star coral set with a pearl, on a brass chain.' },
   stormPhial: { name: 'Storm phial', plural: 'Storm phials', icon: STORM_ICON, color: '138, 88, 224', tier: 'crafted',
     description: 'A captured spark of the storm, from storm orchids and a drake egg.' },
+  amberElixir: { name: 'Amber elixir', plural: 'Amber elixirs', icon: AMBER_ELIXIR_ICON, color: '240, 160, 32', tier: 'crafted',
+    description: 'Cave amber melted down with glowcaps. It glows like a lantern, and the creature inside still swims.' },
   giantsBrew: { name: 'Giant\'s brew', plural: 'Giant\'s brews', icon: GIANT_BREW_ICON, color: '200, 224, 90', tier: 'crafted',
     description: 'A frothing mug of truffle and drake egg. Strong enough for a giant.' },
   sunPearl: { name: 'Sun pearl', plural: 'Sun pearls', icon: STONE_ICON, color: '255, 216, 106', tier: 'crafted',
