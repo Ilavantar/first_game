@@ -1,6 +1,6 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, GIANT, DRAKE, SHARK, SPITTER } from './config.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER } from './config.js';
 import { drawLevel, drawWater, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, setForm, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf } from './player.js';
@@ -31,6 +31,7 @@ import { setupTraders, updateTraders, drawTraders, drawTraderSigns } from './tra
 import { openTradeMenu, isTradeOpen } from './tradeMenu.js';
 import { setupClams, updateClams, drawClams, drawClamLights } from './clams.js';
 import { setupForage, updateForage, drawForage, drawForageLights } from './forage.js';
+import { setupDeathDrops, spillBag, updateDeathDrops, drawDeathDrops } from './deathDrops.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -86,6 +87,7 @@ function enterMap(id, entry) {
   setupForage(id, data);
   setupTraders(data);
   setupGems(id);
+  setupDeathDrops(id);
   clearEnergyOrbs();
   fireballs.length = 0;
   clearEnemyShots();
@@ -165,6 +167,10 @@ function update(dt) {
     if (player.hp <= 0) { // out of health: respawn at the start after a moment
       deadT = PLAYER.respawnDelay;
       burst(player.x, player.y - player.h / 2, player.headUnder ? '#bfe8ff' : '#ff7a7a', 24);
+      // Like in Minecraft, your bag spills where you fell: go back to pick it up before it's gone.
+      if (spillBag(player.x, player.y - player.h / 2)) {
+        toast(`Your bag spilled where you fell: get back within ${Math.round(DEATH_DROP.despawn / 60)} minutes to pick it up`, 4500);
+      }
     }
   }
   // Only enemies near the player move and fight; the rest wait, however big the world is.
@@ -203,6 +209,8 @@ function update(dt) {
   updateSeaCity(dt);
   updateShrine(dt);
   updateEnergyOrbs(player, dt, deadT <= 0);
+  const regained = updateDeathDrops(player, dt, deadT <= 0);
+  if (regained) toast(Object.entries(regained).map(([k, n]) => `${n} ${n === 1 ? ITEMS[k].name : ITEMS[k].plural}`).join(', ') + ' back in your bag', 2200);
   updateFireballs(dt);
   updateEffects(dt);
 
@@ -359,6 +367,7 @@ function draw() {
   drawDrakes(ctx, cam, viewW, time);
   drawSharks(ctx, time);
   drawEnergyOrbs(ctx, time);
+  drawDeathDrops(ctx, time);
   drawFireballs(ctx);
   if (deadT <= 0) drawPlayer(ctx, player, time);
   drawCampFront(ctx, cam, viewW, time);

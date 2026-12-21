@@ -27,7 +27,7 @@ const SPARKLE = { common: 0.25, uncommon: 0.5, rare: 1 };
 
 // Each icon (an SVG) drawn once into a small canvas, then copied into the world each frame.
 const pictures = {};
-function picture(kind) {
+export function itemPicture(kind) {
   if (kind in pictures) return pictures[kind];
   pictures[kind] = null; // until it's loaded
   const svg = ITEMS[kind].icon.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" ');
@@ -54,7 +54,7 @@ export function setupForage(mapId, level) {
   }
   finds = findsByMap.get(mapId);
   for (const f of finds) f.wet = !!waterAt(f.x, f.y - 4);
-  for (const f of finds) picture(f.kind);
+  for (const f of finds) itemPicture(f.kind);
 }
 
 // Returns the finds picked this frame, as { kind: how many }, or null.
@@ -83,7 +83,7 @@ export function drawForage(ctx, time) {
 
 function drawFind(ctx, f, time) {
   const pic = pictures[f.kind];
-  if (!pic) { picture(f.kind); return; }
+  if (!pic) { itemPicture(f.kind); return; }
   // A gentle sway from the foot: slow under water, a light breeze on land.
   const sway = f.wet ? Math.sin(time * 1.3 + f.phase) * 0.12 : Math.sin(time * 2 + f.phase) * 0.04;
   ctx.save();

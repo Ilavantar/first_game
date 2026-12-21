@@ -347,6 +347,16 @@ export const ENERGY = {
   magnetSpeed: 420,
 };
 
+// When you die, everything in your bag spills out where you fell (see deathDrops.js), like in Minecraft.
+export const DEATH_DROP = {
+  despawn: 300,      // seconds the spilled things wait for you (counting only while you're on that map)
+  blinkTime: 15,     // they blink for the last this many seconds
+  pickupDelay: 1,    // seconds after spilling before they can be picked up
+  size: 22,          // drawn size of each spilled stack, in pixels
+  magnetRange: 48,   // stacks this close slide to you
+  scatter: 140,      // how hard they burst out
+};
+
 export const SPELL_SLOTS = 4; // quick slots on screen; the rest live in the spellbook
 
 // The soul obelisk, its temple (the shrine in the code) and the six towers around it, in the soul palace (see buildings.js).
