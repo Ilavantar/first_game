@@ -100,4 +100,8 @@ export default {
       [184, 6.5, 1], [210, 8, 1.3], [230, 5, 0.9],
     ],
   },
+
+  // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
+  // Gull feathers: on the lookout tower's top and on two airships.
+  forage: [[152, 1, 'gullFeather'], [135, 26, 'gullFeather'], [101, 27, 'gullFeather']],
 };

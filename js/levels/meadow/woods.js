@@ -48,4 +48,7 @@ export default {
   entries: {
     path: [13.6, 14, 1],
   },
+
+  // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
+  forage: [[4, 14, 'redcap'], [11.2, 14, 'redcap'], [19.5, 14, 'redcap']],
 };

@@ -75,4 +75,7 @@ export default {
       [68.5, 19, 1.2],
     ],
   },
+
+  // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
+  forage: [[24, 18, 'cloudbell'], [54, 18, 'cloudbell'], [86, 6, 'cloudbell']],
 };

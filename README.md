@@ -20,7 +20,7 @@ The menu lives in `js/mainMenu.js`.
 - Spells: tap a quick slot to pick the spell the spell button casts. Tap the book (or an empty slot) to open the spellbook, which lists every spell: tap a slot, then a spell, to put it there. The game pauses while the book is open, and your slots are remembered. The arrow at the start of the spell bar folds the quick slots away to save space (the book stays); tap it again to bring them back.
 - While transformed, the spell button turns you back into a human.
 - Push up (to use an obelisk or go through an exit): push the joystick firmly almost straight up. Running with the stick tilted a little up doesn't count. On a keyboard, the up arrow.
-- Bag: the bag button, at the end of the spell bar after the book, shows what you carry (pearls and drake eggs, see The bag below). It glows when something new goes in. The game pauses while it's open.
+- Bag: the bag button, at the end of the spell bar after the book, shows what you carry (pearls, drake eggs and the plants and other things you gather, see The bag below). It glows when something new goes in. The game pauses while it's open.
 - Keyboard: arrows/WASD move, Space jump, J sword, 1-4 or Q pick spell, K cast, B spellbook, I bag, Esc close.
 
 ## Spells
@@ -126,7 +126,27 @@ A shark drops 5 energy. The numbers are in `SHARK` in `js/config.js`; the school
 
 ## The bag
 
-Your bag holds what you pick up that isn't energy: **pearls** from the giant clams in the sharks' waters, and **drake eggs** from the nests in the drake skies (three in each of the fourteen nests). Each kind shows with its count; kinds you have none of yet are hidden. What you've taken stays taken when you leave the map and come back, and the bag keeps its contents when you die. Like your energy, it lasts for the session. It lives in `js/inventory.js` (the item list is `ITEMS`: add an entry there for a new kind), the counts in `progress.inventory`.
+Your bag holds what you pick up that isn't energy: **pearls** from the giant clams in the sharks' waters, **drake eggs** from the nests in the drake skies (three in each of the fourteen nests), and everything you gather (see Things to gather below). Each kind shows with its count; kinds you have none of yet are hidden. What you've taken stays taken when you leave the map and come back, and the bag keeps its contents when you die. Like your energy, it lasts for the session. It lives in `js/inventory.js` (the item list is `ITEMS`: add an entry there for a new kind), the counts in `progress.inventory`.
+
+## Things to gather
+
+Mushrooms, herbs, water plants, coral and feathers grow all over the first map and the hunting grounds, for crafting and trade later. Touch one to pick it: it goes into your bag, and each kind shows how rare it is there. The rarer the kind, the harder the place it grows, and every one twinkles now and then so you can spot it (rarer ones more often; glowing ones shine through the dark of caves and the deep sea).
+
+| Kind | Rarity | Where |
+|---|---|---|
+| Redcap | common | the woods, the village, the forest, the hunting grounds' forest edge and cliff |
+| Wild sage | common | the village, town, the plains, the hunting grounds' grass |
+| Water mint | common | the lake floor (one breath is enough), the hunting grounds' pond and creek |
+| Sea lettuce | common | the shallow shelf of the sea by the shore |
+| Glowcap | uncommon | inside the tiny tunnel under the hill (mouse form), the caves under the plains |
+| Cloudbell | uncommon | on top of the hill at the far left, the lake's sky platforms, the sky city and its lone islet |
+| Gull feather | uncommon | the top of the brass harbour's lookout tower and two of its airships |
+| Sea grapes | uncommon | the drowned shrine's cave, the cliff ledges and the crystal grotto (fish form) |
+| Star coral | rare | around the city of the sea people, the ruin field and the east grotto, past the sharks |
+| Giant's truffle | rare | right where each of the three giants stands (mouse form slips under their noses) |
+| Storm orchid | rare | on the ruins of the drake skies, more on the high ruins than the lower ones |
+
+They're placed in `forage` in the level data ([column, row of the ground it grows on, kind, size]; a small size fits in a tiny tunnel) and live in `js/forage.js`; each kind's name, picture and rarity are in `ITEMS` in `js/inventory.js`. What you've picked stays picked when you leave the map and come back. Traders don't buy them yet.
 
 ## Traders
 

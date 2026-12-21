@@ -29,7 +29,7 @@ const SOLID = new Set('#B=mSPRCA');
 // Anything not listed is only checked for being inside its region and on the map.
 const FLOATS = new Set(['gems', 'enemies', 'drakes', 'sharks', 'seaCity.jellies', 'seaCity.fish', 'seaCity.folk', 'skyCity.lamps', 'entries', 'start']);
 const STANDS = new Set([
-  'trees', 'obelisk', 'giants', 'camp', 'clams', 'traders', 'shrines',
+  'trees', 'obelisk', 'giants', 'camp', 'clams', 'forage', 'traders', 'shrines',
   'village.huts', 'village.obelisk', 'village.fire', 'village.villagers',
   'temple.obelisk', 'temple.ruins', 'temple.seaweed', 'seaRuins.ruins', 'seaRuins.seaweed',
   'skyCity.obelisk', 'skyCity.buildings', 'skyCity.folk',
@@ -89,7 +89,8 @@ function checkThings(where, data, o, map) {
     }
     if (STANDS.has(name)) {
       const floor = tile(c, r), above = tile(c, r - 1);
-      if (SOLID.has(above) && !BEHIND.has(name)) problem(where, `${name} ${show(v)} is sunk into the ground (its row should be the row it stands on)`);
+      const inTunnel = name === 'forage' && above === 'm'; // finds may grow in a tiny tunnel
+      if (SOLID.has(above) && !BEHIND.has(name) && !inTunnel) problem(where, `${name} ${show(v)} is sunk into the ground (its row should be the row it stands on)`);
       else if (floor === '.' || floor === ',') problem(where, `${name} ${show(v)} stands on thin air (its row should be the row it stands on)`);
     }
   });

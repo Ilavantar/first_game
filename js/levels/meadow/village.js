@@ -45,4 +45,7 @@ export default {
     lanterns: [[5.5, 12, 11.2], [39, 44.5, 11.2]],
     villagers: [[8.5, 14, 2], [15.5, 14, 1.5], [20, 14, 1.5], [27, 14, 2], [38.5, 14, 1], [42.5, 14, 1.2]],
   },
+
+  // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
+  forage: [[9, 14, 'sage'], [20, 14, 'redcap'], [42, 14, 'sage']],
 };

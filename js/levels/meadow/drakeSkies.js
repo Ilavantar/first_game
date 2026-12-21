@@ -85,4 +85,12 @@ export default {
   exits: [
     { id: 'storm', name: 'Storm gate', kind: 'sky', area: [303.5, 3, 19, 22] },
   ],
+
+  // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
+  // Storm orchids on the ruins, among the drakes: five on the lower ruins, six on the high ones.
+  forage: [
+    [100.5, 23, 'stormOrchid'], [125, 25, 'stormOrchid'], [171, 24, 'stormOrchid'], [212, 27, 'stormOrchid'],
+    [237, 27, 'stormOrchid'], [17, 8, 'stormOrchid'], [53.5, 9, 'stormOrchid'], [134.8, 6, 'stormOrchid'],
+    [191, 8, 'stormOrchid'], [246, 9, 'stormOrchid'], [299, 8, 'stormOrchid'],
+  ],
 };
