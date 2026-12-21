@@ -88,7 +88,8 @@ function drawObeliskAt(ctx, o, time) {
   const C = o.soul ? ['#7d70bf', '#b3a8e0', '#e4defa', '#a99ddc'] : ['#5b6480', '#7d88a8', '#8f9bc0', '#6c7697'];
   const pulse = 0.55 + 0.45 * Math.sin(time * 2.2);
   const awake = progress.obelisks.town;
-  if (awake) drawWokenBeam(ctx, x, y - h, '255, 225, 150', time);
+  // The beam starts halfway down the shaft, behind it, so its foot is hidden and it rises from the tip.
+  if (awake) drawWokenBeam(ctx, x, y - h * 0.5, '255, 225, 150', time, 220 + h * 0.5);
   // Glow when the player is close
   if (o.near) {
     ctx.fillStyle = `rgba(120, 230, 255, ${0.12 + 0.08 * pulse})`;

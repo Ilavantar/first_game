@@ -423,13 +423,14 @@ function drawGlyph(ctx, glyph, x, y) {
 }
 
 // A beam of light over a woken obelisk (the forest and sunken ones, and the town one).
-export function drawWokenBeam(ctx, x, topY, rgb, time) {
+// `len` is how far up from topY it reaches; start it inside the obelisk (drawn over it) to hide its foot.
+export function drawWokenBeam(ctx, x, topY, rgb, time, len = 220) {
   const pulse = 0.5 + 0.5 * Math.sin(time * 2);
-  const g = ctx.createLinearGradient(0, topY, 0, topY - 220);
+  const g = ctx.createLinearGradient(0, topY, 0, topY - len);
   g.addColorStop(0, `rgba(${rgb}, ${0.35 + 0.15 * pulse})`);
   g.addColorStop(1, `rgba(${rgb}, 0)`);
   ctx.fillStyle = g;
-  ctx.fillRect(x - 5, topY - 220, 10, 220);
+  ctx.fillRect(x - 5, topY - len, 10, len);
   ctx.fillStyle = `rgba(${rgb}, 0.8)`;
   for (let i = 0; i < 4; i++) {
     const t = (time * 0.4 + i * 0.25) % 1;
