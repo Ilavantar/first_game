@@ -14,6 +14,7 @@ import {
   LAYERS, SLOT_LAYER, soulLayers,
 } from './buildings.js';
 import { notifyLearned, toast } from './spellUI.js';
+import { obelisk } from './landmarks.js';
 
 const LOCK_ICON = '<svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z" fill-rule="evenodd"/></svg>';
 const PLUS_ICON = '<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>';
@@ -63,6 +64,12 @@ function act(what, arg) {
   else if (what === 'build') fail = buildTower(pick, arg);
   else if (what === 'tower') fail = upgradeTower(pick);
   if (fail) { toast(fail); render(); return; }
+  // Waking the town obelisk only opens your soul: building happens in the soul palace, not here.
+  if (what === 'wake' && !obelisk?.soul) {
+    close();
+    toast('The town obelisk wakes and your soul opens: meditate at a shrine to enter your soul palace and build', 3600);
+    return;
+  }
   const learned = SPELLS.filter((s) => isUnlocked(s) && !before.has(s));
   if (learned.length) notifyLearned(learned);
   render();
