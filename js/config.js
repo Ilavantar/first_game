@@ -461,10 +461,10 @@ export const TRADE = {
   prices: {
     forest: { drakeEgg: 20, pearl: 15,
       healingTonic: 12, mintSalve: 9, glowLamp: 18, cloudDraught: 24, tideElixir: 45, emberDraught: 48,
-      coralCharm: 70, stormPhial: 95, giantsBrew: 150, sunPearl: 210 },
+      coralCharm: 70, amberElixir: 90, stormPhial: 95, giantsBrew: 150, sunPearl: 210 },
     steam: { pearl: 40, drakeEgg: 8,
       healingTonic: 9, mintSalve: 12, glowLamp: 24, cloudDraught: 20, tideElixir: 70, emberDraught: 34,
-      coralCharm: 100, stormPhial: 80, giantsBrew: 115, sunPearl: 250 },
+      coralCharm: 100, amberElixir: 75, stormPhial: 80, giantsBrew: 115, sunPearl: 250 },
   },
 };
 

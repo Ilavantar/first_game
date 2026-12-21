@@ -165,7 +165,7 @@ Mushrooms, herbs, water plants, coral and feathers grow all over the first map a
 | Star coral | rare | around the city of the sea people, the ruin field and the east grotto, past the sharks |
 | Giant's truffle | rare | right where each of the three giants stands (mouse form slips under their noses) |
 | Storm orchid | rare | on the ruins of the drake skies, more on the high ruins than the lower ones |
-| Cave amber | rare | the burrows under the deepwood and the mesas (mouse form to get in; crawlers inside) |
+| Cave amber | rare | the burrows under the deepwood and the mesas (mouse form to get in; crawlers inside). Brewed into amber elixir |
 
 They're placed in `forage` in the level data ([column, row of the ground it grows on, kind, size]; a small size fits in a tiny tunnel) and live in `js/forage.js`; each kind's name, picture and rarity are in `ITEMS` in `js/inventory.js`. What you've picked stays picked when you leave the map and come back. Traders don't buy them as they are: brew them into potions in the alchemist laboratory first (see Crafting).
 
@@ -184,6 +184,7 @@ Push up beside the built laboratory to brew (the game pauses). Every recipe is l
 | 3 | Tide elixir | 2 sea grapes, 1 pearl |
 | 3 | Ember draught | 1 drake egg, 2 redcaps, 1 wild sage |
 | 4 | Coral charm | 2 star coral, 1 pearl |
+| 4 | Amber elixir | 2 cave amber, 2 glowcaps |
 | 4 | Storm phial | 2 storm orchids, 1 drake egg, 1 cloudbell |
 | 5 | Giant's brew | 1 giant's truffle, 2 drake eggs, 2 redcaps |
 | 5 | Sun pearl | 2 pearls, 2 drake eggs, 1 star coral, 1 storm orchid, 2 glowcaps |
