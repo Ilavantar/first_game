@@ -144,6 +144,14 @@ export default {
     [237, 20, 'grass', 4], [259, 20, 'grass', 6], [276, 20, 'grass', 7],
   ],
 
+  // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size]. A giant's
+  // truffle grows right where each giant stands: only a mouse can take it without a fight.
+  forage: [
+    [16.8, 20, 'redcap'], [36, 20, 'sage'], [61, 20, 'sage'], [104, 20, 'sage'], [129.5, 23, 'waterMint'],
+    [150.5, 15, 'redcap'], [154, 15, 'redcap'], [181.5, 22, 'waterMint'], [172.5, 20, 'redcap'],
+    [246, 20, 'giantTruffle'], [263, 20, 'giantTruffle'], [281, 20, 'giantTruffle'],
+  ],
+
   // Giants guarding the way east: [column, ground row, how far they pace each way in tiles].
   giants: [[246, 20, 3], [263, 20, 3], [281, 20, 4]],
 

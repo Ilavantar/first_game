@@ -1,9 +1,9 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, GIANT, DRAKE, SHARK, SPITTER } from './config.js';
-import { drawLevel, drawWater, loadLevel, LEVEL_WIDTH, TILE } from './level.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK } from './config.js';
+import { drawLevel, drawWater, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
-import { createPlayer, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar } from './player.js';
+import { createPlayer, setForm, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf } from './player.js';
 import { boxOf } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyShots, clearEnemyShots } from './enemies.js';
 import { fireballs, updateFireballs, drawFireballs, strike } from './projectiles.js';
@@ -12,10 +12,12 @@ import { updateGems, drawGems, gems, setupGems, dropEnergy, updateEnergyOrbs, dr
 import { progress, syncEnergyCount } from './progress.js';
 import { updateLandmarks, drawLandmarks, setupLandmarks, exitTaken, obeliskUsed } from './landmarks.js';
 import { setupShrine, updateShrine, drawShrine } from './shrine.js';
+import { setupSoul, updateSoul, drawMeditationShrines, drawSoulScenery, drawSoulFront, drawSoulBackdrop, drawSoulLotus } from './soul.js';
 import { openBuildMenu, isMenuOpen } from './buildMenu.js';
 import { updateVillage, drawVillage, villageNote, setupVillage } from './village.js';
 import { drawTemple, drawTempleLights, templeNote, setupTemple } from './temple.js';
 import { setupGiants, updateGiants, updateGiantRespawns, drawGiants, giants, giantHitBoxes, hitGiant } from './giants.js';
+import { setupBeasts, updateBeasts, updateBeastRespawns, drawBeasts, beasts, quills, hitBeast, beastHitPlayer, beastDamage } from './beasts.js';
 import { setupCamp, drawCamp, drawCampFront } from './camp.js';
 import { setupDrakes, updateDrakes, updateDrakeRespawns, drawDrakes, drawDrakeNests, drakes, drakeFire, hitDrake, drakeHitPlayer, drakeDamage, drakeBites, drakeNote, takeDrakeEggs } from './drakes.js';
 import { setupSharks, updateSharks, updateSharkRespawns, drawSharks, drawSharkLights, sharks, hitShark, sharkBites, sharkJaws, sharkHitPlayer } from './sharks.js';
@@ -25,10 +27,14 @@ import { setupSeaCity, updateSeaCity, drawSeaCity, drawSeaDark, drawSeaLights, s
 import { initMainMenu, isMainMenuOpen } from './mainMenu.js';
 import { setView } from './view.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
-import { initInventory, isInventoryOpen, addItem } from './inventory.js';
+import { initInventory, isInventoryOpen, addItem, ITEMS } from './inventory.js';
 import { setupTraders, updateTraders, drawTraders, drawTraderSigns } from './traders.js';
 import { openTradeMenu, isTradeOpen } from './tradeMenu.js';
+import { setupInfra, updateInfra, drawInfra, drawInfraSigns } from './infra.js';
+import { openLabMenu, isLabOpen } from './labMenu.js';
 import { setupClams, updateClams, drawClams, drawClamLights } from './clams.js';
+import { setupForage, updateForage, drawForage, drawForageLights } from './forage.js';
+import { setupDeathDrops, spillBag, updateDeathDrops, drawDeathDrops } from './deathDrops.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -69,6 +75,8 @@ function enterMap(id, entry) {
   loadLevel(data);
   setupLandmarks(data);
   setupShrine(data);
+  setupSoul(data);
+  setBackdrop(data.soul ? drawSoulBackdrop : null);
   setupVillage(data);
   setupTemple(data);
   setupCamp(data);
@@ -76,18 +84,23 @@ function enterMap(id, entry) {
   setupSteamCity(data);
   setupSeaCity(data);
   setupGiants(id, data);
+  setupBeasts(id, data);
   setupDrakes(id, data);
   setupSharks(id, data);
   setupClams(id, data);
+  setupForage(id, data);
   setupTraders(data);
+  setupInfra(data);
   setupGems(id);
+  setupDeathDrops(id);
   clearEnergyOrbs();
   fireballs.length = 0;
   clearEnemyShots();
   if (!enemiesByMap.has(id)) enemiesByMap.set(id, createEnemies());
   enemies = enemiesByMap.get(id);
-  // entry: a named spot in the map's `entries` ([column, ground row, facing]); none means its start.
-  const at = entry ? data.entries[entry] : data.start;
+  // entry: a named spot in the map's `entries`, or the spot itself ([column, ground row, facing]);
+  // none means its start.
+  const at = Array.isArray(entry) ? entry : entry ? data.entries[entry] : data.start;
   Object.assign(player, createPlayer(), { hp: player.hp ?? PLAYER.maxHp }); // you arrive as a human, with the health you had
   player.x = at[0] * TILE; player.y = at[1] * TILE; player.fallTop = player.y;
   if (at[2]) player.facing = at[2];
@@ -97,16 +110,17 @@ function enterMap(id, entry) {
 
 // Going through an exit: fade to black, switch maps, fade back in.
 const FADE = 0.3;
-let travel = null; // { t, to: [map, entry], switched }
+let travel = null; // { t, to: [map, entry], switched, fade (seconds each way, FADE if not set) }
 function updateTravel(dt) {
   travel.t += dt;
-  if (!travel.switched && travel.t >= FADE) {
+  if (!travel.switched && travel.t >= (travel.fade ?? FADE)) {
     enterMap(...travel.to);
+    if (travel.form) setForm(player, travel.form); // you arrive as a human, unless the trip says otherwise
     travel.switched = true;
     const name = MAPS[mapId].title;
     if (name) toast(name, 2200);
   }
-  if (travel.t >= FADE * 2) travel = null;
+  if (travel.t >= (travel.fade ?? FADE) * 2) travel = null;
 }
 
 const player = {};
@@ -139,16 +153,33 @@ function update(dt) {
     const pearls = updateClams(player, dt), eggs = takeDrakeEggs(boxOf(player));
     if (pearls) toast(`Pearl! ${bagNote('pearl', pearls)}`, 2000);
     if (eggs) toast(`Drake egg! ${bagNote('drakeEgg', eggs)}`, 2000);
+    // So do the mushrooms, herbs and other finds (see forage.js).
+    const found = updateForage(player);
+    if (found) for (const [kind, n] of Object.entries(found)) toast(`${ITEMS[kind].name}! ${bagNote(kind, n)}`, 2000);
     const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
-    if (obeliskUsed() && player.form === 'human') openBuildMenu();
+    const ob = obeliskUsed();
+    if (ob === 'menu' && player.form === 'human') openBuildMenu();
+    else if (ob === 'awake') toast('The town obelisk is awake: meditate at a shrine to enter your soul palace', 2600);
+    // Meditating at a shrine takes you into the soul palace; the lotus there brings you back.
+    const soul = updateSoul(player, mapId);
+    if (soul?.note) toast(soul.note, 2600);
+    if (soul?.go) { travel = { t: 0, to: soul.go, form: soul.form, switched: false, fade: 0.8 }; return; } // a slow, dreamy fade
     const trader = updateTraders(player, dt);
     if (trader) openTradeMenu(trader);
+    // The town's buildings (infra.js): push up beside the alchemist laboratory to brew.
+    const infra = updateInfra(player, dt);
+    if (infra?.note) toast(infra.note, 2600);
+    if (infra?.use && player.form === 'human') openLabMenu();
     const exit = exitTaken(player);
     if (exit) { travel = { t: 0, to: exit.to, switched: false }; return; }
     if (player.hp <= 0) { // out of health: respawn at the start after a moment
       deadT = PLAYER.respawnDelay;
       burst(player.x, player.y - player.h / 2, player.headUnder ? '#bfe8ff' : '#ff7a7a', 24);
+      // Like in Minecraft, your bag spills where you fell: go back to pick it up before it's gone.
+      if (spillBag(player.x, player.y - player.h / 2)) {
+        toast(`Your bag spilled where you fell: get back within ${Math.round(DEATH_DROP.despawn / 60)} minutes to pick it up`, 4500);
+      }
     }
   }
   // Only enemies near the player move and fight; the rest wait, however big the world is.
@@ -166,6 +197,13 @@ function update(dt) {
   }
   updateGiants(dt, deadT <= 0 && !player.tiny ? boxOf(player) : null); // a mouse is beneath their notice
   updateGiantRespawns(dt, mapId, (g) => g.x + 120 < cam.x || g.x - 120 > cam.x + viewW);
+  // Beasts walk the lands west of the hill; only the ones near you move.
+  updateBeasts(dt, deadT <= 0 ? { x: player.x, y: player.y, w: player.w, h: player.h, vx: player.vx, vy: player.vy } : null,
+    (b) => Math.abs(b.x - player.x) < viewW + WORLD.activeMargin && Math.abs(b.y - player.y) < viewH + WORLD.activeMargin);
+  updateBeastRespawns(dt, mapId, (b) => {
+    const away = (x, y) => x + 120 < cam.x || x - 120 > cam.x + viewW || y + 120 < cam.y || y - 120 > cam.y + viewH;
+    return away(b.home, b.homeY) && away(b.x, b.y);
+  });
   // Drakes hunt you (in any form) and dodge your spells; only the ones near you move.
   updateDrakes(dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs,
     (d) => Math.abs(d.x - player.x) < viewW + WORLD.activeMargin && Math.abs(d.y - player.y) < viewH + WORLD.activeMargin);
@@ -187,15 +225,19 @@ function update(dt) {
   updateSeaCity(dt);
   updateShrine(dt);
   updateEnergyOrbs(player, dt, deadT <= 0);
+  const regained = updateDeathDrops(player, dt, deadT <= 0);
+  if (regained) toast(Object.entries(regained).map(([k, n]) => `${n} ${n === 1 ? ITEMS[k].name : ITEMS[k].plural}`).join(', ') + ' back in your bag', 2200);
   updateFireballs(dt);
   updateEffects(dt);
 
   const sb = swordBox(player);
+  const sp = formOf(player).attackPower ?? 1; // how hard the sword (or a form's own attack) hits
   const body = boxOf(player);
+  const shotProof = !!formOf(player).shotProof; // the earth golem: shots fired at it bounce off
   for (const e of near) {
     if (!e.alive) continue;
     if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r, sb)) {
-      const hit = hitEnemy(e, player.x, player.y - player.h / 2);
+      const hit = hitEnemy(e, player.x, player.y - player.h / 2, sp);
       if (hit === 'killed') { burst(e.x, e.y, '#c79bff'); dropEnergy(e.x, e.y); }
       else if (hit === 'hurt') burst(e.x, e.y, '#bff5a0', 8); // a tough one: cracked, not beaten
       continue;
@@ -203,7 +245,7 @@ function update(dt) {
     const f = fireballs.find((f) => !f.dead && !f.hits.has(e) && (f.x - e.x) ** 2 + (f.y - e.y) ** 2 < (e.r + f.r) ** 2);
     if (f) {
       strike(f, e);
-      const hit = hitEnemy(e, f.x, f.y);
+      const hit = hitEnemy(e, f.x, f.y, f.power);
       if (hit === 'killed') { burst(e.x, e.y, '#ffb060'); dropEnergy(e.x, e.y); }
       else if (hit === 'hurt') burst(e.x, e.y, '#bff5a0', 8);
       continue;
@@ -219,9 +261,9 @@ function update(dt) {
     if (!g.alive) continue;
     const gb = boxOf(g);
     let hit = null;
-    if (deadT <= 0 && sb && overlapsBox(sb, gb)) hit = hitGiant(g);
+    if (deadT <= 0 && sb && overlapsBox(sb, gb)) hit = hitGiant(g, sp);
     const f = fireballs.find((f) => !f.dead && !f.hits.has(g) && circleHitsBox(f.x, f.y, f.r, gb));
-    if (f) { strike(f, g); hit = hitGiant(g) ?? hit; }
+    if (f) { strike(f, g); hit = hitGiant(g, f.power) ?? hit; }
     if (hit === 'killed') { burst(g.x, g.y - g.h / 2, '#e0402a', 40); dropEnergy(g.x, g.y - g.h / 2, GIANT.energy); continue; }
     if (hit === 'hurt') burst(f ? f.x : g.x, g.y - g.h * 0.6, '#d8d0c0', 5);
     if (hit === 'blocked') burst(f ? f.x : g.x, g.y - g.h * 0.6, '#9aa4b0', 3); // shrugged off
@@ -231,13 +273,41 @@ function update(dt) {
     }
   }
 
+  // Beasts: a sword or any spell hurts them; touching one hurts you (a wolf's pounce most of all).
+  for (const b of beasts) {
+    if (!b.alive) continue;
+    const bb = boxOf(b);
+    let hit = null, hx = player.x;
+    if (deadT <= 0 && sb && overlapsBox(sb, bb)) hit = hitBeast(b, player.x, sp);
+    const f = fireballs.find((f) => !f.dead && !f.hits.has(b) && circleHitsBox(f.x, f.y, f.r, bb));
+    if (f) { strike(f, b); hx = f.x; hit = hitBeast(b, f.x, f.power) ?? hit; }
+    if (hit === 'killed') { burst(b.x, b.y - b.h / 2, b.kind === 'crawler' ? '#9ff0ff' : '#ff7a5a', 22); dropEnergy(b.x, b.y - b.h / 2, b.K.energy); continue; }
+    if (hit === 'hurt') burst(hx, b.y - b.h * 0.6, '#d8d0c0', 8);
+    if (deadT <= 0 && player.hurtT <= 0 && overlapsBox(bb, body)) {
+      burst(player.x, player.y - player.h / 2, '#ff7a5a', 10);
+      hurtPlayer(player, b.x, beastDamage(b));
+      beastHitPlayer(b);
+    }
+  }
+  // Thornbacks' quills: your sword cuts them out of the air.
+  for (const q of quills) {
+    if (q.dead || deadT > 0) continue;
+    if (sb && circleHitsBox(q.x, q.y, q.r + 4, sb)) { q.dead = true; burst(q.x, q.y, '#ffe0a0', 6); continue; }
+    if (circleHitsBox(q.x, q.y, q.r - 1, body)) {
+      q.dead = true;
+      if (shotProof) { burst(q.x, q.y, '#c8c0a8', 6); continue; } // bounces off the golem's stone
+      burst(q.x, q.y, '#ff8a5a', 10);
+      hurtPlayer(player, q.x, THORNBACK.quillDamage);
+    }
+  }
+
   // Drakes: the sword reaches a little further (their wings); any spell hits them, if it doesn't miss.
   for (const d of drakes) {
     if (!d.alive) continue;
     let hit = null, fx = player.x, fy = player.y - player.h / 2;
-    if (deadT <= 0 && sb && circleHitsBox(d.x, d.y, d.r + 6, sb)) hit = hitDrake(d, fx, fy, true);
+    if (deadT <= 0 && sb && circleHitsBox(d.x, d.y, d.r + 6, sb)) hit = hitDrake(d, fx, fy, true, sp);
     const f = fireballs.find((f) => !f.dead && !f.hits.has(d) && (f.x - d.x) ** 2 + (f.y - d.y) ** 2 < (d.r + f.r) ** 2);
-    if (f) { strike(f, d); fx = f.x; fy = f.y; hit = hitDrake(d, fx, fy) ?? hit; }
+    if (f) { strike(f, d); fx = f.x; fy = f.y; hit = hitDrake(d, fx, fy, false, f.power) ?? hit; }
     if (hit === 'killed') { burst(d.x, d.y, '#ffb060', 30); dropEnergy(d.x, d.y, DRAKE.energy); continue; }
     if (hit === 'hurt' || hit === 'parried') burst(d.x, d.y, '#d8e4f0', hit === 'parried' ? 16 : 8);
     if (deadT <= 0 && drakeBites(d) && circleHitsBox(d.x, d.y, d.r - 4, body)) {
@@ -248,9 +318,9 @@ function update(dt) {
   for (const s of sharks) {
     if (!s.alive) continue;
     let hit = null;
-    if (deadT <= 0 && sb && circleHitsBox(s.x, s.y, s.r + 6, sb)) hit = hitShark(s, player.x, player.y - player.h / 2);
+    if (deadT <= 0 && sb && circleHitsBox(s.x, s.y, s.r + 6, sb)) hit = hitShark(s, player.x, player.y - player.h / 2, sp);
     const f = fireballs.find((f) => !f.dead && !f.hits.has(s) && (f.x - s.x) ** 2 + (f.y - s.y) ** 2 < (s.r + f.r) ** 2);
-    if (f) { strike(f, s); hit = hitShark(s, f.x, f.y) ?? hit; }
+    if (f) { strike(f, s); hit = hitShark(s, f.x, f.y, f.power) ?? hit; }
     if (hit === 'killed') { burst(s.x, s.y, '#bfe8ff', 24); dropEnergy(s.x, s.y, SHARK.energy); continue; }
     if (hit === 'hurt') burst(s.x, s.y, '#d8e4f0', 8);
     const j = sharkJaws(s);
@@ -266,6 +336,7 @@ function update(dt) {
     if (sb && circleHitsBox(b.x, b.y, b.r + 4, sb)) { b.dead = true; burst(b.x, b.y, '#ffe080', 6); continue; }
     if (circleHitsBox(b.x, b.y, b.r - 1, body)) {
       b.dead = true;
+      if (shotProof) { burst(b.x, b.y, '#c8c0a8', 6); continue; }
       burst(b.x, b.y, '#ffb21a', 10);
       hurtPlayer(player, b.x, SPITTER.shotDamage);
     }
@@ -276,6 +347,7 @@ function update(dt) {
     if (sb && circleHitsBox(b.x, b.y, b.r + 4, sb)) { b.dead = true; burst(b.x, b.y, '#ffd070', 6); continue; }
     if (circleHitsBox(b.x, b.y, b.r - 1, body)) {
       b.dead = true;
+      if (shotProof) { burst(b.x, b.y, '#c8c0a8', 6); continue; }
       burst(b.x, b.y, '#ff8a3a', 10);
       hurtPlayer(player, b.x, DRAKE.fireDamage);
     }
@@ -327,16 +399,24 @@ function draw() {
   drawSteamCity(ctx, cam, viewW, time);
   drawSeaCity(ctx, cam, viewW, time);
   drawDrakeNests(ctx, cam, viewW);
+  drawSoulScenery(ctx, time);
   drawShrine(ctx, cam, viewW, time);
+  drawMeditationShrines(ctx, time);
+  drawSoulLotus(ctx, time);
+  drawInfra(ctx, time);
   drawTraders(ctx, time);
   drawLandmarks(ctx, time);
+  drawSoulFront(ctx, cam, viewW, viewH, time);
   drawGems(ctx, time);
   drawClams(ctx, time);
+  drawForage(ctx, time);
   drawGiants(ctx, cam, viewW, time);
+  drawBeasts(ctx, time);
   drawEnemies(ctx, enemies, time);
   drawDrakes(ctx, cam, viewW, time);
   drawSharks(ctx, time);
   drawEnergyOrbs(ctx, time);
+  drawDeathDrops(ctx, time);
   drawFireballs(ctx);
   if (deadT <= 0) drawPlayer(ctx, player, time);
   drawCampFront(ctx, cam, viewW, time);
@@ -346,12 +426,15 @@ function draw() {
   drawSeaLights(ctx, cam, viewW, time);
   drawSharkLights(ctx, time);
   drawClamLights(ctx, time);
+  drawForageLights(ctx, time);
   drawEffects(ctx);
   drawTraderSigns(ctx);
+  drawInfraSigns(ctx);
   if (deadT <= 0) drawMeters(ctx, player);
   ctx.restore();
   if (travel) { // fade to black and back when changing maps
-    ctx.fillStyle = `rgba(0, 0, 0, ${Math.max(0, 1 - Math.abs(travel.t - FADE) / FADE)})`;
+    const f = travel.fade ?? FADE;
+    ctx.fillStyle = `rgba(0, 0, 0, ${Math.max(0, 1 - Math.abs(travel.t - f) / f)})`;
     ctx.fillRect(0, 0, viewW, viewH);
   }
   syncEnergyCount();
@@ -360,21 +443,34 @@ function draw() {
 
 enterMap(FIRST_MAP);
 
-// Watch the frame rate while playing; if it stays low, draw fewer pixels (see RENDER in config.js).
-const fps = { time: 0, frames: 0 };
+// Watch the frame rate while playing: if it stays low, draw fewer pixels; once it runs smoothly
+// again (say after a hard fight), try one step sharper (see RENDER in config.js).
+const fps = { time: 0, frames: 0, upAfter: RENDER.sharpenAfter, sinceUp: Infinity };
 function watchFrameRate(gap) {
-  if (gap > 0.25 || sharpness >= RENDER.steps.length - 1) return; // a hiccup or a hidden tab, or already as low as it goes
-  fps.time += gap; fps.frames++;
-  if (fps.time < RENDER.checkEvery) return;
-  const slow = fps.frames / fps.time < RENDER.minFps;
-  fps.time = 0; fps.frames = 0;
-  if (!slow) return;
-  // Step down to the next level that is actually blurrier on this screen, if there is one.
+  if (gap > 0.25) return; // a hiccup or a hidden tab
+  fps.time += gap; fps.frames++; fps.sinceUp += gap;
+  const rate = fps.frames / fps.time;
   const at = (i) => Math.min(devicePixelRatio || 1, RENDER.steps[i]);
-  let next = sharpness + 1;
-  while (next < RENDER.steps.length - 1 && at(next) >= at(sharpness)) next++;
-  if (at(next) < at(sharpness)) { sharpness = next; resize(); }
-  else sharpness = RENDER.steps.length - 1; // nothing lower to go to: stop watching
+  if (fps.time >= RENDER.checkEvery && rate < RENDER.minFps) {
+    fps.time = 0; fps.frames = 0;
+    // Step down to the next level that is actually blurrier on this screen, if there is one.
+    let next = sharpness + 1;
+    while (next < RENDER.steps.length - 1 && at(next) >= at(sharpness)) next++;
+    if (next >= RENDER.steps.length || at(next) >= at(sharpness)) return; // as low as it goes
+    sharpness = next; resize();
+    // Slow again soon after stepping up: that level is too much here, so wait longer next time.
+    if (fps.sinceUp < fps.upAfter * 2) fps.upAfter = Math.min(fps.upAfter * 2, RENDER.sharpenAfterMax);
+    return;
+  }
+  if (fps.time >= fps.upAfter && rate >= RENDER.sharpenFps && sharpness > 0) {
+    fps.time = 0; fps.frames = 0;
+    let next = sharpness - 1;
+    while (next > 0 && at(next) <= at(sharpness)) next--;
+    if (at(next) > at(sharpness)) { sharpness = next; resize(); fps.sinceUp = 0; }
+    return;
+  }
+  // Keep only the recent past, so one slow or smooth spell doesn't count for ever.
+  if (fps.time >= Math.max(RENDER.checkEvery, fps.upAfter) || (fps.time >= RENDER.checkEvery && rate < RENDER.sharpenFps)) { fps.time = 0; fps.frames = 0; }
 }
 
 let last = performance.now();
@@ -384,7 +480,7 @@ function frame(now) {
   const dt = Math.min(0.033, gap);
   last = now;
   pollInput();
-  const playing = !isMainMenuOpen() && !isPaused() && !isMenuOpen() && !isInventoryOpen() && !isTradeOpen(); // the main menu, the spellbook, the bag, the obelisk menu and a trader's stall pause the game
+  const playing = !isMainMenuOpen() && !isPaused() && !isMenuOpen() && !isInventoryOpen() && !isTradeOpen() && !isLabOpen(); // the main menu, the spellbook, the bag, the obelisk menu, a trader's stall and the laboratory pause the game
   if (playing) update(dt);
   draw();
   if (playing && !travel) watchFrameRate(gap);
@@ -393,4 +489,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Handy for debugging in the console.
-window.game = { player, cam, progress, enterMap, get sharpness() { return RENDER.steps[sharpness]; }, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; }, get drakes() { return drakes; }, get sharks() { return sharks; } };
+window.game = { player, cam, progress, enterMap, get sharpness() { return RENDER.steps[sharpness]; }, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; }, get beasts() { return beasts; }, get drakes() { return drakes; }, get sharks() { return sharks; } };

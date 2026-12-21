@@ -50,6 +50,9 @@ export default {
   // Flying enemies circle in place: [column, row] of the orbit's centre, orbit radius in units.
   enemies: [[5, 22.5, 45], [53, 23.5, 50], [75, 20, 45]],
 
+  // A meditation shrine, to enter your soul palace (see soul.js): [column, deck row].
+  shrines: [[51, 17]],
+
   // See skyCity.js. Positions are [column, row of the deck they stand on]. area: where the city is,
   // for the welcome message: [first column, width, lowest row]. Buildings: [column, deck row, kind, size].
   // Kinds: 'gate', 'house', 'tower' (size: height in tiles), 'temple' (the great hall), 'windmill',
@@ -72,4 +75,7 @@ export default {
       [68.5, 19, 1.2],
     ],
   },
+
+  // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
+  forage: [[24, 18, 'cloudbell'], [54, 18, 'cloudbell'], [86, 6, 'cloudbell']],
 };

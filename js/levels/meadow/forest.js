@@ -35,4 +35,7 @@ export default {
     [22, 13, 2], [24.5, 14, 3], [27, 13, 1], [30, 12, 3], [33, 14, 2], [35.5, 14, 3], [38, 13, 2],
     [40.5, 14, 1],
   ],
+
+  // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
+  forage: [[3, 14, 'redcap'], [13.5, 12, 'redcap'], [17.5, 14, 'redcap'], [24.5, 14, 'sage'], [33.5, 14, 'redcap']],
 };

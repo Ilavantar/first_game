@@ -275,7 +275,7 @@ function castSpell(p, s) {
   else recharge[s.id] = s.cooldown;
 }
 
-// Spells were just learned (at the town obelisk): say so, and make the spellbook button glow
+// Spells were just learned (at the soul obelisk): say so, and make the spellbook button glow
 // until it's opened. The new spells are marked "New" in the book.
 const newSpells = new Set();
 export function notifyLearned(spells) {

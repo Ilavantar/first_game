@@ -64,6 +64,9 @@ export default {
     '..........PPPP................................PPPP..........................PPPP..............................PPPP..............................................................................................................................',
   ],
 
+  // A meditation shrine, to enter your soul palace (see soul.js): [column, deck row].
+  shrines: [[57.8, 21]],
+
   // A trader who buys what's in your bag (see traders.js): [column, deck row, kind].
   traders: [[86.5, 20, 'steam']],
 
@@ -97,4 +100,8 @@ export default {
       [184, 6.5, 1], [210, 8, 1.3], [230, 5, 0.9],
     ],
   },
+
+  // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
+  // Gull feathers: on the lookout tower's top and on two airships.
+  forage: [[152, 1, 'gullFeather'], [135, 26, 'gullFeather'], [101, 27, 'gullFeather']],
 };

@@ -49,4 +49,7 @@ export default {
       [51.5, 12, 1], [59, 8, 0.8], [68, 5, 0.7, true],
     ],
   },
+
+  // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
+  forage: [[18, 5, 'glowcap'], [34.5, 12, 'glowcap'], [49.5, 12, 'glowcap'], [61, 8, 'glowcap']],
 };

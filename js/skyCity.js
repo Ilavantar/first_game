@@ -1,7 +1,7 @@
 // The flying city of the sky people, above the plains east of the lake: floating islands of
 // pale rock (the `S` tiles in the map, drawn in level.js) with marble halls, towers, windmills
 // and gardens on top, clouds drifting under them, and the sky obelisk on the central plaza.
-// Waking that obelisk lets sky towers be built in town. Everything here is scenery: only the
+// Waking that obelisk lets sky towers be built in the soul palace. Everything here is scenery: only the
 // islands themselves are solid. The layout is data in levels/meadow/skyCity.js.
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
@@ -15,7 +15,7 @@ const at = ([c, r]) => ({ x: c * TILE, y: r * TILE });
 let obelisk = null, area = null, buildings = [], folk = [], lamps = [], clouds = [];
 let inCity = false;
 
-// Colours of the sky people's buildings (the sky towers in town use the same stone and gold).
+// Colours of the sky people's buildings (the sky towers in the soul palace use the same stone and gold).
 const STONE = '#e8e2d2', SHADE = '#c0b8a4', DARK = '#9a927e', GOLD = '#d8b040', GOLD_DARK = '#b08c2c';
 const ROOF = '#7fa8d8', ROOF_DARK = '#5c84b8', WINDOW = '255, 225, 150';
 const ROBES = ['#f0ece0', '#cfe0f2', '#e8dcc0', '#dfe8f5'];
@@ -55,7 +55,7 @@ export function updateSkyCity(dt) {
 }
 
 // A message when the player first sets foot in the city or comes up to the sky obelisk,
-// otherwise null. Pushing up at the obelisk wakes it, so sky towers can be built in town.
+// otherwise null. Pushing up at the obelisk wakes it, so sky towers can be built in the soul palace.
 export function skyCityNote(p) {
   if (!obelisk) return null;
   const b = boxOf(p);
@@ -66,9 +66,9 @@ export function skyCityNote(p) {
     if (p.onGround || !inside) inCity = inside;
   }
   const near = b.x < obelisk.x + 44 && b.x + b.w > obelisk.x - 44 && b.y < obelisk.y && b.y + b.h > obelisk.y - 160;
-  if (near && input.pressed('enter') && wakeSchool('skies')) msg = 'The sky obelisk wakes: sky towers can now be built in town';
+  if (near && input.pressed('enter') && wakeSchool('skies')) msg = 'The sky obelisk wakes: sky towers can now be built in your soul palace';
   else if (near && !obelisk.near) {
-    msg = progress.obelisks.skies ? 'The sky obelisk: its wind magic flows to your town' : 'The sky obelisk: push up to wake it';
+    msg = progress.obelisks.skies ? 'The sky obelisk: its wind magic flows into your soul' : 'The sky obelisk: push up to wake it';
   }
   obelisk.near = near;
   return msg;

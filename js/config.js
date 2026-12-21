@@ -12,6 +12,9 @@ export const RENDER = {
   steps: [2, 1.5, 1.25, 1], // pixels per screen point, sharpest first
   minFps: 45,         // step down when the game runs slower than this ...
   checkEvery: 2,      // ... averaged over this many seconds of play
+  sharpenFps: 56,     // step back up when it runs at least this fast ...
+  sharpenAfter: 6,    // ... for this many seconds in a row
+  sharpenAfterMax: 60, // stepping up keeps making it slow: wait up to this long before trying again
 };
 
 export const CAMERA = {
@@ -121,6 +124,43 @@ export const DRAGON = {
   damageTaken: 0.3,    // it takes this share of any hit: about 3 times the health of a human
 };
 
+// Elder dragon form (sky school level 15, see spells/elderForm.js): a huge four-legged dragon
+// with great bat wings, the opposite of the sky dragon's serpent. Its whole body is solid (it
+// bumps into things and gets hit everywhere), it flies tirelessly on wing beats, walks on the
+// ground, shrugs off knockback and takes a tiny share of any hit. Its claws and spells hit
+// many times harder than anything else (`power`: how many ordinary hits one blow counts as).
+export const ELDER = {
+  w: 84, h: 60,        // its body: over 2.5 blocks wide and almost 2 tall (a human is 22 x 36)
+  speed: 240,          // horizontal top speed in the air
+  walkSpeed: 150,      // on the ground it stalks
+  climb: 220,          // top speed going up
+  dive: 330,           // top speed going down
+  accel: 800,          // heavy: it takes a moment to get going (and hovers when you let go)
+  clawTime: 0.26,      // the sword button rakes its claws in a huge sweep in front of it
+  clawCooldown: 0.5,
+  clawReach: 86,       // how far in front of its body the claws reach
+  clawHeight: 110,
+  clawPower: 8,        // one claw strike counts as 8 sword hits
+  damageTaken: 0.12,   // it takes this share of any hit: about 8 times the health of a human
+};
+
+// Earth golem form (nature school level 7, see spells/golemForm.js): a hulking golem of mossy
+// stone. It plods along slowly and can't jump (it heaves itself up a single block, no more), but
+// it's hard to hurt, never knocked back, and arrows, quills, globs and fire just bounce off its
+// stone. Its fists and spells hit many times harder than a sword (`power`).
+export const GOLEM = {
+  w: 44, h: 66,        // its body: almost 1.5 blocks wide and 2 tall (a human is 22 x 36)
+  walkSpeed: 105,      // a slow plod (a human runs at 200)
+  accel: 700,          // heavy: slow to get going and to stop
+  stepUp: 32,          // it heaves itself up a ledge this high (one block) as it walks into it
+  punchTime: 0.3,      // the sword button slams a stone fist in front of it
+  punchCooldown: 0.65,
+  punchReach: 54,      // how far in front of its body the fist reaches
+  punchHeight: 64,
+  punchPower: 6,       // one punch counts as 6 sword hits
+  damageTaken: 0.15,   // it takes this share of any hit: almost 7 times the health of a human
+};
+
 // God mode (test mode only, see spells/godMode.js): fly anywhere with no stamina, and nothing hurts you.
 export const GOD = {
   speed: 320,          // top speed in every direction (faster than the bird, to get around quickly)
@@ -134,6 +174,12 @@ export const WATER_BOLT = { speed: 360, range: 460, radius: 9 };       // works 
 export const WAVE = { speed: 340, range: 480, radius: 22 };            // Magic wave: a tall wave, a much bigger hitbox than a fireball's 7
 // The sky dragon's Dragon fire: a dense fan of fire bolts, like a drake's breath (3 bolts) but far more.
 export const DRAGON_FIRE = { shots: 9, spread: 0.09, speed: 430, range: 430, radius: 7 };
+// The elder dragon's own spells (spells/inferno.js, spells/dragonRoar.js). power: hits each counts as.
+export const INFERNO = { shots: 11, spread: 0.075, speed: 470, range: 560, radius: 13, pierce: 2, power: 4 };
+export const ROAR = { shots: 32, speed: 380, range: 280, radius: 18, pierce: 99, power: 4 }; // a ring that blasts out all round
+// The earth golem's own spells (spells/earthquake.js, spells/boulder.js). power: hits each counts as.
+export const QUAKE = { speed: 330, range: 300, radius: 20, pierce: 99, power: 4 };   // shockwaves rolling along the ground both ways
+export const BOULDER = { speed: 520, range: 900, radius: 16, pierce: 2, power: 6, gravity: 650 }; // thrown in an arc
 export const LIGHTNING = { speed: 760, range: 760, radius: 12, pierce: 2 }; // the sky dragon's breath: fastest and widest, through 2 enemies
 export const PHOENIX_FLAME = { speed: 540, range: 700, radius: 10, pierce: 1 }; // the phoenix's own spell: far, fast, through 1 enemy
 
@@ -200,6 +246,70 @@ export const SPITTER = {
   shotLife: 2.2,     // seconds before a glob that hits nothing fades
   lead: 0.35,        // it aims where you'll be this many seconds later if you keep moving
   shotDamage: 12,
+};
+
+// Beasts that walk the ground (beasts.js), in the lands west of the hill. They pace their patch until
+// they notice you, come after you on foot (they can't fly, and they never walk off a drop), and go home
+// when you get far enough away. respawn: seconds before a beaten one comes back, out of sight.
+// Cave crawlers: pale armoured crawlers of the burrows. Blind, they feel you through the ground: they
+// only notice you near their own level. They rattle (the warning), then charge along the floor and bite.
+// A mouse is prey to them too.
+export const CRAWLER = {
+  w: 40, h: 18, hp: 3, energy: 4,
+  walkSpeed: 40,
+  senseRange: 220,   // they feel you this far away along the floor...
+  senseHeight: 70,   // ...if you're no more than this far above or below them
+  rattle: 0.45,      // the warning before a charge
+  chargeSpeed: 250,  // faster than you run (200): jump over it instead
+  chargeTime: 1.3,
+  recover: 0.8,      // after a charge it stops this long, out of breath: your moment to hit it
+  damage: 20,
+  leash: 420, loseRange: 380,
+  hitGuard: 0.3, respawn: 120,
+};
+// Shadow wolves of the deepwood: fast, in packs, and they hunt anything, mice included. One that sees
+// you howls (the warning) and calls its pack; they run faster than you, crouch (your cue), then pounce,
+// leaping at you even when you're up a tree or on a ledge. They jump up steps to follow you.
+export const WOLF = {
+  w: 38, h: 24, hp: 3, energy: 5,
+  walkSpeed: 50,
+  sightRange: 300, sightUp: 200,
+  howl: 0.7,          // the warning when one first sees you
+  packRange: 420,     // wolves whose homes are this close come when one howls
+  runSpeed: 255,      // faster than you run (200)
+  pounceRange: 150,   // they crouch for a pounce when you're this close
+  crouch: 0.32,       // how long they crouch: your cue to jump or dodge
+  pounceSpeed: 430,
+  recover: [0.5, 0.9], // after a pounce they shake it off this long (picked at random)
+  jumpSpeed: 560,     // they leap up steps up to about 3 blocks
+  gravity: 1500,
+  damage: 15,         // a bump
+  pounceDamage: 28,   // a pounce that lands
+  leash: 760, loseRange: 520,
+  hitGuard: 0.3, respawn: 120,
+};
+// Thornbacks of the mesas: huge, slow, armoured beasts with a back full of quills. They hold
+// their ground and fire volleys of quills high through the air at where you're going (their quills
+// glow and rise: the warning). Up close they bristle and spray quills all round. Your sword cuts quills.
+export const THORNBACK = {
+  w: 62, h: 40, hp: 8, energy: 10,
+  walkSpeed: 28,
+  sightRange: 560, sightUp: 320, // they see far across the open mesas
+  aim: 0.75,          // quills rise and glow this long before a volley
+  volley: 3,          // quills per volley
+  reload: [1.3, 2.1], // seconds between volleys
+  closeRange: 110,    // closer than this, it bristles and sprays quills all round instead
+  bristle: 0.5,
+  spray: 9,           // quills in a spray
+  quillGravity: 700,
+  quillSpeed: 520,    // a spray's quills fly out this fast
+  flight: [0.55, 1.35], // a volley's quills take this long to land (further away: longer)
+  quillRadius: 5,
+  quillLife: 3,
+  quillDamage: 16,
+  lead: 0.5,          // it aims where you'll be this many seconds later
+  damage: 20,         // bumping into it
+  hitGuard: 0.3, respawn: 150,
 };
 
 // Giants in the hunting grounds: they block the way. One hit takes all your health, and their
@@ -324,12 +434,22 @@ export const ENERGY = {
   magnetSpeed: 420,
 };
 
+// When you die, everything in your bag spills out where you fell (see deathDrops.js), like in Minecraft.
+export const DEATH_DROP = {
+  despawn: 300,      // seconds the spilled things wait for you (counting only while you're on that map)
+  blinkTime: 15,     // they blink for the last this many seconds
+  pickupDelay: 1,    // seconds after spilling before they can be picked up
+  size: 22,          // drawn size of each spilled stack, in pixels
+  magnetRange: 48,   // stacks this close slide to you
+  scatter: 140,      // how hard they burst out
+};
+
 export const SPELL_SLOTS = 4; // quick slots on screen; the rest live in the spellbook
 
-// The town obelisk, its shrine and the six towers around it (see buildings.js).
+// The soul obelisk, its temple (the shrine in the code) and the six towers around it, in the soul palace (see buildings.js).
 // Costs are in energy.
 export const BUILD = {
-  activateCost: 30,             // waking the town obelisk; a small shrine appears
+  activateCost: 30,             // waking the town obelisk; it opens the soul palace, where a small temple appears
   // Shrine levels 2-10 (level 1 comes with the obelisk). The shrine opens tower slots and
   // limits how far towers can be upgraded.
   shrineCosts: [50, 80, 120, 170, 230, 300, 380, 470, 570],
@@ -338,6 +458,11 @@ export const BUILD = {
   towerLevelAt: [1, 3, 5, 7, 9],  // shrine level that allows tower level 1, 2 ... 5
   towersPerSchool: 3,           // 6 slots, 3 schools: you can't max every school, so you choose
 };
+
+// The soul palace (see soul.js, levels/soul.js and shrine.js): how much bigger than life its
+// buildings are drawn, and how close (in tiles, side to side) you must be to a meditation shrine
+// or the lotus to use it.
+export const SOUL = { templeScale: 1.7, towerScale: 1.5, obeliskScale: 1.2, near: 1.1 };
 
 export const MEND = { heal: 40 };  // health restored by the Mend spell
 
@@ -353,8 +478,22 @@ export const HIGH_JUMP = { speed: 1000 };
 // them to speak to you.
 export const TRADE = {
   near: 3.5,
+  // What each trader pays for one of a kind (anything not listed, they don't buy: plants and other
+  // finds are only worth something once brewed into potions in the alchemist laboratory).
+  // The forest trader pays more for herbal things, the harbour trader for things from the sea.
   prices: {
-    forest: { drakeEgg: 20, pearl: 15 },
-    steam: { pearl: 40, drakeEgg: 8 },
+    forest: { drakeEgg: 20, pearl: 15,
+      healingTonic: 12, mintSalve: 9, glowLamp: 18, cloudDraught: 24, tideElixir: 45, emberDraught: 48,
+      coralCharm: 70, amberElixir: 90, stormPhial: 95, giantsBrew: 150, sunPearl: 210 },
+    steam: { pearl: 40, drakeEgg: 8,
+      healingTonic: 9, mintSalve: 12, glowLamp: 24, cloudDraught: 20, tideElixir: 70, emberDraught: 34,
+      coralCharm: 100, amberElixir: 75, stormPhial: 80, giantsBrew: 115, sunPearl: 250 },
   },
+};
+
+// The constructor from the brass harbour builds the town's infrastructure (see infra.js).
+// costs: energy to build it (level 1), then to upgrade it to level 2, 3 ...
+export const INFRA = {
+  near: 3,          // how close (in tiles, side to side) you must stand to use a building
+  lab: { costs: [60, 100, 160, 240, 350] }, // the alchemist laboratory: a higher level unlocks more recipes (alchemy.js)
 };

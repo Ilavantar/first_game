@@ -1,0 +1,47 @@
+// Alchemy: what the alchemist laboratory can make (its window is labMenu.js, the building itself
+// infra.js). Each recipe turns things from your bag into one potion or item, which goes into the bag
+// to sell at the traders (TRADE in config.js). The laboratory's level decides which recipes you know:
+// the constructor upgrades it. The higher recipes need pearls and drake eggs as well as plants.
+//
+// To add a recipe: add its product to ITEMS in inventory.js (tier 'crafted'), a line here, and what
+// the traders pay for it in TRADE.prices.
+import { progress } from './progress.js';
+import { ITEMS, addItem } from './inventory.js';
+
+// level: the laboratory level that teaches it. needs: { item id: how many } for one.
+export const RECIPES = [
+  { id: 'healingTonic', level: 1, needs: { redcap: 2, sage: 1 } },
+  { id: 'mintSalve', level: 1, needs: { waterMint: 2, seaLettuce: 1 } },
+  { id: 'glowLamp', level: 2, needs: { glowcap: 2, waterMint: 1 } },
+  { id: 'cloudDraught', level: 2, needs: { cloudbell: 2, gullFeather: 1 } },
+  { id: 'tideElixir', level: 3, needs: { seaGrapes: 2, pearl: 1 } },
+  { id: 'emberDraught', level: 3, needs: { drakeEgg: 1, redcap: 2, sage: 1 } },
+  { id: 'coralCharm', level: 4, needs: { starCoral: 2, pearl: 1 } },
+  { id: 'amberElixir', level: 4, needs: { caveAmber: 2, glowcap: 2 } },
+  { id: 'stormPhial', level: 4, needs: { stormOrchid: 2, drakeEgg: 1, cloudbell: 1 } },
+  { id: 'giantsBrew', level: 5, needs: { giantTruffle: 1, drakeEgg: 2, redcap: 2 } },
+  { id: 'sunPearl', level: 5, needs: { pearl: 2, drakeEgg: 2, starCoral: 1, stormOrchid: 1, glowcap: 2 } },
+];
+for (const r of RECIPES) {
+  if (!ITEMS[r.id]) throw new Error(`recipe '${r.id}': no such item in ITEMS`);
+  for (const k of Object.keys(r.needs)) if (!ITEMS[k]) throw new Error(`recipe '${r.id}': unknown ingredient '${k}'`);
+}
+
+export const labLevel = () => progress.infra.lab;
+export const knows = (r) => labLevel() >= r.level;
+export const recipesAt = (level) => RECIPES.filter((r) => r.level === level);
+
+// How many of a recipe you could make with what's in your bag.
+export function canMake(r) {
+  return Math.min(...Object.entries(r.needs).map(([k, n]) => Math.floor((progress.inventory[k] ?? 0) / n)));
+}
+
+// Makes up to n of a recipe. Returns how many were made.
+export function make(r, n = 1) {
+  if (!knows(r)) return 0;
+  n = Math.min(n, canMake(r));
+  if (n <= 0) return 0;
+  for (const [k, need] of Object.entries(r.needs)) progress.inventory[k] -= need * n;
+  addItem(r.id, n);
+  return n;
+}

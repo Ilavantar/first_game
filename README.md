@@ -10,6 +10,7 @@ The game opens on a main menu (the world waits behind it):
 
 - **Play**: the normal game.
 - **Test mode**: the same game, but you start with 10,000 energy (`ENERGY.testModeStart` in `js/config.js`) to try out building. A TEST tag shows next to the energy counter, and you have the **God mode** spell from the start (see Spells).
+  An **obelisk keeper** (a robed figure with a crystal staff) also stands at the west end of town, a few steps left of where you start. Push up beside them to open their window: **Obelisks** lists the four obelisks (town, forest, sunken and sky), each asleep or awake, with a **Wake** button for each and **Wake all**, free of charge. Waking the town one opens your soul palace and raises its temple, just like paying to wake it. **Fill my bag** puts 10 of everything you can gather (plants, pearls, drake eggs...) in your bag, to try out the alchemist laboratory. The keeper isn't there in the normal game.
 
 The menu lives in `js/mainMenu.js`.
 
@@ -19,27 +20,29 @@ The menu lives in `js/mainMenu.js`.
 - Spells: tap a quick slot to pick the spell the spell button casts. Tap the book (or an empty slot) to open the spellbook, which lists every spell in sections, one per magic school (Shrine, Nature, Water, Skies; tabs at the top pick one, and a dot marks a school with a new spell): tap a slot, then a spell, to put it there. The game pauses while the book is open, and your slots are remembered. The arrow at the start of the spell bar folds the quick slots away to save space (the book stays); tap it again to bring them back.
 - While transformed, the spell button turns you back into a human.
 - Push up (to use an obelisk or go through an exit): push the joystick firmly almost straight up. Running with the stick tilted a little up doesn't count. On a keyboard, the up arrow.
-- Bag: the bag button, at the end of the spell bar after the book, shows what you carry (pearls and drake eggs, see The bag below). It glows when something new goes in. The game pauses while it's open.
+- Bag: the bag button, at the end of the spell bar after the book, shows what you carry (pearls, drake eggs and the plants and other things you gather, see The bag below). It glows when something new goes in. The game pauses while it's open.
 - Keyboard: arrows/WASD move, Space jump, J sword, 1-4 or Q pick spell, K cast, B spellbook, I bag, Esc close.
 
 ## Spells
 
-You start with no spells: every spell is learned at the town obelisk (see The temple complex).
+You start with no spells: every spell is learned at the temple complex in your soul palace (see The soul palace).
 
 | Spell | Learned at |
 |---|---|
-| Fireball: shoots forward | shrine level 2 |
-| Mend: heals 40 | shrine level 4 |
-| High jump: leap up to 10 blocks from solid ground (hold the spell button for the full height, let go to stop rising). No protection from falls | shrine level 5 |
+| Fireball: shoots forward | temple level 2 |
+| Mend: heals 40 | temple level 4 |
+| High jump: leap up to 10 blocks from solid ground (hold the spell button for the full height, let go to stop rising). No protection from falls | temple level 5 |
 | Water bolt: a ball of water that also flies under water | water level 1 |
 | Fish form | water level 2 |
 | Thorn dart: a fast thorn that flies through 2 enemies | nature level 1 |
 | Mouse form: tiny, fits through tiny tunnels, and giants don't notice it (no swimming: water turns you back) | nature level 3 |
 | Bird form | nature level 5 |
+| Earth golem: a hulking golem of mossy stone, slow and earthbound but hard to hurt and immune to shots, with its own stone fist and two spells | nature level 7 |
 | Magic wave: a tall wave of sky magic, much bigger (easier to hit with) than a fireball | skies level 1 |
 | White raven: a bird form whose wings last 4 times longer | skies level 2 |
 | Blue phoenix: a flying form whose wings last twice as long as the raven's, with its own charge and spell | skies level 7 |
 | Sky dragon: a huge, tough serpent dragon that flies without ever tiring, with its own bite and two spells | skies level 15 (three level-5 sky towers) |
+| Elder dragon: an enormous winged dragon that flies without tiring, shrugs off knockback and hits many times harder than anything else, with its own claws and two spells | skies level 15 (three level-5 sky towers) |
 
 A school's level is the levels of all its towers added up (see below).
 
@@ -50,16 +53,26 @@ A school's level is the levels of all its towers added up (see below).
 - Magic wave: slower than a fireball, but its hitbox is about three times as big (`WAVE` in `js/config.js`).
 - Blue phoenix: flies like the raven on the same stamina bar, but for twice as long (48 seconds; `PHOENIX` in `js/config.js`). It has no sword: the sword button (now an arrow) makes it **charge**, a short rush (about 5 blocks) in the direction you face, or diagonally if you hold the stick up or down, that hits whatever it flies through like a sword blow (it also knocks a diving drake out of the air). While you're a phoenix the spell bar holds just two slots: **Phoenix flame**, its own long-range bolt of blue fire that flies where the joystick points (any angle; straight ahead if you don't touch it) and on through 1 enemy, and turning back into a human. Tap a slot to choose what the spell button does (keys 1 and 2, or Q). Phoenix flame isn't in the spellbook.
 - Sky dragon: a huge wingless serpent dragon, long like the dragons of Chinese paintings and the wyrms of European tales (about 7 blocks from snout to tail; azure with a smooth golden belly marked by faint plate lines, white mane and crest, golden antlers and whiskers, and four short clawed legs). It rides the wind: it flies in any direction for as long as you like, hovers when you let go of the stick, and has no stamina bar. Push down to land. Only its head and neck are its body (what bumps into things and gets hit); the rest trails behind along the path its head took, rippling as it flies, and when you turn round in the air its head swims a half-loop up and over (only the drawing: the dragon itself turns at once), with the body following it round, its belly always underneath. Hold still on the ground and it settles: it raises its head on an S-bent neck and bends its body into arches with the tail curled at the end; hover still in the air and it floats in a lazy S. When it moves off, the body uncoils along that shape. The sword button (now jaws) **bites**, a sword blow with a longer reach. It's tough: every hit does under a third of the damage it would to a human (`DRAGON.damageTaken`), so it lasts about 3 times as long. Its spell bar holds **Lightning breath**, a fast, wide bolt of lightning that flies where the joystick points and on through 2 enemies; **Dragon fire**, a dense fan of 9 fire bolts aimed with the joystick, like a drake's fire breath but far thicker (`DRAGON_FIRE`); and turning back into a human. Touching water turns it back, like the other flying forms. Its numbers are in `DRAGON`, `LIGHTNING` and `DRAGON_FIRE` in `js/config.js`; it lives in `js/forms/dragon.js`.
+- Elder dragon: the sky school's other top spell, learned together with the sky dragon, and its opposite: not a serpent but a huge, heavy western dragon (dark crimson with a golden plated belly, great bat wings, swept-back horns, a spiked tail with a spade tip and a fire glowing in its chest). Its whole body counts (84 x 60, nearly 3 blocks wide and 2 tall, `ELDER` in `js/config.js`), so it needs room to change and can't squeeze through gaps. It flies on slow wing beats for as long as you like (no stamina bar) and hovers when you let go; on the ground it stalks on all fours with its wings folded along its back (they unfold as it takes off). It takes only 12% of any hit's damage (about 8 times a human's health; a giant's blow still fells it) and is never knocked back. Everything it does hits far harder: the sword button (now claws) rakes a huge sweep in front of it that counts as 8 sword hits, enough to fell a drake in one blow. Its spell bar holds **Inferno**, a cone of 11 huge fire bolts aimed with the joystick, each flying on through 2 enemies and hitting 4 times as hard as a fireball (`INFERNO`); **Dragon roar**, a ring of fiery force that blasts out all round it (reaching about 9 blocks), hits everything it reaches 4 times as hard and burns spitters' globs and drakes' fire out of the air (`ROAR`, 3 second recharge); and turning back into a human. Touching water turns it back. It lives in `js/forms/elder.js`. Hits from any attack or spell can count as more than one (`power` on projectiles, `attackPower` on forms): enemies, giants, drakes and sharks all lose that many hits of health.
+- Earth golem: the nature school's greatest form, a hulking golem of mossy stone with glowing green runes on its chest and a little yellow flower growing out of the moss on its back. It's big (44 x 66, about 1.5 blocks wide and 2 tall, `GOLEM` in `js/config.js`), so it needs room to change. It plods along at about half a human's speed and **can't jump**: the jump button does nothing, though it heaves itself up a ledge one block high as it walks into it (no higher). It takes only 15% of any hit's damage (almost 7 times a human's health; a giant's blow still fells it), is never knocked back, and **shots bounce off its stone**: thornback quills, spitter globs and drake fire do it no harm. Everything it does hits hard: the sword button (now a stone fist) slams a punch in front of it that counts as 6 sword hits. Its spell bar holds **Earthquake**, which pounds the ground and sends a shockwave rolling away along it each way (about 9 blocks, stopping at a wall or a drop), hitting everything on its way 4 times as hard as a fireball (`QUAKE`, needs ground underfoot); **Boulder**, a boulder hurled where the joystick points that flies in an arc, crashes on through 2 enemies and hits 6 times as hard as a fireball (`BOULDER`); and turning back into a human. Touching water turns it back. It lives in `js/forms/golem.js`.
 
 ## The first level
 
 From left to right:
 
-- **Hill**: at the far left, 9 blocks tall and far too high to jump onto. A **tiny tunnel** runs through its base; only **mouse form** fits through it.
+- **The mesas**: at the far left, open grassland broken by tall mesas of rock. **Thornbacks** keep watch from the high ground and pelt you with quills (see Beasts below). A gem sits on the middle mesa, right under one's nose. A **burrow** at the foot of the rock pillar leads down into the burrows (mouse form only).
+- **The deepwood**: an old, dark forest where two packs of **shadow wolves** hunt (see Beasts below), with a gem over a mossy mound. A **burrow** opens between the roots at its west edge (mouse form only). You can't walk here from the village: get over the hill with **High jump** or a flying form, or run through the hill's tiny tunnel as a **mouse**. Going back is easier: on the deepwood's east side a ridge steps up to the top of the hill (mind the drop on the other side).
+- **The burrows**, under the deepwood and the mesas: caves that **only a mouse can get into**. Three tiny tunnels step down into them: the hill's tunnel, which carries on west under the deepwood's ridge; the burrow between the deepwood's roots; and the burrow in the mesas. Inside, the caves are tall enough to turn back into a human (and you'll want to, to fight):
+  - the **root hollow** under the deepwood, where both deepwood tunnels come out, with a gem on a ledge,
+  - the **amber vault** under the mesas, where the mesas' tunnel comes out, with a gem over the floor,
+  - the **crystal deep**, a long cavern below both, joined to the hollow by a stair of rock and to the vault by a shaft with ledges. It has a pool, and a gem on a ledge above it.
+
+  **Cave crawlers** patrol their floors (see Beasts below), and lumps of glowing **cave amber** lie about. To leave, turn back into a mouse and take a tunnel up. `node tools/check-levels.mjs` checks that every way in is a tiny tunnel.
+- **Hill**: 9 blocks tall and far too high to jump onto from the woods. A **tiny tunnel** runs through its base; only **mouse form** fits through it. It leads to the deepwood, and on down into the burrows.
 - **Woods**, where a **forest path** turns away between the trees, deeper into the forest, at the village's left edge. Stand in it and push up (joystick up, or the up arrow) to go to the hunting grounds.
 - **Village** of the forest people: huts (round, on stilts, and one built around a huge old tree), a green **forest obelisk** in the middle (a mossy standing stone with a glowing rune and a crystal on top; push up at it to wake it for nature towers), a campfire, strings of lanterns, and masked villagers with yellow eyes who wander about. They don't talk yet, except the **forest trader** at their market stall (see Traders below).
 - **Forest** between the village and town.
-- **Town**: open ground around the town obelisk, where you build your temple complex (see below). You start here.
+- **Town**: open ground with the **town obelisk** and, a few steps east of it, a **meditation shrine**, the way into your soul palace, where you build your temple complex (see below). Further east, the **constructor** from the brass harbour has set up a workbench beside the plot of the **alchemist laboratory** (see Crafting below). You start here.
 - **Lake**: a big, deep lake with sky platforms above it that only bird form or the High jump spell can reach (with High jump, leap from the shore onto the lowest one, then from platform to platform; a full leap that lands low hurts, so let go early on shorter hops). A **sky gate** stands on the highest platform. In the bottom right corner, an underwater tunnel leads into the **caves under the plains** (see below). The tunnel is too long to swim on one breath as a human, so you need fish form. On the lake floor lie the ruins of a **sunken temple** (columns, a gateway, broken walls, a great stone head) around the third obelisk, the **sunken obelisk**: a spiralling pearl spire with rings of light rising around it. Push up at it to wake it for water towers: it's a short dive from the surface right above it, so you can reach it as a human before you have fish form.
 
 - **Caves under the plains**: the lake's underwater tunnel comes up in a flooded grotto with an air pocket over it. Leap out of the water onto the ledge and walk on east through dry passages to a cavern where **bats** circle among glowing violet crystals (a gem floats over its highest rock). Past it the passage drops into a sinkhole pool, and from its bottom a flooded passage runs east under the shore into the cave of the **drowned shrine** in the deep sea (see below), so you can swim on down to the city of the sea people. You'll want fish form again for the flooded part.
@@ -77,7 +90,7 @@ From left to right:
   - Out in the sharks' waters, seven **stone ledges** float over the city and the ruin field, each with a **giant clam** on it. A clam opens and shuts slowly on its own rhythm, a pearl glowing inside; swim into it while it's open to take the **pearl** (it goes into your bag). A clam with its pearl still in it gleams faintly even while shut, so you can spot them in the dark. Timing is in `CLAM` in `js/config.js`.
   - It's far too deep for one breath: you need **fish form** (or God mode). Deep down it gets dark except for a pool of light around you, less so in the city, which glows.
 
-The gates only say where they lead for now. There are sixteen gems: four on sky platforms, one in the underwater tunnel, one in the cave cavern under the plains, one under the sky city, one on its high islet, one in a drake's nest, one by the storm gate and one in a nest in the high ruins above the sky city, and five in the deep sea (the drowned shrine, the crystal grotto, the ruin field, the east grotto and the palace doorway).
+The gates only say where they lead for now. There are twenty-one gems: one on a mesa, one in the deepwood, three in the burrows, four on sky platforms, one in the underwater tunnel, one in the cave cavern under the plains, one under the sky city, one on its high islet, one in a drake's nest, one by the storm gate and one in a nest in the high ruins above the sky city, and five in the deep sea (the drowned shrine, the crystal grotto, the ruin field, the east grotto and the palace doorway).
 
 ## The hunting grounds
 
@@ -96,6 +109,16 @@ Through the forest path, under a dusk sky. You arrive at the west end, at the fo
 **Red hunters** circle their spot until you come close. Then they flash, call the rest of their pack, and hunt you: they hover around you, mostly above and just out of sword reach, weaving up and down, then shake and glow (your cue) and lunge fast and straight at where you're heading. Dodge and they shoot past, swing round and hover again; or time your sword for the moment they arrive. Between lunges they're slower than you run, so running away works. **Green hunters** take two hits, warn you more briefly, lunge faster, turn straight round for a second lunge after the first, and sidestep spells flying at them. Their numbers are in `HUNTER` in `js/config.js`; they live in `js/enemies.js`. **Spitters**, amber and striped with buzzing wings, fly with the packs from the ridge on (one per pack at first, then two, and three in the last pack before the giants). They fly higher than the hunters and see further, and one spotting you calls its pack. They never lunge: they hang back above you and to one side, backing off as you come, then puff up with a glowing snout (your cue) and spit a glob of amber at where you're going. Keep moving, or cut the glob out of the air with your sword. They're slower than you run, so you can chase one down, and one hit beats it. Their numbers are in `SPITTER` in `js/config.js`.
 
 **Giants** pace up and down their patch of ground and come after you when you get near (slower than you run). Up close they raise their club (that's your warning to back off) and smash it down in front of them, sweeping high enough to catch a low-flying bird. One hit from a giant, club or body, takes all your health. Each has a long health bar of 400 hits (a sword hit or a fireball takes 1), and they slowly heal when you leave them alone, so beating one is all but hopeless. No cheap tricks either: shoot one from out of its reach and it charges at you faster than you can run, and if you get far enough away it walks back home, shrugging off every hit and healing fully on the way. A mouse, though, is beneath their notice: in **mouse form** you can run right between their feet. Their numbers are in `GIANT` in `js/config.js`; they're placed in `giants` in the level data and live in `js/giants.js`.
+
+## Beasts
+
+Enemies that walk the ground, in the lands west of the hill. They can't fly, and they never walk off a drop or into water. Each paces its patch until it notices you, comes after you on foot, and goes home when you get far enough away or it loses you for a few seconds. A beaten beast comes back after a couple of minutes, out of sight. A sword hit or a spell takes 1 of their health (more from the elder dragon).
+
+- **Cave crawlers** (the burrows): pale, armoured, many-legged crawlers with glowing spots and feelers. They're blind: they feel you through the ground, so they only notice you near their own level. One that feels you rattles, its feelers flaring (your warning), then charges along the floor faster than you can run and bites (20). It can't turn mid-charge: jump over it, then hit it while it gets its breath back. A mouse is prey to them too. 3 hits, 4 energy.
+- **Shadow wolves** (the deepwood): fast, near-black wolves with glowing eyes, in packs, and they hunt anything, mice included. One that sees you throws its head back and howls (your warning), and its pack comes. They run faster than you, leap up steps to follow you, then crouch (your cue) and pounce, leaping up at you even on a ledge. A pounce bites hard (28), a bump less (15). 3 hits each, 5 energy.
+- **Thornbacks** (the mesas): huge, slow, armoured beasts with a back full of long red quills. They hold their ground and see far: their quills rise and glow (your warning), then they lob a volley of three quills high through the air to land where you're going (16 each). Keep moving, or cut the quills out of the air with your sword. Get close and they bristle and spray quills all round. 8 hits (a health bar shows once they're hurt), 10 energy.
+
+The numbers are in `CRAWLER`, `WOLF` and `THORNBACK` in `js/config.js`; they're placed in `beasts` in the level data ([column, row of the ground, kind, how far they pace each way]) and live in `js/beasts.js`.
 
 ## Drakes
 
@@ -123,16 +146,63 @@ A shark drops 5 energy. The numbers are in `SHARK` in `js/config.js`; the school
 
 ## The bag
 
-Your bag holds what you pick up that isn't energy: **pearls** from the giant clams in the sharks' waters, and **drake eggs** from the nests in the drake skies (three in each of the fourteen nests). Each kind shows with its count; kinds you have none of yet are hidden. What you've taken stays taken when you leave the map and come back, and the bag keeps its contents when you die. Like your energy, it lasts for the session. It lives in `js/inventory.js` (the item list is `ITEMS`: add an entry there for a new kind), the counts in `progress.inventory`.
+Your bag holds what you pick up that isn't energy: **pearls** from the giant clams in the sharks' waters, **drake eggs** from the nests in the drake skies (three in each of the fourteen nests), and everything you gather (see Things to gather below). Each kind shows with its count; kinds you have none of yet are hidden. What you've taken stays taken when you leave the map and come back. Like your energy, it lasts for the session. It lives in `js/inventory.js` (the item list is `ITEMS`: add an entry there for a new kind), the counts in `progress.inventory`.
+
+When you die, your bag spills, like in Minecraft: everything in it bursts out where you fell, one glowing, slowly spinning stack for each kind (a second copy shows behind it when there's more than one), and the bag is empty when you respawn. Go back and touch the stacks (they slide to you when you're close) to put everything back in your bag. They fall and rest on the ground, hover where they are in water, and wait 5 minutes, counted only while you're on that map, blinking for the last 15 seconds before they're gone for good. Die again on the way and the first spill stays where it is. Your energy isn't spilled. The numbers are in `DEATH_DROP` in `js/config.js`; it lives in `js/deathDrops.js`.
+
+## Things to gather
+
+Mushrooms, herbs, water plants, coral and feathers grow all over the first map and the hunting grounds, for crafting and trade later. Touch one to pick it: it goes into your bag, and each kind shows how rare it is there. The rarer the kind, the harder the place it grows, and every one twinkles now and then so you can spot it (rarer ones more often; glowing ones shine through the dark of caves and the deep sea).
+
+| Kind | Rarity | Where |
+|---|---|---|
+| Redcap | common | the deepwood, the woods, the village, the forest, the hunting grounds' forest edge and cliff |
+| Wild sage | common | the mesas, the village, town, the plains, the hunting grounds' grass |
+| Water mint | common | the lake floor (one breath is enough), the hunting grounds' pond and creek |
+| Sea lettuce | common | the shallow shelf of the sea by the shore |
+| Glowcap | uncommon | inside the tiny tunnel under the hill (mouse form), the burrows, the caves under the plains |
+| Cloudbell | uncommon | on top of the hill, the lake's sky platforms, the sky city and its lone islet |
+| Gull feather | uncommon | the top of the brass harbour's lookout tower and two of its airships |
+| Sea grapes | uncommon | the drowned shrine's cave, the cliff ledges and the crystal grotto (fish form) |
+| Star coral | rare | around the city of the sea people, the ruin field and the east grotto, past the sharks |
+| Giant's truffle | rare | right where each of the three giants stands (mouse form slips under their noses) |
+| Storm orchid | rare | on the ruins of the drake skies, more on the high ruins than the lower ones |
+| Cave amber | rare | the burrows under the deepwood and the mesas (mouse form to get in; crawlers inside). Brewed into amber elixir |
+
+They're placed in `forage` in the level data ([column, row of the ground it grows on, kind, size]; a small size fits in a tiny tunnel) and live in `js/forage.js`; each kind's name, picture and rarity are in `ITEMS` in `js/inventory.js`. What you've picked stays picked when you leave the map and come back. Traders don't buy them as they are: brew them into potions in the alchemist laboratory first (see Crafting).
+
+## Crafting
+
+East of where you start in town, an engineer from the brass harbour, the **constructor**, stands at a workbench with a little brass crane, next to a roped-off building site. Push up beside them: besides **Talk**, their window has **Build**, the town's infrastructure. For now that's the **alchemist laboratory**: build it for 60 energy, then upgrade it up to level 5 (100, 160, 240 and 350 energy). It grows with each level: a copper still, a glass greenhouse, a brass tower with a second chimney, and at last a floating crystal.
+
+Push up beside the built laboratory to brew (the game pauses). Every recipe is listed with what it needs and how many of each you have; **Make 1** or **All** turns them into a potion or item in your bag. Recipes the laboratory doesn't know yet are dimmed with the level that teaches them. The higher ones need pearls and drake eggs:
+
+| Level | Makes | From |
+|---|---|---|
+| 1 | Healing tonic | 2 redcaps, 1 wild sage |
+| 1 | Mint salve | 2 water mint, 1 sea lettuce |
+| 2 | Glow lamp | 2 glowcaps, 1 water mint |
+| 2 | Cloud draught | 2 cloudbells, 1 gull feather |
+| 3 | Tide elixir | 2 sea grapes, 1 pearl |
+| 3 | Ember draught | 1 drake egg, 2 redcaps, 1 wild sage |
+| 4 | Coral charm | 2 star coral, 1 pearl |
+| 4 | Amber elixir | 2 cave amber, 2 glowcaps |
+| 4 | Storm phial | 2 storm orchids, 1 drake egg, 1 cloudbell |
+| 5 | Giant's brew | 1 giant's truffle, 2 drake eggs, 2 redcaps |
+| 5 | Sun pearl | 2 pearls, 2 drake eggs, 1 star coral, 1 storm orchid, 2 glowcaps |
+
+Both traders buy everything the laboratory makes, each worth more than what went into it: the forest trader pays more for the herbal ones, the harbour trader for the ones from the sea.
+
+Recipes are `RECIPES` in `js/alchemy.js` (add the product to `ITEMS` in `js/inventory.js` with `tier: 'crafted'`, and its price to `TRADE.prices`). Building costs are `INFRA` in `js/config.js`. The buildings and their plots are `js/infra.js` (`infra` in the level data: [column, ground row, kind]); the laboratory's window is `js/labMenu.js`.
 
 ## Traders
 
 Two traders buy what's in your bag for energy: the **forest trader** at a leaf-roofed stall in the forest people's village, and the **harbour trader** at a striped kiosk in the brass harbour. Walk up to one and a small "Push up to talk" sign shows over their head. Push up to open their window (the game pauses): they greet you, and you choose:
 
 - **Talk**: hear what they have to say. The forest trader remembers when the merchants of the sky city came down to trade and brought drake eggs; the sky people stopped coming to the forest, and drake eggs have become a rare delicacy there. The harbour trader tells you to dive into the ocean for the giant clams' pearls.
-- **Sell**: lists only the things you have, each with what they pay and how many you have, and **Sell 1** and **All** (with nothing in your bag the list is empty). The forest trader pays most for **drake eggs**, the harbour trader for **pearls**.
+- **Sell**: lists only the things you have that they buy, each with what they pay and how many you have, and **Sell 1** and **All** (with nothing in your bag the list is empty). They buy **drake eggs**, **pearls** and everything made in the alchemist laboratory, but not plants as they are. The forest trader pays most for drake eggs and herbal potions, the harbour trader for pearls and things from the sea.
 
-Prices are in `TRADE` in `js/config.js`. Traders are placed in `traders` in the level data ([column, ground row, kind]); each kind's look and words (`greeting`, `talk`) are in `js/traders.js`, and the window is `js/tradeMenu.js`.
+A kind marked `testOnly` (the obelisk keeper, see Main menu) is only there in Test mode, and its `menu: 'obelisks'` swaps Sell for the Obelisks page. The constructor's `menu: 'build'` swaps it for the Build page (see Crafting). Prices are in `TRADE` in `js/config.js`. Traders are placed in `traders` in the level data ([column, ground row, kind]); each kind's look and words (`greeting`, `talk`) are in `js/traders.js`, and the window is `js/tradeMenu.js`.
 
 ## Code layout
 
@@ -140,21 +210,26 @@ The game is built so new content is added, not rewritten:
 
 - `js/config.js`: every tuning number (speeds, jump height, flight time, cooldowns...).
 - `js/levels/index.js`: every map by id. An exit with `to: [map id, entry]` leads to that map's named entry spot (`entries`).
-- `js/levels/meadow/`: the first map, built out of **regions**, one file each: `hill`, `woods`, `village`, `forest`, `town`, `lake`, `plains` and `deepSea` run west to east along the ground (each starts where the one before ends, with their ground rows lined up), `skyCity`, `harbour` and `drakeSkies` float above them, and `caves` hangs under the plains. Each region has its own `map`, a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water, `m` tiny tunnel, solid except for mouse form, `S` sky stone: the sky city's islands, a bridge where it's one row thick, `P` the brass harbour's iron platforms, a wooden deck where it's one row thick, `R` the ruined platforms of an older sky city, `C` the sea people's nacre terraces), and lists its gems, enemies, trees, buildings, exits and so on as `[column, row]` positions counted from **its own top-left tile**. So you can widen, deepen or move one region without changing a single number in any other: widen the village and everything east of it moves along. `meadow/index.js` lists the regions and explains how they fit together; between them the world is open sky above ground level and earth below. `js/levels/world.js` builds the regions into the one big map the game plays.
-- `tools/check-levels.mjs`: run `node tools/check-levels.mjs` after changing a map (CI runs it too). It finds regions that overlap, gaps in the sharks' ring round the sea city, things placed outside their region or off the map, gems, enemies and drakes buried in rock, and trees, buildings or lamps floating in the air or sunk into the ground, and says which region and which entry.
+- `js/levels/meadow/`: the first map, built out of **regions**, one file each: `mesas`, `deepwood`, `hill`, `woods`, `village`, `forest`, `town`, `lake`, `plains` and `deepSea` run west to east along the ground (each starts where the one before ends, with their ground rows lined up), `skyCity`, `harbour` and `drakeSkies` float above them, `caves` hangs under the plains and `burrows` under the mesas and the deepwood. Each region has its own `map`, a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water, `m` tiny tunnel, solid except for mouse form, `S` sky stone: the sky city's islands, a bridge where it's one row thick, `P` the brass harbour's iron platforms, a wooden deck where it's one row thick, `R` the ruined platforms of an older sky city, `C` the sea people's nacre terraces), and lists its gems, enemies, trees, buildings, exits and so on as `[column, row]` positions counted from **its own top-left tile**. So you can widen, deepen or move one region without changing a single number in any other: widen the village and everything east of it moves along. `meadow/index.js` lists the regions and explains how they fit together; between them the world is open sky above ground level and earth below. `js/levels/world.js` builds the regions into the one big map the game plays.
+- `tools/check-levels.mjs`: run `node tools/check-levels.mjs` after changing a map (CI runs it too). It finds regions that overlap, gaps in the sharks' ring round the sea city, a way into the burrows bigger than a tiny tunnel, things placed outside their region or off the map, gems, enemies and drakes buried in rock, and trees, buildings or lamps floating in the air or sunk into the ground, and says which region and which entry.
 - `js/levels/hunting.js`: the hunting grounds. Enemies take a 4th value, `'hunter'` for the red ones (`'green'`, `'spitter'` for the others). A map can set its own `sky` colours.
 - `js/level.js`: builds the tile grid of the loaded map (`loadLevel`) and draws it. Collision, water checks and drawing only look at the tiles near the player or on screen, and enemies away from the screen pause, so the world can grow without slowing the game down.
-- `js/landmarks.js`: the town obelisk (push up to open its menu) and the exits to other maps (drawn, and named when you touch them).
-- `js/buildings.js`: the rules of the temple complex: waking the obelisk, shrine and tower levels, which slots are open, which spells are unlocked. Costs are in `BUILD` in `js/config.js`.
-- `js/buildMenu.js`: the obelisk's menu. `js/shrine.js`: draws the shrine and towers in town (tower slot columns are `towerSlots` in the level data).
+- `js/landmarks.js`: the town obelisk (push up to wake it) and the soul obelisk in the soul palace (push up to open the building menu) and the exits to other maps (drawn, and named when you touch them).
+- `js/buildings.js`: the rules of the temple complex: waking the obelisk, temple (`shrine` in the code) and tower levels, which slots are open, the layers of the soul (`LAYERS`, `SLOT_LAYER`, `soulLayers()`), which spells are unlocked. Costs are in `BUILD` in `js/config.js`.
+- `js/buildMenu.js`: the obelisk's menu. `js/shrine.js`: draws the temple, its obelisk markings and the towers in the soul palace, bigger than life (`SOUL` in `js/config.js`; tower slot columns are `towerSlots` in the level data).
+- `js/soul.js`: meditation shrines (`shrines` in the level data: [column, ground row]), travelling into the soul palace and back, and the palace's scenery: its sky, the lotus, the veils and the mist over sleeping layers.
+- `js/levels/soul.js`: the soul palace map, built from a few numbers (centre, ground row, how far each layer's veil stands). Its own tiles: `A` soul stone, and `2` `3` `4` veils that stay solid until that layer of the soul is awake (`setVeilLayers` in `js/level.js`); `roof: true` closes the top of the map.
 - `js/temple.js`: the sunken temple ruins and obelisk, listed in `temple` in the level data.
 - `js/skyCity.js`: the flying city's buildings, lanterns, clouds, sky people and the sky obelisk, listed in `skyCity` in the level data (the islands themselves are `S` tiles in the map).
 - `js/giants.js`: the giants: patrol, club smash, health bar.
+- `js/beasts.js`: the beasts that walk the ground west of the hill (cave crawlers, shadow wolves, thornbacks and their quills), listed in `beasts` in the level data.
 - `js/steamCity.js`: the brass harbour's buildings, airships, propellers, lamps and engineers, listed in `steamCity` in the level data (the platforms and decks themselves are `P` tiles in the map).
 - `js/seaCity.js`: the city of the sea people and the deep sea round it: buildings, palace, lamps, kelp, coral, crystals, jellyfish, fish, merfolk, and the darkness of the deep with the glowing things drawn over it, listed in `seaCity` in the level data. The drowned ruins on the way down are `seaRuins`, drawn by `js/temple.js` with the sunken temple's pieces; `deep` sets where the water starts to darken.
 - `js/clams.js`: the giant clams and their pearls (`clams` in the level data: [column, row of the ledge]).
 - `js/inventory.js`: the bag: its button, its panel and `addItem(id, n)`.
-- `js/traders.js`: the traders, their stalls and words (`traders` in the level data). `js/tradeMenu.js`: a trader's window, to talk or sell.
+- `js/deathDrops.js`: what spills out of the bag when you die, and picking it back up.
+- `js/traders.js`: the traders, their stalls and words (`traders` in the level data). `js/tradeMenu.js`: a trader's window, to talk or sell (or build, for the constructor).
+- `js/infra.js`: the town's buildings that the constructor builds (`infra` in the level data), drawn as a building site until built. `js/alchemy.js`: the recipes. `js/labMenu.js`: the alchemist laboratory's window.
 - `js/sharks.js`: the sharks that guard the sea city: patrol, hunting (circle, lunge), and the check-levels helper that says where each shark of a school lives (`sharks` in the level data).
 - `js/drakes.js`: the drakes: patrol, hunting AI (stalk, dive, fire breath, dodging), their fire bolts, and the ruins and nests they live in, with the eggs you can take (`drakes` and `drakeSkies` in the level data).
 - `js/camp.js`: the hunting grounds' scenery (tents, fire, racks, lookouts, skulls, tall grass), listed in `camp` in the level data.
@@ -164,25 +239,32 @@ The game is built so new content is added, not rewritten:
 - `js/physics.js`: shared body physics. Any body `{ x, y, w, h, vx, vy }` can move and collide with the level.
 - `js/spellUI.js`: quick slots, spellbook, casting.
 - `js/player.js`: player state, form switching, hits, breath and wing stamina bars.
-- `js/main.js`: canvas, game loop, collisions, camera. It also watches the frame rate: on a phone too slow to keep up, it draws the game a little less sharp (fewer pixels to fill each frame), step by step, until it runs smoothly (`RENDER` in `js/config.js`). Fast phones never notice. `game.sharpness` in the browser console shows the level in use.
+- `js/main.js`: canvas, game loop, collisions, camera. It also watches the frame rate: on a phone too slow to keep up, it draws the game a little less sharp (fewer pixels to fill each frame), step by step, until it runs smoothly (`RENDER` in `js/config.js`). Once it runs smoothly again for a while (say after a fight), it tries one step sharper; if that's too slow again it waits longer before the next try. Fast phones never notice. `game.sharpness` in the browser console shows the level in use.
+- `js/sprites.js`: `stamp()` draws something that looks the same every frame (a tree, a wolf in one pose) once into a small picture and then stamps it, which is much cheaper on a phone than filling all its shapes each frame. Use it for scenery or creatures that appear many times on screen.
 - `js/view.js`: the part of the world on screen this frame. Every module that draws scenery asks `onScreen(x, y, ...)` and skips what's off screen, above or below as well as to the sides, since the world stacks areas on top of each other (the drake skies over the harbour over the sea city). Use it for anything new you draw.
 - `tools/stamp.mjs`: run `node tools/stamp.mjs` after changing any JS or CSS. It adds content-hash URLs in `index.html` so phones always load the latest code instead of a cached mix.
 - `js/input.js`: keyboard, touch buttons and joystick.
 - `js/enemies.js`, `js/projectiles.js`, `js/pickups.js`, `js/effects.js`: enemies, fireballs, gems and energy orbs, particles.
-- `js/progress.js`: what the player has earned (`progress.energy`, the `inventory`, the woken `obelisks`, the `shrine` level and the `towers`), with `addEnergy` and `spendEnergy`.
+- `js/progress.js`: what the player has earned (`progress.energy`, the `inventory`, the woken `obelisks`, the `shrine` (temple) level, the `towers` and the town's buildings, `infra`), with `addEnergy` and `spendEnergy`.
+
+## The soul palace
+
+Your temple and towers aren't built in the world: they stand in your own soul. **Meditation shrines** (a pale stone niche with a violet soul flame, a lotus cushion and incense) stand in town, in the forest people's village, in the sky city, in the brass harbour and in the city of the sea people. They stay still and dark until you wake the **town obelisk** (push up at it in town, 30 energy), which opens your soul. Then push up at one to meditate: the world fades and you wake inside the **soul palace**, a floating island of glowing violet crystal under a sky of nebulae, aurora and drifting motes of light, with far-off islets and a pale soul moon. You arrive on a **lotus** of light; push up on it to wake from meditation, back at the shrine you left, in the form you were in.
+
+The island is built in **layers of the soul** round the temple, each holding two tower slots, one on each side: **the heart** (open from the start), **the spirit**, and **the outer soul**, which only the most powerful mages awaken. A layer still asleep lies behind a shimmering **veil** of light, a wall you can't pass, in thick mist. Upgrading the temple until a layer's first slot opens awakens it: the veil lifts and the ground you can walk on grows (the spirit at temple level 5, the outer soul at 9). Everything here is built of moonstone and light: the temple is a sanctum of slender crystal pillars under a floating lintel and a translucent crystal dome, its parts hovering apart on seams of light (floating tiers, a free-hanging spire crystal, halo rings and orbiting shards as it grows), and each tower is a spire of floating crystal blocks with a rune ring turning round it and its school's crystal, orb or seed of leaves over the tip. Past the outer soul there is a 4th ring of the island, with sleeping **roosts**: it's kept for the spell-casting animals (the phoenix, the dragons...) and their own buildings, to come.
 
 ## The temple complex
 
-Push up at the town obelisk to open its menu (the game pauses).
+Push up at the **town obelisk** in town to wake it for 30 energy. It opens your soul, and a small **temple** rises in your soul palace. At the palace's heart, in front of the temple, stands the **soul obelisk**: push up at it to open the building menu (the game pauses).
 
-- **Wake the obelisk** for 30 energy. A small **shrine** rises behind it.
+The temple carries the **markings of the woken obelisks** on the beam above its columns: four sigils, one for each obelisk (the forest's green leaf, the town obelisk's gold eye, the sunken obelisk's blue drop and the sky obelisk's wind). A sleeping obelisk's sigil is only faintly carved; a woken one glows in its colour, with a line of energy flowing down the column below it, and the lit sigils are joined by a thread of light.
 
 All costs and limits are in `BUILD` in `js/config.js`, to tune freely.
-- **Upgrade the shrine** (levels 2 to 10). It opens the **tower slots** one at a time, from the middle outward: the 1st at shrine level 1, then at levels 2, 5, 7, 9 and 10. It also caps tower levels: towers can reach level 2 at shrine level 3, then level 3 at 5, level 4 at 7 and level 5 at 9. Level 2 teaches **Fireball**, level 4 **Mend**. The shrine changes look at levels 3, 6 and 10 (the great shrine).
-- **Build towers** in open slots (40 energy), three on each side of the shrine. There are three schools, each needing its own obelisk woken first: **nature** (the forest obelisk in the village), **water** (the sunken obelisk in the lake) and **skies** (the sky obelisk in the flying city). Up to three towers of one school; with six slots you can't max every school, so you choose which to develop.
-- **Upgrade towers** (levels 2 to 5, up to the shrine's cap); they grow taller. A school's **level** is the levels of all its towers added up: two level-2 towers count the same as one level-4 tower, and three level-5 towers make 15, the most, which will unlock every spell of the school. Spells unlock as the school level grows (see Spells).
+- **Upgrade the temple** (levels 2 to 10). It opens the **tower slots** one at a time, from the middle outward (layer by layer): the 1st at temple level 1, then at levels 2, 5, 7, 9 and 10. It also caps tower levels: towers can reach level 2 at temple level 3, then level 3 at 5, level 4 at 7 and level 5 at 9. Level 2 teaches **Fireball**, level 4 **Mend**. The temple changes look at levels 3, 6 and 10 (the great temple).
+- **Build towers** in open slots (40 energy), three on each side of the temple. There are three schools, each needing its own obelisk woken first: **nature** (the forest obelisk in the village), **water** (the sunken obelisk in the lake) and **skies** (the sky obelisk in the flying city). Up to three towers of one school; with six slots you can't max every school, so you choose which to develop.
+- **Upgrade towers** (levels 2 to 5, up to the temple's cap); they grow taller. A school's **level** is the levels of all its towers added up: two level-2 towers count the same as one level-4 tower, and three level-5 towers make 15, the most, which will unlock every spell of the school. Spells unlock as the school level grows (see Spells).
 
-When a spell is learned, a message tells you to check the spellbook, and the spellbook button glows until you open it; new spells are marked "New!" there. Spells not learned yet show in the spellbook as locked, with the shrine level or school level they need (and the school level you have now). What you build lasts for the session, like your energy.
+When a spell is learned, a message tells you to check the spellbook, and the spellbook button glows until you open it; new spells are marked "New!" there. Spells not learned yet show in the spellbook as locked, with the temple level or school level they need (and the school level you have now). What you build lasts for the session, like your energy.
 
 ## Enemies and energy
 
@@ -198,7 +280,7 @@ The red bar in the top-left corner is your health (100). You lose it:
 - from long falls as a human: falls of up to 5 blocks are safe, then it's 10 per extra block (water, and bird or fish form, break a fall),
 - 15 per second while drowning, once the oxygen bar is empty.
 
-At 0 you respawn at the start with full health. The amounts are in `PLAYER` in `js/config.js`.
+At 0 you respawn at the start with full health, and your bag spills where you fell (see The bag). The amounts are in `PLAYER` in `js/config.js`.
 
 ## Water
 

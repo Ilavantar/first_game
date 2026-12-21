@@ -24,15 +24,15 @@ export function setupTemple(level) {
 }
 
 // A message when the player first reaches the sunken obelisk, otherwise null.
-// Pushing up there wakes it, so water towers can be built at the town obelisk.
+// Pushing up there wakes it, so water towers can be built in the soul palace.
 export function templeNote(p) {
   if (!obelisk) return null;
   const b = boxOf(p);
   const near = b.x < obelisk.x + 44 && b.x + b.w > obelisk.x - 44 && b.y < obelisk.y && b.y + b.h > obelisk.y - 150;
   let msg = null;
-  if (near && input.pressed('enter') && wakeSchool('water')) msg = 'The sunken obelisk wakes: water towers can now be built in town';
+  if (near && input.pressed('enter') && wakeSchool('water')) msg = 'The sunken obelisk wakes: water towers can now be built in your soul palace';
   else if (near && !obelisk.near) {
-    msg = progress.obelisks.water ? 'The sunken obelisk: its water magic flows to your town' : 'The sunken obelisk: push up to wake it';
+    msg = progress.obelisks.water ? 'The sunken obelisk: its water magic flows into your soul' : 'The sunken obelisk: push up to wake it';
   }
   obelisk.near = near;
   return msg;

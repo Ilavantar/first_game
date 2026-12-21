@@ -332,9 +332,9 @@ export function enemyHitPlayer(e) {
 // The player hit the enemy (sword or fireball), from point (fromX, fromY).
 // Returns 'killed', 'hurt', or null when it was just hit and can't be hit again yet. A green hunter survives its first hit: it is knocked
 // back, flashes, and can't be hit again for a moment, so one sword swing counts only once.
-export function hitEnemy(e, fromX, fromY) {
+export function hitEnemy(e, fromX, fromY, power = 1) {
   if (e.hitT > 0) return null;
-  e.hp -= 1;
+  e.hp -= power; // power: how many ordinary hits this blow counts as (the elder dragon hits far harder)
   if (e.hp <= 0) { killEnemy(e); return 'killed'; }
   e.hitT = HUNTER.hitGuard;
   e.flashT = 0.25;

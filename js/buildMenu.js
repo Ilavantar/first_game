@@ -1,16 +1,20 @@
-// The town obelisk's menu: wake the obelisk, then upgrade the shrine and build towers.
-// Opened by pushing up at the obelisk (see landmarks.js); the game pauses while it's open.
+// The soul obelisk's menu: wake the obelisk, then upgrade the temple (the shrine in the code) and
+// build towers. Opened by pushing up at the obelisk in the soul palace (see landmarks.js); the game
+// pauses while it's open.
 //
-// Layout: a plan of the temple complex as it stands in town (three tower slots, the shrine,
-// three more slots). Tap one to see it below, with what it costs and what it teaches.
+// Layout: a plan of the temple complex as it stands in the soul palace (three tower slots, the
+// temple, three more slots). Tap one to see it below, with what it costs, what it teaches, and which
+// layer of the soul it lies in.
 import { BUILD } from './config.js';
 import { progress } from './progress.js';
 import { SPELLS } from './spells/index.js';
 import {
   SCHOOLS, SCHOOL_MAX, SLOT_COUNT, SHRINE_MAX, TOWER_MAX, isSlotOpen, slotOpensAt, openSlots, towerCap, towerCapped, wakeObelisk, shrineCost, upgradeShrine,
   cantBuild, buildTower, towerCost, upgradeTower, schoolLevel, isUnlocked, spellsForShrine, spellsForSchool,
+  LAYERS, SLOT_LAYER, soulLayers,
 } from './buildings.js';
 import { notifyLearned, toast } from './spellUI.js';
+import { obelisk } from './landmarks.js';
 
 const LOCK_ICON = '<svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z" fill-rule="evenodd"/></svg>';
 const PLUS_ICON = '<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>';
@@ -60,6 +64,12 @@ function act(what, arg) {
   else if (what === 'build') fail = buildTower(pick, arg);
   else if (what === 'tower') fail = upgradeTower(pick);
   if (fail) { toast(fail); render(); return; }
+  // Waking the town obelisk only opens your soul: building happens in the soul palace, not here.
+  if (what === 'wake' && !obelisk?.soul) {
+    close();
+    toast('The town obelisk wakes and your soul opens: meditate at a shrine to enter your soul palace and build', 3600);
+    return;
+  }
   const learned = SPELLS.filter((s) => isUnlocked(s) && !before.has(s));
   if (learned.length) notifyLearned(learned);
   render();
@@ -72,12 +82,12 @@ const teaches = (list) => list.length
 const pips = (n, max) => `<span class="pips">${'●'.repeat(n)}${'○'.repeat(max - n)}</span>`;
 
 function render() {
-  const head = `<header><h2>Obelisk</h2><span class="have">${ENERGY}${progress.energy}</span>
+  const head = `<header><h2>${progress.obelisks.town ? 'Soul obelisk' : 'Town obelisk'}</h2><span class="have">${ENERGY}${progress.energy}</span>
     <button class="close" data-act="close" aria-label="Close">✕</button></header>`;
   if (!progress.obelisks.town) {
-    el.innerHTML = `<div class="panel" role="dialog" aria-label="Obelisk">${head}
-      <div class="detail"><h3>The obelisk sleeps</h3>
-      <p>Pour energy into it to wake it. A small shrine will rise beside it, and you'll be able to build here.</p>
+    el.innerHTML = `<div class="panel" role="dialog" aria-label="Town obelisk">${head}
+      <div class="detail"><h3>The town obelisk sleeps</h3>
+      <p>Pour energy into it to wake it. It opens your soul: then meditate at any shrine to enter your soul palace, where a small temple rises and you can build.</p>
       <div class="actions">${costBtn('wake', '', 'Wake the obelisk', BUILD.activateCost)}</div></div></div>`;
     return;
   }
@@ -90,7 +100,7 @@ function render() {
   };
   const left = [0, 1, 2].map(tile).join(''), right = [3, 4, 5].map(tile).join('');
   const shrineTile = `<button class="tile shrine ${pick === 'shrine' ? 'picked' : ''}" data-act="pick" data-arg="shrine">${SHRINE_ICON}<small>${progress.shrine}</small></button>`;
-  el.innerHTML = `<div class="panel" role="dialog" aria-label="Obelisk">${head}
+  el.innerHTML = `<div class="panel" role="dialog" aria-label="Soul obelisk">${head}
     <div class="plan">${left}${shrineTile}${right}</div>
     <div class="detail">${pick === 'shrine' ? shrineDetail() : slotDetail(pick)}</div></div>`;
 }
@@ -98,21 +108,25 @@ function render() {
 function shrineDetail() {
   const L = progress.shrine, cost = shrineCost();
   const open = openSlots(), cap = towerCap();
-  let html = `<h3>${L >= SHRINE_MAX ? 'Great shrine' : 'Shrine'} <span class="lv">level ${L} of ${SHRINE_MAX}</span></h3>
-    <p>${open} of ${SLOT_COUNT} tower slots open. Towers can reach level ${cap} of ${TOWER_MAX}.</p>`;
+  const layers = soulLayers();
+  let html = `<h3>${L >= SHRINE_MAX ? 'Great temple' : 'Temple'} <span class="lv">level ${L} of ${SHRINE_MAX}</span></h3>
+    <p>${open} of ${SLOT_COUNT} tower slots open. Towers can reach level ${cap} of ${TOWER_MAX}.</p>
+    <p>Layers of your soul awake: ${Object.keys(LAYERS).filter((l) => l <= layers).map((l) => LAYERS[l].name.toLowerCase()).join(', ')}.</p>`;
   if (cost == null) return html + '<p class="done">The temple complex is as grand as it gets.</p>';
   const gains = [];
+  if (soulLayers(L + 1) > layers) gains.push(`awakens ${LAYERS[soulLayers(L + 1)].name.toLowerCase()}, ${LAYERS[soulLayers(L + 1)].about}: your soul palace grows`);
   if (openSlots(L + 1) > open) gains.push('opens a tower slot');
   if (towerCap(L + 1) > cap) gains.push(`towers can reach level ${towerCap(L + 1)}`);
-  html += `<p class="next">Level ${L + 1}: ${gains.length ? gains.join(', ') : 'a grander shrine'}.</p>`;
+  html += `<p class="next">Level ${L + 1}: ${gains.length ? gains.join('; ') : 'a grander temple'}.</p>`;
   html += teaches(spellsForShrine(L + 1));
-  return html + `<div class="actions">${costBtn('shrine', '', 'Upgrade the shrine', cost)}</div>`;
+  return html + `<div class="actions">${costBtn('shrine', '', 'Upgrade the temple', cost)}</div>`;
 }
 
 function slotDetail(i) {
-  const t = progress.towers[i];
+  const t = progress.towers[i], layer = LAYERS[SLOT_LAYER[i]];
+  const where = `<p class="layer">In ${layer.name.toLowerCase()}, ${layer.about}.</p>`;
   if (!isSlotOpen(i)) {
-    return `<h3>Closed slot</h3><p>Upgrade the shrine to level ${slotOpensAt(i)} to open it.</p>`;
+    return `<h3>Closed slot</h3>${where}<p>Upgrade the temple to level ${slotOpensAt(i)} to open it.</p>`;
   }
   if (!t) {
     const rows = Object.entries(SCHOOLS).map(([id, S]) => {
@@ -121,10 +135,10 @@ function slotDetail(i) {
         <button data-act="build" data-arg="${id}" ${why ? 'disabled' : ''}>${S.icon}${S.name} tower<span class="cost">${ENERGY}${BUILD.towerCosts[0]}</span></button>
         ${why ? `<small>${why}</small>` : ''}${teaches(spellsForSchool(id, schoolLevel(id) + 1))}</div>`;
     }).join('');
-    return `<h3>Empty slot</h3><p>Choose a tower to build. Each school needs its obelisk woken.</p><div class="schools">${rows}</div>`;
+    return `<h3>Empty slot</h3>${where}<p>Choose a tower to build. Each school needs its obelisk woken.</p><div class="schools">${rows}</div>`;
   }
   const S = SCHOOLS[t.school], cost = towerCost(i);
-  let html = `<h3 style="--c:${S.color}">${S.name} tower ${pips(t.level, TOWER_MAX)}</h3>`;
+  let html = `<h3 style="--c:${S.color}">${S.name} tower ${pips(t.level, TOWER_MAX)}</h3>${where}`;
   const known = SPELLS.filter((s) => s.unlock?.school === t.school && isUnlocked(s));
   html += `<p>${S.name} level (all its towers added up): ${schoolLevel(t.school)} of ${SCHOOL_MAX}.</p>`;
   html += `<p>${known.length ? `Spells learned: ${known.map((s) => s.name).join(', ')}.` : `Teaches ${S.name.toLowerCase()} spells as it grows.`}</p>`;

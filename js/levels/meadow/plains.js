@@ -32,4 +32,7 @@ export default {
   // Trees (scenery only): [column, row of the ground they stand on, size 1-3, optional 'back'].
   // 'back' trees are drawn only in the dim back layer.
   trees: [[21, 14, 2], [27.5, 14, 3], [45, 14, 2], [57.5, 14, 3], [70, 14, 2], [84, 14, 3]],
+
+  // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
+  forage: [[5, 10, 'sage'], [33, 14, 'sage'], [52, 14, 'sage'], [77, 14, 'sage']],
 };

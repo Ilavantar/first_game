@@ -29,6 +29,9 @@ export default {
   // 'back' trees are drawn only in the dim back layer.
   trees: [[1, 14, 3], [3, 14, 2], [28.5, 14, 1], [47, 14, 2]],
 
+  // A meditation shrine, to enter your soul palace (see soul.js): [column, ground row].
+  shrines: [[26, 14]],
+
   // A trader who buys what's in your bag (see traders.js): [column, ground row, kind].
   traders: [[35.5, 14, 'forest']],
 
@@ -42,4 +45,7 @@ export default {
     lanterns: [[5.5, 12, 11.2], [39, 44.5, 11.2]],
     villagers: [[8.5, 14, 2], [15.5, 14, 1.5], [20, 14, 1.5], [27, 14, 2], [38.5, 14, 1], [42.5, 14, 1.2]],
   },
+
+  // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
+  forage: [[9, 14, 'sage'], [20, 14, 'redcap'], [42, 14, 'sage']],
 };
