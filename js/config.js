@@ -144,6 +144,23 @@ export const ELDER = {
   damageTaken: 0.12,   // it takes this share of any hit: about 8 times the health of a human
 };
 
+// Earth golem form (nature school level 7, see spells/golemForm.js): a hulking golem of mossy
+// stone. It plods along slowly and can't jump (it heaves itself up a single block, no more), but
+// it's hard to hurt, never knocked back, and arrows, quills, globs and fire just bounce off its
+// stone. Its fists and spells hit many times harder than a sword (`power`).
+export const GOLEM = {
+  w: 44, h: 66,        // its body: almost 1.5 blocks wide and 2 tall (a human is 22 x 36)
+  walkSpeed: 105,      // a slow plod (a human runs at 200)
+  accel: 700,          // heavy: slow to get going and to stop
+  stepUp: 32,          // it heaves itself up a ledge this high (one block) as it walks into it
+  punchTime: 0.3,      // the sword button slams a stone fist in front of it
+  punchCooldown: 0.65,
+  punchReach: 54,      // how far in front of its body the fist reaches
+  punchHeight: 64,
+  punchPower: 6,       // one punch counts as 6 sword hits
+  damageTaken: 0.15,   // it takes this share of any hit: almost 7 times the health of a human
+};
+
 // God mode (test mode only, see spells/godMode.js): fly anywhere with no stamina, and nothing hurts you.
 export const GOD = {
   speed: 320,          // top speed in every direction (faster than the bird, to get around quickly)
@@ -160,6 +177,9 @@ export const DRAGON_FIRE = { shots: 9, spread: 0.09, speed: 430, range: 430, rad
 // The elder dragon's own spells (spells/inferno.js, spells/dragonRoar.js). power: hits each counts as.
 export const INFERNO = { shots: 11, spread: 0.075, speed: 470, range: 560, radius: 13, pierce: 2, power: 4 };
 export const ROAR = { shots: 32, speed: 380, range: 280, radius: 18, pierce: 99, power: 4 }; // a ring that blasts out all round
+// The earth golem's own spells (spells/earthquake.js, spells/boulder.js). power: hits each counts as.
+export const QUAKE = { speed: 330, range: 300, radius: 20, pierce: 99, power: 4 };   // shockwaves rolling along the ground both ways
+export const BOULDER = { speed: 520, range: 900, radius: 16, pierce: 2, power: 6, gravity: 650 }; // thrown in an arc
 export const LIGHTNING = { speed: 760, range: 760, radius: 12, pierce: 2 }; // the sky dragon's breath: fastest and widest, through 2 enemies
 export const PHOENIX_FLAME = { speed: 540, range: 700, radius: 10, pierce: 1 }; // the phoenix's own spell: far, fast, through 1 enemy
 
