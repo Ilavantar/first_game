@@ -6,6 +6,8 @@
 // the top, then a spell, to put that spell there. The game pauses while it's open.
 // The chosen spells are remembered on this device. Spells not learned yet (see buildings.js)
 // show in the book as locked, with what unlocks them.
+// The book is split into sections, one per magic school (see SECTIONS): tabs above the list
+// pick which school's spells show. A tab with a newly learned spell is marked.
 //
 // While transformed (fish, bird...) the Cast button turns you back into a human. A form with
 // spells of its own (the blue phoenix, the sky dragon) swaps the quick slots for those plus a turn-back slot:
@@ -19,7 +21,7 @@ import { burst } from './effects.js';
 import { SPELL_SLOTS } from './config.js';
 import { FORMS } from './forms/index.js';
 import { SPELLS, SPELL_BY_ID, RETURN_ICON, RETURN_COLOR } from './spells/index.js';
-import { isUnlocked, unlockText } from './buildings.js';
+import { isUnlocked, unlockText, SCHOOLS } from './buildings.js';
 
 const STORAGE_KEY = 'spellSlots';
 const FOLDED_KEY = 'spellBarFolded';
@@ -36,11 +38,23 @@ const recharge = {};      // seconds until each spell can be cast again, by spel
 let bookOpen = false;
 let openedAt = 0;         // ignore the tap that opened the book landing on a card under the finger
 let ui = null;
+let section = null;       // the spellbook section (magic school) on show
 let formSlots = null;     // while in a form with its own spells: their ids, then 'return'
 let formSel = 0;          // the form slot the Cast button fires
 let formOfSlots = null;   // the form those slots belong to
 let swordIcon = '';       // the sword button's own icon (a form that charges swaps it)
 const CHARGE_ICON = '<svg viewBox="0 0 24 24"><path d="M2 9h9V5l11 7-11 7v-4H2z"/><path d="M2 9h5v6H2z" opacity=".5"/></svg>';
+
+// The spellbook's sections. A spell sits in the school whose towers teach it, the shrine's
+// spells in Shrine, and Test mode spells in Test (only shown in Test mode).
+const SECTIONS = [
+  { id: 'shrine', name: 'Shrine', color: '255, 140, 80',
+    icon: '<svg viewBox="0 0 24 24"><path d="M12 2 3 8h18zM5 9h14v2H5zm1 3h2v7H6zm5 0h2v7h-2zm5 0h2v7h-2zM4 20h16v2H4z"/></svg>' },
+  ...Object.entries(SCHOOLS).map(([id, S]) => ({ id, name: S.name, color: S.color, icon: S.icon })),
+  { id: 'test', name: 'Test', color: '255, 214, 90', testOnly: true,
+    icon: '<svg viewBox="0 0 24 24"><path d="M9 2h6v2h-1v5l6 10a2 2 0 0 1-2 3H6a2 2 0 0 1-2-3l6-10V4H9zm3 9-3.5 6h7z"/></svg>' },
+];
+const sectionOf = (s) => s.testOnly ? 'test' : s.unlock?.school || 'shrine';
 
 function loadSlots() {
   let saved = null;
@@ -107,6 +121,7 @@ export function initSpells() {
       <header><h2>Spellbook</h2><button class="close" aria-label="Close">✕</button></header>
       <div class="loadout"></div>
       <p class="hint">Tap a slot, then a spell to put it there.</p>
+      <div class="tabs" role="tablist"></div>
       <div class="grid"></div>
       <p class="build">Build ${BUILD}</p>
     </div>`;
@@ -118,6 +133,16 @@ export function initSpells() {
     loadout.appendChild(el);
     bookSlots.push(el);
   }
+  const tabs = SECTIONS.map((sec) => {
+    const el = document.createElement('button');
+    el.className = sec.testOnly ? 'tab test-only' : 'tab';
+    el.setAttribute('role', 'tab');
+    el.style.setProperty('--spell', sec.color);
+    el.innerHTML = `${sec.icon}<span>${sec.name}</span>`;
+    el.addEventListener('click', () => { if (fresh()) return; section = sec.id; renderBook(); });
+    book.querySelector('.tabs').appendChild(el);
+    return el;
+  });
   const grid = book.querySelector('.grid');
   const cards = SPELLS.map((s) => {
     const el = document.createElement('button');
@@ -140,7 +165,7 @@ export function initSpells() {
   });
 
   ui = {
-    bar, quick, book, bookSlots, cards, bookBtn,
+    bar, quick, book, bookSlots, cards, tabs, bookBtn,
     cast: document.querySelector('#pad .btn.cast'),
     sword: document.querySelector('#pad .btn.sword'),
     toast: document.getElementById('toast'),
@@ -180,11 +205,18 @@ function equip(id) {
 }
 
 const fresh = () => performance.now() - openedAt < 400;
+const testMode = () => document.body.classList.contains('test-mode');
 
 function openBook(slot) {
   ui.bookBtn.classList.remove('attention');
   openedAt = performance.now();
   target = slot;
+  // Open on the section with a newly learned spell, else the one holding the slot's spell.
+  const learned = SPELLS.find((s) => newSpells.has(s.id));
+  const inSlot = SPELL_BY_ID[slots[slot]];
+  if (learned) section = sectionOf(learned);
+  else if (inSlot) section = sectionOf(inSlot);
+  if (!SECTIONS.some((sec) => sec.id === section && (!sec.testOnly || testMode()))) section = SECTIONS[0].id;
   bookOpen = true;
   ui.book.classList.add('open');
   renderBook();
@@ -200,7 +232,14 @@ function closeBook() {
 
 function renderBook() {
   ui.bookSlots.forEach((el, i) => { fillSlot(el, i); el.classList.toggle('selected', i === target); });
+  ui.tabs.forEach((el, n) => {
+    const id = SECTIONS[n].id, on = id === section;
+    el.classList.toggle('selected', on);
+    el.setAttribute('aria-selected', on);
+    el.classList.toggle('new', SPELLS.some((s) => newSpells.has(s.id) && sectionOf(s) === id));
+  });
   ui.cards.forEach((el, n) => {
+    el.hidden = sectionOf(SPELLS[n]) !== section;
     const s = SPELLS[n], at = slots.indexOf(s.id), locked = !isUnlocked(s);
     el.classList.toggle('equipped', at >= 0);
     el.classList.toggle('locked', locked);
