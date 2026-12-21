@@ -225,6 +225,70 @@ export const SPITTER = {
   shotDamage: 12,
 };
 
+// Beasts that walk the ground (beasts.js), in the lands west of the hill. They pace their patch until
+// they notice you, come after you on foot (they can't fly, and they never walk off a drop), and go home
+// when you get far enough away. respawn: seconds before a beaten one comes back, out of sight.
+// Cave crawlers: pale armoured crawlers of the burrows. Blind, they feel you through the ground: they
+// only notice you near their own level. They rattle (the warning), then charge along the floor and bite.
+// A mouse is prey to them too.
+export const CRAWLER = {
+  w: 40, h: 18, hp: 3, energy: 4,
+  walkSpeed: 40,
+  senseRange: 220,   // they feel you this far away along the floor...
+  senseHeight: 70,   // ...if you're no more than this far above or below them
+  rattle: 0.45,      // the warning before a charge
+  chargeSpeed: 250,  // faster than you run (200): jump over it instead
+  chargeTime: 1.3,
+  recover: 0.8,      // after a charge it stops this long, out of breath: your moment to hit it
+  damage: 20,
+  leash: 420, loseRange: 380,
+  hitGuard: 0.3, respawn: 120,
+};
+// Shadow wolves of the deepwood: fast, in packs, and they hunt anything, mice included. One that sees
+// you howls (the warning) and calls its pack; they run faster than you, crouch (your cue), then pounce,
+// leaping at you even when you're up a tree or on a ledge. They jump up steps to follow you.
+export const WOLF = {
+  w: 38, h: 24, hp: 3, energy: 5,
+  walkSpeed: 50,
+  sightRange: 300, sightUp: 200,
+  howl: 0.7,          // the warning when one first sees you
+  packRange: 420,     // wolves whose homes are this close come when one howls
+  runSpeed: 255,      // faster than you run (200)
+  pounceRange: 150,   // they crouch for a pounce when you're this close
+  crouch: 0.32,       // how long they crouch: your cue to jump or dodge
+  pounceSpeed: 430,
+  recover: [0.5, 0.9], // after a pounce they shake it off this long (picked at random)
+  jumpSpeed: 560,     // they leap up steps up to about 3 blocks
+  gravity: 1500,
+  damage: 15,         // a bump
+  pounceDamage: 28,   // a pounce that lands
+  leash: 760, loseRange: 520,
+  hitGuard: 0.3, respawn: 120,
+};
+// Thornbacks of the mesas: huge, slow, armoured beasts with a back full of quills. They hold
+// their ground and fire volleys of quills high through the air at where you're going (their quills
+// glow and rise: the warning). Up close they bristle and spray quills all round. Your sword cuts quills.
+export const THORNBACK = {
+  w: 62, h: 40, hp: 8, energy: 10,
+  walkSpeed: 28,
+  sightRange: 560, sightUp: 320, // they see far across the open mesas
+  aim: 0.75,          // quills rise and glow this long before a volley
+  volley: 3,          // quills per volley
+  reload: [1.3, 2.1], // seconds between volleys
+  closeRange: 110,    // closer than this, it bristles and sprays quills all round instead
+  bristle: 0.5,
+  spray: 9,           // quills in a spray
+  quillGravity: 700,
+  quillSpeed: 520,    // a spray's quills fly out this fast
+  flight: [0.55, 1.35], // a volley's quills take this long to land (further away: longer)
+  quillRadius: 5,
+  quillLife: 3,
+  quillDamage: 16,
+  lead: 0.5,          // it aims where you'll be this many seconds later
+  damage: 20,         // bumping into it
+  hitGuard: 0.3, respawn: 150,
+};
+
 // Giants in the hunting grounds: they block the way. One hit takes all your health, and their
 // health bar is so long that beating one is nearly hopeless.
 export const GIANT = {

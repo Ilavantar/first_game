@@ -61,6 +61,7 @@ export const RULES = {
   clams: list(point),
   forage: list(point),
   giants: list(point),
+  beasts: list(point),
   camp: list(point),
   underwater: list(point),
   traders: list(point),

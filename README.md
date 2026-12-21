@@ -58,7 +58,15 @@ A school's level is the levels of all its towers added up (see below).
 
 From left to right:
 
-- **Hill**: at the far left, 9 blocks tall and far too high to jump onto. A **tiny tunnel** runs through its base; only **mouse form** fits through it.
+- **The mesas**: at the far left, open grassland broken by tall mesas of rock. **Thornbacks** keep watch from the high ground and pelt you with quills (see Beasts below). A gem sits on the middle mesa, right under one's nose. A **burrow** at the foot of the rock pillar leads down into the burrows (mouse form only).
+- **The deepwood**: an old, dark forest where two packs of **shadow wolves** hunt (see Beasts below), with a gem over a mossy mound. A **burrow** opens between the roots at its west edge (mouse form only). You can't walk here from the village: get over the hill with **High jump** or a flying form, or run through the hill's tiny tunnel as a **mouse**. Going back is easier: on the deepwood's east side a ridge steps up to the top of the hill (mind the drop on the other side).
+- **The burrows**, under the deepwood and the mesas: caves that **only a mouse can get into**. Three tiny tunnels step down into them: the hill's tunnel, which carries on west under the deepwood's ridge; the burrow between the deepwood's roots; and the burrow in the mesas. Inside, the caves are tall enough to turn back into a human (and you'll want to, to fight):
+  - the **root hollow** under the deepwood, where both deepwood tunnels come out, with a gem on a ledge,
+  - the **amber vault** under the mesas, where the mesas' tunnel comes out, with a gem over the floor,
+  - the **crystal deep**, a long cavern below both, joined to the hollow by a stair of rock and to the vault by a shaft with ledges. It has a pool, and a gem on a ledge above it.
+
+  **Cave crawlers** patrol their floors (see Beasts below), and lumps of glowing **cave amber** lie about. To leave, turn back into a mouse and take a tunnel up. `node tools/check-levels.mjs` checks that every way in is a tiny tunnel.
+- **Hill**: 9 blocks tall and far too high to jump onto from the woods. A **tiny tunnel** runs through its base; only **mouse form** fits through it. It leads to the deepwood, and on down into the burrows.
 - **Woods**, where a **forest path** turns away between the trees, deeper into the forest, at the village's left edge. Stand in it and push up (joystick up, or the up arrow) to go to the hunting grounds.
 - **Village** of the forest people: huts (round, on stilts, and one built around a huge old tree), a green **forest obelisk** in the middle (a mossy standing stone with a glowing rune and a crystal on top; push up at it to wake it for nature towers), a campfire, strings of lanterns, and masked villagers with yellow eyes who wander about. They don't talk yet, except the **forest trader** at their market stall (see Traders below).
 - **Forest** between the village and town.
@@ -80,7 +88,7 @@ From left to right:
   - Out in the sharks' waters, seven **stone ledges** float over the city and the ruin field, each with a **giant clam** on it. A clam opens and shuts slowly on its own rhythm, a pearl glowing inside; swim into it while it's open to take the **pearl** (it goes into your bag). A clam with its pearl still in it gleams faintly even while shut, so you can spot them in the dark. Timing is in `CLAM` in `js/config.js`.
   - It's far too deep for one breath: you need **fish form** (or God mode). Deep down it gets dark except for a pool of light around you, less so in the city, which glows.
 
-The gates only say where they lead for now. There are sixteen gems: four on sky platforms, one in the underwater tunnel, one in the cave cavern under the plains, one under the sky city, one on its high islet, one in a drake's nest, one by the storm gate and one in a nest in the high ruins above the sky city, and five in the deep sea (the drowned shrine, the crystal grotto, the ruin field, the east grotto and the palace doorway).
+The gates only say where they lead for now. There are twenty-one gems: one on a mesa, one in the deepwood, three in the burrows, four on sky platforms, one in the underwater tunnel, one in the cave cavern under the plains, one under the sky city, one on its high islet, one in a drake's nest, one by the storm gate and one in a nest in the high ruins above the sky city, and five in the deep sea (the drowned shrine, the crystal grotto, the ruin field, the east grotto and the palace doorway).
 
 ## The hunting grounds
 
@@ -99,6 +107,16 @@ Through the forest path, under a dusk sky. You arrive at the west end, at the fo
 **Red hunters** circle their spot until you come close. Then they flash, call the rest of their pack, and hunt you: they hover around you, mostly above and just out of sword reach, weaving up and down, then shake and glow (your cue) and lunge fast and straight at where you're heading. Dodge and they shoot past, swing round and hover again; or time your sword for the moment they arrive. Between lunges they're slower than you run, so running away works. **Green hunters** take two hits, warn you more briefly, lunge faster, turn straight round for a second lunge after the first, and sidestep spells flying at them. Their numbers are in `HUNTER` in `js/config.js`; they live in `js/enemies.js`. **Spitters**, amber and striped with buzzing wings, fly with the packs from the ridge on (one per pack at first, then two, and three in the last pack before the giants). They fly higher than the hunters and see further, and one spotting you calls its pack. They never lunge: they hang back above you and to one side, backing off as you come, then puff up with a glowing snout (your cue) and spit a glob of amber at where you're going. Keep moving, or cut the glob out of the air with your sword. They're slower than you run, so you can chase one down, and one hit beats it. Their numbers are in `SPITTER` in `js/config.js`.
 
 **Giants** pace up and down their patch of ground and come after you when you get near (slower than you run). Up close they raise their club (that's your warning to back off) and smash it down in front of them, sweeping high enough to catch a low-flying bird. One hit from a giant, club or body, takes all your health. Each has a long health bar of 400 hits (a sword hit or a fireball takes 1), and they slowly heal when you leave them alone, so beating one is all but hopeless. No cheap tricks either: shoot one from out of its reach and it charges at you faster than you can run, and if you get far enough away it walks back home, shrugging off every hit and healing fully on the way. A mouse, though, is beneath their notice: in **mouse form** you can run right between their feet. Their numbers are in `GIANT` in `js/config.js`; they're placed in `giants` in the level data and live in `js/giants.js`.
+
+## Beasts
+
+Enemies that walk the ground, in the lands west of the hill. They can't fly, and they never walk off a drop or into water. Each paces its patch until it notices you, comes after you on foot, and goes home when you get far enough away or it loses you for a few seconds. A beaten beast comes back after a couple of minutes, out of sight. A sword hit or a spell takes 1 of their health (more from the elder dragon).
+
+- **Cave crawlers** (the burrows): pale, armoured, many-legged crawlers with glowing spots and feelers. They're blind: they feel you through the ground, so they only notice you near their own level. One that feels you rattles, its feelers flaring (your warning), then charges along the floor faster than you can run and bites (20). It can't turn mid-charge: jump over it, then hit it while it gets its breath back. A mouse is prey to them too. 3 hits, 4 energy.
+- **Shadow wolves** (the deepwood): fast, near-black wolves with glowing eyes, in packs, and they hunt anything, mice included. One that sees you throws its head back and howls (your warning), and its pack comes. They run faster than you, leap up steps to follow you, then crouch (your cue) and pounce, leaping up at you even on a ledge. A pounce bites hard (28), a bump less (15). 3 hits each, 5 energy.
+- **Thornbacks** (the mesas): huge, slow, armoured beasts with a back full of long red quills. They hold their ground and see far: their quills rise and glow (your warning), then they lob a volley of three quills high through the air to land where you're going (16 each). Keep moving, or cut the quills out of the air with your sword. Get close and they bristle and spray quills all round. 8 hits (a health bar shows once they're hurt), 10 energy.
+
+The numbers are in `CRAWLER`, `WOLF` and `THORNBACK` in `js/config.js`; they're placed in `beasts` in the level data ([column, row of the ground, kind, how far they pace each way]) and live in `js/beasts.js`.
 
 ## Drakes
 
@@ -136,17 +154,18 @@ Mushrooms, herbs, water plants, coral and feathers grow all over the first map a
 
 | Kind | Rarity | Where |
 |---|---|---|
-| Redcap | common | the woods, the village, the forest, the hunting grounds' forest edge and cliff |
-| Wild sage | common | the village, town, the plains, the hunting grounds' grass |
+| Redcap | common | the deepwood, the woods, the village, the forest, the hunting grounds' forest edge and cliff |
+| Wild sage | common | the mesas, the village, town, the plains, the hunting grounds' grass |
 | Water mint | common | the lake floor (one breath is enough), the hunting grounds' pond and creek |
 | Sea lettuce | common | the shallow shelf of the sea by the shore |
-| Glowcap | uncommon | inside the tiny tunnel under the hill (mouse form), the caves under the plains |
-| Cloudbell | uncommon | on top of the hill at the far left, the lake's sky platforms, the sky city and its lone islet |
+| Glowcap | uncommon | inside the tiny tunnel under the hill (mouse form), the burrows, the caves under the plains |
+| Cloudbell | uncommon | on top of the hill, the lake's sky platforms, the sky city and its lone islet |
 | Gull feather | uncommon | the top of the brass harbour's lookout tower and two of its airships |
 | Sea grapes | uncommon | the drowned shrine's cave, the cliff ledges and the crystal grotto (fish form) |
 | Star coral | rare | around the city of the sea people, the ruin field and the east grotto, past the sharks |
 | Giant's truffle | rare | right where each of the three giants stands (mouse form slips under their noses) |
 | Storm orchid | rare | on the ruins of the drake skies, more on the high ruins than the lower ones |
+| Cave amber | rare | the burrows under the deepwood and the mesas (mouse form to get in; crawlers inside) |
 
 They're placed in `forage` in the level data ([column, row of the ground it grows on, kind, size]; a small size fits in a tiny tunnel) and live in `js/forage.js`; each kind's name, picture and rarity are in `ITEMS` in `js/inventory.js`. What you've picked stays picked when you leave the map and come back. Traders don't buy them as they are: brew them into potions in the alchemist laboratory first (see Crafting).
 
@@ -188,8 +207,8 @@ The game is built so new content is added, not rewritten:
 
 - `js/config.js`: every tuning number (speeds, jump height, flight time, cooldowns...).
 - `js/levels/index.js`: every map by id. An exit with `to: [map id, entry]` leads to that map's named entry spot (`entries`).
-- `js/levels/meadow/`: the first map, built out of **regions**, one file each: `hill`, `woods`, `village`, `forest`, `town`, `lake`, `plains` and `deepSea` run west to east along the ground (each starts where the one before ends, with their ground rows lined up), `skyCity`, `harbour` and `drakeSkies` float above them, and `caves` hangs under the plains. Each region has its own `map`, a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water, `m` tiny tunnel, solid except for mouse form, `S` sky stone: the sky city's islands, a bridge where it's one row thick, `P` the brass harbour's iron platforms, a wooden deck where it's one row thick, `R` the ruined platforms of an older sky city, `C` the sea people's nacre terraces), and lists its gems, enemies, trees, buildings, exits and so on as `[column, row]` positions counted from **its own top-left tile**. So you can widen, deepen or move one region without changing a single number in any other: widen the village and everything east of it moves along. `meadow/index.js` lists the regions and explains how they fit together; between them the world is open sky above ground level and earth below. `js/levels/world.js` builds the regions into the one big map the game plays.
-- `tools/check-levels.mjs`: run `node tools/check-levels.mjs` after changing a map (CI runs it too). It finds regions that overlap, gaps in the sharks' ring round the sea city, things placed outside their region or off the map, gems, enemies and drakes buried in rock, and trees, buildings or lamps floating in the air or sunk into the ground, and says which region and which entry.
+- `js/levels/meadow/`: the first map, built out of **regions**, one file each: `mesas`, `deepwood`, `hill`, `woods`, `village`, `forest`, `town`, `lake`, `plains` and `deepSea` run west to east along the ground (each starts where the one before ends, with their ground rows lined up), `skyCity`, `harbour` and `drakeSkies` float above them, `caves` hangs under the plains and `burrows` under the mesas and the deepwood. Each region has its own `map`, a grid of tiles drawn as text, one string per row (`.` air, `,` cave air, `#` earth, `B` earth block, `=` floating stone, `~` water, `w` cave water, `m` tiny tunnel, solid except for mouse form, `S` sky stone: the sky city's islands, a bridge where it's one row thick, `P` the brass harbour's iron platforms, a wooden deck where it's one row thick, `R` the ruined platforms of an older sky city, `C` the sea people's nacre terraces), and lists its gems, enemies, trees, buildings, exits and so on as `[column, row]` positions counted from **its own top-left tile**. So you can widen, deepen or move one region without changing a single number in any other: widen the village and everything east of it moves along. `meadow/index.js` lists the regions and explains how they fit together; between them the world is open sky above ground level and earth below. `js/levels/world.js` builds the regions into the one big map the game plays.
+- `tools/check-levels.mjs`: run `node tools/check-levels.mjs` after changing a map (CI runs it too). It finds regions that overlap, gaps in the sharks' ring round the sea city, a way into the burrows bigger than a tiny tunnel, things placed outside their region or off the map, gems, enemies and drakes buried in rock, and trees, buildings or lamps floating in the air or sunk into the ground, and says which region and which entry.
 - `js/levels/hunting.js`: the hunting grounds. Enemies take a 4th value, `'hunter'` for the red ones (`'green'`, `'spitter'` for the others). A map can set its own `sky` colours.
 - `js/level.js`: builds the tile grid of the loaded map (`loadLevel`) and draws it. Collision, water checks and drawing only look at the tiles near the player or on screen, and enemies away from the screen pause, so the world can grow without slowing the game down.
 - `js/landmarks.js`: the town obelisk (push up to wake it) and the soul obelisk in the soul palace (push up to open the building menu) and the exits to other maps (drawn, and named when you touch them).
@@ -200,6 +219,7 @@ The game is built so new content is added, not rewritten:
 - `js/temple.js`: the sunken temple ruins and obelisk, listed in `temple` in the level data.
 - `js/skyCity.js`: the flying city's buildings, lanterns, clouds, sky people and the sky obelisk, listed in `skyCity` in the level data (the islands themselves are `S` tiles in the map).
 - `js/giants.js`: the giants: patrol, club smash, health bar.
+- `js/beasts.js`: the beasts that walk the ground west of the hill (cave crawlers, shadow wolves, thornbacks and their quills), listed in `beasts` in the level data.
 - `js/steamCity.js`: the brass harbour's buildings, airships, propellers, lamps and engineers, listed in `steamCity` in the level data (the platforms and decks themselves are `P` tiles in the map).
 - `js/seaCity.js`: the city of the sea people and the deep sea round it: buildings, palace, lamps, kelp, coral, crystals, jellyfish, fish, merfolk, and the darkness of the deep with the glowing things drawn over it, listed in `seaCity` in the level data. The drowned ruins on the way down are `seaRuins`, drawn by `js/temple.js` with the sunken temple's pieces; `deep` sets where the water starts to darken.
 - `js/clams.js`: the giant clams and their pearls (`clams` in the level data: [column, row of the ledge]).

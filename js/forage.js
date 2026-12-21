@@ -20,7 +20,7 @@ const SIZE = 26;
 // and the tall grass, so they shine through (a truffle's golden flecks show it in the grass).
 const GLOW = {
   glowcap: '120, 255, 225', starCoral: '255, 190, 110', stormOrchid: '200, 160, 255', seaGrapes: '150, 255, 180',
-  giantTruffle: '255, 215, 120',
+  giantTruffle: '255, 215, 120', caveAmber: '255, 180, 60',
 };
 // Rarer kinds twinkle more, so they catch the eye.
 const SPARKLE = { common: 0.25, uncommon: 0.5, rare: 1 };

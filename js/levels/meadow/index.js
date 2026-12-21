@@ -1,4 +1,4 @@
-// The first map: the forest village and everything around it, from the hill at the west edge to
+// The first map: the forest village and everything around it, from the mesas at the west edge to
 // the sea at the east edge, from the high ruins in the sky down to the city at the bottom of the sea.
 //
 // It's built out of regions, one file each in this folder (see levels/world.js for how they work).
@@ -7,7 +7,7 @@
 //
 // The ground chain runs west to east, each region right after the one before, with their ground
 // rows lined up:
-//   hill → woods → village → forest → town → lake → plains → sea
+//   mesas → deepwood → hill → woods → village → forest → town → lake → plains → sea
 // Widen any of them and everything east of it moves along with it.
 //
 // The rest float above (or hang below) one of those, placed by an offset from its top-left tile:
@@ -15,6 +15,7 @@
 //   harbour      over the sea (the brass harbour)
 //   drakeSkies   over the sky city and the harbour, along the top of the world, to the east edge
 //   caves        under the plains, from the lake's underwater tunnel across to the sea
+//   burrows      under the deepwood and the mesas: caves that only a mouse can get into
 //
 // Tiles, in every region's `map` (one string per row, one character per tile, 32 units each):
 //   .  open air (sky behind)            ,  open air inside a cave (dark rock behind)
@@ -31,6 +32,8 @@
 // `node tools/check-levels.mjs` (also run by CI) checks the regions don't overlap and that
 // everything sits inside its own region, not buried in rock.
 import { buildWorld } from '../world.js';
+import mesas from './mesas.js';
+import deepwood from './deepwood.js';
 import hill from './hill.js';
 import woods from './woods.js';
 import village from './village.js';
@@ -43,8 +46,9 @@ import skyCity from './skyCity.js';
 import harbour from './harbour.js';
 import drakeSkies from './drakeSkies.js';
 import caves from './caves.js';
+import burrows from './burrows.js';
 
-export const REGIONS = [hill, woods, village, forest, town, lake, plains, sea, skyCity, harbour, drakeSkies, caves];
+export const REGIONS = [hill, woods, village, forest, town, lake, plains, sea, skyCity, harbour, drakeSkies, caves, mesas, deepwood, burrows];
 
 export default buildWorld({
   name: 'Meadow',
