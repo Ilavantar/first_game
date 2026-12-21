@@ -10,7 +10,7 @@ The game opens on a main menu (the world waits behind it):
 
 - **Play**: the normal game.
 - **Test mode**: the same game, but you start with 10,000 energy (`ENERGY.testModeStart` in `js/config.js`) to try out building. A TEST tag shows next to the energy counter, and you have the **God mode** spell from the start (see Spells).
-  An **obelisk keeper** (a robed figure with a crystal staff) also stands at the west end of town, a few steps left of where you start. Push up beside them to open their window: **Obelisks** lists the four obelisks (town, forest, sunken and sky), each asleep or awake, with a **Wake** button for each and **Wake all**, free of charge. Waking the town one opens your soul palace and raises its temple, just like paying to wake it. The keeper isn't there in the normal game.
+  An **obelisk keeper** (a robed figure with a crystal staff) also stands at the west end of town, a few steps left of where you start. Push up beside them to open their window: **Obelisks** lists the four obelisks (town, forest, sunken and sky), each asleep or awake, with a **Wake** button for each and **Wake all**, free of charge. Waking the town one opens your soul palace and raises its temple, just like paying to wake it. **Fill my bag** puts 10 of everything you can gather (plants, pearls, drake eggs...) in your bag, to try out the alchemist laboratory. The keeper isn't there in the normal game.
 
 The menu lives in `js/mainMenu.js`.
 
@@ -62,7 +62,7 @@ From left to right:
 - **Woods**, where a **forest path** turns away between the trees, deeper into the forest, at the village's left edge. Stand in it and push up (joystick up, or the up arrow) to go to the hunting grounds.
 - **Village** of the forest people: huts (round, on stilts, and one built around a huge old tree), a green **forest obelisk** in the middle (a mossy standing stone with a glowing rune and a crystal on top; push up at it to wake it for nature towers), a campfire, strings of lanterns, and masked villagers with yellow eyes who wander about. They don't talk yet, except the **forest trader** at their market stall (see Traders below).
 - **Forest** between the village and town.
-- **Town**: open ground with the **town obelisk** and, a few steps east of it, a **meditation shrine**, the way into your soul palace, where you build your temple complex (see below). You start here.
+- **Town**: open ground with the **town obelisk** and, a few steps east of it, a **meditation shrine**, the way into your soul palace, where you build your temple complex (see below). Further east, the **constructor** from the brass harbour has set up a workbench beside the plot of the **alchemist laboratory** (see Crafting below). You start here.
 - **Lake**: a big, deep lake with sky platforms above it that only bird form or the High jump spell can reach (with High jump, leap from the shore onto the lowest one, then from platform to platform; a full leap that lands low hurts, so let go early on shorter hops). A **sky gate** stands on the highest platform. In the bottom right corner, an underwater tunnel leads into the **caves under the plains** (see below). The tunnel is too long to swim on one breath as a human, so you need fish form. On the lake floor lie the ruins of a **sunken temple** (columns, a gateway, broken walls, a great stone head) around the third obelisk, the **sunken obelisk**: a spiralling pearl spire with rings of light rising around it. Push up at it to wake it for water towers: it's a short dive from the surface right above it, so you can reach it as a human before you have fish form.
 
 - **Caves under the plains**: the lake's underwater tunnel comes up in a flooded grotto with an air pocket over it. Leap out of the water onto the ledge and walk on east through dry passages to a cavern where **bats** circle among glowing violet crystals (a gem floats over its highest rock). Past it the passage drops into a sinkhole pool, and from its bottom a flooded passage runs east under the shore into the cave of the **drowned shrine** in the deep sea (see below), so you can swim on down to the city of the sea people. You'll want fish form again for the flooded part.
@@ -148,16 +148,39 @@ Mushrooms, herbs, water plants, coral and feathers grow all over the first map a
 | Giant's truffle | rare | right where each of the three giants stands (mouse form slips under their noses) |
 | Storm orchid | rare | on the ruins of the drake skies, more on the high ruins than the lower ones |
 
-They're placed in `forage` in the level data ([column, row of the ground it grows on, kind, size]; a small size fits in a tiny tunnel) and live in `js/forage.js`; each kind's name, picture and rarity are in `ITEMS` in `js/inventory.js`. What you've picked stays picked when you leave the map and come back. Traders don't buy them yet.
+They're placed in `forage` in the level data ([column, row of the ground it grows on, kind, size]; a small size fits in a tiny tunnel) and live in `js/forage.js`; each kind's name, picture and rarity are in `ITEMS` in `js/inventory.js`. What you've picked stays picked when you leave the map and come back. Traders don't buy them as they are: brew them into potions in the alchemist laboratory first (see Crafting).
+
+## Crafting
+
+East of where you start in town, an engineer from the brass harbour, the **constructor**, stands at a workbench with a little brass crane, next to a roped-off building site. Push up beside them: besides **Talk**, their window has **Build**, the town's infrastructure. For now that's the **alchemist laboratory**: build it for 60 energy, then upgrade it up to level 5 (100, 160, 240 and 350 energy). It grows with each level: a copper still, a glass greenhouse, a brass tower with a second chimney, and at last a floating crystal.
+
+Push up beside the built laboratory to brew (the game pauses). Every recipe is listed with what it needs and how many of each you have; **Make 1** or **All** turns them into a potion or item in your bag. Recipes the laboratory doesn't know yet are dimmed with the level that teaches them. The higher ones need pearls and drake eggs:
+
+| Level | Makes | From |
+|---|---|---|
+| 1 | Healing tonic | 2 redcaps, 1 wild sage |
+| 1 | Mint salve | 2 water mint, 1 sea lettuce |
+| 2 | Glow lamp | 2 glowcaps, 1 water mint |
+| 2 | Cloud draught | 2 cloudbells, 1 gull feather |
+| 3 | Tide elixir | 2 sea grapes, 1 pearl |
+| 3 | Ember draught | 1 drake egg, 2 redcaps, 1 wild sage |
+| 4 | Coral charm | 2 star coral, 1 pearl |
+| 4 | Storm phial | 2 storm orchids, 1 drake egg, 1 cloudbell |
+| 5 | Giant's brew | 1 giant's truffle, 2 drake eggs, 2 redcaps |
+| 5 | Sun pearl | 2 pearls, 2 drake eggs, 1 star coral, 1 storm orchid, 2 glowcaps |
+
+Both traders buy everything the laboratory makes, each worth more than what went into it: the forest trader pays more for the herbal ones, the harbour trader for the ones from the sea.
+
+Recipes are `RECIPES` in `js/alchemy.js` (add the product to `ITEMS` in `js/inventory.js` with `tier: 'crafted'`, and its price to `TRADE.prices`). Building costs are `INFRA` in `js/config.js`. The buildings and their plots are `js/infra.js` (`infra` in the level data: [column, ground row, kind]); the laboratory's window is `js/labMenu.js`.
 
 ## Traders
 
 Two traders buy what's in your bag for energy: the **forest trader** at a leaf-roofed stall in the forest people's village, and the **harbour trader** at a striped kiosk in the brass harbour. Walk up to one and a small "Push up to talk" sign shows over their head. Push up to open their window (the game pauses): they greet you, and you choose:
 
 - **Talk**: hear what they have to say. The forest trader remembers when the merchants of the sky city came down to trade and brought drake eggs; the sky people stopped coming to the forest, and drake eggs have become a rare delicacy there. The harbour trader tells you to dive into the ocean for the giant clams' pearls.
-- **Sell**: lists only the things you have, each with what they pay and how many you have, and **Sell 1** and **All** (with nothing in your bag the list is empty). The forest trader pays most for **drake eggs**, the harbour trader for **pearls**.
+- **Sell**: lists only the things you have that they buy, each with what they pay and how many you have, and **Sell 1** and **All** (with nothing in your bag the list is empty). They buy **drake eggs**, **pearls** and everything made in the alchemist laboratory, but not plants as they are. The forest trader pays most for drake eggs and herbal potions, the harbour trader for pearls and things from the sea.
 
-A kind marked `testOnly` (the obelisk keeper, see Main menu) is only there in Test mode, and its `menu: 'obelisks'` swaps Sell for the Obelisks page. Prices are in `TRADE` in `js/config.js`. Traders are placed in `traders` in the level data ([column, ground row, kind]); each kind's look and words (`greeting`, `talk`) are in `js/traders.js`, and the window is `js/tradeMenu.js`.
+A kind marked `testOnly` (the obelisk keeper, see Main menu) is only there in Test mode, and its `menu: 'obelisks'` swaps Sell for the Obelisks page. The constructor's `menu: 'build'` swaps it for the Build page (see Crafting). Prices are in `TRADE` in `js/config.js`. Traders are placed in `traders` in the level data ([column, ground row, kind]); each kind's look and words (`greeting`, `talk`) are in `js/traders.js`, and the window is `js/tradeMenu.js`.
 
 ## Code layout
 
@@ -182,7 +205,8 @@ The game is built so new content is added, not rewritten:
 - `js/clams.js`: the giant clams and their pearls (`clams` in the level data: [column, row of the ledge]).
 - `js/inventory.js`: the bag: its button, its panel and `addItem(id, n)`.
 - `js/deathDrops.js`: what spills out of the bag when you die, and picking it back up.
-- `js/traders.js`: the traders, their stalls and words (`traders` in the level data). `js/tradeMenu.js`: a trader's window, to talk or sell.
+- `js/traders.js`: the traders, their stalls and words (`traders` in the level data). `js/tradeMenu.js`: a trader's window, to talk or sell (or build, for the constructor).
+- `js/infra.js`: the town's buildings that the constructor builds (`infra` in the level data), drawn as a building site until built. `js/alchemy.js`: the recipes. `js/labMenu.js`: the alchemist laboratory's window.
 - `js/sharks.js`: the sharks that guard the sea city: patrol, hunting (circle, lunge), and the check-levels helper that says where each shark of a school lives (`sharks` in the level data).
 - `js/drakes.js`: the drakes: patrol, hunting AI (stalk, dive, fire breath, dodging), their fire bolts, and the ruins and nests they live in, with the eggs you can take (`drakes` and `drakeSkies` in the level data).
 - `js/camp.js`: the hunting grounds' scenery (tents, fire, racks, lookouts, skulls, tall grass), listed in `camp` in the level data.
@@ -197,7 +221,7 @@ The game is built so new content is added, not rewritten:
 - `tools/stamp.mjs`: run `node tools/stamp.mjs` after changing any JS or CSS. It adds content-hash URLs in `index.html` so phones always load the latest code instead of a cached mix.
 - `js/input.js`: keyboard, touch buttons and joystick.
 - `js/enemies.js`, `js/projectiles.js`, `js/pickups.js`, `js/effects.js`: enemies, fireballs, gems and energy orbs, particles.
-- `js/progress.js`: what the player has earned (`progress.energy`, the `inventory`, the woken `obelisks`, the `shrine` (temple) level and the `towers`), with `addEnergy` and `spendEnergy`.
+- `js/progress.js`: what the player has earned (`progress.energy`, the `inventory`, the woken `obelisks`, the `shrine` (temple) level, the `towers` and the town's buildings, `infra`), with `addEnergy` and `spendEnergy`.
 
 ## The soul palace
 

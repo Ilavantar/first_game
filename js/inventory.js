@@ -64,9 +64,42 @@ const ORCHID_ICON = `<svg viewBox="0 0 24 24"><path d="M12 24c0-5 1-8 0-12" stro
   <ellipse cx="18" cy="9" rx="4.2" ry="2.4" transform="rotate(20 18 9)"/></g>
   <path d="M8.5 11c1 4 6 4 7 0-1.5 1-5.5 1-7 0z" fill="#e2c8ff"/><path d="M12.6 6 10.8 9.4h1.8l-1.2 3 3-4.2h-1.9l1.2-2.2z" fill="#ffe25a"/></svg>`;
 
+// Things brewed and made in the alchemist laboratory (see alchemy.js). A potion is a round flask
+// with a cork, in the colour of what's inside.
+const potion = (liquid, glow, extra = '') => `<svg viewBox="0 0 24 24">
+  <path d="M10 2h4v2h-.5v4.2c3.6 1.1 6 4.3 6 8 0 4.4-3.4 6.8-7.5 6.8S4.5 20.6 4.5 16.2c0-3.7 2.4-6.9 6-8V4H10z" fill="#dfeaf2" opacity=".35"/>
+  <path d="M6 15.5c1.8-1 3.8-.6 6 0s4.2 1 6 0c.3 4-2.6 6-6 6s-6.3-2-6-6z" fill="${liquid}"/>
+  <circle cx="9.5" cy="17" r="1" fill="${glow}"/><circle cx="14" cy="18.6" r=".7" fill="${glow}"/><circle cx="12.5" cy="12.8" r=".6" fill="${glow}"/>
+  <path d="M10 2h4v2.4h-4z" fill="#a87a4a"/>${extra}
+  <path d="M7.2 12.5c.6-1.6 1.8-2.6 3-3" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" opacity=".7"/></svg>`;
+const TONIC_ICON = potion('#d8443a', '#ffb0a0');
+const DRAUGHT_ICON = potion('#9cc8f4', '#ffffff', '<path d="M8 6.5c-1.5-1-3.5-.5-4 1 1.6-.4 2.6 0 4 1M16 6.5c1.5-1 3.5-.5 4 1-1.6-.4-2.6 0-4 1" fill="#eef4fa"/>');
+const TIDE_ICON = potion('#2fb89a', '#c8fff0');
+const EMBER_ICON = potion('#ff8a1e', '#ffe27a', '<path d="M12 9.5c1.5 1.4 1.8 2.8.4 4 .1-1.1-.7-1.7-1.3-1.9.4 1-.3 1.6-.9 1.8-.9-1.6.3-2.9 1.8-3.9z" fill="#ffd24a"/>');
+const STORM_ICON = potion('#8a58e0', '#e8d8ff', '<path d="M12.8 11 10.6 15h1.8l-1.2 3.2 3.2-4.4h-1.8l1.4-2.8z" fill="#ffe25a"/>');
+const GIANT_BREW_ICON = `<svg viewBox="0 0 24 24"><path d="M5 7h14l-1.4 14.5c-.1.9-.9 1.5-1.8 1.5H8.2c-.9 0-1.7-.6-1.8-1.5z" fill="#7a4e2e"/>
+  <path d="M5.3 10h13.4M5.9 16h12.2" stroke="#4a2e1a" stroke-width="1.4"/><path d="M19 9.5h1.5a2.5 2.5 0 0 1 0 5H18.6" stroke="#7a4e2e" stroke-width="1.8" fill="none"/>
+  <path d="M4.5 7.5c0-2 2-3.5 3.5-2.8C8.6 3 10.5 2.4 12 3.4c1.4-1 3.6-.6 4.2 1 1.8-.4 3.5 1 3.3 3.1z" fill="#c8e05a"/>
+  <circle cx="9" cy="5.2" r="1" fill="#eaf6b0"/><circle cx="15" cy="5.6" r=".8" fill="#eaf6b0"/></svg>`;
+const SALVE_ICON = `<svg viewBox="0 0 24 24"><path d="M4 11h16v8.5c0 1.4-1.1 2.5-2.5 2.5h-11C5.1 22 4 20.9 4 19.5z" fill="#cfe8dc" opacity=".55"/>
+  <path d="M5 13h14v6.3c0 1-.8 1.7-1.7 1.7H6.7c-1 0-1.7-.8-1.7-1.7z" fill="#6ed090"/>
+  <rect x="3" y="7.5" width="18" height="4" rx="1.2" fill="#a87a4a"/><path d="M8 16.5c1.2-1.5 2.8-1.5 4 0s2.8 1.5 4 0" stroke="#d8ffe4" stroke-width="1.2" fill="none"/></svg>`;
+const LAMP_ICON = `<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8" fill="#5ae0c8" opacity=".25"/>
+  <path d="M9 3h6M12 3v2.5" stroke="#c89b4a" stroke-width="1.6"/><path d="M8 6h8l-1 2H9z" fill="#c89b4a"/>
+  <path d="M8.5 8h7l1 10h-9z" fill="#bff5ea" opacity=".6"/><path d="M9.8 14c0-2 1-3.2 2.2-3.2s2.2 1.2 2.2 3.2z" fill="#5ae0c8"/>
+  <path d="M11.4 14h1.2l.3 3h-1.8z" fill="#e8fff8"/><path d="M7 18h10l-1 2.5H8z" fill="#c89b4a"/></svg>`;
+const CHARM_ICON = `<svg viewBox="0 0 24 24"><path d="M5 2c0 5 3 8 7 8s7-3 7-8" stroke="#c89b4a" stroke-width="1.3" fill="none"/>
+  <path d="M12 9.5 17.5 15 12 22.5 6.5 15z" fill="#ff9a5c"/><path d="M12 9.5 17.5 15H6.5z" fill="#ffc08a"/>
+  <circle cx="12" cy="15.5" r="2.4" fill="#f4eefa"/><circle cx="11.3" cy="14.8" r=".8" fill="#fff"/></svg>`;
+const STONE_ICON = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd86a" opacity=".22"/>
+  <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="#ffd86a" stroke-width="1.3"/>
+  <circle cx="12" cy="12" r="6.5" fill="#f2c64a"/><circle cx="12" cy="12" r="4.5" fill="#ffe9a8"/>
+  <circle cx="10.4" cy="10.4" r="1.6" fill="#fff"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b8862a" stroke-width="1"/></svg>`;
+
 // Every kind of thing the bag can hold, in the order they're shown. tier: how rare it is, shown in
 // the bag ('common' things grow where anyone can walk or dive, 'uncommon' ones need a spell or a form
-// to reach, 'rare' ones grow by the most dangerous places).
+// to reach, 'rare' ones grow by the most dangerous places, 'crafted' ones are made in the alchemist
+// laboratory: see RECIPES in alchemy.js).
 export const ITEMS = {
   pearl: { name: 'Pearl', plural: 'Pearls', icon: PEARL_ICON, color: '230, 220, 245',
     description: 'From the giant clams in the sharks\' waters. Take one while the clam is open.' },
@@ -94,8 +127,29 @@ export const ITEMS = {
     description: 'Grows only in the ground the giants tread. Good luck digging it up.' },
   stormOrchid: { name: 'Storm orchid', plural: 'Storm orchids', icon: ORCHID_ICON, color: '170, 120, 240', tier: 'rare',
     description: 'Blooms on the ruins of the old sky city, among the drakes.' },
+  // Made in the alchemist laboratory (alchemy.js), to sell to the traders.
+  healingTonic: { name: 'Healing tonic', plural: 'Healing tonics', icon: TONIC_ICON, color: '230, 90, 80', tier: 'crafted',
+    description: 'A red tonic of redcaps and sage. Every village healer wants a few.' },
+  mintSalve: { name: 'Mint salve', plural: 'Mint salves', icon: SALVE_ICON, color: '110, 208, 144', tier: 'crafted',
+    description: 'A cooling salve of water mint and sea lettuce, for sore feet and sunburn.' },
+  glowLamp: { name: 'Glow lamp', plural: 'Glow lamps', icon: LAMP_ICON, color: '90, 224, 200', tier: 'crafted',
+    description: 'A brass lamp lit by glowcap spores. It never needs oil.' },
+  cloudDraught: { name: 'Cloud draught', plural: 'Cloud draughts', icon: DRAUGHT_ICON, color: '156, 200, 244', tier: 'crafted',
+    description: 'Light as air: brewed from cloudbells with a gull feather stirred in.' },
+  tideElixir: { name: 'Tide elixir', plural: 'Tide elixirs', icon: TIDE_ICON, color: '47, 184, 154', tier: 'crafted',
+    description: 'Sea grapes steeped over a dissolved pearl. The harbour folk swear by it.' },
+  emberDraught: { name: 'Ember draught', plural: 'Ember draughts', icon: EMBER_ICON, color: '255, 138, 30', tier: 'crafted',
+    description: 'Warm as a hearth, made with a drake egg. It glows in the dark.' },
+  coralCharm: { name: 'Coral charm', plural: 'Coral charms', icon: CHARM_ICON, color: '255, 154, 92', tier: 'crafted',
+    description: 'An amulet of star coral set with a pearl, on a brass chain.' },
+  stormPhial: { name: 'Storm phial', plural: 'Storm phials', icon: STORM_ICON, color: '138, 88, 224', tier: 'crafted',
+    description: 'A captured spark of the storm, from storm orchids and a drake egg.' },
+  giantsBrew: { name: 'Giant\'s brew', plural: 'Giant\'s brews', icon: GIANT_BREW_ICON, color: '200, 224, 90', tier: 'crafted',
+    description: 'A frothing mug of truffle and drake egg. Strong enough for a giant.' },
+  sunPearl: { name: 'Sun pearl', plural: 'Sun pearls', icon: STONE_ICON, color: '255, 216, 106', tier: 'crafted',
+    description: 'The alchemist\'s masterpiece: pearls and drake eggs fused into a little sun.' },
 };
-const TIER_NAMES = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare' };
+const TIER_NAMES = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', crafted: 'Crafted' };
 
 let ui = null;
 let open = false;

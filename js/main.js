@@ -29,6 +29,8 @@ import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellU
 import { initInventory, isInventoryOpen, addItem, ITEMS } from './inventory.js';
 import { setupTraders, updateTraders, drawTraders, drawTraderSigns } from './traders.js';
 import { openTradeMenu, isTradeOpen } from './tradeMenu.js';
+import { setupInfra, updateInfra, drawInfra, drawInfraSigns } from './infra.js';
+import { openLabMenu, isLabOpen } from './labMenu.js';
 import { setupClams, updateClams, drawClams, drawClamLights } from './clams.js';
 import { setupForage, updateForage, drawForage, drawForageLights } from './forage.js';
 import { setupDeathDrops, spillBag, updateDeathDrops, drawDeathDrops } from './deathDrops.js';
@@ -86,6 +88,7 @@ function enterMap(id, entry) {
   setupClams(id, data);
   setupForage(id, data);
   setupTraders(data);
+  setupInfra(data);
   setupGems(id);
   setupDeathDrops(id);
   clearEnergyOrbs();
@@ -162,6 +165,10 @@ function update(dt) {
     if (soul?.go) { travel = { t: 0, to: soul.go, form: soul.form, switched: false, fade: 0.8 }; return; } // a slow, dreamy fade
     const trader = updateTraders(player, dt);
     if (trader) openTradeMenu(trader);
+    // The town's buildings (infra.js): push up beside the alchemist laboratory to brew.
+    const infra = updateInfra(player, dt);
+    if (infra?.note) toast(infra.note, 2600);
+    if (infra?.use && player.form === 'human') openLabMenu();
     const exit = exitTaken(player);
     if (exit) { travel = { t: 0, to: exit.to, switched: false }; return; }
     if (player.hp <= 0) { // out of health: respawn at the start after a moment
@@ -356,6 +363,7 @@ function draw() {
   drawShrine(ctx, cam, viewW, time);
   drawMeditationShrines(ctx, time);
   drawSoulLotus(ctx, time);
+  drawInfra(ctx, time);
   drawTraders(ctx, time);
   drawLandmarks(ctx, time);
   drawSoulFront(ctx, cam, viewW, viewH, time);
@@ -380,6 +388,7 @@ function draw() {
   drawForageLights(ctx, time);
   drawEffects(ctx);
   drawTraderSigns(ctx);
+  drawInfraSigns(ctx);
   if (deadT <= 0) drawMeters(ctx, player);
   ctx.restore();
   if (travel) { // fade to black and back when changing maps
@@ -417,7 +426,7 @@ function frame(now) {
   const dt = Math.min(0.033, gap);
   last = now;
   pollInput();
-  const playing = !isMainMenuOpen() && !isPaused() && !isMenuOpen() && !isInventoryOpen() && !isTradeOpen(); // the main menu, the spellbook, the bag, the obelisk menu and a trader's stall pause the game
+  const playing = !isMainMenuOpen() && !isPaused() && !isMenuOpen() && !isInventoryOpen() && !isTradeOpen() && !isLabOpen(); // the main menu, the spellbook, the bag, the obelisk menu, a trader's stall and the laboratory pause the game
   if (playing) update(dt);
   draw();
   if (playing && !travel) watchFrameRate(gap);
