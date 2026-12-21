@@ -7,6 +7,7 @@
 // live bindings, so every module that imports them sees the new map at once.
 
 import { TILE } from './config.js';
+import { stamp } from './sprites.js';
 
 export { TILE };
 export let LEVEL = null;
@@ -32,7 +33,10 @@ let veilLayers = 1;  // the soul palace's awakened layers: a veil into a layer p
 // A map's own far background, drawn over the sky in place of the hills: fn(ctx, cam, viewW, viewH, lift), or null.
 export function setBackdrop(fn) { backdrop = fn; }
 // How many layers of the soul palace are awake (see soulLayers() in buildings.js): veils into them open.
-export function setVeilLayers(n) { veilLayers = n; }
+export function setVeilLayers(n) {
+  veilLayers = n;
+  for (const t of TREES) delete t.backGround; // the ground under a back tree may have changed
+}
 
 // Default sky: [top, top when the camera is high up, bottom, far hills].
 const DEFAULT_SKY = ['#24305a', '#0e1430', '#5a4a78', '#3a3a66'];
@@ -486,26 +490,41 @@ function drawTrees(ctx, cam, viewW) {
       const x = t.x + (back && !t.backOnly ? TILE * 1.3 : 0);
       if (x < cam.x - 120 || x > cam.x + viewW + 120) continue;
       const s = back && !t.backOnly ? t.size * 0.8 + 0.4 : t.size;
-      const trunkH = 30 + s * 22, r = 18 + s * 9;
-      // The back layer stands on whatever ground is under it.
+      // The back layer stands on whatever ground is under it (worked out once per tree).
       let ground = t.ground;
-      if (back) { const c = Math.floor(x / TILE); let row = Math.floor(t.ground / TILE) - 3; while (row < ROWS && !isSolidKind(tileAt(c, row))) row++; ground = row * TILE; }
-      ctx.fillStyle = back ? '#2c2a3a' : '#4a3326';
-      ctx.fillRect(x - 3 - s, ground - trunkH, 6 + s * 2, trunkH);
-      ctx.fillStyle = back ? '#23384a' : '#2f6b45';
-      const cy = ground - trunkH - r * 0.4;
-      ctx.beginPath();
-      ctx.arc(x, cy, r, 0, Math.PI * 2);
-      ctx.arc(x - r * 0.7, cy + r * 0.45, r * 0.7, 0, Math.PI * 2);
-      ctx.arc(x + r * 0.7, cy + r * 0.45, r * 0.7, 0, Math.PI * 2);
-      ctx.fill();
-      if (!back) {
-        ctx.fillStyle = '#3f8a57';
-        ctx.beginPath();
-        ctx.arc(x - r * 0.25, cy - r * 0.3, r * 0.5, 0, Math.PI * 2);
-        ctx.fill();
+      if (back) {
+        if (t.backGround === undefined) {
+          const c = Math.floor(x / TILE);
+          let row = Math.floor(t.ground / TILE) - 3;
+          while (row < ROWS && !isSolidKind(tileAt(c, row))) row++;
+          t.backGround = row * TILE;
+        }
+        ground = t.backGround;
       }
+      // Each tree is drawn once into a picture, then stamped (see sprites.js).
+      const trunkH = 30 + s * 22, r = 18 + s * 9;
+      stamp(ctx, `tree ${back ? 'b' : 'f'} ${s}`, x, ground, [-1.4 * r - 2, -trunkH - 1.4 * r - 2, 2.8 * r + 4, trunkH + 1.4 * r + 4], (c) => drawTree(c, s, back));
     }
+  }
+}
+
+// One tree around (0, 0) = the foot of its trunk.
+function drawTree(ctx, s, back) {
+  const trunkH = 30 + s * 22, r = 18 + s * 9;
+  ctx.fillStyle = back ? '#2c2a3a' : '#4a3326';
+  ctx.fillRect(-3 - s, -trunkH, 6 + s * 2, trunkH);
+  ctx.fillStyle = back ? '#23384a' : '#2f6b45';
+  const cy = -trunkH - r * 0.4;
+  ctx.beginPath();
+  ctx.arc(0, cy, r, 0, Math.PI * 2);
+  ctx.arc(-r * 0.7, cy + r * 0.45, r * 0.7, 0, Math.PI * 2);
+  ctx.arc(r * 0.7, cy + r * 0.45, r * 0.7, 0, Math.PI * 2);
+  ctx.fill();
+  if (!back) {
+    ctx.fillStyle = '#3f8a57';
+    ctx.beginPath();
+    ctx.arc(-r * 0.25, cy - r * 0.3, r * 0.5, 0, Math.PI * 2);
+    ctx.fill();
   }
 }
 

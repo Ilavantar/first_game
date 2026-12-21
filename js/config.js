@@ -12,6 +12,9 @@ export const RENDER = {
   steps: [2, 1.5, 1.25, 1], // pixels per screen point, sharpest first
   minFps: 45,         // step down when the game runs slower than this ...
   checkEvery: 2,      // ... averaged over this many seconds of play
+  sharpenFps: 56,     // step back up when it runs at least this fast ...
+  sharpenAfter: 6,    // ... for this many seconds in a row
+  sharpenAfterMax: 60, // stepping up keeps making it slow: wait up to this long before trying again
 };
 
 export const CAMERA = {
