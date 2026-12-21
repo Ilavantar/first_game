@@ -26,10 +26,11 @@ import { setupSeaCity, updateSeaCity, drawSeaCity, drawSeaDark, drawSeaLights, s
 import { initMainMenu, isMainMenuOpen } from './mainMenu.js';
 import { setView } from './view.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
-import { initInventory, isInventoryOpen, addItem } from './inventory.js';
+import { initInventory, isInventoryOpen, addItem, ITEMS } from './inventory.js';
 import { setupTraders, updateTraders, drawTraders, drawTraderSigns } from './traders.js';
 import { openTradeMenu, isTradeOpen } from './tradeMenu.js';
 import { setupClams, updateClams, drawClams, drawClamLights } from './clams.js';
+import { setupForage, updateForage, drawForage, drawForageLights } from './forage.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -82,6 +83,7 @@ function enterMap(id, entry) {
   setupDrakes(id, data);
   setupSharks(id, data);
   setupClams(id, data);
+  setupForage(id, data);
   setupTraders(data);
   setupGems(id);
   clearEnergyOrbs();
@@ -144,6 +146,9 @@ function update(dt) {
     const pearls = updateClams(player, dt), eggs = takeDrakeEggs(boxOf(player));
     if (pearls) toast(`Pearl! ${bagNote('pearl', pearls)}`, 2000);
     if (eggs) toast(`Drake egg! ${bagNote('drakeEgg', eggs)}`, 2000);
+    // So do the mushrooms, herbs and other finds (see forage.js).
+    const found = updateForage(player);
+    if (found) for (const [kind, n] of Object.entries(found)) toast(`${ITEMS[kind].name}! ${bagNote(kind, n)}`, 2000);
     const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
     const ob = obeliskUsed();
@@ -348,6 +353,7 @@ function draw() {
   drawSoulFront(ctx, cam, viewW, viewH, time);
   drawGems(ctx, time);
   drawClams(ctx, time);
+  drawForage(ctx, time);
   drawGiants(ctx, cam, viewW, time);
   drawEnemies(ctx, enemies, time);
   drawDrakes(ctx, cam, viewW, time);
@@ -362,6 +368,7 @@ function draw() {
   drawSeaLights(ctx, cam, viewW, time);
   drawSharkLights(ctx, time);
   drawClamLights(ctx, time);
+  drawForageLights(ctx, time);
   drawEffects(ctx);
   drawTraderSigns(ctx);
   if (deadT <= 0) drawMeters(ctx, player);

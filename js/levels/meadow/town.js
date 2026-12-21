@@ -41,4 +41,7 @@ export default {
 
   // [column, ground row]: next to the obelisk. You come back here when you fall.
   start: [18, 14],
+
+  // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
+  forage: [[13, 14, 'sage'], [40, 14, 'sage']],
 };

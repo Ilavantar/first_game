@@ -184,4 +184,15 @@ export default {
     fish: [[20, 6, 4], [80, 14, 6], [140, 24, 6], [200, 32, 5], [100, 40, 5]],
     vents: [[86.5, 66], [133, 66], [148, 62], [32, 32], [194, 66]],
   },
+
+  // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
+  // The deeper and better guarded, the better: sea lettuce on the shelf by the shore (one breath gets
+  // you there), sea grapes in the shrine cave, on the cliff ledges and in the crystal grotto (fish form),
+  // and star coral around the city, the ruin field and the east grotto, past the sharks.
+  forage: [
+    [2.5, 10, 'seaLettuce'], [13.6, 10, 'seaLettuce'],
+    [14.5, 18, 'seaGrapes'], [19, 20, 'seaGrapes'], [38, 32, 'seaGrapes'], [24.2, 45, 'seaGrapes'],
+    [55.5, 66, 'starCoral'], [79.5, 63, 'starCoral'], [102, 60, 'starCoral'], [125, 62, 'starCoral'],
+    [190, 66, 'starCoral'], [222, 66, 'starCoral'], [233.5, 61, 'starCoral'],
+  ],
 };

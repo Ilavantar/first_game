@@ -83,4 +83,11 @@ export default {
   exits: [
     { id: 'sky', name: 'Sky gate', kind: 'sky', area: [64.5, 3, 2, 5] },
   ],
+
+  // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
+  // Water mint on the lake floor (one breath gets you there), cloudbells on the sky platforms.
+  forage: [
+    [6.5, 32, 'waterMint'], [12, 32, 'waterMint'], [33.8, 32, 'waterMint'], [43, 32, 'waterMint'],
+    [15, 12, 'cloudbell'], [32.5, 12, 'cloudbell'], [51.5, 11, 'cloudbell'],
+  ],
 };

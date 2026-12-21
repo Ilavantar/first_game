@@ -59,6 +59,7 @@ export const RULES = {
   drakes: list(point),
   sharks: list(point),
   clams: list(point),
+  forage: list(point),
   giants: list(point),
   camp: list(point),
   underwater: list(point),
