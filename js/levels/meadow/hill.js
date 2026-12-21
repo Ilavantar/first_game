@@ -1,12 +1,13 @@
-// The hill at the west edge of the world: 9 tiles tall, far too high to jump onto (a human
-// jumps about 3.7). A tiny tunnel (`m` tiles) runs through its base; only mouse form fits.
+// The hill between the deepwood and the woods: 9 tiles tall, far too high to jump onto from the east
+// (a human jumps about 3.7); from the deepwood a ridge steps up to its top. A tiny tunnel (`m` tiles)
+// runs through its base; only mouse form fits. It carries on west under the deepwood's ridge (deepwood.js).
 //
 // A region of the forest village map: see levels/meadow/index.js for how regions fit together, and
 // levels/world.js for the details. Positions are [column, row] counted from this region's own
 // top-left tile, so the numbers match what you count in `map` below.
 export default {
   id: 'hill',
-  at: { col: 0 },
+  at: { eastOf: 'deepwood' },
   ground: 14, // the row of `map` at ground level: the regions of the ground chain line up on it
   map: [
     '....................',

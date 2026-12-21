@@ -1,6 +1,6 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER } from './config.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK } from './config.js';
 import { drawLevel, drawWater, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, setForm, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf } from './player.js';
@@ -17,6 +17,7 @@ import { openBuildMenu, isMenuOpen } from './buildMenu.js';
 import { updateVillage, drawVillage, villageNote, setupVillage } from './village.js';
 import { drawTemple, drawTempleLights, templeNote, setupTemple } from './temple.js';
 import { setupGiants, updateGiants, updateGiantRespawns, drawGiants, giants, giantHitBoxes, hitGiant } from './giants.js';
+import { setupBeasts, updateBeasts, updateBeastRespawns, drawBeasts, beasts, quills, hitBeast, beastHitPlayer, beastDamage } from './beasts.js';
 import { setupCamp, drawCamp, drawCampFront } from './camp.js';
 import { setupDrakes, updateDrakes, updateDrakeRespawns, drawDrakes, drawDrakeNests, drakes, drakeFire, hitDrake, drakeHitPlayer, drakeDamage, drakeBites, drakeNote, takeDrakeEggs } from './drakes.js';
 import { setupSharks, updateSharks, updateSharkRespawns, drawSharks, drawSharkLights, sharks, hitShark, sharkBites, sharkJaws, sharkHitPlayer } from './sharks.js';
@@ -83,6 +84,7 @@ function enterMap(id, entry) {
   setupSteamCity(data);
   setupSeaCity(data);
   setupGiants(id, data);
+  setupBeasts(id, data);
   setupDrakes(id, data);
   setupSharks(id, data);
   setupClams(id, data);
@@ -195,6 +197,13 @@ function update(dt) {
   }
   updateGiants(dt, deadT <= 0 && !player.tiny ? boxOf(player) : null); // a mouse is beneath their notice
   updateGiantRespawns(dt, mapId, (g) => g.x + 120 < cam.x || g.x - 120 > cam.x + viewW);
+  // Beasts walk the lands west of the hill; only the ones near you move.
+  updateBeasts(dt, deadT <= 0 ? { x: player.x, y: player.y, w: player.w, h: player.h, vx: player.vx, vy: player.vy } : null,
+    (b) => Math.abs(b.x - player.x) < viewW + WORLD.activeMargin && Math.abs(b.y - player.y) < viewH + WORLD.activeMargin);
+  updateBeastRespawns(dt, mapId, (b) => {
+    const away = (x, y) => x + 120 < cam.x || x - 120 > cam.x + viewW || y + 120 < cam.y || y - 120 > cam.y + viewH;
+    return away(b.home, b.homeY) && away(b.x, b.y);
+  });
   // Drakes hunt you (in any form) and dodge your spells; only the ones near you move.
   updateDrakes(dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs,
     (d) => Math.abs(d.x - player.x) < viewW + WORLD.activeMargin && Math.abs(d.y - player.y) < viewH + WORLD.activeMargin);
@@ -260,6 +269,33 @@ function update(dt) {
     if (deadT <= 0 && !player.tiny && giantHitBoxes(g).some((b) => overlapsBox(b, body))) { // a mouse slips between their feet
       if (g.state === 'smash' && !g.smashed) { g.smashed = true; burst(player.x, player.y - player.h / 2, '#ff7a5a', 20); }
       hurtPlayer(player, g.x, GIANT.damage);
+    }
+  }
+
+  // Beasts: a sword or any spell hurts them; touching one hurts you (a wolf's pounce most of all).
+  for (const b of beasts) {
+    if (!b.alive) continue;
+    const bb = boxOf(b);
+    let hit = null, hx = player.x;
+    if (deadT <= 0 && sb && overlapsBox(sb, bb)) hit = hitBeast(b, player.x, sp);
+    const f = fireballs.find((f) => !f.dead && !f.hits.has(b) && circleHitsBox(f.x, f.y, f.r, bb));
+    if (f) { strike(f, b); hx = f.x; hit = hitBeast(b, f.x, f.power) ?? hit; }
+    if (hit === 'killed') { burst(b.x, b.y - b.h / 2, b.kind === 'crawler' ? '#9ff0ff' : '#ff7a5a', 22); dropEnergy(b.x, b.y - b.h / 2, b.K.energy); continue; }
+    if (hit === 'hurt') burst(hx, b.y - b.h * 0.6, '#d8d0c0', 8);
+    if (deadT <= 0 && player.hurtT <= 0 && overlapsBox(bb, body)) {
+      burst(player.x, player.y - player.h / 2, '#ff7a5a', 10);
+      hurtPlayer(player, b.x, beastDamage(b));
+      beastHitPlayer(b);
+    }
+  }
+  // Thornbacks' quills: your sword cuts them out of the air.
+  for (const q of quills) {
+    if (q.dead || deadT > 0) continue;
+    if (sb && circleHitsBox(q.x, q.y, q.r + 4, sb)) { q.dead = true; burst(q.x, q.y, '#ffe0a0', 6); continue; }
+    if (circleHitsBox(q.x, q.y, q.r - 1, body)) {
+      q.dead = true;
+      burst(q.x, q.y, '#ff8a5a', 10);
+      hurtPlayer(player, q.x, THORNBACK.quillDamage);
     }
   }
 
@@ -371,6 +407,7 @@ function draw() {
   drawClams(ctx, time);
   drawForage(ctx, time);
   drawGiants(ctx, cam, viewW, time);
+  drawBeasts(ctx, time);
   drawEnemies(ctx, enemies, time);
   drawDrakes(ctx, cam, viewW, time);
   drawSharks(ctx, time);
@@ -435,4 +472,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Handy for debugging in the console.
-window.game = { player, cam, progress, enterMap, get sharpness() { return RENDER.steps[sharpness]; }, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; }, get drakes() { return drakes; }, get sharks() { return sharks; } };
+window.game = { player, cam, progress, enterMap, get sharpness() { return RENDER.steps[sharpness]; }, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; }, get beasts() { return beasts; }, get drakes() { return drakes; }, get sharks() { return sharks; } };

@@ -64,6 +64,13 @@ const ORCHID_ICON = `<svg viewBox="0 0 24 24"><path d="M12 24c0-5 1-8 0-12" stro
   <ellipse cx="18" cy="9" rx="4.2" ry="2.4" transform="rotate(20 18 9)"/></g>
   <path d="M8.5 11c1 4 6 4 7 0-1.5 1-5.5 1-7 0z" fill="#e2c8ff"/><path d="M12.6 6 10.8 9.4h1.8l-1.2 3 3-4.2h-1.9l1.2-2.2z" fill="#ffe25a"/></svg>`;
 
+const AMBER_ICON = `<svg viewBox="0 0 24 24"><defs><radialGradient id="amberG" cx=".4" cy=".35" r=".75">
+  <stop offset="0" stop-color="#ffe9a0"/><stop offset=".55" stop-color="#f0a020"/><stop offset="1" stop-color="#a85a08"/></radialGradient></defs>
+  <path d="M5 23c-2-4-1-9 2-13 2-3 5-5 8-4 4 1 6 5 5 10-1 4-3 7-6 7z" fill="url(#amberG)" stroke="#8a4806" stroke-width=".8"/>
+  <path d="M10.5 15.5c1-1.5 2.6-1.8 3.6-.8M12 14.6l-1.6-2.2M13.2 14.4l.8-2.6M11.4 16.6l-2.2 1M14 15.6l2 1.4" stroke="#5a2e04" stroke-width="1" fill="none" stroke-linecap="round"/>
+  <ellipse cx="12.4" cy="15.6" rx="1.9" ry="1.2" fill="#5a2e04"/>
+  <path d="M8 13c.6-2.4 2-4 3.6-4.6" stroke="#fff6d0" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".85"/></svg>`;
+
 // Things brewed and made in the alchemist laboratory (see alchemy.js). A potion is a round flask
 // with a cork, in the colour of what's inside.
 const potion = (liquid, glow, extra = '') => `<svg viewBox="0 0 24 24">
@@ -127,6 +134,8 @@ export const ITEMS = {
     description: 'Grows only in the ground the giants tread. Good luck digging it up.' },
   stormOrchid: { name: 'Storm orchid', plural: 'Storm orchids', icon: ORCHID_ICON, color: '170, 120, 240', tier: 'rare',
     description: 'Blooms on the ruins of the old sky city, among the drakes.' },
+  caveAmber: { name: 'Cave amber', plural: 'Cave amber', icon: AMBER_ICON, color: '240, 160, 40', tier: 'rare',
+    description: 'Glowing amber from the burrows under the deepwood, with a tiny creature caught inside. Only a mouse can get there.' },
   // Made in the alchemist laboratory (alchemy.js), to sell to the traders.
   healingTonic: { name: 'Healing tonic', plural: 'Healing tonics', icon: TONIC_ICON, color: '230, 90, 80', tier: 'crafted',
     description: 'A red tonic of redcaps and sage. Every village healer wants a few.' },

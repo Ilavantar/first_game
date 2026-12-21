@@ -29,7 +29,7 @@ const SOLID = new Set('#B=mSPRCA');
 // Anything not listed is only checked for being inside its region and on the map.
 const FLOATS = new Set(['gems', 'enemies', 'drakes', 'sharks', 'seaCity.jellies', 'seaCity.fish', 'seaCity.folk', 'skyCity.lamps', 'entries', 'start']);
 const STANDS = new Set([
-  'trees', 'obelisk', 'giants', 'camp', 'clams', 'forage', 'traders', 'infra', 'shrines',
+  'trees', 'obelisk', 'giants', 'beasts', 'camp', 'clams', 'forage', 'traders', 'infra', 'shrines',
   'village.huts', 'village.obelisk', 'village.fire', 'village.villagers',
   'temple.obelisk', 'temple.ruins', 'temple.seaweed', 'seaRuins.ruins', 'seaRuins.seaweed',
   'skyCity.obelisk', 'skyCity.buildings', 'skyCity.folk',
@@ -147,6 +147,37 @@ for (const g of REGIONS) {
     for (let p = leak; p; p = from.get(p[1] * W + p[0])) path.unshift(p);
     const via = path.filter((_, i) => i % Math.max(1, Math.floor(path.length / 8)) === 0 || i === path.length - 1);
     problem(`region '${g.id}'`, `a swimmer can reach the sea city without passing a shark, e.g. via ${via.map(show).join(' ')}. Add a school (sharks) there`);
+  }
+}
+
+// 4. The burrows can only be entered by a mouse: every way in from the open air passes a tiny tunnel
+// ('m'). Checked on the built map: the cave tiles of the burrows that touch the open air (not counting
+// the tunnels) may only make up a small notch, the burrow's mouth that you hop in and out of.
+{
+  const meadow = MAPS.meadow.map, { pos } = placeRegions(REGIONS);
+  const g = REGIONS.find((x) => x.id === 'burrows'), o = pos.get('burrows');
+  const H = meadow.length, W = meadow[0].length;
+  const at = (c, r) => (c < 0 || c >= W || r < 0 || r >= H ? '#' : meadow[r][c]);
+  const cave = (c, r) => ',w'.includes(at(c, r));
+  const seen = new Set();
+  for (let r = o.r; r < o.r + g.map.length; r++) {
+    for (let c = o.c; c < o.c + g.map[0].length; c++) {
+      if (!cave(c, r) || seen.has(r * W + c)) continue;
+      const part = [[c, r]];
+      seen.add(r * W + c);
+      let open = false;
+      for (let i = 0; i < part.length; i++) {
+        const [pc, pr] = part[i];
+        for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nc = pc + dc, nr = pr + dr;
+          if (at(nc, nr) === '.') open = true;
+          if (cave(nc, nr) && !seen.has(nr * W + nc)) { seen.add(nr * W + nc); part.push([nc, nr]); }
+        }
+      }
+      if (open && part.length > 4) {
+        problem(`region 'burrows'`, `the caves open to the air without a tiny tunnel in the way, near column ${c - o.c}, row ${r - o.r}: only a mouse may get in`);
+      }
+    }
   }
 }
 
