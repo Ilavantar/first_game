@@ -391,8 +391,22 @@ export const HIGH_JUMP = { speed: 1000 };
 // them to speak to you.
 export const TRADE = {
   near: 3.5,
+  // What each trader pays for one of a kind (anything not listed, they don't buy: plants and other
+  // finds are only worth something once brewed into potions in the alchemist laboratory).
+  // The forest trader pays more for herbal things, the harbour trader for things from the sea.
   prices: {
-    forest: { drakeEgg: 20, pearl: 15 },
-    steam: { pearl: 40, drakeEgg: 8 },
+    forest: { drakeEgg: 20, pearl: 15,
+      healingTonic: 12, mintSalve: 9, glowLamp: 18, cloudDraught: 24, tideElixir: 45, emberDraught: 48,
+      coralCharm: 70, stormPhial: 95, giantsBrew: 150, sunPearl: 210 },
+    steam: { pearl: 40, drakeEgg: 8,
+      healingTonic: 9, mintSalve: 12, glowLamp: 24, cloudDraught: 20, tideElixir: 70, emberDraught: 34,
+      coralCharm: 100, stormPhial: 80, giantsBrew: 115, sunPearl: 250 },
   },
+};
+
+// The constructor from the brass harbour builds the town's infrastructure (see infra.js).
+// costs: energy to build it (level 1), then to upgrade it to level 2, 3 ...
+export const INFRA = {
+  near: 3,          // how close (in tiles, side to side) you must stand to use a building
+  lab: { costs: [60, 100, 160, 240, 350] }, // the alchemist laboratory: a higher level unlocks more recipes (alchemy.js)
 };

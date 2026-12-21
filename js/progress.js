@@ -11,6 +11,7 @@ export const progress = {
   shrine: 0,     // 0 until the soul obelisk wakes, then the soul palace temple's level (1-10)
   towers: [null, null, null, null, null, null], // each slot, left to right: null or { school, level }
   inventory: { pearl: 0, drakeEgg: 0 }, // what you carry, by item id (see inventory.js)
+  infra: { lab: 0 }, // the town's buildings, by kind: 0 until the constructor builds it, then its level (see infra.js)
   testMode: false, // started from the main menu's Test mode: test-only spells (God mode) are available
 };
 

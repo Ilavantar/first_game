@@ -5,16 +5,22 @@
 //          many you have and what they pay for one (TRADE in config.js).
 // (A Buy choice can go next to Sell later.)
 // A trader with `menu: 'obelisks'` (Test mode's obelisk keeper) has an Obelisks page instead of
-// Sell: every obelisk with whether it's awake, a Wake button for each, and Wake all.
+// Sell: every obelisk with whether it's awake, a Wake button for each, and Wake all, and Fill my bag
+// (a handful of everything you can gather, to try out the alchemist laboratory).
+// A trader with `menu: 'build'` (the constructor) has a Build page instead: the town's buildings
+// (infra.js), each with its level, what the next level brings, and a button to build or upgrade it.
 import { progress, addEnergy } from './progress.js';
 import { SCHOOLS, wakeForTest, isUnlocked } from './buildings.js';
 import { SPELLS } from './spells/index.js';
 import { ITEMS } from './inventory.js';
 import { toast, notifyLearned } from './spellUI.js';
+import { INFRA_KINDS, infraLevel, infraMax, infraCost, buildInfra } from './infra.js';
+import { recipesAt } from './alchemy.js';
+import { addItem } from './inventory.js';
 
 const ENERGY = '<i class="orb"></i>';
 let el = null, open = false, openedAt = 0, trader = null;
-let page = 'hello'; // 'hello', 'talk' or 'sell'
+let page = 'hello'; // 'hello', 'talk', 'sell', 'obelisks' or 'build'
 
 export const isTradeOpen = () => open;
 
@@ -45,6 +51,8 @@ function init() {
     if (b.dataset.act === 'close') { close(); return; }
     if (b.dataset.act === 'page') { page = b.dataset.page; render(); return; }
     if (b.dataset.act === 'wake') { wake(b.dataset.item ? [b.dataset.item] : Object.keys(OBELISKS)); return; }
+    if (b.dataset.act === 'build') { build(b.dataset.item); return; }
+    if (b.dataset.act === 'fill') { fillBag(); return; }
     sell(b.dataset.item, b.dataset.act === 'all' ? Infinity : 1);
   });
   addEventListener('keydown', (e) => { if (open && e.code === 'Escape') close(); });
@@ -81,6 +89,35 @@ function wake(ids) {
   render();
 }
 
+// Test mode: a handful of everything that can be gathered (not what's made in the laboratory).
+function fillBag() {
+  for (const [id, it] of Object.entries(ITEMS)) if (it.tier !== 'crafted') addItem(id, 10);
+  toast('10 of everything you can gather are in your bag', 1800);
+}
+
+function build(id) {
+  const was = infraLevel(id), fail = buildInfra(id);
+  if (fail) { toast(fail, 1800); render(); return; }
+  const k = INFRA_KINDS[id], fresh = recipesAt(was + 1).map((r) => ITEMS[r.id].name.toLowerCase());
+  toast(`${was ? `The ${k.name.toLowerCase()} is now level ${was + 1}` : `The ${k.name.toLowerCase()} is built: push up beside it to use it`}${fresh.length ? ` · new recipes: ${fresh.join(', ')}` : ''}`, 3600);
+  render();
+}
+
+function buildPage() {
+  const rows = Object.entries(INFRA_KINDS).map(([id, k]) => {
+    const L = infraLevel(id), cost = infraCost(id), max = infraMax(id);
+    const next = cost == null ? '' : recipesAt(L + 1).map((r) => ITEMS[r.id].name).join(', ');
+    const state = L ? `Level ${L} of ${max}` : 'Not built yet';
+    const what = cost == null ? 'As grand as it gets.' : `${L ? `Level ${L + 1}` : 'Build it'}${next ? `: learn ${next}` : ''}.`;
+    return `<div class="card" style="--item:${k.color}">
+      <span class="icon build-icon">${k.icon}</span>
+      <span class="text"><b>${k.name}</b><small>${state} · ${k.about}</small><small class="next">${what}</small></span>
+      <span class="sell">${cost == null ? '<button disabled>Complete</button>'
+        : `<button data-act="build" data-item="${id}" ${progress.energy < cost ? 'disabled' : ''}>${L ? 'Upgrade' : 'Build'} <span class="cost">${ENERGY}${cost}</span></button>`}</span></div>`;
+  }).join('');
+  return `<div class="grid">${rows}</div><div class="choices">${choice('hello', 'Back')}</div>`;
+}
+
 function obelisksPage() {
   const rows = Object.entries(OBELISKS).map(([id, o]) => {
     const awake = progress.obelisks[id];
@@ -91,6 +128,7 @@ function obelisksPage() {
   }).join('');
   const allAwake = Object.keys(OBELISKS).every((id) => progress.obelisks[id]);
   return `<div class="grid">${rows}</div><div class="choices">
+    <button class="choice" data-act="fill">Fill my bag</button>
     <button class="choice" data-act="wake" ${allAwake ? 'disabled' : ''}>Wake all</button>${choice('hello', 'Back')}</div>`;
 }
 
@@ -104,9 +142,10 @@ const choice = (to, label) => `<button class="choice" data-act="page" data-page=
 function render() {
   const head = `<header><h2>${trader.name}</h2><span class="have">${ENERGY}${progress.energy}</span>
     <button class="close" data-act="close" aria-label="Close">✕</button></header>`;
-  const second = trader.menu === 'obelisks' ? choice('obelisks', 'Obelisks') : choice('sell', 'Sell');
+  const second = trader.menu === 'obelisks' ? choice('obelisks', 'Obelisks') : trader.menu === 'build' ? choice('build', 'Build') : choice('sell', 'Sell');
   let body;
   if (page === 'obelisks') body = obelisksPage();
+  else if (page === 'build') body = buildPage();
   else if (page === 'sell') body = sellPage() + `<div class="choices">${choice('hello', 'Back')}</div>`;
   else if (page === 'talk') body = say(trader.talk) + `<div class="choices">${second}${choice('hello', 'Back')}</div>`;
   else body = say([trader.greeting]) + `<div class="choices">${choice('talk', 'Talk')}${second}</div>`;

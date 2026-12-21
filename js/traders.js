@@ -22,6 +22,7 @@ export const TRADER_KINDS = {
       'The merchants of the sky city used to come down to trade with me. They brought me drake eggs, baskets of them.',
       'But the sky people stopped coming to the forest, and now drake eggs have become a rare delicacy down here.',
       'If you find any, bring them to me. I\'ll pay you well.',
+      'Potions too: our healers will buy every tonic you brew, and pay best for the herbal ones.',
     ],
     stall: (ctx, t, time) => drawForestStall(ctx, t, time),
     person: (ctx, t, time) => drawVillager(ctx, { x: t.x, y: t.y, dir: t.dir, size: 1.2, pause: 1, step: 0, home: t.x,
@@ -34,10 +35,27 @@ export const TRADER_KINDS = {
     talk: [
       'Pearls, friend, that\'s what I\'m after. The ocean under us is full of them.',
       'Dive in and find the giant clams down in the deep. Bring me their pearls and I\'ll pay you for every one!',
+      'And if that new laboratory in town makes anything from the sea, elixirs, charms, bring it here. Sailors pay handsomely.',
     ],
     stall: (ctx, t, time) => drawSteamStall(ctx, t, time),
     person: (ctx, t) => drawFolk(ctx, { x: t.x, y: t.y, dir: t.dir, pause: 1, step: 0, coat: '#3a4a6a', hat: true }),
     color: '232, 192, 112',
+  },
+  // An engineer from the brass harbour who builds the town's infrastructure (infra.js): their window
+  // has a Build page instead of Sell (tradeMenu.js).
+  constructor: {
+    name: 'Constructor',
+    menu: 'build',
+    greeting: 'Ho there! Fresh from the brass harbour, with my tools and my plans. What shall we build?',
+    talk: [
+      'Up in the harbour we build everything out of brass and steam. Down here you\'ve got nothing but grass and an old stone!',
+      'Give me the energy and I\'ll put up whatever this town needs. I\'m starting with an alchemist laboratory, right on that plot next to me.',
+      'In a laboratory you can brew the mushrooms and herbs you find into potions, and make charms and lamps. The traders will pay good energy for those.',
+      'Pearls and drake eggs make the strongest brews, but only a bigger laboratory knows those recipes. Come back and I\'ll upgrade it.',
+    ],
+    stall: (ctx, t, time) => drawWorkbench(ctx, t, time),
+    person: (ctx, t, time) => drawConstructor(ctx, t, time),
+    color: '232, 176, 96',
   },
   // Test mode only: a robed keeper in town who wakes every obelisk for you, so you can try out
   // the towers without travelling to each one first.
@@ -238,4 +256,55 @@ function drawKeeper(ctx, t, time) {
   ctx.fillStyle = '#4a3470';
   ctx.beginPath(); ctx.ellipse(x + d * 7, y - 27, 4, 3, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#c8a890'; ctx.beginPath(); ctx.arc(sx, y - 27, 2, 0, Math.PI * 2); ctx.fill();
+}
+
+// The constructor's workbench: a drafting table with a blueprint pinned to it, a toolbox, a crate of
+// gears and a little brass crane.
+function drawWorkbench(ctx, t, time) {
+  const x = t.x, y = t.y, BRASS = '#c89b4a', IRON = '#2e3038';
+  // Crane: a mast, an arm, and a hook swinging on a chain
+  ctx.fillStyle = IRON; ctx.fillRect(x - 40, y - 70, 4, 70);
+  ctx.fillRect(x - 40, y - 70, 34, 3);
+  ctx.strokeStyle = BRASS; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x - 38, y - 56); ctx.lineTo(x - 22, y - 68); ctx.stroke();
+  const sw = Math.sin(time * 1.3) * 2;
+  ctx.strokeStyle = '#8a8a96'; ctx.beginPath(); ctx.moveTo(x - 10, y - 67); ctx.lineTo(x - 10 + sw, y - 46); ctx.stroke();
+  ctx.strokeStyle = BRASS; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(x - 10 + sw, y - 43, 3, -Math.PI / 2, Math.PI * 0.9); ctx.stroke();
+  // Crate of gears
+  ctx.fillStyle = '#8a6a3e'; ctx.fillRect(x - 32, y - 14, 18, 14);
+  ctx.strokeStyle = '#5a4428'; ctx.lineWidth = 1; ctx.strokeRect(x - 32, y - 14, 18, 14);
+  ctx.beginPath(); ctx.moveTo(x - 32, y - 14); ctx.lineTo(x - 14, y); ctx.stroke();
+  ctx.fillStyle = BRASS;
+  for (const [gx, gy, r] of [[-27, -16, 4], [-19, -17, 3]]) {
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) { const a = time * 0.5 + (i * Math.PI) / 8, rr = i % 2 ? r * 0.75 : r; ctx.lineTo(x + gx + Math.cos(a) * rr, y + gy + Math.sin(a) * rr); }
+    ctx.fill();
+  }
+  // Drafting table with a blueprint
+  ctx.fillStyle = '#5a3a22'; ctx.fillRect(x + 14, y - 22, 2, 22); ctx.fillRect(x + 38, y - 22, 2, 22);
+  ctx.save(); ctx.translate(x + 27, y - 26); ctx.rotate(-0.25);
+  ctx.fillStyle = '#7a5232'; ctx.fillRect(-16, -2, 32, 5);
+  ctx.fillStyle = '#3a6ab0'; ctx.fillRect(-14, -12, 28, 11);
+  ctx.strokeStyle = '#cfe2ff'; ctx.lineWidth = 0.7;
+  ctx.strokeRect(-11, -10, 9, 7); ctx.beginPath(); ctx.moveTo(-2, -3); ctx.lineTo(3, -9); ctx.lineTo(8, -3); ctx.moveTo(4, -6); ctx.lineTo(11, -6); ctx.stroke();
+  ctx.restore();
+  // Toolbox
+  ctx.fillStyle = '#b8473a'; ctx.fillRect(x + 44, y - 8, 14, 8);
+  ctx.strokeStyle = IRON; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x + 47, y - 8); ctx.lineTo(x + 47, y - 11); ctx.lineTo(x + 55, y - 11); ctx.lineTo(x + 55, y - 8); ctx.stroke();
+}
+
+// An engineer in a leather apron and a brass helmet, a big wrench over the shoulder.
+function drawConstructor(ctx, t) {
+  const x = t.x, y = t.y, d = t.dir;
+  drawFolk(ctx, { x, y, dir: d, pause: 1, step: 0, coat: '#6a4a2e' });
+  ctx.fillStyle = '#a8784a'; ctx.fillRect(x - 4, y - 18, 8, 12); // apron
+  ctx.fillStyle = '#c89b4a'; // helmet
+  ctx.beginPath(); ctx.arc(x, y - 31, 6.5, Math.PI, 0); ctx.fill();
+  ctx.fillRect(x - 8, y - 32, 16, 2);
+  ctx.save(); ctx.translate(x - d * 6, y - 22); ctx.rotate(d * -0.7); // the wrench
+  ctx.fillStyle = '#9aa0ac'; ctx.fillRect(-1.5, -16, 3, 16);
+  ctx.beginPath(); ctx.arc(0, -17, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#6a4a2e'; ctx.fillRect(-1.5, -22, 3, 5);
+  ctx.restore();
 }
