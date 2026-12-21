@@ -16,6 +16,7 @@ import { moveAndCollide, boxOf } from './physics.js';
 import { CRAWLER, WOLF, THORNBACK } from './config.js';
 import { burst } from './effects.js';
 import { onScreen } from './view.js';
+import { stamp } from './sprites.js';
 
 const KINDS = { crawler: CRAWLER, wolf: WOLF, thornback: THORNBACK };
 const GRAVITY = 1500;
@@ -455,21 +456,42 @@ function drawWolf(ctx, b, time) {
   const hunting = b.state !== 'walk' && b.state !== 'return';
   const crouch = b.state === 'crouch', air = b.state === 'pounce' || !b.onGround, howl = b.state === 'howl';
   const run = Math.abs(b.vx) > 20 && b.onGround;
-  const x = b.x, y = b.y + (crouch ? 5 : 0) + (run ? -Math.abs(Math.sin(b.step)) * 2 : 0);
+  // The wolf itself is stamped from a picture of its pose (see sprites.js): a phone can't fill a
+  // whole pack's worth of shapes every frame. Its running stride is rounded to one of STRIDES steps.
+  const step = run ? Math.round(((b.step % TAU) + TAU) % TAU / TAU * STRIDES) % STRIDES : 0;
+  const wag = hunting ? -6 : Math.round(Math.sin(time * 3) * 2);
+  const pose = { f, flash, hunting, crouch, air, howl, run, step: (step / STRIDES) * TAU, wag };
+  stamp(ctx, `wolf ${f} ${+flash}${+hunting}${+crouch}${+air}${+howl}${+run} ${step} ${wag}`, b.x, b.y, [-40, -48, 80, 52],
+    (c) => drawWolfPose(c, pose));
+  // Its eyes glow in the dark of the forest; brighter as it crouches to pounce
+  const y = b.y + (crouch ? 5 : 0) + (run ? -Math.abs(Math.sin(pose.step)) * 2 : 0);
+  const hx = b.x + (howl ? 14 : 18) * f, hy = y - (howl ? 27 : crouch ? 15 : 21);
+  ctx.fillStyle = `rgba(255, ${hunting ? 60 : 170}, 40, ${crouch ? 0.45 + 0.25 * Math.sin(time * 40) : 0.18})`;
+  ctx.beginPath(); ctx.arc(hx + 4 * f, hy - 2, crouch ? 9 : 6, 0, Math.PI * 2); ctx.fill();
+  if (howl) { // rings of sound
+    const k = (time * 2.5) % 1;
+    ctx.strokeStyle = `rgba(220, 220, 255, ${0.5 * (1 - k)})`; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(hx + 8 * f, hy - 10, 8 + k * 26, -Math.PI * 0.9, -Math.PI * 0.1); ctx.stroke();
+  }
+}
+const TAU = Math.PI * 2, STRIDES = 8;
+
+// One wolf pose, standing at (0, 0).
+function drawWolfPose(ctx, { f, flash, hunting, crouch, air, howl, run, step, wag }) {
+  const x = 0, y = (crouch ? 5 : 0) + (run ? -Math.abs(Math.sin(step)) * 2 : 0);
   const body = flash ? '#fff' : '#23232e', dark = flash ? '#ddd' : '#15151c';
   // Legs: four, swinging while it runs, tucked or stretched in the air
   ctx.strokeStyle = dark; ctx.lineWidth = 4; ctx.lineCap = 'round';
   const legs = [[-11, 0], [-6, 2], [8, 1], [12, 3]];
   for (const [lx, ph] of legs) {
     let ex = 0, ey = crouch ? 6 : 12;
-    if (run) { ex = Math.sin(b.step * 1.6 + ph) * 6; ey = 12 - Math.max(0, Math.cos(b.step * 1.6 + ph)) * 3; }
+    if (run) { ex = Math.sin(step * 1.6 + ph) * 6; ey = 12 - Math.max(0, Math.cos(step * 1.6 + ph)) * 3; }
     if (air) { ex = (lx > 0 ? 9 : -9); ey = 9; }
-    ctx.beginPath(); ctx.moveTo(x + lx * f, b.y - 12 + (crouch ? 5 : 0)); ctx.lineTo(x + (lx + ex) * f, y - 12 + ey); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + lx * f, -12 + (crouch ? 5 : 0)); ctx.lineTo(x + (lx + ex) * f, y - 12 + ey); ctx.stroke();
   }
   ctx.lineCap = 'butt';
   // Tail
   ctx.strokeStyle = body; ctx.lineWidth = 5; ctx.lineCap = 'round';
-  const wag = hunting ? -6 : Math.sin(time * 3) * 2;
   ctx.beginPath(); ctx.moveTo(x - 15 * f, y - 16); ctx.quadraticCurveTo(x - 26 * f, y - 18 + wag, x - 30 * f, y - 10 + wag * 0.5); ctx.stroke();
   ctx.lineCap = 'butt';
   // Body, with a ragged ruff over the shoulders
@@ -499,14 +521,6 @@ function drawWolf(ctx, b, time) {
   ctx.fillStyle = hunting ? '#ff3a24' : '#ffb43a';
   ctx.beginPath(); ctx.ellipse(4, -2, 2.2, 1.5, -0.2, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
-  // Its eyes glow in the dark of the forest; brighter as it crouches to pounce
-  ctx.fillStyle = `rgba(255, ${hunting ? 60 : 170}, 40, ${crouch ? 0.45 + 0.25 * Math.sin(time * 40) : 0.18})`;
-  ctx.beginPath(); ctx.arc(hx + 4 * f, hy - 2, crouch ? 9 : 6, 0, Math.PI * 2); ctx.fill();
-  if (howl) { // rings of sound
-    const k = (time * 2.5) % 1;
-    ctx.strokeStyle = `rgba(220, 220, 255, ${0.5 * (1 - k)})`; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(hx + 8 * f, hy - 10, 8 + k * 26, -Math.PI * 0.9, -Math.PI * 0.1); ctx.stroke();
-  }
 }
 
 // A thornback: a huge, low, armoured beast, sand-brown with dark bands, a back covered in long red

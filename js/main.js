@@ -439,21 +439,34 @@ function draw() {
 
 enterMap(FIRST_MAP);
 
-// Watch the frame rate while playing; if it stays low, draw fewer pixels (see RENDER in config.js).
-const fps = { time: 0, frames: 0 };
+// Watch the frame rate while playing: if it stays low, draw fewer pixels; once it runs smoothly
+// again (say after a hard fight), try one step sharper (see RENDER in config.js).
+const fps = { time: 0, frames: 0, upAfter: RENDER.sharpenAfter, sinceUp: Infinity };
 function watchFrameRate(gap) {
-  if (gap > 0.25 || sharpness >= RENDER.steps.length - 1) return; // a hiccup or a hidden tab, or already as low as it goes
-  fps.time += gap; fps.frames++;
-  if (fps.time < RENDER.checkEvery) return;
-  const slow = fps.frames / fps.time < RENDER.minFps;
-  fps.time = 0; fps.frames = 0;
-  if (!slow) return;
-  // Step down to the next level that is actually blurrier on this screen, if there is one.
+  if (gap > 0.25) return; // a hiccup or a hidden tab
+  fps.time += gap; fps.frames++; fps.sinceUp += gap;
+  const rate = fps.frames / fps.time;
   const at = (i) => Math.min(devicePixelRatio || 1, RENDER.steps[i]);
-  let next = sharpness + 1;
-  while (next < RENDER.steps.length - 1 && at(next) >= at(sharpness)) next++;
-  if (at(next) < at(sharpness)) { sharpness = next; resize(); }
-  else sharpness = RENDER.steps.length - 1; // nothing lower to go to: stop watching
+  if (fps.time >= RENDER.checkEvery && rate < RENDER.minFps) {
+    fps.time = 0; fps.frames = 0;
+    // Step down to the next level that is actually blurrier on this screen, if there is one.
+    let next = sharpness + 1;
+    while (next < RENDER.steps.length - 1 && at(next) >= at(sharpness)) next++;
+    if (next >= RENDER.steps.length || at(next) >= at(sharpness)) return; // as low as it goes
+    sharpness = next; resize();
+    // Slow again soon after stepping up: that level is too much here, so wait longer next time.
+    if (fps.sinceUp < fps.upAfter * 2) fps.upAfter = Math.min(fps.upAfter * 2, RENDER.sharpenAfterMax);
+    return;
+  }
+  if (fps.time >= fps.upAfter && rate >= RENDER.sharpenFps && sharpness > 0) {
+    fps.time = 0; fps.frames = 0;
+    let next = sharpness - 1;
+    while (next > 0 && at(next) <= at(sharpness)) next--;
+    if (at(next) > at(sharpness)) { sharpness = next; resize(); fps.sinceUp = 0; }
+    return;
+  }
+  // Keep only the recent past, so one slow or smooth spell doesn't count for ever.
+  if (fps.time >= Math.max(RENDER.checkEvery, fps.upAfter) || (fps.time >= RENDER.checkEvery && rate < RENDER.sharpenFps)) { fps.time = 0; fps.frames = 0; }
 }
 
 let last = performance.now();
