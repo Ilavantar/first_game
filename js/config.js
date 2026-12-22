@@ -117,6 +117,22 @@ export const PHOENIX = {
   chargeReach: 10,     // the charge hits this far around the phoenix's body
 };
 
+// Paradise bird form (sky school level 10, see forms/paradise.js): it can't attack; its spells are for
+// getting around (Rainbow dash, Tailwind) and for keeping safe (Sun veil).
+export const PARADISE = {
+  flightTime: 60,      // seconds of flight on a full bar (the phoenix: 48)
+  pace: 1.15,          // flies this many times as fast as the bird (so about 240)
+  dashSpeed: 860,      // Rainbow dash: this fast...
+  dashTime: 0.34,      // ...for this long (about 9 blocks; the phoenix's charge: 5)
+  dashCooldown: 1.6,
+  tailwindPace: 1.8,   // Tailwind: this many times the bird's speed (about 380: faster than a circling drake)...
+  tailwindTime: 6,     // ...for this long, without tiring
+  tailwindCooldown: 14, // counted from casting it, like every recharge here
+  veilTime: 4,         // Sun veil: nothing can hurt it for this long
+  veilCooldown: 14,
+  veilWarn: 1,         // the veil flickers for this long before it ends
+};
+
 // Sky dragon form (sky school level 15, the most a school can reach): a huge wingless serpent
 // dragon that rides the wind, so it never tires. Its long body trails behind its head (only the
 // head and neck can be hit or bump into things); when it settles on the ground it coils up.

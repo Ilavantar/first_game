@@ -3,7 +3,7 @@ import { initInput, pollInput } from './input.js';
 import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM } from './config.js';
 import { drawLevel, drawWater, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
-import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf } from './player.js';
+import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf, isImmune } from './player.js';
 import { boxOf } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyShots, clearEnemyShots } from './enemies.js';
 import { fireballs, updateFireballs, drawFireballs, drawWaterMagic, strike } from './projectiles.js';
@@ -234,7 +234,8 @@ function update(dt) {
   const sb = swordBox(player);
   const sp = formOf(player).attackPower ?? 1; // how hard the sword (or a form's own attack) hits
   const body = boxOf(player);
-  const shotProof = !!formOf(player).shotProof; // the earth golem: shots fired at it bounce off
+  const immune = isImmune(player); // God mode, the paradise bird's Sun veil
+  const shotProof = immune || !!formOf(player).shotProof; // the earth golem: shots fired at it bounce off
   for (const e of near) {
     if (!e.alive) continue;
     if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r, sb)) {
@@ -285,7 +286,7 @@ function update(dt) {
     if (hit === 'killed') { burst(b.x, b.y - b.h / 2, b.kind === 'crawler' ? '#9ff0ff' : '#ff7a5a', 22); dropEnergy(b.x, b.y - b.h / 2, b.K.energy); continue; }
     if (hit === 'hurt') burst(hx, b.y - b.h * 0.6, '#d8d0c0', 8);
     if (deadT <= 0 && player.hurtT <= 0 && overlapsBox(bb, body)) {
-      burst(player.x, player.y - player.h / 2, '#ff7a5a', 10);
+      if (!immune) burst(player.x, player.y - player.h / 2, '#ff7a5a', 10);
       hurtPlayer(player, b.x, beastDamage(b));
       beastHitPlayer(b);
     }
@@ -296,7 +297,7 @@ function update(dt) {
     if (sb && circleHitsBox(q.x, q.y, q.r + 4, sb)) { q.dead = true; burst(q.x, q.y, '#ffe0a0', 6); continue; }
     if (circleHitsBox(q.x, q.y, q.r - 1, body)) {
       q.dead = true;
-      if (shotProof) { burst(q.x, q.y, '#c8c0a8', 6); continue; } // bounces off the golem's stone
+      if (shotProof) { burst(q.x, q.y, '#c8c0a8', 6); continue; } // bounces off the golem's stone (or the Sun veil)
       burst(q.x, q.y, '#ff8a5a', 10);
       hurtPlayer(player, q.x, THORNBACK.quillDamage);
     }
