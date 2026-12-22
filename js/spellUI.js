@@ -7,7 +7,7 @@
 // The chosen spells are remembered on this device. Spells not learned yet (see buildings.js)
 // show in the book as locked, with what unlocks them.
 // The book is split into sections, one per magic school (see SECTIONS): tabs above the list
-// pick which school's spells show. A tab with a newly learned spell is marked.
+// pick which school's spells show, cheapest (lowest level needed) first. A tab with a newly learned spell is marked.
 //
 // While transformed (fish, bird...) the Cast button turns you back into a human. A form with
 // spells of its own (the blue phoenix, the sky dragon) swaps the quick slots for those plus a turn-back slot:
@@ -54,6 +54,7 @@ const SECTIONS = [
   { id: 'test', name: 'Test', color: '255, 214, 90', testOnly: true,
     icon: '<svg viewBox="0 0 24 24"><path d="M9 2h6v2h-1v5l6 10a2 2 0 0 1-2 3H6a2 2 0 0 1-2-3l6-10V4H9zm3 9-3.5 6h7z"/></svg>' },
 ];
+const unlockLevel = (s) => s.unlock?.level ?? s.unlock?.shrine ?? 0;
 const sectionOf = (s) => s.testOnly ? 'test' : s.unlock?.school || 'shrine';
 
 function loadSlots() {
@@ -150,9 +151,11 @@ export function initSpells() {
     el.style.setProperty('--spell', s.color);
     el.innerHTML = `<span class="icon">${s.icon}</span><span class="text"><b>${s.name}</b><small>${s.description}</small><small class="needs"></small></span><span class="badge"></span>`;
     el.addEventListener('click', () => { if (!fresh() && isUnlocked(s)) equip(s.id); });
-    grid.appendChild(el);
     return el;
   });
+  // Within a section, cheapest first: the shrine or tower level a spell needs, lowest at the top.
+  SPELLS.map((s, n) => n).sort((a, b) => unlockLevel(SPELLS[a]) - unlockLevel(SPELLS[b]))
+    .forEach((n) => grid.appendChild(cards[n]));
   book.querySelector('.close').addEventListener('click', () => { if (!fresh()) closeBook(); });
   book.addEventListener('click', (e) => { if (e.target === book && !fresh()) closeBook(); }); // tap outside the panel
 
