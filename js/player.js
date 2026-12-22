@@ -121,6 +121,12 @@ export function drawPlayer(ctx, p, time) {
   }
 }
 
+// The glowing parts of a form that has them, drawn over the water.
+export function drawPlayerLights(ctx, p, time) {
+  if (p.hurtT > 0 && Math.floor(p.hurtT * 20) % 2) return;
+  formOf(p).drawLights?.(ctx, p, time);
+}
+
 // Health bar in the top-left corner (a page element, so it respects the phone's notch).
 let shownHp = -1;
 export function syncHealthBar(p) {

@@ -178,6 +178,20 @@ function swim(s, dt) {
   return free;
 }
 
+// The kraken's maelstrom at (x, y) drags every shark in range toward its eye, whirling round it.
+// They're too dizzy to line up or finish a lunge. Call before updateSharks.
+export function pullSharks(x, y, range, speed) {
+  for (const s of sharks) {
+    if (!s.alive) continue;
+    const dx = x - s.x, dy = y - s.y, d = Math.hypot(dx, dy) || 1;
+    if (d > range) continue;
+    if (s.state !== 'home') { s.state = 'circle'; s.stateT = Math.max(s.stateT, 0.5); }
+    const k = Math.min(1, d / 30) * speed, turn = speed * 0.5;
+    s.vx = (dx / d) * k - (dy / d) * turn;
+    s.vy = (dy / d) * k + (dx / d) * turn;
+  }
+}
+
 // Sharks on the hunt push away from each other, so a school surrounds you instead of piling up.
 function spreadOut(dt) {
   for (let i = 0; i < sharks.length; i++) {

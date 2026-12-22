@@ -3,6 +3,7 @@
 //   update(p, dt)            steering, gravity, form rules; return another form id to switch to it
 //   afterMove?(p)            fix-ups after collision (e.g. keep a fish under the surface)
 //   draw(ctx, p, time)
+//   drawLights?(ctx, p, time) glowing parts, drawn over the water and the dark of the deep (the kraken)
 //   canSword?                can swing the sword
 //   breathesWater?           never runs out of oxygen
 //   hurtKnockY?              upward knockback when hit (default PLAYER.knockbackY)
@@ -28,6 +29,6 @@ import phoenix from './phoenix.js';
 import dragon from './dragon.js';
 import elder from './elder.js';
 import golem from './golem.js';
-import waterCreature from './waterCreature.js';
+import kraken from './kraken.js';
 
-export const FORMS = Object.fromEntries([human, fish, bird, mouse, raven, phoenix, dragon, elder, golem, waterCreature, god].map((f) => [f.id, f]));
+export const FORMS = Object.fromEntries([human, fish, bird, mouse, raven, phoenix, dragon, elder, golem, kraken, god].map((f) => [f.id, f]));

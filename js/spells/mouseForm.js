@@ -10,7 +10,7 @@ export default {
   cooldown: 0.5,
   form: 'mouse',
   school: 'nature',
-  unlock: { school: 'nature', level: 3 }, // nature towers adding up to level 3
+  unlock: { school: 'nature', level: 2 }, // nature towers adding up to level 2
   cast(p) {
     if (bodyInWater(p)) return 'Mice can\'t swim';
     setForm(p, 'mouse');
