@@ -16,8 +16,10 @@ const BLUE = {
 export default makeFlyer({ id: 'bird', flightTime: BIRD.maxStamina, colors: BLUE });
 
 // A flying form. flightTime: seconds of flight on full stamina (the bar is shared with the bird,
-// so a longer flight time just drains it more slowly). Optional `tail(ctx)` draws a different tail.
-export function makeFlyer({ id, flightTime, colors: c, tail }) {
+// so a longer flight time just drains it more slowly). Optional: `tail(ctx)` draws a different tail,
+// `pace(p)` how many times the bird's speed it flies at, `tireless(p)` whether its wings are resting in flight
+// right now (both: the paradise bird).
+export function makeFlyer({ id, flightTime, colors: c, tail, pace = () => 1, tireless = () => false }) {
   const drain = BIRD.maxStamina / flightTime;
   return {
     id,
@@ -29,15 +31,16 @@ export function makeFlyer({ id, flightTime, colors: c, tail }) {
       p.headUnder = false;
       if (waterAt(p.x, p.y - p.h / 2)) return 'human';
 
-      steerX(p, BIRD.speed, BIRD.accel, dt);
+      const k = pace(p);
+      steerX(p, BIRD.speed * k, BIRD.accel * k, dt);
       let dy = inputY();
       if (input.held('jump')) dy = -1;
       if (!controlLocked(p)) {
-        const target = dy < 0 ? -BIRD.climb : dy > 0 ? BIRD.dive : BIRD.glide;
-        p.vy = approach(p.vy, target, BIRD.accel, dt);
+        const target = dy < 0 ? -BIRD.climb * k : dy > 0 ? BIRD.dive * k : BIRD.glide;
+        p.vy = approach(p.vy, target, BIRD.accel * k, dt);
       }
 
-      if (!p.onGround) {
+      if (!p.onGround && !tireless(p)) {
         p.stamina = Math.max(0, p.stamina - dt * drain);
         if (p.stamina <= 0) {
           p.vy = Math.min(p.vy, 0);

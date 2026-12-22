@@ -26,9 +26,10 @@ import mouse from './mouse.js';
 import raven from './raven.js';
 import god from './god.js';
 import phoenix from './phoenix.js';
+import paradise from './paradise.js';
 import dragon from './dragon.js';
 import elder from './elder.js';
 import golem from './golem.js';
 import kraken from './kraken.js';
 
-export const FORMS = Object.fromEntries([human, fish, bird, mouse, raven, phoenix, dragon, elder, golem, kraken, god].map((f) => [f.id, f]));
+export const FORMS = Object.fromEntries([human, fish, bird, mouse, raven, phoenix, paradise, dragon, elder, golem, kraken, god].map((f) => [f.id, f]));

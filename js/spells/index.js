@@ -27,6 +27,10 @@ import godMode from './godMode.js';
 import magicWave from './magicWave.js';
 import phoenixForm from './phoenixForm.js';
 import phoenixFlame from './phoenixFlame.js';
+import paradiseForm from './paradiseForm.js';
+import rainbowDash from './rainbowDash.js';
+import tailwind from './tailwind.js';
+import sunVeil from './sunVeil.js';
 import dragonForm from './dragonForm.js';
 import lightning from './lightning.js';
 import dragonFire from './dragonFire.js';
@@ -42,8 +46,8 @@ import waterLance from './waterLance.js';
 import maelstrom from './maelstrom.js';
 import levitation from './levitation.js';
 
-export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, phoenixForm, dragonForm, elderForm, mouseForm, golemForm, mend, highJump, thornDart, waterBolt, waterBreathing, krakenForm, magicWave, levitation];
-export const FORM_SPELLS = [phoenixFlame, lightning, dragonFire, inferno, dragonRoar, earthquake, boulder, waterLance, maelstrom]; // God mode first: top of the book in Test mode, hidden otherwise
+export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, phoenixForm, paradiseForm, dragonForm, elderForm, mouseForm, golemForm, mend, highJump, thornDart, waterBolt, waterBreathing, krakenForm, magicWave, levitation];
+export const FORM_SPELLS = [phoenixFlame, rainbowDash, tailwind, sunVeil, lightning, dragonFire, inferno, dragonRoar, earthquake, boulder, waterLance, maelstrom]; // God mode first: top of the book in Test mode, hidden otherwise
 export const SPELL_BY_ID = Object.fromEntries([...SPELLS, ...FORM_SPELLS].map((s) => [s.id, s]));
 
 // Shown on the cast button while transformed: casting turns you back.

@@ -1,7 +1,7 @@
 // The player: one body that can take different forms (see forms/).
 // This file holds what every form shares: state, form switching, hits, breath and stamina.
 import { PLAYER_START, waterAt } from './level.js';
-import { PLAYER, SWIM, BIRD, WATER_BREATHING } from './config.js';
+import { PLAYER, SWIM, BIRD, WATER_BREATHING, PARADISE } from './config.js';
 import { moveAndCollide, pushOut, roomFor } from './physics.js';
 import { FORMS } from './forms/index.js';
 import { swordBox as humanSwordBox } from './forms/human.js';
@@ -27,6 +27,7 @@ export function createPlayer() {
     levitate: 0,     // seconds of the Levitation spell left...
     levitateMax: 0,  // ...of this many
     levitated: false, // true from casting it until you next touch the ground or water
+    dash: 0, tailwind: 0, veil: 0, // seconds left of the paradise bird's spells (forms/paradise.js)
     stamina: BIRD.maxStamina,
     hp: PLAYER.maxHp,
     hitFlash: 0,     // > 0 shortly after losing health (red tint)
@@ -34,9 +35,12 @@ export function createPlayer() {
   };
 }
 
+// Nothing can hurt you right now: God mode, or the paradise bird's Sun veil.
+export const isImmune = (p) => !!formOf(p).immortal || p.veil > 0;
+
 // Lose health (never below 0). main.js respawns the player when it reaches 0.
 export function damagePlayer(p, amount) {
-  if (amount <= 0 || p.hp <= 0 || formOf(p).immortal) return;
+  if (amount <= 0 || p.hp <= 0 || isImmune(p)) return;
   amount *= formOf(p).damageTaken ?? 1; // tough forms (the sky dragon) take less from every hit
   p.hp = Math.max(0, p.hp - amount);
   p.hitFlash = 0.25;
@@ -57,6 +61,7 @@ export function setForm(p, id) {
   p.swordT = 0;
   p.charging = false;
   p.levitate = 0; // only a human levitates
+  p.dash = p.tailwind = p.veil = 0; // and only the paradise bird keeps its spells
   p.canCutJump = false;
   pushOut(p); // e.g. turning human under a low platform: nudge out of the block
 }
@@ -111,7 +116,7 @@ export function updatePlayer(p, dt) {
 }
 
 export function hurtPlayer(p, fromX, amount = PLAYER.hitDamage) {
-  if (p.hurtT > 0 || formOf(p).immortal) return;
+  if (p.hurtT > 0 || isImmune(p)) return;
   damagePlayer(p, amount);
   p.hurtT = PLAYER.hurtTime;
   if (formOf(p).steady) return; // too big to be knocked about (the elder dragon)
@@ -148,7 +153,7 @@ export function syncHealthBar(p) {
   el.setAttribute('aria-label', `Health ${hp} of ${PLAYER.maxHp}`);
 }
 
-// Small bars above the player's head: breath (in water, or the Water breathing spell's time left), Levitation's time left, and wing stamina (as a bird or raven).
+// Small bars above the player's head: breath (in water, or the Water breathing spell's time left), Levitation's time left, wing stamina (as a bird), and the time left of the paradise bird's spells.
 export function drawMeters(ctx, p) {
   const bars = [];
   if (p.form === 'human' && p.waterBreath > 0) { // the spell's time left, instead of breath
@@ -160,6 +165,8 @@ export function drawMeters(ctx, p) {
   if (formOf(p).flies || p.stamina < BIRD.maxStamina) {
     bars.push({ f: p.stamina / BIRD.maxStamina, color: '#ffd76a', icon: drawFeather });
   }
+  if (p.tailwind > 0) bars.push({ f: p.tailwind / PARADISE.tailwindTime, color: '#8ff0d8', icon: drawLift });
+  if (p.veil > 0) bars.push({ f: p.veil / PARADISE.veilTime, color: '#fff3b0', icon: drawSun });
   const w = 40, h = 6, x = p.x - w / 2;
   bars.forEach((b, i) => {
     const y = p.y - p.h - 16 - i * 12;
@@ -185,6 +192,14 @@ function drawLift(ctx, x, y) { // an arrow pointing up
   ctx.moveTo(x, y - 5); ctx.lineTo(x + 4, y); ctx.lineTo(x + 1.5, y); ctx.lineTo(x + 1.5, y + 5);
   ctx.lineTo(x - 1.5, y + 5); ctx.lineTo(x - 1.5, y); ctx.lineTo(x - 4, y);
   ctx.fill();
+}
+
+function drawSun(ctx, x, y) {
+  ctx.fillStyle = '#ffe28a';
+  ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#ffe28a';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.stroke();
 }
 
 function drawFeather(ctx, x, y) {
