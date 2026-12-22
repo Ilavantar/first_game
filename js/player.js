@@ -24,6 +24,9 @@ export function createPlayer() {
     inWater: false, headUnder: false,
     oxygen: SWIM.maxOxygen,
     waterBreath: 0,  // seconds of the Water breathing spell left
+    levitate: 0,     // seconds of the Levitation spell left...
+    levitateMax: 0,  // ...of this many
+    levitated: false, // true from casting it until you next touch the ground or water
     stamina: BIRD.maxStamina,
     hp: PLAYER.maxHp,
     hitFlash: 0,     // > 0 shortly after losing health (red tint)
@@ -53,6 +56,7 @@ export function setForm(p, id) {
   p.y = p.onGround ? p.y : cy + p.h / 2;
   p.swordT = 0;
   p.charging = false;
+  p.levitate = 0; // only a human levitates
   p.canCutJump = false;
   pushOut(p); // e.g. turning human under a low platform: nudge out of the block
 }
@@ -79,7 +83,7 @@ export function updatePlayer(p, dt) {
   f.afterMove?.(p);
 
   // Falling: only a human falls hard. Water and the other forms break the fall.
-  if (p.form !== 'human' || p.inWater) p.fallTop = p.y;
+  if (p.form !== 'human' || p.inWater || p.levitate > 0) p.fallTop = p.y;
   else if (!p.onGround) p.fallTop = Math.min(p.fallTop, p.y);
   else {
     if (!wasOnGround) {
@@ -88,6 +92,10 @@ export function updatePlayer(p, dt) {
     }
     p.fallTop = p.y;
   }
+
+  // Levitation runs out on its own, and water breaks it. Once it's over, the ground (or water) readies the next.
+  p.levitate = p.inWater ? 0 : Math.max(0, p.levitate - dt);
+  if (p.levitate <= 0 && (p.onGround || p.inWater)) p.levitated = false;
 
   // Breath: drains while the head is under water, refills in air. The Water breathing spell keeps it full.
   p.waterBreath = Math.max(0, p.waterBreath - dt);
@@ -140,7 +148,7 @@ export function syncHealthBar(p) {
   el.setAttribute('aria-label', `Health ${hp} of ${PLAYER.maxHp}`);
 }
 
-// Small bars above the player's head: breath (in water, or the Water breathing spell's time left) and wing stamina (as a bird or raven).
+// Small bars above the player's head: breath (in water, or the Water breathing spell's time left), Levitation's time left, and wing stamina (as a bird or raven).
 export function drawMeters(ctx, p) {
   const bars = [];
   if (p.form === 'human' && p.waterBreath > 0) { // the spell's time left, instead of breath
@@ -148,6 +156,7 @@ export function drawMeters(ctx, p) {
   } else if (!formOf(p).breathesWater && (p.inWater || p.oxygen < SWIM.maxOxygen)) {
     bars.push({ f: p.oxygen / SWIM.maxOxygen, color: '#7fd8ff', icon: drawBubble });
   }
+  if (p.levitate > 0) bars.push({ f: p.levitate / p.levitateMax, color: '#cdb9ff', icon: drawLift });
   if (formOf(p).flies || p.stamina < BIRD.maxStamina) {
     bars.push({ f: p.stamina / BIRD.maxStamina, color: '#ffd76a', icon: drawFeather });
   }
@@ -168,6 +177,14 @@ function drawBubble(ctx, x, y) {
   ctx.beginPath();
   ctx.arc(x, y, 4, 0, Math.PI * 2);
   ctx.stroke();
+}
+
+function drawLift(ctx, x, y) { // an arrow pointing up
+  ctx.fillStyle = '#e6dcff';
+  ctx.beginPath();
+  ctx.moveTo(x, y - 5); ctx.lineTo(x + 4, y); ctx.lineTo(x + 1.5, y); ctx.lineTo(x + 1.5, y + 5);
+  ctx.lineTo(x - 1.5, y + 5); ctx.lineTo(x - 1.5, y); ctx.lineTo(x - 4, y);
+  ctx.fill();
 }
 
 function drawFeather(ctx, x, y) {

@@ -1,14 +1,49 @@
 // Human form: runs, jumps, swims (with limited breath) and swings the sword.
 import { input } from '../input.js';
 import { waterAt } from '../level.js';
-import { HUMAN, SWIM, SWORD } from '../config.js';
-import { steerX } from './common.js';
+import { HUMAN, SWIM, SWORD, LEVITATION } from '../config.js';
+import { approach } from '../physics.js';
+import { steerX, inputY, controlLocked } from './common.js';
 
 // The sword's hit box while swinging, or null.
 export function swordBox(p) {
   if (p.swordT <= 0 || (p.form !== 'human' && p.form !== 'god')) return null; // God mode keeps the sword
   const x = p.facing > 0 ? p.x + p.w / 2 - 4 : p.x - p.w / 2 + 4 - SWORD.reach;
   return { x, y: p.y - p.h + 4, w: SWORD.reach, h: 26 };
+}
+
+function swingSword(p) {
+  if (!input.pressed('sword') || p.swordCd > 0) return;
+  p.swordT = SWORD.time;
+  p.swordCd = SWORD.cooldown;
+}
+
+// The Levitation spell: float in any direction (jump rises too), hovering when you let go.
+function levitate(p, dt) {
+  steerX(p, LEVITATION.speed, LEVITATION.accel, dt);
+  const dy = input.held('jump') ? -1 : inputY();
+  // After a hit you can't steer, but the spell still steadies you.
+  const target = controlLocked(p) || !dy ? 0 : dy < 0 ? -LEVITATION.climb : LEVITATION.sink;
+  p.vy = approach(p.vy, target, LEVITATION.accel, dt);
+  swingSword(p);
+}
+
+// Levitation's glow: soft light round the body and rings of wind turning under the feet.
+// It flickers when the spell is about to run out.
+function drawLevitation(ctx, p, time) {
+  if (p.levitate < LEVITATION.warnTime && Math.floor(time * 8) % 2) return;
+  const cy = p.y - p.h / 2, r = p.h * 0.85 + Math.sin(time * 3) * 2;
+  const glow = ctx.createRadialGradient(p.x, cy, 4, p.x, cy, r);
+  glow.addColorStop(0, 'rgba(215, 200, 255, 0.45)');
+  glow.addColorStop(1, 'rgba(190, 165, 255, 0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(p.x, cy, r, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 3; i++) {
+    const a = time * (5 - i) + i * 2, w = 17 - i * 4;
+    ctx.strokeStyle = `rgba(235, 225, 255, ${0.9 - i * 0.22})`;
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 4 + i * 5, w, w * 0.25, 0, a, a + 4.4); ctx.stroke();
+  }
 }
 
 export default {
@@ -21,6 +56,7 @@ export default {
     p.inWater = !!waterAt(p.x, p.y - p.h / 2);
     p.headUnder = !!waterAt(p.x, p.y - p.h + 4);
     const feetInWater = !!waterAt(p.x, p.y - 2);
+    if (p.levitate > 0 && !p.inWater) { levitate(p, dt); return; }
 
     steerX(p, p.inWater ? SWIM.speed : HUMAN.runSpeed, p.inWater ? HUMAN.accel * SWIM.accelFactor : HUMAN.accel, dt);
 
@@ -41,10 +77,7 @@ export default {
     if (p.leapCut && (p.vy >= 0 || p.inWater)) p.leapCut = false;
     if (p.leapCut && !input.held('cast')) { p.leapCut = false; p.vy = Math.max(p.vy, -HUMAN.shortHopSpeed); }
 
-    if (input.pressed('sword') && p.swordCd <= 0) {
-      p.swordT = SWORD.time;
-      p.swordCd = SWORD.cooldown;
-    }
+    swingSword(p);
 
     if (p.inWater) {
       p.vy += SWIM.gravity * dt;
@@ -58,6 +91,7 @@ export default {
   draw(ctx, p, time) {
     const W = p.w, H = p.h;
     const left = p.x - W / 2, top = p.y - H;
+    if (p.levitate > 0) drawLevitation(ctx, p, time);
 
     // Body
     ctx.fillStyle = '#e8d6b0';

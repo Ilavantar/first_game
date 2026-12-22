@@ -149,7 +149,7 @@ export function initSpells() {
     const el = document.createElement('button');
     el.className = s.testOnly ? 'card test-only' : 'card';
     el.style.setProperty('--spell', s.color);
-    el.innerHTML = `<span class="icon">${s.icon}</span><span class="text"><b>${s.name}</b><small>${s.description}</small><small class="needs"></small></span><span class="badge"></span>`;
+    el.innerHTML = `<span class="icon">${s.icon}</span><span class="text"><b>${s.name}</b><small>${s.description}</small><small class="needs"></small><small class="note"></small></span><span class="badge"></span>`;
     el.addEventListener('click', () => { if (!fresh() && isUnlocked(s)) equip(s.id); });
     return el;
   });
@@ -249,6 +249,7 @@ function renderBook() {
     el.classList.toggle('new', newSpells.has(s.id));
     el.querySelector('.badge').textContent = locked ? '' : at >= 0 ? `Slot ${at + 1}` : newSpells.has(s.id) ? 'New!' : '';
     el.querySelector('.needs').textContent = locked ? `🔒 Needs: ${unlockText(s)}` : '';
+    el.querySelector('.note').textContent = !locked && s.note ? s.note() : '';
   });
 }
 

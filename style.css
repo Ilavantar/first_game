@@ -298,7 +298,8 @@ body:not(.test-mode) #book .card.test-only { display: none; }
 #book .card.new { border-color: #ffe08a; }
 #book .card.new .badge { color: #ffe08a; font-weight: 600; opacity: 1; }
 #book .card .needs { color: #ffd27a; opacity: 1; }
-#book .card .needs:empty { display: none; }
+#book .card .note { color: rgb(var(--spell)); opacity: 1; }
+#book .card :is(.needs, .note):empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .slot.book-btn.attention, .slot.bag-btn.attention { animation: none; box-shadow: 0 0 10px 4px rgba(255, 224, 138, .8); } }
 
 /* The bag: what you carry. Same look as the spellbook. */
