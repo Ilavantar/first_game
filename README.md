@@ -32,19 +32,27 @@ You start with no spells: every spell is learned at the temple complex in your s
 | Fireball: shoots forward | temple level 2 |
 | Mend: heals 40 | temple level 4 |
 | High jump: leap up to 10 blocks from solid ground (hold the spell button for the full height, let go to stop rising). No protection from falls | temple level 5 |
+| Comet: a huge fireball that explodes on what it hits | temple level 7 |
+| Meteor storm: ten exploding meteors rain on the ground ahead | temple level 10 |
 | Water bolt: a ball of water that also flies under water | water level 1 |
 | Fish form | water level 2 |
 | Water breathing: breathe under water as a human for 60 seconds | water level 3 |
 | Kraken: a spell-casting creature of the deep, in water only, with a tentacle lash and two spells of its own | water level 7 |
+| Tidal wave: a towering wave that rolls along the ground, over water or the sea floor, through everything | water level 10 |
+| Deep freeze: freezes every enemy around you for 5 seconds | water level 15 |
 | Thorn dart: a fast thorn that flies through 2 enemies | nature level 1 |
 | Mouse form: tiny, fits through tiny tunnels, and giants don't notice it (no swimming: water turns you back) | nature level 2 |
 | Bird form | nature level 5 |
 | Earth golem: a hulking golem of mossy stone, slow and earthbound but hard to hurt and immune to shots, with its own stone fist and two spells | nature level 7 |
+| Bramble wall: a thicket of giant thorns ahead of you that hurts enemies and stops shots | nature level 10 |
+| Thorn swarm: twelve thorns that seek out enemies by themselves | nature level 15 |
 | Magic wave: a tall wave of sky magic, much bigger (easier to hit with) than a fireball | skies level 1 |
 | White raven: a bird form whose wings last 4 times longer | skies level 2 |
 | Levitation: float in any direction as a human, with sword and spells, for 2 seconds per skies level (10 at level 5, up to 30 at level 15) | skies level 5 |
 | Blue phoenix: a flying form whose wings last twice as long as the raven's, with its own charge and spell | skies level 7 |
+| Thunderbolt: lightning strikes the 5 nearest enemies in sight | skies level 8 |
 | Paradise bird: a swift flying form that can't attack, with three spells for getting around and staying safe | skies level 10 |
+| Tornado: a whirlwind that sweeps up enemies and batters them | skies level 12 |
 | Sky dragon: a huge, tough serpent dragon that flies without ever tiring, with its own bite and two spells | skies level 15 (three level-5 sky towers) |
 | Elder dragon: an enormous winged dragon that flies without tiring, shrugs off knockback and hits many times harder than anything else, with its own claws and two spells | skies level 15 (three level-5 sky towers) |
 
@@ -63,6 +71,21 @@ A school's level is the levels of all its towers added up (see below).
 - Sky dragon: a huge wingless serpent dragon, long like the dragons of Chinese paintings and the wyrms of European tales (about 7 blocks from snout to tail; azure with a smooth golden belly marked by faint plate lines, white mane and crest, golden antlers and whiskers, and four short clawed legs). It rides the wind: it flies in any direction for as long as you like, hovers when you let go of the stick, and has no stamina bar. Push down to land. Only its head and neck are its body (what bumps into things and gets hit); the rest trails behind along the path its head took, rippling as it flies, and when you turn round in the air its head swims a half-loop up and over (only the drawing: the dragon itself turns at once), with the body following it round, its belly always underneath. Hold still on the ground and it settles: it raises its head on an S-bent neck and bends its body into arches with the tail curled at the end; hover still in the air and it floats in a lazy S. When it moves off, the body uncoils along that shape. The sword button (now jaws) **bites**, a sword blow with a longer reach. It's tough: every hit does under a third of the damage it would to a human (`DRAGON.damageTaken`), so it lasts about 3 times as long. Its spell bar holds **Lightning breath**, a fast, wide bolt of lightning that flies where the joystick points and on through 2 enemies; **Dragon fire**, a dense fan of 9 fire bolts aimed with the joystick, like a drake's fire breath but far thicker (`DRAGON_FIRE`); and turning back into a human. Touching water turns it back, like the other flying forms. Its numbers are in `DRAGON`, `LIGHTNING` and `DRAGON_FIRE` in `js/config.js`; it lives in `js/forms/dragon.js`.
 - Elder dragon: the sky school's other top spell, learned together with the sky dragon, and its opposite: not a serpent but a huge, heavy western dragon (dark crimson with a golden plated belly, great bat wings, swept-back horns, a spiked tail with a spade tip and a fire glowing in its chest). Its whole body counts (84 x 60, nearly 3 blocks wide and 2 tall, `ELDER` in `js/config.js`), so it needs room to change and can't squeeze through gaps. It flies on slow wing beats for as long as you like (no stamina bar) and hovers when you let go; on the ground it stalks on all fours with its wings folded along its back (they unfold as it takes off). It takes only 12% of any hit's damage (about 8 times a human's health; a giant's blow still fells it) and is never knocked back. Everything it does hits far harder: the sword button (now claws) rakes a huge sweep in front of it that counts as 8 sword hits, enough to fell a drake in one blow. Its spell bar holds **Inferno**, a cone of 11 huge fire bolts aimed with the joystick, each flying on through 2 enemies and hitting 4 times as hard as a fireball (`INFERNO`); **Dragon roar**, a ring of fiery force that blasts out all round it (reaching about 9 blocks), hits everything it reaches 4 times as hard and burns spitters' globs and drakes' fire out of the air (`ROAR`, 3 second recharge); and turning back into a human. Touching water turns it back. It lives in `js/forms/elder.js`. Hits from any attack or spell can count as more than one (`power` on projectiles, `attackPower` on forms): enemies, giants, drakes and sharks all lose that many hits of health.
 - Earth golem: the nature school's greatest form, a hulking golem of mossy stone with glowing green runes on its chest and a little yellow flower growing out of the moss on its back. It's big (44 x 66, about 1.5 blocks wide and 2 tall, `GOLEM` in `js/config.js`), so it needs room to change. It plods along at about half a human's speed and **can't jump**: the jump button does nothing, though it heaves itself up a ledge one block high as it walks into it (no higher). It takes only 15% of any hit's damage (almost 7 times a human's health; a giant's blow still fells it), is never knocked back, and **shots bounce off its stone**: thornback quills, spitter globs and drake fire do it no harm. Everything it does hits hard: the sword button (now a stone fist) slams a punch in front of it that counts as 6 sword hits. Its spell bar holds **Earthquake**, which pounds the ground and sends a shockwave rolling away along it each way (about 9 blocks, stopping at a wall or a drop), hitting everything on its way 4 times as hard as a fireball (`QUAKE`, needs ground underfoot); **Boulder**, a boulder hurled where the joystick points that flies in an arc, crashes on through 2 enemies and hits 6 times as hard as a fireball (`BOULDER`); and turning back into a human. Touching water turns it back. It lives in `js/forms/golem.js`.
+
+### Great spells
+
+Each school has two great spells, learned late and cast as a human. They hit much harder than its first ones, but take a few seconds to recharge. "Power" is how many ordinary hits a blow counts as. Their numbers are in `js/config.js` (`COMET`, `METEOR`, `BRAMBLE`, `SWARM`, `TIDAL`, `FREEZE`, `THUNDER`, `TORNADO`); how they move and look is in `js/greatSpells.js`.
+
+- **Comet** (shrine; power 5, recharge 2.5 seconds): flies straight ahead and explodes on the first enemy or wall, hitting everything within about 2.5 blocks. Burns out in water.
+- **Meteor storm** (shrine; power 4, 12 seconds): ten meteors fall one after another on the ground ahead, up to about 10 blocks away, each exploding. In a cave they start right under the roof.
+- **Bramble wall** (nature; power 2 again and again, 9 seconds): giant thorns shoot up along the 6 blocks ahead and stand for 6 seconds. They follow steps in the ground, tear at whatever touches them and stop quills, globs and fire. You can walk through them. Needs ground underfoot.
+- **Thorn swarm** (nature; power 3 each, 7 seconds): twelve thorns fan out overhead, then turn after the enemies they can see, sharing them out. Not under water.
+- **Tidal wave** (water; power 4, 5 seconds): a wave 3 blocks tall rolls about 22 blocks along the ground, up ledges of 2 blocks and down drops, through every enemy and shot. It also runs over the top of water, and straight ahead when cast under water.
+- **Deep freeze** (water; 16 seconds): a ring of cold reaches about 9 blocks, freezes enemies in blocks of ice for 5 seconds (they can't move or hurt you) and shatters their shots. It hardly hurts by itself (power 1), but any hit on a frozen enemy counts 3 times. Works under water. Giants are too big to freeze.
+- **Thunderbolt** (skies; power 4, 4 seconds): strikes the 5 nearest enemies at once, no aiming needed: only ones on screen, with no rock in between, and not under water.
+- **Tornado** (skies; power 2 again and again, 12 seconds): wanders ahead for 5 seconds, turning back at walls, and pulls in hunters, spitters, drakes, wolves and crawlers, who can't attack while it whirls them round. It swallows shots too. Giants and thornbacks are too heavy to lift, but it still batters them.
+
+Spells that look for enemies use `foesNear` in `js/foes.js`, which lists every kind of enemy; freezing lives there too.
 
 ## The first level
 

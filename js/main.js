@@ -6,7 +6,8 @@ import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf, isImmune } from './player.js';
 import { boxOf } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyShots, clearEnemyShots } from './enemies.js';
-import { fireballs, updateFireballs, drawFireballs, drawWaterMagic, strike } from './projectiles.js';
+import { fireballs, updateFireballs, drawFireballs, drawWaterMagic, strike, shotOn, shotOnBox, clearFireballs } from './projectiles.js';
+import { setFoes, thawed, thawAll, updateFrozen, drawFrozen, brittle, blow } from './foes.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
 import { updateGems, drawGems, gems, setupGems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs, clearEnergyOrbs } from './pickups.js';
 import { progress, syncEnergyCount } from './progress.js';
@@ -94,10 +95,12 @@ function enterMap(id, entry) {
   setupGems(id);
   setupDeathDrops(id);
   clearEnergyOrbs();
-  fireballs.length = 0;
+  clearFireballs();
+  thawAll();
   clearEnemyShots();
   if (!enemiesByMap.has(id)) enemiesByMap.set(id, createEnemies());
   enemies = enemiesByMap.get(id);
+  setFoes(enemies);
   // entry: a named spot in the map's `entries`, or the spot itself ([column, ground row, facing]);
   // none means its start.
   const at = Array.isArray(entry) ? entry : entry ? data.entries[entry] : data.start;
@@ -185,7 +188,8 @@ function update(dt) {
   // Only enemies near the player move and fight; the rest wait, however big the world is.
   const near = enemies.filter((e) => Math.abs(e.cx - player.x) < viewW + WORLD.activeMargin &&
                                      Math.abs(e.cy - player.y) < viewH + WORLD.activeMargin);
-  updateEnemies(near, dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs);
+  updateFrozen(dt); // enemies caught by Deep freeze don't move, and can't hurt you
+  updateEnemies(near.filter(thawed), dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs);
   // Defeated enemies come back only after a long wait, and only where you can't see them appear.
   // Enemies in the maps you're not in count down too, and can come back any time.
   for (const [id, list] of enemiesByMap) {
@@ -199,14 +203,14 @@ function update(dt) {
   updateGiantRespawns(dt, mapId, (g) => g.x + 120 < cam.x || g.x - 120 > cam.x + viewW);
   // Beasts walk the lands west of the hill; only the ones near you move.
   updateBeasts(dt, deadT <= 0 ? { x: player.x, y: player.y, w: player.w, h: player.h, vx: player.vx, vy: player.vy } : null,
-    (b) => Math.abs(b.x - player.x) < viewW + WORLD.activeMargin && Math.abs(b.y - player.y) < viewH + WORLD.activeMargin);
+    (b) => thawed(b) && Math.abs(b.x - player.x) < viewW + WORLD.activeMargin && Math.abs(b.y - player.y) < viewH + WORLD.activeMargin);
   updateBeastRespawns(dt, mapId, (b) => {
     const away = (x, y) => x + 120 < cam.x || x - 120 > cam.x + viewW || y + 120 < cam.y || y - 120 > cam.y + viewH;
     return away(b.home, b.homeY) && away(b.x, b.y);
   });
   // Drakes hunt you (in any form) and dodge your spells; only the ones near you move.
   updateDrakes(dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs,
-    (d) => Math.abs(d.x - player.x) < viewW + WORLD.activeMargin && Math.abs(d.y - player.y) < viewH + WORLD.activeMargin);
+    (d) => thawed(d) && Math.abs(d.x - player.x) < viewW + WORLD.activeMargin && Math.abs(d.y - player.y) < viewH + WORLD.activeMargin);
   updateDrakeRespawns(dt, mapId, (d) => {
     const mx = d.rx + 80, my = d.ry + 80;
     return d.hx + mx < cam.x || d.hx - mx > cam.x + viewW || d.hy + my < cam.y || d.hy - my > cam.y + viewH;
@@ -214,7 +218,7 @@ function update(dt) {
   // Sharks guard the deep sea; they only hunt you while you're in the water.
   for (const f of fireballs) if (f.kind === 'maelstrom') pullSharks(f.x, f.y, MAELSTROM.pullRange, MAELSTROM.pull); // the kraken's whirlpool
   const sharkNote = updateSharks(dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, inWater: !!player.inWater } : null,
-    (s) => Math.abs(s.x - player.x) < viewW + WORLD.activeMargin && Math.abs(s.y - player.y) < viewH + WORLD.activeMargin);
+    (s) => thawed(s) && Math.abs(s.x - player.x) < viewW + WORLD.activeMargin && Math.abs(s.y - player.y) < viewH + WORLD.activeMargin);
   if (sharkNote) toast(sharkNote, 3200);
   updateSharkRespawns(dt, mapId, (s) => {
     const m = s.half + 120;
@@ -239,20 +243,20 @@ function update(dt) {
   for (const e of near) {
     if (!e.alive) continue;
     if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r, sb)) {
-      const hit = hitEnemy(e, player.x, player.y - player.h / 2, sp);
+      const hit = hitEnemy(e, player.x, player.y - player.h / 2, brittle(e, sp));
       if (hit === 'killed') { burst(e.x, e.y, '#c79bff'); dropEnergy(e.x, e.y); }
       else if (hit === 'hurt') burst(e.x, e.y, '#bff5a0', 8); // a tough one: cracked, not beaten
       continue;
     }
-    const f = fireballs.find((f) => !f.dead && !f.hits.has(e) && (f.x - e.x) ** 2 + (f.y - e.y) ** 2 < (e.r + f.r) ** 2);
+    const f = shotOn(e);
     if (f) {
       strike(f, e);
-      const hit = hitEnemy(e, f.x, f.y, f.power);
+      const hit = hitEnemy(e, f.x, f.y, blow(e, f));
       if (hit === 'killed') { burst(e.x, e.y, '#ffb060'); dropEnergy(e.x, e.y); }
       else if (hit === 'hurt') burst(e.x, e.y, '#bff5a0', 8);
       continue;
     }
-    if (deadT <= 0 && circleHitsBox(e.x, e.y, e.r - 3, body)) {
+    if (deadT <= 0 && thawed(e) && circleHitsBox(e.x, e.y, e.r - 3, body)) {
       if (player.hurtT <= 0) enemyHitPlayer(e);
       hurtPlayer(player, e.x);
     }
@@ -263,9 +267,9 @@ function update(dt) {
     if (!g.alive) continue;
     const gb = boxOf(g);
     let hit = null;
-    if (deadT <= 0 && sb && overlapsBox(sb, gb)) hit = hitGiant(g, sp);
-    const f = fireballs.find((f) => !f.dead && !f.hits.has(g) && circleHitsBox(f.x, f.y, f.r, gb));
-    if (f) { strike(f, g); hit = hitGiant(g, f.power) ?? hit; }
+    if (deadT <= 0 && sb && overlapsBox(sb, gb)) hit = hitGiant(g, brittle(g, sp));
+    const f = shotOnBox(g, gb);
+    if (f) { strike(f, g); hit = hitGiant(g, blow(g, f)) ?? hit; }
     if (hit === 'killed') { burst(g.x, g.y - g.h / 2, '#e0402a', 40); dropEnergy(g.x, g.y - g.h / 2, GIANT.energy); continue; }
     if (hit === 'hurt') burst(f ? f.x : g.x, g.y - g.h * 0.6, '#d8d0c0', 5);
     if (hit === 'blocked') burst(f ? f.x : g.x, g.y - g.h * 0.6, '#9aa4b0', 3); // shrugged off
@@ -280,12 +284,12 @@ function update(dt) {
     if (!b.alive) continue;
     const bb = boxOf(b);
     let hit = null, hx = player.x;
-    if (deadT <= 0 && sb && overlapsBox(sb, bb)) hit = hitBeast(b, player.x, sp);
-    const f = fireballs.find((f) => !f.dead && !f.hits.has(b) && circleHitsBox(f.x, f.y, f.r, bb));
-    if (f) { strike(f, b); hx = f.x; hit = hitBeast(b, f.x, f.power) ?? hit; }
+    if (deadT <= 0 && sb && overlapsBox(sb, bb)) hit = hitBeast(b, player.x, brittle(b, sp));
+    const f = shotOnBox(b, bb);
+    if (f) { strike(f, b); hx = f.x; hit = hitBeast(b, f.x, blow(b, f)) ?? hit; }
     if (hit === 'killed') { burst(b.x, b.y - b.h / 2, b.kind === 'crawler' ? '#9ff0ff' : '#ff7a5a', 22); dropEnergy(b.x, b.y - b.h / 2, b.K.energy); continue; }
     if (hit === 'hurt') burst(hx, b.y - b.h * 0.6, '#d8d0c0', 8);
-    if (deadT <= 0 && player.hurtT <= 0 && overlapsBox(bb, body)) {
+    if (deadT <= 0 && thawed(b) && player.hurtT <= 0 && overlapsBox(bb, body)) {
       if (!immune) burst(player.x, player.y - player.h / 2, '#ff7a5a', 10);
       hurtPlayer(player, b.x, beastDamage(b));
       beastHitPlayer(b);
@@ -307,12 +311,12 @@ function update(dt) {
   for (const d of drakes) {
     if (!d.alive) continue;
     let hit = null, fx = player.x, fy = player.y - player.h / 2;
-    if (deadT <= 0 && sb && circleHitsBox(d.x, d.y, d.r + 6, sb)) hit = hitDrake(d, fx, fy, true, sp);
-    const f = fireballs.find((f) => !f.dead && !f.hits.has(d) && (f.x - d.x) ** 2 + (f.y - d.y) ** 2 < (d.r + f.r) ** 2);
-    if (f) { strike(f, d); fx = f.x; fy = f.y; hit = hitDrake(d, fx, fy, false, f.power) ?? hit; }
+    if (deadT <= 0 && sb && circleHitsBox(d.x, d.y, d.r + 6, sb)) hit = hitDrake(d, fx, fy, true, brittle(d, sp));
+    const f = shotOn(d);
+    if (f) { strike(f, d); fx = f.x; fy = f.y; hit = hitDrake(d, fx, fy, false, blow(d, f)) ?? hit; }
     if (hit === 'killed') { burst(d.x, d.y, '#ffb060', 30); dropEnergy(d.x, d.y, DRAKE.energy); continue; }
     if (hit === 'hurt' || hit === 'parried') burst(d.x, d.y, '#d8e4f0', hit === 'parried' ? 16 : 8);
-    if (deadT <= 0 && drakeBites(d) && circleHitsBox(d.x, d.y, d.r - 4, body)) {
+    if (deadT <= 0 && thawed(d) && drakeBites(d) && circleHitsBox(d.x, d.y, d.r - 4, body)) {
       if (player.hurtT <= 0) { hurtPlayer(player, d.x, drakeDamage(d)); drakeHitPlayer(d); }
     }
   }
@@ -320,13 +324,13 @@ function update(dt) {
   for (const s of sharks) {
     if (!s.alive) continue;
     let hit = null;
-    if (deadT <= 0 && sb && circleHitsBox(s.x, s.y, s.r + 6, sb)) hit = hitShark(s, player.x, player.y - player.h / 2, sp);
-    const f = fireballs.find((f) => !f.dead && !f.hits.has(s) && (f.x - s.x) ** 2 + (f.y - s.y) ** 2 < (s.r + f.r) ** 2);
-    if (f) { strike(f, s); hit = hitShark(s, f.x, f.y, f.power) ?? hit; }
+    if (deadT <= 0 && sb && circleHitsBox(s.x, s.y, s.r + 6, sb)) hit = hitShark(s, player.x, player.y - player.h / 2, brittle(s, sp));
+    const f = shotOn(s);
+    if (f) { strike(f, s); hit = hitShark(s, f.x, f.y, blow(s, f)) ?? hit; }
     if (hit === 'killed') { burst(s.x, s.y, '#bfe8ff', 24); dropEnergy(s.x, s.y, SHARK.energy); continue; }
     if (hit === 'hurt') burst(s.x, s.y, '#d8e4f0', 8);
     const j = sharkJaws(s);
-    if (deadT <= 0 && sharkBites(s) && player.hurtT <= 0 && circleHitsBox(j.x, j.y, j.r, body)) {
+    if (deadT <= 0 && thawed(s) && sharkBites(s) && player.hurtT <= 0 && circleHitsBox(j.x, j.y, j.r, body)) {
       burst(j.x, j.y, '#ff6a6a', 12);
       hurtPlayer(player, s.x, SHARK.biteDamage);
       sharkHitPlayer(s);
@@ -429,6 +433,7 @@ function draw() {
   if (deadT <= 0) drawPlayerLights(ctx, player, time);
   drawWaterMagic(ctx);
   drawSharkLights(ctx, time);
+  drawFrozen(ctx, time);
   drawClamLights(ctx, time);
   drawForageLights(ctx, time);
   drawEffects(ctx);
@@ -493,4 +498,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Handy for debugging in the console.
-window.game = { player, cam, progress, enterMap, get sharpness() { return RENDER.steps[sharpness]; }, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; }, get beasts() { return beasts; }, get drakes() { return drakes; }, get sharks() { return sharks; } };
+window.game = { player, fireballs, cam, progress, enterMap, get sharpness() { return RENDER.steps[sharpness]; }, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; }, get beasts() { return beasts; }, get drakes() { return drakes; }, get sharks() { return sharks; } };
