@@ -1,9 +1,6 @@
 // Fish form: swims freely in any direction, no gravity, no oxygen limit. Water only.
-import { input } from '../input.js';
-import { waterAt } from '../level.js';
-import { FISH, SWIM } from '../config.js';
-import { approach } from '../physics.js';
-import { steerX, inputY, controlLocked } from './common.js';
+import { FISH } from '../config.js';
+import { swimFreely, stayUnder } from './common.js';
 
 export default {
   id: 'fish',
@@ -11,32 +8,8 @@ export default {
   breathesWater: true,
   hurtKnockY: 0,
 
-  update(p, dt) {
-    const pool = waterAt(p.x, p.y - p.h / 2);
-    p.inWater = !!pool;
-    p.headUnder = p.inWater;
-
-    // Out of water (e.g. knocked out): flop back to human.
-    if (!pool) return 'human';
-
-    steerX(p, FISH.speed, FISH.accel, dt);
-    if (!controlLocked(p)) p.vy = approach(p.vy, inputY() * FISH.speed, FISH.accel, dt);
-
-    // Stay below the surface; jump at the surface leaps out as a human.
-    const nearSurface = p.y - p.h <= pool.y + 4;
-    if (nearSurface && input.pressed('jump')) {
-      p.vy = -SWIM.waterJump;
-      p.canCutJump = false;
-      return 'human';
-    }
-    if (p.y - p.h < pool.y && p.vy < 0) p.vy = 0;
-  },
-
-  afterMove(p) {
-    // Keep the fish's top edge at or below the surface.
-    const pool = waterAt(p.x, p.y - p.h / 2);
-    if (pool && p.y - p.h < pool.y) p.y = pool.y + p.h;
-  },
+  update: (p, dt) => swimFreely(p, dt, FISH),
+  afterMove: stayUnder,
 
   draw(ctx, p, time) {
     const cx = p.x, cy = p.y - p.h / 2;

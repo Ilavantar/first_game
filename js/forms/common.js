@@ -1,6 +1,7 @@
 // Helpers shared by the player's forms.
 import { input } from '../input.js';
-import { PLAYER } from '../config.js';
+import { waterAt } from '../level.js';
+import { PLAYER, SWIM } from '../config.js';
 import { approach } from '../physics.js';
 
 // True for a moment after being hit: knockback wins over steering.
@@ -40,4 +41,33 @@ export function steerX(p, top, accel, dt) {
   const dir = inputX(p);
   if (controlLocked(p)) return;
   p.vx = approach(p.vx, dir * top, accel, dt);
+}
+
+// Swimming for the water-only forms (the fish, the water creature): any direction at K.speed, no
+// gravity. Returns 'human' when out of the water, or leaping out of it with a jump at the surface.
+export function swimFreely(p, dt, K) {
+  const pool = waterAt(p.x, p.y - p.h / 2);
+  p.inWater = !!pool;
+  p.headUnder = p.inWater;
+
+  // Out of water (e.g. knocked out): flop back to human.
+  if (!pool) return 'human';
+
+  steerX(p, K.speed, K.accel, dt);
+  if (!controlLocked(p)) p.vy = approach(p.vy, inputY() * K.speed, K.accel, dt);
+
+  // Stay below the surface; jump at the surface leaps out as a human.
+  const nearSurface = p.y - p.h <= pool.y + 4;
+  if (nearSurface && input.pressed('jump')) {
+    p.vy = -SWIM.waterJump;
+    p.canCutJump = false;
+    return 'human';
+  }
+  if (p.y - p.h < pool.y && p.vy < 0) p.vy = 0;
+}
+
+// Keeps a swimmer's top edge at or below the surface (its form's afterMove).
+export function stayUnder(p) {
+  const pool = waterAt(p.x, p.y - p.h / 2);
+  if (pool && p.y - p.h < pool.y) p.y = pool.y + p.h;
 }

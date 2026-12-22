@@ -101,7 +101,7 @@ function enterMap(id, entry) {
   // entry: a named spot in the map's `entries`, or the spot itself ([column, ground row, facing]);
   // none means its start.
   const at = Array.isArray(entry) ? entry : entry ? data.entries[entry] : data.start;
-  Object.assign(player, createPlayer(), { hp: player.hp ?? PLAYER.maxHp }); // you arrive as a human, with the health you had
+  Object.assign(player, createPlayer(), { hp: player.hp ?? PLAYER.maxHp, waterBreath: player.waterBreath ?? 0 }); // you arrive as a human, with the health (and Water breathing) you had
   player.x = at[0] * TILE; player.y = at[1] * TILE; player.fallTop = player.y;
   if (at[2]) player.facing = at[2];
   camGround = player.y;
@@ -141,7 +141,7 @@ function update(dt) {
   if (travel) { updateTravel(dt); return; }
   if (deadT > 0) {
     deadT -= dt;
-    if (deadT <= 0) { player.hp = PLAYER.maxHp; enterMap(mapId); resetSpells(); } // respawn at the start of this map
+    if (deadT <= 0) { player.hp = PLAYER.maxHp; player.waterBreath = 0; enterMap(mapId); resetSpells(); } // respawn at the start of this map
   } else {
     updatePlayer(player, dt);
     updateSpells(player, dt);

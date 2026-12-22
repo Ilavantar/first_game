@@ -34,6 +34,8 @@ You start with no spells: every spell is learned at the temple complex in your s
 | High jump: leap up to 10 blocks from solid ground (hold the spell button for the full height, let go to stop rising). No protection from falls | temple level 5 |
 | Water bolt: a ball of water that also flies under water | water level 1 |
 | Fish form | water level 2 |
+| Water breathing: breathe under water as a human for 60 seconds | water level 3 |
+| Water creature (placeholder): a fast, tough swimmer with a bite, in water only | water level 7 |
 | Thorn dart: a fast thorn that flies through 2 enemies | nature level 1 |
 | Mouse form: tiny, fits through tiny tunnels, and giants don't notice it (no swimming: water turns you back) | nature level 3 |
 | Bird form | nature level 5 |
@@ -47,6 +49,8 @@ You start with no spells: every spell is learned at the temple complex in your s
 A school's level is the levels of all its towers added up (see below).
 
 - Fish form: only in water. Swim in any direction at full speed, no gravity, no oxygen limit. Jump at the surface to leap out as a human.
+- Water breathing: for 60 seconds (`WATER_BREATHING` in `js/config.js`) you don't use up breath as a human, so you can explore and fight under water with your sword and Water bolt. A bubble of air sits round your head and a green bar shows the time left; the bubble flickers for the last 5 seconds, and then your normal breath starts to run down. Cast it again any time to start over. You still swim at a human's slow pace.
+- Water creature: a **placeholder** for the water school's magical creature; its name, look and own spells are still to be designed. It already plays: it swims in any direction like the fish but faster (260, so it can outrun a circling shark), takes 40% of any hit's damage, never runs out of breath, and the sword button bites for 2 sword hits. Only in water; jump at the surface to leap out as a human. Its numbers are in `WATER_CREATURE` in `js/config.js`; it lives in `js/forms/waterCreature.js`.
 - Bird form: fly in any direction (jump also flaps up). Wings tire after a few seconds in the air (yellow bar); land on anything to rest them. Touching water turns you back.
 - God mode (Test mode only, hidden in the normal game; `GOD` in `js/config.js`): fly in any direction for as long as you like (you hover when you let go of the stick), go under water without needing air, and take no damage or knockback from anything (enemies, giants, drakes, falls, drowning). Casting it heals you fully, and the sword still works. The spell button turns you back into a human, like the other forms; going through an exit to another map does too.
 - White raven: flies just like the bird form and uses the same stamina bar, but it drains 4 times more slowly (24 seconds of flight instead of 6; `RAVEN.flightTime` in `js/config.js`).
@@ -88,7 +92,7 @@ From left to right:
   - At the very bottom, 66 rows under the surface and right below the brass harbour, lies the **city of the sea people**: domed houses and spiral shell towers of pearly nacre on terraces, a coral gate, pearl lamps, kelp and coral, a statue of a sea king with a glowing trident, and a palace with three domes and a great glowing pearl (a gem waits in its doorway). Merfolk swim about (they don't talk yet) and jellyfish drift overhead. East of the city lies a **ruin field** (a gem by the stone head), and a grotto in the east wall hides one more gem.
   - **Sharks** guard the city: schools of them patrol a ring round it (see Sharks below), so every way down to it crosses one.
   - Out in the sharks' waters, seven **stone ledges** float over the city and the ruin field, each with a **giant clam** on it. A clam opens and shuts slowly on its own rhythm, a pearl glowing inside; swim into it while it's open to take the **pearl** (it goes into your bag). A clam with its pearl still in it gleams faintly even while shut, so you can spot them in the dark. Timing is in `CLAM` in `js/config.js`.
-  - It's far too deep for one breath: you need **fish form** (or God mode). Deep down it gets dark except for a pool of light around you, less so in the city, which glows.
+  - It's far too deep for one breath: you need **fish form**, **Water breathing** or the water creature (or God mode). Deep down it gets dark except for a pool of light around you, less so in the city, which glows.
 
 The gates only say where they lead for now. There are twenty-one gems: one on a mesa, one in the deepwood, three in the burrows, four on sky platforms, one in the underwater tunnel, one in the cave cavern under the plains, one under the sky city, one on its high islet, one in a drake's nest, one by the storm gate and one in a nest in the high ruins above the sky city, and five in the deep sea (the drowned shrine, the crystal grotto, the ruin field, the east grotto and the palace doorway).
 
@@ -139,7 +143,7 @@ The guards of the deep sea. Schools of sharks patrol a ring round the city of th
 
 - They cruise back and forth along their lane. Swim within about 8 blocks and one turns to face you and shakes (your warning), and its whole school comes.
 - They **circle** you faster than a fish can swim (235 against 200), so you can't outswim them, then hold still while their eyes flare red and **lunge** straight at you. Only the lunge bites (25): swerve out of its way and it shoots past. A hit while it lines up stops the lunge.
-- Fish form can't fight, and a human can't hold their breath down there for long, so getting past them takes stronger magic under water. A water bolt or a sword hit does 1 of their 3 hits.
+- Fish form can't fight, and a human can't hold their breath down there for long, so getting past them takes stronger magic under water: Water breathing (to fight as a human) or the water creature. A water bolt or a sword hit does 1 of their 3 hits.
 - Leave the water, get far enough away, or lure one too far from home and it swims back. Their eyes glow, so you see them coming in the dark.
 
 A shark drops 5 energy. The numbers are in `SHARK` in `js/config.js`; the schools are `sharks` in the level data ([column, row of the lane, how far it reaches to each side, how many sharks]) and live in `js/sharks.js`.
@@ -235,7 +239,7 @@ The game is built so new content is added, not rewritten:
 - `js/camp.js`: the hunting grounds' scenery (tents, fire, racks, lookouts, skulls, tall grass), listed in `camp` in the level data.
 - `js/village.js`: the forest people's village. Its huts, obelisk, campfire, lanterns and villagers are listed in `village` in the level data.
 - `js/spells/`: one file per spell, listed in `spells/index.js`. A spell is `{ id, name, description, color, icon, cooldown, cast(player) }`. Add a file and one line to the list; the spellbook and slots pick it up. The spellbook files a spell under the school in its `unlock` (shrine spells under Shrine).
-- `js/forms/`: one file per player form (human, fish, bird, mouse, white raven, blue phoenix), listed in `forms/index.js`. A form is `{ id, w, h, update, draw, ... }`. A shape-shift spell just calls `setForm(player, 'id')`. A form can have spells of its own (`spells: [...]`, listed in `FORM_SPELLS` in `js/spells/index.js`), which replace the quick slots while in that form.
+- `js/forms/`: one file per player form (human, fish, water creature, bird, mouse, white raven, blue phoenix...), listed in `forms/index.js`. A form is `{ id, w, h, update, draw, ... }`. A shape-shift spell just calls `setForm(player, 'id')`. A form can have spells of its own (`spells: [...]`, listed in `FORM_SPELLS` in `js/spells/index.js`), which replace the quick slots while in that form.
 - `js/physics.js`: shared body physics. Any body `{ x, y, w, h, vx, vy }` can move and collide with the level.
 - `js/spellUI.js`: quick slots, spellbook, casting.
 - `js/player.js`: player state, form switching, hits, breath and wing stamina bars.
