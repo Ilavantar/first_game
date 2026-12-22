@@ -17,7 +17,7 @@ The menu lives in `js/mainMenu.js`.
 ## Controls
 
 - Touch: joystick on the left moves (and steers up/down as a fish or bird). On the right: jump, sword, and the big spell button.
-- Spells: tap a quick slot to pick the spell the spell button casts. Tap the book (or an empty slot) to open the spellbook, which lists every spell: tap a slot, then a spell, to put it there. The game pauses while the book is open, and your slots are remembered. The arrow at the start of the spell bar folds the quick slots away to save space (the book stays); tap it again to bring them back.
+- Spells: tap a quick slot to pick the spell the spell button casts. Tap the book (or an empty slot) to open the spellbook, which lists every spell in sections, one per magic school (Shrine, Nature, Water, Skies; tabs at the top pick one, and a dot marks a school with a new spell): tap a slot, then a spell, to put it there. The game pauses while the book is open, and your slots are remembered. The arrow at the start of the spell bar folds the quick slots away to save space (the book stays); tap it again to bring them back.
 - While transformed, the spell button turns you back into a human.
 - Push up (to use an obelisk or go through an exit): push the joystick firmly almost straight up. Running with the stick tilted a little up doesn't count. On a keyboard, the up arrow.
 - Bag: the bag button, at the end of the spell bar after the book, shows what you carry (pearls, drake eggs and the plants and other things you gather, see The bag below). It glows when something new goes in. The game pauses while it's open.
@@ -234,7 +234,7 @@ The game is built so new content is added, not rewritten:
 - `js/drakes.js`: the drakes: patrol, hunting AI (stalk, dive, fire breath, dodging), their fire bolts, and the ruins and nests they live in, with the eggs you can take (`drakes` and `drakeSkies` in the level data).
 - `js/camp.js`: the hunting grounds' scenery (tents, fire, racks, lookouts, skulls, tall grass), listed in `camp` in the level data.
 - `js/village.js`: the forest people's village. Its huts, obelisk, campfire, lanterns and villagers are listed in `village` in the level data.
-- `js/spells/`: one file per spell, listed in `spells/index.js`. A spell is `{ id, name, description, color, icon, cooldown, cast(player) }`. Add a file and one line to the list; the spellbook and slots pick it up.
+- `js/spells/`: one file per spell, listed in `spells/index.js`. A spell is `{ id, name, description, color, icon, cooldown, cast(player) }`. Add a file and one line to the list; the spellbook and slots pick it up. The spellbook files a spell under the school in its `unlock` (shrine spells under Shrine).
 - `js/forms/`: one file per player form (human, fish, bird, mouse, white raven, blue phoenix), listed in `forms/index.js`. A form is `{ id, w, h, update, draw, ... }`. A shape-shift spell just calls `setForm(player, 'id')`. A form can have spells of its own (`spells: [...]`, listed in `FORM_SPELLS` in `js/spells/index.js`), which replace the quick slots while in that form.
 - `js/physics.js`: shared body physics. Any body `{ x, y, w, h, vx, vy }` can move and collide with the level.
 - `js/spellUI.js`: quick slots, spellbook, casting.

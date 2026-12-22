@@ -87,7 +87,7 @@ body.touch .slot .num { display: none; }
   padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 12px)
            calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);
 }
-#book.open { display: grid; grid-template-rows: minmax(0, 1fr); } /* rows can shrink, so the spell list scrolls on short screens */
+#book.open { display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); } /* rows can shrink, so the spell list scrolls on short screens */
 #book .panel {
   width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 10px;
   background: #1d2440; border: 2px solid rgba(230, 200, 140, .5); border-radius: 18px; padding: 14px;
@@ -120,11 +120,30 @@ body.touch .slot .num { display: none; }
 #book .card svg { width: 22px; height: 22px; fill: #f4efe6; }
 #book .card .text { flex: 1; display: flex; flex-direction: column; }
 #book .card small { opacity: .75; font-size: 12px; line-height: 1.3; }
+/* Spellbook sections: one tab per magic school; the list shows the chosen school's spells. */
+#book .tabs { display: flex; gap: 6px; overflow-x: auto; touch-action: pan-x; flex: none; scrollbar-width: none; }
+#book .tab {
+  flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 6px; position: relative;
+  min-height: 40px; padding: 6px 10px; border-radius: 10px; font: inherit; font-size: 14px; color: inherit;
+  background: rgba(var(--spell), .1); border: 2px solid rgba(var(--spell), .25); opacity: .75; cursor: pointer;
+}
+#book .tab svg { width: 18px; height: 18px; fill: rgb(var(--spell)); flex: none; }
+#book .tab.selected { background: rgba(var(--spell), .3); border-color: rgb(var(--spell)); opacity: 1; font-weight: 600; }
+#book .tab.new::after {
+  content: ''; position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: #ffe08a;
+}
+#book .card[hidden] { display: none; }
+body:not(.test-mode) #book .tab.test-only { display: none; }
+@media (max-width: 520px) { /* phone in portrait: icon above the name, so all tabs fit */
+  #book .tabs { gap: 4px; }
+  #book .tab { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px; padding: 4px; font-size: 12px; }
+}
 #book .build { margin: 0; text-align: right; font-size: 11px; opacity: .45; }
 #book .card .badge { flex: none; font-size: 11px; opacity: .8; }
 @media (max-height: 420px) {
   #book .panel { flex-direction: column; padding: 10px; gap: 6px; }
   #book .hint { display: none; }
+  #book .tab { min-height: 34px; padding: 4px 8px; }
 }
 
 /* HUD: health, energy */
