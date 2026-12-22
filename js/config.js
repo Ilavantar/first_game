@@ -550,3 +550,46 @@ export const INFRA = {
   near: 3,          // how close (in tiles, side to side) you must stand to use a building
   lab: { costs: [60, 100, 160, 240, 350] }, // the alchemist laboratory: a higher level unlocks more recipes (alchemy.js)
 };
+
+// The schools' great spells, two for each school, cast as a human (see greatSpells.js). They hit far
+// harder than the first ones, so each takes a while to recharge (`cooldown`).
+// power: how many ordinary hits one blow counts as.
+// The shrine's, of fire:
+export const COMET = { speed: 440, range: 640, radius: 16, power: 5, blast: 84, cooldown: 2.5 }; // blast: how far its explosion reaches
+export const METEOR = {
+  count: 10, every: 0.16,  // this many fall, one after another this often...
+  from: 50, to: 340,       // ...on the ground this far ahead of you
+  height: 400,             // they appear this far above you, or right under a cave's roof
+  speed: 620, radius: 13, power: 4, blast: 62, cooldown: 12,
+};
+// Nature's:
+export const BRAMBLE = {
+  clumps: 6, spacing: 32, from: 44, // clumps of thorns, spread along the ground from this far ahead of you
+  height: 92, grow: 0.25, every: 0.06, // each shoots up this high in `grow` seconds, one after another
+  life: 6, power: 2, hitEvery: 0.6, cooldown: 9,
+};
+export const SWARM = {
+  count: 12, every: 0.05,  // thorns, let loose one after another
+  speed: 430, range: 1500, radius: 7, power: 3,
+  turn: 8,                 // how fast they turn after an enemy (radians per second)
+  wait: 0.22,              // they fan out this long before they start to seek
+  sight: 460,              // ...the enemies this close
+  cooldown: 7,
+};
+// Water's:
+export const TIDAL = { speed: 360, range: 700, height: 92, step: 64, power: 4, cooldown: 5 }; // step: the highest ledge it surges over
+export const FREEZE = {
+  range: 300, spread: 0.5, // the cold reaches this far, taking this long
+  time: 5,                 // enemies stay frozen this long
+  power: 1,                // the cold itself hardly hurts...
+  brittle: 3,              // ...but any hit on a frozen enemy counts this many times
+  cooldown: 16,
+};
+// The skies':
+export const THUNDER = { targets: 5, range: 430, radius: 24, life: 0.35, power: 4, cooldown: 4 };
+export const TORNADO = {
+  speed: 95, life: 5, height: 170, radius: 34, step: 96,
+  power: 2, hitEvery: 0.45,
+  pullRange: 200, pull: 260, // it sweeps up enemies this close, this fast
+  cooldown: 12,
+};

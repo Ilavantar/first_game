@@ -3,7 +3,9 @@
 import { isSolid, waterAt } from './level.js';
 import { FIREBALL, THORN, WATER_BOLT, WAVE, PHOENIX_FLAME, LIGHTNING, DRAGON_FIRE, INFERNO, ROAR, QUAKE, BOULDER, WATER_LANCE, MAELSTROM } from './config.js';
 import { burst } from './effects.js';
+import { GREAT_KINDS, updateGreat, explode, drawGreat, drawGreatOverWater } from './greatSpells.js';
 
+// The schools' great spells (comets, brambles, tidal waves...) are in greatSpells.js: GREAT_KINDS.
 const KINDS = {
   fire: { ...FIREBALL, inWater: false, pierce: 0 },  // burns out in water
   thorn: { ...THORN, inWater: false },
@@ -24,12 +26,32 @@ export const fireballs = []; // every projectile in flight, whatever its kind
 
 // dir: 1 right, -1 left. aim (optional): a unit vector to fly along instead (the phoenix's flame).
 export function spawnFireball(x, y, dir, kind = 'fire', aim = null) {
-  const k = KINDS[kind];
+  const k = KINDS[kind] ?? GREAT_KINDS[kind];
   const ux = aim ? aim.x : dir, uy = aim ? aim.y : 0;
-  fireballs.push({ x, y, dir: Math.sign(ux) || dir, ux, uy, kind, r: k.radius, speed: k.speed, range: k.range, inWater: k.inWater,
-                   pierce: k.pierce, power: k.power ?? 1, gravity: k.gravity ?? 0, grounded: !!k.grounded,
-                   hits: new Set(), dist: 0, dead: false, t: 0 });
+  const f = { x, y, dir: Math.sign(ux) || dir, ux, uy, kind, r: k.radius, speed: k.speed, range: k.range, inWater: k.inWater,
+              pierce: k.pierce, power: k.power ?? 1, gravity: k.gravity ?? 0, grounded: !!k.grounded,
+              hw: 0, hh: 0,                     // stretches the hit circle this far each way, sideways and up and down
+              great: !!k.great, patient: !!k.patient, blast: k.blast ?? 0, life: k.life ?? Infinity, hitEvery: k.hitEvery ?? 0,
+              hits: new Set(), dist: 0, dead: false, t: 0 };
+  fireballs.push(f);
+  return f;
 }
+
+// Projectiles still to come (one meteor after another): { t: seconds left, launch() }.
+const pending = [];
+export const launchLater = (t, launch) => pending.push({ t, launch });
+
+// A new map: nothing left flying, or about to, from the last one.
+export function clearFireballs() { fireballs.length = pending.length = 0; }
+
+// The projectile striking a round enemy, or one with a box, if any. A `patient` one doesn't waste
+// itself on an enemy that was hit a moment ago and can't be hurt yet: it waits until it can be.
+const canStrike = (f, e) => !f.dead && !f.hits.has(e) && !(f.patient && e.hitT > 0);
+const away = (d, half) => Math.max(0, Math.abs(d) - half);
+export const shotOn = (e) => fireballs.find((f) => canStrike(f, e) &&
+  away(f.x - e.x, f.hw) ** 2 + away(f.y - e.y, f.hh) ** 2 < (e.r + f.r) ** 2);
+export const shotOnBox = (e, b) => fireballs.find((f) => canStrike(f, e) &&
+  away(f.x - b.x - b.w / 2, f.hw + b.w / 2) ** 2 + away(f.y - b.y - b.h / 2, f.hh + b.h / 2) ** 2 < f.r * f.r);
 
 // A projectile has struck `target`: it's spent, unless it can fly on through (thorn darts).
 // Returns false if it already hit this target, so one dart counts once per enemy.
@@ -42,7 +64,10 @@ export function strike(f, target) {
 }
 
 export function updateFireballs(dt) {
+  for (const p of pending) if ((p.t -= dt) <= 0) p.launch();
+  for (let i = pending.length - 1; i >= 0; i--) if (pending[i].t <= 0) pending.splice(i, 1);
   for (const f of fireballs) {
+    if (f.great) { updateGreat(f, dt); continue; }
     if (f.kind === 'maelstrom') { updateMaelstrom(f, dt); continue; }
     if (f.gravity) { // heavy shots (the golem's boulder) drop as they fly
       const vx = f.ux * f.speed, vy = f.uy * f.speed + f.gravity * dt;
@@ -63,7 +88,9 @@ export function updateFireballs(dt) {
     // A shockwave rolling along the ground stops where the ground ends.
     if (f.grounded && !isSolid(f.x, f.y + f.r + 8)) f.dead = true;
   }
+  const spent = fireballs.filter((f) => f.dead);
   for (let i = fireballs.length - 1; i >= 0; i--) if (fireballs[i].dead) fireballs.splice(i, 1);
+  for (const f of spent) if (f.blast) explode(f); // comets and meteors
 }
 
 // The kraken's whirlpool drifts to its place and turns there, striking what's inside again and again.
@@ -82,7 +109,8 @@ function updateMaelstrom(f, dt) {
 
 export function drawFireballs(ctx) {
   for (const f of fireballs) {
-    if (f.kind === 'thorn') drawThorn(ctx, f);
+    if (GREAT_KINDS[f.kind]) drawGreat(ctx, f);
+    else if (f.kind === 'thorn') drawThorn(ctx, f);
     else if (f.kind === 'water') drawWaterBolt(ctx, f);
     else if (f.kind === 'wave') drawWave(ctx, f);
     else if (f.kind === 'phoenix') drawPhoenixFlame(ctx, f);
@@ -96,11 +124,12 @@ export function drawFireballs(ctx) {
   }
 }
 
-// The kraken's spells glow, so they're drawn over the water and the dark of the deep.
+// The kraken's spells and the water school's great ones glow, so they're drawn over the water and the dark of the deep.
 export function drawWaterMagic(ctx) {
   for (const f of fireballs) {
     if (f.kind === 'lance') drawLance(ctx, f);
     else if (f.kind === 'maelstrom') drawMaelstrom(ctx, f);
+    else if (GREAT_KINDS[f.kind]) drawGreatOverWater(ctx, f);
   }
 }
 
