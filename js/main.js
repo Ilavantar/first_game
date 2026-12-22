@@ -1,12 +1,12 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK } from './config.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM } from './config.js';
 import { drawLevel, drawWater, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
-import { createPlayer, setForm, updatePlayer, drawPlayer, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf } from './player.js';
+import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf } from './player.js';
 import { boxOf } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyShots, clearEnemyShots } from './enemies.js';
-import { fireballs, updateFireballs, drawFireballs, strike } from './projectiles.js';
+import { fireballs, updateFireballs, drawFireballs, drawWaterMagic, strike } from './projectiles.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
 import { updateGems, drawGems, gems, setupGems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs, clearEnergyOrbs } from './pickups.js';
 import { progress, syncEnergyCount } from './progress.js';
@@ -20,7 +20,7 @@ import { setupGiants, updateGiants, updateGiantRespawns, drawGiants, giants, gia
 import { setupBeasts, updateBeasts, updateBeastRespawns, drawBeasts, beasts, quills, hitBeast, beastHitPlayer, beastDamage } from './beasts.js';
 import { setupCamp, drawCamp, drawCampFront } from './camp.js';
 import { setupDrakes, updateDrakes, updateDrakeRespawns, drawDrakes, drawDrakeNests, drakes, drakeFire, hitDrake, drakeHitPlayer, drakeDamage, drakeBites, drakeNote, takeDrakeEggs } from './drakes.js';
-import { setupSharks, updateSharks, updateSharkRespawns, drawSharks, drawSharkLights, sharks, hitShark, sharkBites, sharkJaws, sharkHitPlayer } from './sharks.js';
+import { setupSharks, updateSharks, pullSharks, updateSharkRespawns, drawSharks, drawSharkLights, sharks, hitShark, sharkBites, sharkJaws, sharkHitPlayer } from './sharks.js';
 import { setupSkyCity, updateSkyCity, drawSkyCity, skyCityNote } from './skyCity.js';
 import { setupSteamCity, updateSteamCity, drawSteamCity, steamCityNote } from './steamCity.js';
 import { setupSeaCity, updateSeaCity, drawSeaCity, drawSeaDark, drawSeaLights, seaCityNote } from './seaCity.js';
@@ -212,6 +212,7 @@ function update(dt) {
     return d.hx + mx < cam.x || d.hx - mx > cam.x + viewW || d.hy + my < cam.y || d.hy - my > cam.y + viewH;
   });
   // Sharks guard the deep sea; they only hunt you while you're in the water.
+  for (const f of fireballs) if (f.kind === 'maelstrom') pullSharks(f.x, f.y, MAELSTROM.pullRange, MAELSTROM.pull); // the kraken's whirlpool
   const sharkNote = updateSharks(dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, inWater: !!player.inWater } : null,
     (s) => Math.abs(s.x - player.x) < viewW + WORLD.activeMargin && Math.abs(s.y - player.y) < viewH + WORLD.activeMargin);
   if (sharkNote) toast(sharkNote, 3200);
@@ -424,6 +425,8 @@ function draw() {
   if (deadT <= 0) drawSeaDark(ctx, cam, viewW, viewH, player);
   drawTempleLights(ctx, cam, viewW, time);
   drawSeaLights(ctx, cam, viewW, time);
+  if (deadT <= 0) drawPlayerLights(ctx, player, time);
+  drawWaterMagic(ctx);
   drawSharkLights(ctx, time);
   drawClamLights(ctx, time);
   drawForageLights(ctx, time);

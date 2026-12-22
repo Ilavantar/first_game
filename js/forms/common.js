@@ -2,7 +2,7 @@
 import { input } from '../input.js';
 import { waterAt } from '../level.js';
 import { PLAYER, SWIM } from '../config.js';
-import { approach } from '../physics.js';
+import { approach, roomFor } from '../physics.js';
 
 // True for a moment after being hit: knockback wins over steering.
 export function controlLocked(p) {
@@ -43,7 +43,7 @@ export function steerX(p, top, accel, dt) {
   p.vx = approach(p.vx, dir * top, accel, dt);
 }
 
-// Swimming for the water-only forms (the fish, the water creature): any direction at K.speed, no
+// Swimming for the water-only forms (the fish, the kraken): any direction at K.speed, no
 // gravity. Returns 'human' when out of the water, or leaping out of it with a jump at the surface.
 export function swimFreely(p, dt, K) {
   const pool = waterAt(p.x, p.y - p.h / 2);
@@ -66,8 +66,9 @@ export function swimFreely(p, dt, K) {
   if (p.y - p.h < pool.y && p.vy < 0) p.vy = 0;
 }
 
-// Keeps a swimmer's top edge at or below the surface (its form's afterMove).
+// Keeps a swimmer's top edge at or below the surface (its form's afterMove). In water too shallow for
+// it, a big one's back sticks out instead.
 export function stayUnder(p) {
   const pool = waterAt(p.x, p.y - p.h / 2);
-  if (pool && p.y - p.h < pool.y) p.y = pool.y + p.h;
+  if (pool && p.y - p.h < pool.y && roomFor(p.x, pool.y + p.h, p.w, p.h)) p.y = pool.y + p.h;
 }

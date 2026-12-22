@@ -1,7 +1,7 @@
 // Spell projectiles (each with a power: how many ordinary hits it counts as, 1 for most): fireballs, thorn darts, water bolts, magic waves, phoenix flames and lightning share one list, so every
 // collision check in main.js handles them all. Each kind has its own look and rules.
 import { isSolid, waterAt } from './level.js';
-import { FIREBALL, THORN, WATER_BOLT, WAVE, PHOENIX_FLAME, LIGHTNING, DRAGON_FIRE, INFERNO, ROAR, QUAKE, BOULDER } from './config.js';
+import { FIREBALL, THORN, WATER_BOLT, WAVE, PHOENIX_FLAME, LIGHTNING, DRAGON_FIRE, INFERNO, ROAR, QUAKE, BOULDER, WATER_LANCE, MAELSTROM } from './config.js';
 import { burst } from './effects.js';
 
 const KINDS = {
@@ -16,6 +16,8 @@ const KINDS = {
   roar: { ...ROAR, inWater: false },                  // the elder dragon's roar: a ring blasting out all round
   quake: { ...QUAKE, inWater: false, grounded: true }, // the earth golem's shockwaves: roll along the ground, stop at a drop
   boulder: { ...BOULDER, inWater: false },            // the earth golem's boulder: thrown in an arc (gravity)
+  lance: { ...WATER_LANCE, inWater: true },           // the kraken's jet of water
+  maelstrom: { ...MAELSTROM, inWater: true, pierce: Infinity, range: Infinity }, // the kraken's whirlpool: drifts, then stays (updateMaelstrom)
 };
 
 export const fireballs = []; // every projectile in flight, whatever its kind
@@ -41,6 +43,7 @@ export function strike(f, target) {
 
 export function updateFireballs(dt) {
   for (const f of fireballs) {
+    if (f.kind === 'maelstrom') { updateMaelstrom(f, dt); continue; }
     if (f.gravity) { // heavy shots (the golem's boulder) drop as they fly
       const vx = f.ux * f.speed, vy = f.uy * f.speed + f.gravity * dt;
       f.speed = Math.hypot(vx, vy);
@@ -63,6 +66,20 @@ export function updateFireballs(dt) {
   for (let i = fireballs.length - 1; i >= 0; i--) if (fireballs[i].dead) fireballs.splice(i, 1);
 }
 
+// The kraken's whirlpool drifts to its place and turns there, striking what's inside again and again.
+// It can't leave the water or go through rock: it stops there.
+function updateMaelstrom(f, dt) {
+  f.t += dt;
+  if (f.t > MAELSTROM.life) { f.dead = true; return; }
+  if (f.dist < MAELSTROM.travel) {
+    const step = f.speed * dt, nx = f.x + f.ux * step, ny = f.y + f.uy * step;
+    if (waterAt(nx + f.ux * f.r * 0.5, ny + f.uy * f.r * 0.5)) { f.x = nx; f.y = ny; f.dist += step; }
+    else f.dist = Infinity;
+  }
+  const beat = Math.floor(f.t / MAELSTROM.hitEvery);
+  if (beat !== f.beat) { f.beat = beat; f.hits.clear(); }
+}
+
 export function drawFireballs(ctx) {
   for (const f of fireballs) {
     if (f.kind === 'thorn') drawThorn(ctx, f);
@@ -75,7 +92,15 @@ export function drawFireballs(ctx) {
     else if (f.kind === 'roar') drawRoar(ctx, f);
     else if (f.kind === 'quake') drawQuake(ctx, f);
     else if (f.kind === 'boulder') drawBoulder(ctx, f);
-    else drawFire(ctx, f);
+    else if (f.kind !== 'lance' && f.kind !== 'maelstrom') drawFire(ctx, f); // those two: drawWaterMagic
+  }
+}
+
+// The kraken's spells glow, so they're drawn over the water and the dark of the deep.
+export function drawWaterMagic(ctx) {
+  for (const f of fireballs) {
+    if (f.kind === 'lance') drawLance(ctx, f);
+    else if (f.kind === 'maelstrom') drawMaelstrom(ctx, f);
   }
 }
 
@@ -314,5 +339,56 @@ function drawBoulder(ctx, f) {
   ctx.beginPath(); ctx.arc(-4, -4, r * 0.35, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#5d8c36';
   ctx.beginPath(); ctx.ellipse(2, r * 0.55, r * 0.5, r * 0.25, 0.3, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// The kraken's lance: a long, bright needle of water with rings of pressure and bubbles behind it.
+function drawLance(ctx, f) {
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  ctx.rotate(Math.atan2(f.uy, f.ux));
+  const r = f.r;
+  ctx.fillStyle = 'rgba(130, 215, 255, 0.45)';
+  ctx.beginPath(); ctx.moveTo(r * 2, 0); ctx.quadraticCurveTo(0, -r * 1.3, -44, 0); ctx.quadraticCurveTo(0, r * 1.3, r * 2, 0); ctx.fill();
+  ctx.fillStyle = '#e8fbff';
+  ctx.beginPath(); ctx.moveTo(r * 1.7, 0); ctx.quadraticCurveTo(0, -r * 0.55, -28, 0); ctx.quadraticCurveTo(0, r * 0.55, r * 1.7, 0); ctx.fill();
+  ctx.strokeStyle = 'rgba(225, 248, 255, 0.8)';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 3; i++) { // rings
+    const k = (f.t * 5 + i / 3) % 1;
+    ctx.globalAlpha = 1 - k;
+    ctx.beginPath(); ctx.ellipse(-6 - k * 36, 0, 2 + k * 2, r * (0.7 + k * 0.5), 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// The maelstrom: arms of white water spiralling into a dark eye, with bubbles whirled round in it.
+function drawMaelstrom(ctx, f) {
+  const k = Math.min(1, f.t * 4, (MAELSTROM.life - f.t) * 2), R = f.r * 1.25 * Math.max(0, k), spin = f.t * 7 * f.dir;
+  if (R < 1) return;
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  const g = ctx.createRadialGradient(0, 0, 2, 0, 0, R);
+  g.addColorStop(0, 'rgba(10, 10, 60, 0.85)');
+  g.addColorStop(0.35, 'rgba(90, 110, 255, 0.55)');
+  g.addColorStop(1, 'rgba(150, 220, 255, 0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 5; i++) {
+    ctx.strokeStyle = i % 2 ? 'rgba(170, 225, 255, 0.8)' : 'rgba(245, 252, 255, 0.95)';
+    ctx.lineWidth = i % 2 ? 2 : 3.5;
+    ctx.beginPath();
+    for (let j = 0; j <= 14; j++) {
+      const u = j / 14, a = spin + i * Math.PI * 0.4 - u * 2.6 * f.dir, r = R * (0.14 + 0.86 * u);
+      ctx[j ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(235, 250, 255, 0.9)';
+  for (let i = 0; i < 8; i++) { // bubbles drawn in
+    const u = 1 - (f.t * 0.9 + i * 0.31) % 1, a = spin * 0.8 + i * 2.4;
+    ctx.beginPath(); ctx.arc(Math.cos(a) * R * 1.3 * u, Math.sin(a) * R * 1.3 * u, 1 + u * 1.6, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.restore();
 }
