@@ -39,13 +39,13 @@ You start with no spells: every spell is learned at the temple complex in your s
 | Water breathing: breathe under water as a human for 60 seconds | water level 3 |
 | Kraken: a spell-casting creature of the deep, in water only, with a tentacle lash and two spells of its own | water level 7 |
 | Tidal wave: a towering wave that rolls along the ground, over water or the sea floor, through everything | water level 10 |
-| Deep freeze: freezes every enemy around you for 5 seconds | water level 15 |
+| Deep freeze: freezes every enemy around you for 5 seconds | water level 12 |
 | Thorn dart: a fast thorn that flies through 2 enemies | nature level 1 |
 | Mouse form: tiny, fits through tiny tunnels, and giants don't notice it (no swimming: water turns you back) | nature level 2 |
 | Bird form | nature level 5 |
 | Earth golem: a hulking golem of mossy stone, slow and earthbound but hard to hurt and immune to shots, with its own stone fist and two spells | nature level 7 |
 | Bramble wall: a thicket of giant thorns ahead of you that hurts enemies and stops shots | nature level 10 |
-| Thorn swarm: twelve thorns that seek out enemies by themselves | nature level 15 |
+| Thorn swarm: twelve thorns that seek out enemies by themselves | nature level 12 |
 | Magic wave: a tall wave of sky magic, much bigger (easier to hit with) than a fireball | skies level 1 |
 | White raven: a bird form whose wings last 4 times longer | skies level 2 |
 | Levitation: float in any direction as a human, with sword and spells, for 2 seconds per skies level (10 at level 5, up to 30 at level 15) | skies level 5 |

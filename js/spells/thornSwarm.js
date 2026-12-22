@@ -1,4 +1,4 @@
-// Thorn swarm (nature school level 15, the highest): thorns that fan out, then seek enemies by
+// Thorn swarm (nature school level 12): thorns that fan out, then seek enemies by
 // themselves, sharing them out (see seek in greatSpells.js).
 import { spawnFireball, launchLater } from '../projectiles.js';
 import { SWARM } from '../config.js';
@@ -12,7 +12,7 @@ export default {
   icon: '<svg viewBox="0 0 24 24"><path d="M22 4 12 7l2 3zM22 13l-10-2v4zM19 22l-6-8-2 3z"/><path d="M2 12c3-6 6-6 9-5M2 13c4-2 6-1 9 0M3 15c3 0 5 1 8 3" fill="none" stroke="#f4efe6" stroke-width="1.8"/></svg>',
   cooldown: SWARM.cooldown,
   school: 'nature',
-  unlock: { school: 'nature', level: 15 },
+  unlock: { school: 'nature', level: 12 },
   cast(p) {
     if (p.headUnder) return 'The thorns can\'t fly under water';
     for (let i = 0; i < SWARM.count; i++) {
