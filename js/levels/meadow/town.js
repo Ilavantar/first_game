@@ -1,6 +1,6 @@
 // Open ground for the player's town, with the town obelisk (wake it to open your soul), a
 // meditation shrine that leads into the soul palace (where the temple complex is built), and the
-// constructor with the plot of the alchemist laboratory. You start here, and come back here when you fall.
+// constructor with the plots of the alchemist laboratory and the storage chest. You start here, and come back here when you fall.
 //
 // A region of the forest village map: see levels/meadow/index.js for how regions fit together, and
 // levels/world.js for the details. Positions are [column, row] counted from this region's own
@@ -42,8 +42,9 @@ export default {
   traders: [[6, 14, 'keeper'], [36, 14, 'constructor']],
 
   // The constructor (above) builds these for energy, each on its own plot: [column, ground row, kind]
-  // (see infra.js). The alchemist laboratory's plot is just east of the constructor.
-  infra: [[42, 14, 'lab']],
+  // (see infra.js). The alchemist laboratory's plot is just east of the constructor, the
+  // storage chest's just past it.
+  infra: [[42, 14, 'lab'], [46, 14, 'chest']],
 
   // [column, ground row]: next to the obelisk. You come back here when you fall.
   start: [18, 14],

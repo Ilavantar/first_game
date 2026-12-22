@@ -549,6 +549,7 @@ export const TRADE = {
 export const INFRA = {
   near: 3,          // how close (in tiles, side to side) you must stand to use a building
   lab: { costs: [60, 100, 160, 240, 350] }, // the alchemist laboratory: a higher level unlocks more recipes (alchemy.js)
+  chest: { costs: [40], near: 1.6 }, // the storage chest: one level, and small, so you stand closer to use it
 };
 
 // The schools' great spells, two for each school, cast as a human (see greatSpells.js). They hit far

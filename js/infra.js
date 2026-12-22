@@ -1,6 +1,6 @@
 // The town's infrastructure: buildings the constructor (a trader kind in traders.js, menu 'build')
-// puts up for energy. For now only the alchemist laboratory, where you brew potions and make items
-// (alchemy.js, its window labMenu.js). Each building has a plot in the level data, `infra`:
+// puts up for energy: the alchemist laboratory, where you brew potions and make items (alchemy.js, its
+// window labMenu.js), and the storage chest, where you keep what you've collected (chestMenu.js). Each building has a plot in the level data, `infra`:
 // [column, ground row, kind]. Before it's built the plot is a building site; once built, push up
 // beside it to use it. Upgrading it (at the constructor) makes it bigger and does more.
 // Levels live in progress.infra, costs in INFRA in config.js.
@@ -11,15 +11,30 @@ import { input } from './input.js';
 import { onScreen } from './view.js';
 
 const FLASK_ICON = '<svg viewBox="0 0 24 24"><path d="M9 2h6v2h-1v5l5.5 9.5c.8 1.4-.2 3.5-1.9 3.5H6.4c-1.7 0-2.7-2.1-1.9-3.5L10 9V4H9z"/></svg>';
+const CHEST_ICON = '<svg viewBox="0 0 24 24"><path d="M6 4h12a4 4 0 0 1 4 4v3h-7V9.5H9V11H2V8a4 4 0 0 1 4-4zM2 12.5h7V15h6v-2.5h7V20H2zM10.5 11h3v2.5h-3z"/></svg>';
 
 export const INFRA_KINDS = {
   lab: {
     name: 'Alchemist laboratory',
+    site: 'an alchemist laboratory',
     about: 'Brew potions and make items from what you gather, to sell at the traders. A higher level teaches new recipes.',
     icon: FLASK_ICON,
     color: '120, 230, 170',
     prompt: 'Push up to brew', // the sign over it once it's built
     draw: drawLab,
+    drawSite: drawLabSite,
+    signHeight: (level) => level >= 4 ? 176 : 122, // over the roof (or the tower)
+  },
+  chest: {
+    name: 'Storage chest',
+    site: 'a storage chest',
+    about: 'Keep what you collect safe: when you die your bag spills, but the chest doesn\'t.',
+    icon: CHEST_ICON,
+    color: '230, 180, 100',
+    prompt: 'Push up to open',
+    draw: drawChest,
+    drawSite: drawChestSite,
+    signHeight: () => 74,
   },
 };
 
@@ -43,7 +58,7 @@ let plots = [];
 export function setupInfra(level) {
   plots = (level.infra ?? []).map(([c, r, kind]) => {
     if (!INFRA_KINDS[kind]) throw new Error(`infra: unknown kind '${kind}'`);
-    return { x: c * TILE, y: r * TILE, kind, ...INFRA_KINDS[kind], near: false, sign: 0 };
+    return { x: c * TILE, y: r * TILE, kind, ...INFRA_KINDS[kind], reach: (INFRA[kind].near ?? INFRA.near) * TILE, near: false, sign: 0 };
   });
 }
 
@@ -51,14 +66,15 @@ export function setupInfra(level) {
 // and { note } the first time they walk up to an empty building site.
 export function updateInfra(p, dt) {
   const b = boxOf(p);
-  let out = null;
+  let out = null, usedAt = Infinity;
   for (const t of plots) {
-    const near = Math.abs(p.x - t.x) < INFRA.near * TILE && b.y < t.y && b.y + b.h > t.y - 4 * TILE;
+    const near = Math.abs(p.x - t.x) < t.reach && b.y < t.y && b.y + b.h > t.y - 4 * TILE;
     const built = infraLevel(t.kind) > 0;
-    if (near && !t.near && !built) out = { note: `A building site for an ${t.name.toLowerCase()}: ask the constructor to build it` };
+    if (near && !t.near && !built) out = { note: `A building site for ${t.site}: ask the constructor to build it` };
     t.near = near;
     t.sign = Math.max(0, Math.min(1, t.sign + (near && built ? dt * 4 : -dt * 3)));
-    if (near && built && input.pressed('enter')) out = { use: t };
+    const d = Math.abs(p.x - t.x);
+    if (near && built && d < usedAt && input.pressed('enter')) { out = { use: t }; usedAt = d; } // between two: the nearest
   }
   return out;
 }
@@ -67,7 +83,7 @@ export function drawInfra(ctx, time) {
   for (const t of plots) {
     if (!onScreen(t.x, t.y, 110, 170)) continue;
     const level = infraLevel(t.kind);
-    if (level) t.draw(ctx, t.x, t.y, level, time); else drawSite(ctx, t.x, t.y);
+    if (level) t.draw(ctx, t.x, t.y, level, time, t.sign); else t.drawSite(ctx, t.x, t.y);
   }
 }
 
@@ -79,7 +95,7 @@ export function drawInfraSigns(ctx) {
     ctx.globalAlpha = t.sign;
     ctx.font = 'bold 10px system-ui, sans-serif';
     const text = t.prompt, w = ctx.measureText(text).width + 22, h = 17;
-    const x = t.x - w / 2, y = t.y - (infraLevel(t.kind) >= 4 ? 176 : 122) - (1 - t.sign) * 5; // over the roof (or the tower)
+    const x = t.x - w / 2, y = t.y - t.signHeight(infraLevel(t.kind)) - (1 - t.sign) * 5;
     ctx.fillStyle = 'rgba(14, 18, 34, 0.82)';
     ctx.strokeStyle = `rgba(${t.color}, 0.8)`;
     ctx.lineWidth = 1;
@@ -95,8 +111,8 @@ export function drawInfraSigns(ctx) {
 
 // ---- Pictures ----
 
-// An empty plot: corner stakes with a rope, a pile of bricks, planks and a sign with a flask on it.
-function drawSite(ctx, x, y) {
+// The laboratory's empty plot: corner stakes with a rope, a pile of bricks, planks and a sign with a flask on it.
+function drawLabSite(ctx, x, y) {
   ctx.fillStyle = '#6a4a2a';
   for (const sx of [-64, -22, 22, 64]) ctx.fillRect(x + sx - 1.5, y - 16, 3, 16);
   ctx.strokeStyle = '#d8c090'; ctx.lineWidth = 1;
@@ -238,4 +254,60 @@ function drawLab(ctx, x, y, L, time) {
   // A bench by the door with jars on it
   ctx.fillStyle = '#7a5232'; ctx.fillRect(x - 4, y - 10, 8, 2); ctx.fillRect(x - 3, y - 8, 1.5, 8); ctx.fillRect(x + 2, y - 8, 1.5, 8);
   if (L >= 2) flask(ctx, x - 1, y - 10, '#ffd24a', time, 0.9, 0.7);
+}
+
+// The chest's empty plot: a stack of planks, a coil of brass band and a sign with a chest on it.
+function drawChestSite(ctx, x, y) {
+  ctx.fillStyle = '#6a4a2a';
+  for (const sx of [-28, 28]) ctx.fillRect(x + sx - 1.5, y - 14, 3, 14);
+  ctx.strokeStyle = '#d8c090'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x - 28, y - 11); ctx.quadraticCurveTo(x, y - 6, x + 28, y - 11); ctx.stroke();
+  for (let i = 0; i < 3; i++) { ctx.fillStyle = i % 2 ? '#9a7442' : '#b08850'; ctx.fillRect(x - 24 + i * 2, y - 4 - i * 4, 22 - i * 3, 3.5); }
+  ctx.strokeStyle = '#c89b4a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x + 17, y - 5, 4, 0, Math.PI * 2); ctx.stroke();
+  // Sign on a post
+  ctx.fillStyle = '#5a3a22'; ctx.fillRect(x - 1.5, y - 34, 3, 34);
+  ctx.fillStyle = '#c8a46a'; ctx.fillRect(x - 13, y - 44, 26, 16);
+  ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = 1; ctx.strokeRect(x - 13, y - 44, 26, 16);
+  ctx.fillStyle = '#7a4a26';
+  ctx.beginPath(); ctx.roundRect(x - 8, y - 41, 16, 4.5, [3, 3, 0, 0]); ctx.fill(); ctx.fillRect(x - 8, y - 35.5, 16, 5);
+  ctx.fillStyle = '#f0c860'; ctx.fillRect(x - 1.5, y - 37.5, 3, 4);
+}
+
+// The storage chest: a big oak chest with brass bands. Its lid swings up as you come near (open: 0-1),
+// and light shines out when there's something in it.
+function drawChest(ctx, x, y, L, time, open) {
+  const OAK = '#8a5a30', OAK_DARK = '#6a4222', BRASS = '#c89b4a', W = 46, H = 22;
+  const x0 = x - W / 2, top = y - 3 - H;
+  // The lid: closed, its front is a dome over the body; open, it stands up behind, showing its inside.
+  const o = open * open * (3 - 2 * open);
+  const gap = o * 9, lidH = 13;
+  if (o > 0.02) { // the dark inside, between the body and the lid
+    ctx.fillStyle = '#241408'; ctx.fillRect(x0 + 1, top - gap, W - 2, gap + 1);
+    if (Object.values(progress.chest).some((n) => n > 0)) {
+      const glow = o * (0.75 + 0.15 * Math.sin(time * 2.5));
+      const g = ctx.createRadialGradient(x, top - 2, 2, x, top - 2, 34);
+      g.addColorStop(0, `rgba(255, 220, 130, ${glow})`); g.addColorStop(1, 'rgba(255, 220, 130, 0)');
+      ctx.fillStyle = g; ctx.fillRect(x - 34, top - 36, 68, 38);
+      const loot = [['#ece4f4', -13, 4], ['#5fd38a', -5, 4.5], ['#d23a2c', 4, 4.5], ['#f0a020', 13, 4]]; // things peeping out
+      for (const [c, dx, r] of loot) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + dx, top + 1, r * o, Math.PI, 0); ctx.fill(); }
+    }
+  }
+  const ly = top - gap;
+  ctx.fillStyle = OAK; ctx.beginPath(); ctx.roundRect(x0 - 1, ly - lidH, W + 2, lidH, [9, 9, 0, 0]); ctx.fill();
+  ctx.fillStyle = OAK_DARK; ctx.fillRect(x0 + 2, ly - 7, W - 4, 1);
+  ctx.fillStyle = BRASS; ctx.fillRect(x0 - 1, ly - 2.5, W + 2, 2.5);
+  for (const bx of [x0 + 6, x0 + W - 10]) ctx.fillRect(bx, ly - lidH + 0.5, 4, lidH);
+  // The body, on two feet
+  ctx.fillStyle = OAK_DARK; ctx.fillRect(x0 + 2, y - 3, 7, 3); ctx.fillRect(x0 + W - 9, y - 3, 7, 3);
+  ctx.fillStyle = OAK; ctx.fillRect(x0, top, W, H);
+  ctx.fillStyle = OAK_DARK; ctx.fillRect(x0, top + 7, W, 1); ctx.fillRect(x0, top + 14, W, 1);
+  ctx.fillStyle = BRASS;
+  for (const bx of [x0 + 6, x0 + W - 10]) ctx.fillRect(bx, top, 4, H);
+  ctx.fillRect(x0, y - 5, W, 2); ctx.fillRect(x0, top, W, 1.5);
+  ctx.fillStyle = '#7a5a20';
+  for (const bx of [x0 + 8, x0 + W - 8]) for (const by of [top + 5, top + 16]) { ctx.beginPath(); ctx.arc(bx, by, 1, 0, Math.PI * 2); ctx.fill(); }
+  // The lock
+  ctx.fillStyle = '#f0c860'; ctx.beginPath(); ctx.roundRect(x - 4.5, top - 1, 9, 10, 2); ctx.fill();
+  ctx.fillStyle = '#3a2410'; ctx.beginPath(); ctx.arc(x, top + 3, 1.6, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(x - 0.7, top + 3, 1.4, 4);
 }

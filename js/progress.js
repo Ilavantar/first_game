@@ -1,6 +1,7 @@
 // What the player has earned: energy, what they carry, and what they've woken and built (see buildings.js).
 // Kept in one place so the obelisk menu can read and spend it without touching the rest of
-// the game. It lasts for the session and is kept when the player dies (except the bag, see deathDrops.js).
+// the game. It lasts for the session and is kept when the player dies (except the bag, see deathDrops.js;
+// what's in the chest is safe).
 
 export const progress = {
   energy: 0,     // current energy, ready to spend
@@ -11,7 +12,8 @@ export const progress = {
   shrine: 0,     // 0 until the soul obelisk wakes, then the soul palace temple's level (1-10)
   towers: [null, null, null, null, null, null], // each slot, left to right: null or { school, level }
   inventory: { pearl: 0, drakeEgg: 0 }, // what you carry, by item id (see inventory.js)
-  infra: { lab: 0 }, // the town's buildings, by kind: 0 until the constructor builds it, then its level (see infra.js)
+  chest: {},     // what's stored in the town's chest, by item id (see chestMenu.js)
+  infra: { lab: 0, chest: 0 }, // the town's buildings, by kind: 0 until the constructor builds it, then its level (see infra.js)
   testMode: false, // started from the main menu's Test mode: test-only spells (God mode) are available
 };
 

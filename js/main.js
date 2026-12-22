@@ -33,6 +33,7 @@ import { setupTraders, updateTraders, drawTraders, drawTraderSigns } from './tra
 import { openTradeMenu, isTradeOpen } from './tradeMenu.js';
 import { setupInfra, updateInfra, drawInfra, drawInfraSigns } from './infra.js';
 import { openLabMenu, isLabOpen } from './labMenu.js';
+import { openChestMenu, isChestOpen } from './chestMenu.js';
 import { setupClams, updateClams, drawClams, drawClamLights } from './clams.js';
 import { setupForage, updateForage, drawForage, drawForageLights } from './forage.js';
 import { setupDeathDrops, spillBag, updateDeathDrops, drawDeathDrops } from './deathDrops.js';
@@ -170,10 +171,10 @@ function update(dt) {
     if (soul?.go) { travel = { t: 0, to: soul.go, form: soul.form, switched: false, fade: 0.8 }; return; } // a slow, dreamy fade
     const trader = updateTraders(player, dt);
     if (trader) openTradeMenu(trader);
-    // The town's buildings (infra.js): push up beside the alchemist laboratory to brew.
+    // The town's buildings (infra.js): push up beside the alchemist laboratory to brew, or the chest to store things.
     const infra = updateInfra(player, dt);
     if (infra?.note) toast(infra.note, 2600);
-    if (infra?.use && player.form === 'human') openLabMenu();
+    if (infra?.use && player.form === 'human') (infra.use.kind === 'chest' ? openChestMenu : openLabMenu)();
     const exit = exitTaken(player);
     if (exit) { travel = { t: 0, to: exit.to, switched: false }; return; }
     if (player.hp <= 0) { // out of health: respawn at the start after a moment
@@ -489,7 +490,7 @@ function frame(now) {
   const dt = Math.min(0.033, gap);
   last = now;
   pollInput();
-  const playing = !isMainMenuOpen() && !isPaused() && !isMenuOpen() && !isInventoryOpen() && !isTradeOpen() && !isLabOpen(); // the main menu, the spellbook, the bag, the obelisk menu, a trader's stall and the laboratory pause the game
+  const playing = !isMainMenuOpen() && !isPaused() && !isMenuOpen() && !isInventoryOpen() && !isTradeOpen() && !isLabOpen() && !isChestOpen(); // the main menu, the spellbook, the bag, the obelisk menu, a trader's stall, the laboratory and the chest pause the game
   if (playing) update(dt);
   draw();
   if (playing && !travel) watchFrameRate(gap);
