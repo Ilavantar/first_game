@@ -35,8 +35,10 @@ import dragonRoar from './dragonRoar.js';
 import golemForm from './golemForm.js';
 import earthquake from './earthquake.js';
 import boulder from './boulder.js';
+import waterBreathing from './waterBreathing.js';
+import waterCreature from './waterCreature.js';
 
-export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, phoenixForm, dragonForm, elderForm, mouseForm, golemForm, mend, highJump, thornDart, waterBolt, magicWave];
+export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, phoenixForm, dragonForm, elderForm, mouseForm, golemForm, mend, highJump, thornDart, waterBolt, waterBreathing, waterCreature, magicWave];
 export const FORM_SPELLS = [phoenixFlame, lightning, dragonFire, inferno, dragonRoar, earthquake, boulder]; // God mode first: top of the book in Test mode, hidden otherwise
 export const SPELL_BY_ID = Object.fromEntries([...SPELLS, ...FORM_SPELLS].map((s) => [s.id, s]));
 

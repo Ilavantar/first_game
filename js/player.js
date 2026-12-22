@@ -1,7 +1,7 @@
 // The player: one body that can take different forms (see forms/).
 // This file holds what every form shares: state, form switching, hits, breath and stamina.
 import { PLAYER_START, waterAt } from './level.js';
-import { PLAYER, SWIM, BIRD } from './config.js';
+import { PLAYER, SWIM, BIRD, WATER_BREATHING } from './config.js';
 import { moveAndCollide, pushOut, roomFor } from './physics.js';
 import { FORMS } from './forms/index.js';
 import { swordBox as humanSwordBox } from './forms/human.js';
@@ -23,6 +23,7 @@ export function createPlayer() {
     hurtT: 0,
     inWater: false, headUnder: false,
     oxygen: SWIM.maxOxygen,
+    waterBreath: 0,  // seconds of the Water breathing spell left
     stamina: BIRD.maxStamina,
     hp: PLAYER.maxHp,
     hitFlash: 0,     // > 0 shortly after losing health (red tint)
@@ -88,8 +89,9 @@ export function updatePlayer(p, dt) {
     p.fallTop = p.y;
   }
 
-  // Breath: drains while the head is under water, refills in air.
-  if (f.breathesWater) p.oxygen = SWIM.maxOxygen;
+  // Breath: drains while the head is under water, refills in air. The Water breathing spell keeps it full.
+  p.waterBreath = Math.max(0, p.waterBreath - dt);
+  if (f.breathesWater || p.waterBreath > 0) p.oxygen = SWIM.maxOxygen;
   else if (p.headUnder) {
     p.oxygen = Math.max(0, p.oxygen - dt);
     if (p.oxygen <= 0) { p.hp = Math.max(0, p.hp - PLAYER.drownDamage * dt); p.hitFlash = 0.1; } // drowning
@@ -132,10 +134,12 @@ export function syncHealthBar(p) {
   el.setAttribute('aria-label', `Health ${hp} of ${PLAYER.maxHp}`);
 }
 
-// Small bars above the player's head: breath (in water) and wing stamina (as a bird or raven).
+// Small bars above the player's head: breath (in water, or the Water breathing spell's time left) and wing stamina (as a bird or raven).
 export function drawMeters(ctx, p) {
   const bars = [];
-  if (!formOf(p).breathesWater && (p.inWater || p.oxygen < SWIM.maxOxygen)) {
+  if (p.form === 'human' && p.waterBreath > 0) { // the spell's time left, instead of breath
+    bars.push({ f: p.waterBreath / WATER_BREATHING.time, color: '#7dffcf', icon: drawBubble });
+  } else if (!formOf(p).breathesWater && (p.inWater || p.oxygen < SWIM.maxOxygen)) {
     bars.push({ f: p.oxygen / SWIM.maxOxygen, color: '#7fd8ff', icon: drawBubble });
   }
   if (formOf(p).flies || p.stamina < BIRD.maxStamina) {

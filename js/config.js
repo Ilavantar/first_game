@@ -68,6 +68,23 @@ export const SWIM = {
 
 export const FISH = { w: 28, h: 14, speed: 200, accel: 900 };
 
+// Water breathing (water school level 3): a human doesn't use up breath for this long.
+export const WATER_BREATHING = { time: 60 };
+
+// Water creature form (water school level 7): a placeholder for the water school's magical creature,
+// see forms/waterCreature.js. Water only, like the fish, but it can fight.
+export const WATER_CREATURE = {
+  w: 46, h: 22,        // no taller than the water in a block-deep pool
+  speed: 260,          // top speed in any direction (the fish: 200, a circling shark: 235)
+  accel: 1000,
+  biteTime: 0.22,      // the sword button bites
+  biteCooldown: 0.45,
+  biteReach: 46,       // how far in front of its body
+  biteHeight: 40,
+  bitePower: 2,        // one bite counts as 2 sword hits
+  damageTaken: 0.4,    // it takes this share of any hit
+};
+
 // Mouse form: small enough for the tiny tunnels (their gap is 12 tall), and too small for
 // the giants to notice. Quick on its feet, but it only hops.
 export const MOUSE = { w: 16, h: 9, speed: 170, accel: 1400, jumpSpeed: 380 }; // a hop of about 1.5 blocks
@@ -388,7 +405,7 @@ export const DRAKE = {
 
 // Sharks in the deep sea (see sharks.js). Schools of them patrol a ring round the city of the sea
 // people, so whichever way you swim down to it you cross one. They out-swim a fish (200) and fish
-// form can't fight back: crossing them takes stronger magic under water.
+// form can't fight back: crossing them takes stronger magic under water (Water breathing, the water creature).
 export const SHARK = {
   radius: 18,          // body size for hits
   hp: 3,               // hits to defeat one (sword or water bolt: 1 each)

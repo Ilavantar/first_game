@@ -55,7 +55,7 @@ export default {
     }
   },
 
-  draw(ctx, p) {
+  draw(ctx, p, time) {
     const W = p.w, H = p.h;
     const left = p.x - W / 2, top = p.y - H;
 
@@ -71,6 +71,16 @@ export default {
     // Eye
     ctx.fillStyle = '#222';
     ctx.fillRect(p.facing > 0 ? left + W - 9 : left + 6, top + 4, 3, 3);
+
+    // Water breathing: a bubble of air round the head, flickering as it's about to run out
+    if (p.form === 'human' && p.waterBreath > 0 && (p.waterBreath > 5 || Math.floor(time * 6) % 2)) {
+      const r = 13 + Math.sin(time * 3) * 0.6;
+      ctx.fillStyle = 'rgba(150, 255, 225, 0.18)';
+      ctx.strokeStyle = 'rgba(200, 255, 240, 0.8)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(p.x, top + 6, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(p.x, top + 6, r - 3.5, -2.6, -1.8); ctx.stroke(); // a glint
+    }
 
     const sb = swordBox(p);
     if (sb) {
