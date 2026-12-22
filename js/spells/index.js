@@ -9,6 +9,7 @@
 //   unlock: { shrine: 2 }                   the shrine at level 2
 //   unlock: { school: 'nature', level: 5 }  nature towers whose levels add up to 5 ('nature', 'water', 'skies')
 // Until then it shows in the spellbook as locked, with what it needs.
+// A spell can have `note()`: a line for the spellbook once it's learned (e.g. how long Levitation lasts now).
 // A form can have spells of its own (`spells` in its form file, e.g. the blue phoenix): list those
 // in FORM_SPELLS, not SPELLS. They stay out of the spellbook and sit on the spell bar only in that form.
 // A spell with `testOnly: true` exists only in Test mode (main menu): it's hidden from the
@@ -39,8 +40,9 @@ import waterBreathing from './waterBreathing.js';
 import krakenForm from './krakenForm.js';
 import waterLance from './waterLance.js';
 import maelstrom from './maelstrom.js';
+import levitation from './levitation.js';
 
-export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, phoenixForm, dragonForm, elderForm, mouseForm, golemForm, mend, highJump, thornDart, waterBolt, waterBreathing, krakenForm, magicWave];
+export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, phoenixForm, dragonForm, elderForm, mouseForm, golemForm, mend, highJump, thornDart, waterBolt, waterBreathing, krakenForm, magicWave, levitation];
 export const FORM_SPELLS = [phoenixFlame, lightning, dragonFire, inferno, dragonRoar, earthquake, boulder, waterLance, maelstrom]; // God mode first: top of the book in Test mode, hidden otherwise
 export const SPELL_BY_ID = Object.fromEntries([...SPELLS, ...FORM_SPELLS].map((s) => [s.id, s]));
 

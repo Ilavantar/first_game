@@ -498,6 +498,16 @@ export const MEND = { heal: 40 };  // health restored by the Mend spell
 // Enough to reach the lowest sky platform from the lake shore, then hop from platform to platform.
 // No protection from falls: miss a platform and the fall hurts as usual.
 export const HIGH_JUMP = { speed: 1000 };
+// Levitation (sky school level 5, see spells/levitation.js): a human floats, sword and spells at hand.
+export const LEVITATION = {
+  timePerLevel: 2,     // seconds it lasts for each level of the sky school (10 at level 5, 30 at level 15)
+  speed: 165,          // slower than running (200) or a bird (210)...
+  climb: 140,          // ...and than a bird going up (190)
+  sink: 190,           // top speed going down
+  accel: 900,          // you hover in place when you let go of the stick
+  liftOff: 150,        // cast on the ground, it lifts you gently off your feet
+  warnTime: 3,         // the glow flickers for this long before it ends
+};
 
 // Traders (see traders.js): what each one pays for the things in your bag, in energy per item.
 // Each trader pays most for what they want most: the forest trader for drake eggs, the brass

@@ -10,6 +10,7 @@ export default {
   cooldown: 1,
   unlock: { shrine: 5 }, // learned at the town shrine
   cast(p) {
+    if (p.levitate > 0) return 'Not while levitating';
     if (p.inWater || !p.onGround) return 'Needs solid ground to leap from';
     p.vy = -HIGH_JUMP.speed;
     p.onGround = false;
