@@ -1,5 +1,5 @@
 // The first map: the forest village and everything around it, from the mesas at the west edge to
-// the sea at the east edge, from the high ruins in the sky down to the city at the bottom of the sea.
+// the sea at the east edge, from the high ruins in the sky down to the city of the dwarves far underground.
 //
 // It's built out of regions, one file each in this folder (see levels/world.js for how they work).
 // Every position in a region counts from that region's own top-left tile, so you can change one
@@ -16,6 +16,10 @@
 //   drakeSkies   over the sky city and the harbour, along the top of the world, to the east edge
 //   caves        under the plains, from the lake's underwater tunnel across to the sea
 //   burrows      under the deepwood and the mesas: caves that only a mouse can get into
+//   wormGalleries, spiderShafts   the two ways further down, under the burrows' west and east halves
+//   emberDeep    under both, where they meet, and the lava caves past it
+//   dwarfRoad    under the ember deep: the old dwarven road, its mine and its drains
+//   dwarfCity    at the end of the road, deep under the forest and the town: the city of the dwarves
 //
 // Tiles, in every region's `map` (one string per row, one character per tile, 32 units each):
 //   .  open air (sky behind)            ,  open air inside a cave (dark rock behind)
@@ -25,6 +29,8 @@
 //   m  a tiny tunnel: solid, except for a gap along its bottom that only mouse form fits through
 //   P  the brass harbour's iron platforms (a wooden deck where it's one row thick: airships, pontoons)
 //   R  ruined sky stone: the broken platforms of an older sky city, where the drakes nest
+//   L  lava, in the deep caves: burns whatever touches it and throws it back out
+//   D  dwarven masonry: the old road and the city of the dwarves (a chained bridge if only one row)
 //   C  nacre stone: the terraces and paving of the sea people's city, deep under the sea
 // Anything outside the whole map is solid rock below and to the sides, and open sky above.
 //
@@ -47,8 +53,14 @@ import harbour from './harbour.js';
 import drakeSkies from './drakeSkies.js';
 import caves from './caves.js';
 import burrows from './burrows.js';
+import wormGalleries from './wormGalleries.js';
+import spiderShafts from './spiderShafts.js';
+import emberDeep from './emberDeep.js';
+import dwarfRoad from './dwarfRoad.js';
+import dwarfCity from './dwarfCity.js';
 
-export const REGIONS = [hill, woods, village, forest, town, lake, plains, sea, skyCity, harbour, drakeSkies, caves, mesas, deepwood, burrows];
+export const REGIONS = [hill, woods, village, forest, town, lake, plains, sea, skyCity, harbour, drakeSkies, caves, mesas, deepwood, burrows,
+  wormGalleries, spiderShafts, emberDeep, dwarfRoad, dwarfCity];
 
 export default buildWorld({
   name: 'Meadow',

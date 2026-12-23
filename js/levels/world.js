@@ -77,6 +77,8 @@ export const RULES = {
   temple: { obelisk: point, ruins: list(piece), seaweed: list(point) },
   skyCity: { obelisk: point, area, buildings: list(point), lamps: list(point), clouds: list(point), folk: list(point) },
   drakeSkies: { area, ruins: list(point), nests: list(point) },
+  delve: { areas: list(box), props: list(point) },
+  dwarfCity: { area: box, buildings: list(point), lamps: list(point), folk: list(point) },
   steamCity: { area, buildings: list(point), airships: list(span), propellers: list(point), lamps: list(point), folk: list(point), clouds: list(point) },
   seaRuins: { ruins: list(piece), seaweed: list(point) },
   seaCity: {

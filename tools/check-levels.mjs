@@ -21,8 +21,8 @@ try {
   process.exit(1);
 }
 
-const TILES = '.,#B=~wmSPRCA234';
-const SOLID = new Set('#B=mSPRCA');
+const TILES = '.,#B=~wmSPRCDLA234';
+const SOLID = new Set('#B=mSPRCDA');
 
 // Things that float (they must not be inside rock) and things that stand on something (the tile
 // at their row is what they stand on, so it must be solid or water, with room above it).
@@ -35,6 +35,7 @@ const STANDS = new Set([
   'skyCity.obelisk', 'skyCity.buildings', 'skyCity.folk',
   'drakeSkies.ruins', 'drakeSkies.nests',
   'steamCity.buildings', 'steamCity.lamps', 'steamCity.folk',
+  'dwarfCity.buildings', 'dwarfCity.lamps', 'dwarfCity.folk', 'delve.props',
   'seaCity.buildings', 'seaCity.lamps', 'seaCity.coral', 'seaCity.kelp', 'seaCity.vents',
 ]);
 
@@ -87,11 +88,15 @@ function checkThings(where, data, o, map) {
     if (FLOATS.has(name) && SOLID.has(tile(c, name === 'start' || name === 'entries' ? r - 1 : r))) {
       problem(where, `${name} ${show(v)} is buried in rock`);
     }
-    if (STANDS.has(name)) {
+    if ((name === 'beasts' && v[2] === 'spider') || (name === 'delve.props' && v[2] === 'web') || (name === 'dwarfCity.buildings' && v[2] === 'chandelier')) {
+      // These hang from the rock over them: their row is the first open one under it.
+      if (SOLID.has(tile(c, r))) problem(where, `${name} ${show(v)} is buried in rock`);
+      else if (!SOLID.has(tile(c, r - 1))) problem(where, `${name} ${show(v)} hangs from thin air (its row should be the first open row under the rock)`);
+    } else if (STANDS.has(name)) {
       const floor = tile(c, r), above = tile(c, r - 1);
       const inTunnel = name === 'forage' && above === 'm'; // finds may grow in a tiny tunnel
       if (SOLID.has(above) && !BEHIND.has(name) && !inTunnel) problem(where, `${name} ${show(v)} is sunk into the ground (its row should be the row it stands on)`);
-      else if (floor === '.' || floor === ',') problem(where, `${name} ${show(v)} stands on thin air (its row should be the row it stands on)`);
+      else if (floor === '.' || floor === ',' || floor === 'L') problem(where, `${name} ${show(v)} stands on thin air (its row should be the row it stands on)`);
     }
   });
 }
@@ -176,6 +181,19 @@ for (const g of REGIONS) {
       }
       if (open && part.length > 4) {
         problem(`region 'burrows'`, `the caves open to the air without a tiny tunnel in the way, near column ${c - o.c}, row ${r - o.r}: only a mouse may get in`);
+      }
+    }
+  }
+}
+
+// 5. The city of the dwarves is safe: nothing that hunts you lives in it, or close enough to its gate to follow you in.
+{
+  const { pos } = placeRegions(REGIONS), o = pos.get('dwarfCity');
+  const g = REGIONS.find((x) => x.id === 'dwarfCity'), GAP = 10; // columns kept clear in front of the gate
+  for (const kind of ['beasts', 'enemies', 'giants', 'drakes', 'sharks']) {
+    for (const v of MAPS.meadow[kind] ?? []) {
+      if (v[0] > o.c - GAP && v[0] < o.c + g.map[0].length && v[1] >= o.r && v[1] <= o.r + g.map.length) {
+        problem(`region 'dwarfCity'`, `${kind} ${show(v)} (map position) is in the city or at its gate, and the city is safe`);
       }
     }
   }

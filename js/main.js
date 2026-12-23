@@ -1,7 +1,7 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM } from './config.js';
-import { drawLevel, drawWater, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM, SENTINEL, LAVA } from './config.js';
+import { drawLevel, drawWater, drawLava, lavaAt, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf, isImmune } from './player.js';
 import { boxOf } from './physics.js';
@@ -18,7 +18,10 @@ import { openBuildMenu, isMenuOpen } from './buildMenu.js';
 import { updateVillage, drawVillage, villageNote, setupVillage } from './village.js';
 import { drawTemple, drawTempleLights, templeNote, setupTemple } from './temple.js';
 import { setupGiants, updateGiants, updateGiantRespawns, drawGiants, giants, giantHitBoxes, hitGiant } from './giants.js';
-import { setupBeasts, updateBeasts, updateBeastRespawns, drawBeasts, beasts, quills, hitBeast, beastHitPlayer, beastDamage } from './beasts.js';
+import { setupBeasts, updateBeasts, updateBeastRespawns, drawBeasts, drawBeastLights, beasts, quills, hitBeast, beastHitPlayer, beastDamage, beastReach } from './beasts.js';
+import { shocks, shockBox } from './deepBeasts.js';
+import { setupDelve, drawDelve, drawDelveDark, drawDelveLights } from './delve.js';
+import { setupDwarfCity, updateDwarfCity, drawDwarfCity, drawDwarfCityLights, dwarfCityNote } from './dwarfCity.js';
 import { setupCamp, drawCamp, drawCampFront } from './camp.js';
 import { setupDrakes, updateDrakes, updateDrakeRespawns, drawDrakes, drawDrakeNests, drakes, drakeFire, hitDrake, drakeHitPlayer, drakeDamage, drakeBites, drakeNote, takeDrakeEggs } from './drakes.js';
 import { setupSharks, updateSharks, pullSharks, updateSharkRespawns, drawSharks, drawSharkLights, sharks, hitShark, sharkBites, sharkJaws, sharkHitPlayer } from './sharks.js';
@@ -85,6 +88,8 @@ function enterMap(id, entry) {
   setupSkyCity(data);
   setupSteamCity(data);
   setupSeaCity(data);
+  setupDwarfCity(data);
+  setupDelve(data);
   setupGiants(id, data);
   setupBeasts(id, data);
   setupDrakes(id, data);
@@ -148,6 +153,7 @@ function update(dt) {
     if (deadT <= 0) { player.hp = PLAYER.maxHp; player.waterBreath = 0; enterMap(mapId); resetSpells(); } // respawn at the start of this map
   } else {
     updatePlayer(player, dt);
+    touchLava();
     updateSpells(player, dt);
     if (updateGems(player)) {
       const n = gems.filter((g) => g.taken).length;
@@ -160,7 +166,7 @@ function update(dt) {
     // So do the mushrooms, herbs and other finds (see forage.js).
     const found = updateForage(player);
     if (found) for (const [kind, n] of Object.entries(found)) toast(`${ITEMS[kind].name}! ${bagNote(kind, n)}`, 2000);
-    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? drakeNote(player);
+    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
     const ob = obeliskUsed();
     if (ob === 'menu' && player.form === 'human') openBuildMenu();
@@ -202,7 +208,7 @@ function update(dt) {
   }
   updateGiants(dt, deadT <= 0 && !player.tiny ? boxOf(player) : null); // a mouse is beneath their notice
   updateGiantRespawns(dt, mapId, (g) => g.x + 120 < cam.x || g.x - 120 > cam.x + viewW);
-  // Beasts walk the lands west of the hill; only the ones near you move.
+  // Beasts walk the lands west of the hill and the caves under them; only the ones near you move.
   updateBeasts(dt, deadT <= 0 ? { x: player.x, y: player.y, w: player.w, h: player.h, vx: player.vx, vy: player.vy } : null,
     (b) => thawed(b) && Math.abs(b.x - player.x) < viewW + WORLD.activeMargin && Math.abs(b.y - player.y) < viewH + WORLD.activeMargin);
   updateBeastRespawns(dt, mapId, (b) => {
@@ -229,6 +235,7 @@ function update(dt) {
   updateSkyCity(dt);
   updateSteamCity(dt);
   updateSeaCity(dt);
+  updateDwarfCity(dt);
   updateShrine(dt);
   updateEnergyOrbs(player, dt, deadT <= 0);
   const regained = updateDeathDrops(player, dt, deadT <= 0);
@@ -282,19 +289,27 @@ function update(dt) {
 
   // Beasts: a sword or any spell hurts them; touching one hurts you (a wolf's pounce most of all).
   for (const b of beasts) {
-    if (!b.alive) continue;
-    const bb = boxOf(b);
+    if (!b.alive || b.buried) continue; // a rockmaw under the floor
+    const bb = boxOf(b), reach = beastReach(b);
     let hit = null, hx = player.x;
     if (deadT <= 0 && sb && overlapsBox(sb, bb)) hit = hitBeast(b, player.x, brittle(b, sp));
     const f = shotOnBox(b, bb);
     if (f) { strike(f, b); hx = f.x; hit = hitBeast(b, f.x, blow(b, f)) ?? hit; }
-    if (hit === 'killed') { burst(b.x, b.y - b.h / 2, b.kind === 'crawler' ? '#9ff0ff' : '#ff7a5a', 22); dropEnergy(b.x, b.y - b.h / 2, b.K.energy); continue; }
+    if (hit === 'killed') { burst(b.x, b.y - b.h / 2, BEAST_BURST[b.kind] ?? '#ff7a5a', 22); dropEnergy(b.x, b.y - b.h / 2, b.K.energy); continue; }
     if (hit === 'hurt') burst(hx, b.y - b.h * 0.6, '#d8d0c0', 8);
-    if (deadT <= 0 && thawed(b) && player.hurtT <= 0 && overlapsBox(bb, body)) {
+    if (hit === 'blocked') burst(b.x + b.facing * b.w * 0.6, b.y - b.h * 0.5, '#ffe0a0', 6); // rings off a sentinel's shield
+    if (deadT <= 0 && thawed(b) && player.hurtT <= 0 && (overlapsBox(bb, body) || (reach && overlapsBox(reach, body)))) {
       if (!immune) burst(player.x, player.y - player.h / 2, '#ff7a5a', 10);
       hurtPlayer(player, b.x, beastDamage(b));
       beastHitPlayer(b);
     }
+  }
+  // The shockwaves of the sentinels' hammers: jump over them.
+  for (const s of shocks) {
+    if (s.dead || deadT > 0 || player.hurtT > 0 || !overlapsBox(shockBox(s), body)) continue;
+    s.dead = true;
+    burst(s.x, s.y - 8, '#d8ccb8', 12);
+    hurtPlayer(player, s.x, SENTINEL.shockDamage);
   }
   // Thornbacks' quills: your sword cuts them out of the air.
   for (const q of quills) {
@@ -363,6 +378,20 @@ function update(dt) {
   updateCamera(dt);
 }
 
+const BEAST_BURST = { crawler: '#9ff0ff', spider: '#c8a8e8', worm: '#c89a78', sentinel: '#8ad8ff' }; // the rest: red
+
+// Lava burns, and throws you back up, the way you came. It catches a body by either foot.
+function touchLava() {
+  const p = player, half = p.w / 2 - 3;
+  if (!lavaAt(p.x - half, p.y) && !lavaAt(p.x + half, p.y)) return;
+  if (isImmune(p)) return;
+  if (p.hurtT <= 0) hurtPlayer(p, p.x + (Math.sign(p.vx) || p.facing), LAVA.damage);
+  p.vy = -LAVA.throwUp;
+  p.onGround = p.canCutJump = false;
+  p.fallTop = p.y;
+  burst(p.x, p.y, '#ffb040', 14);
+}
+
 // Puts what you picked up in the bag, and says how many you carry (the first time, where to look).
 let bagShown = false;
 function bagNote(id, n) {
@@ -405,6 +434,8 @@ function draw() {
   drawSkyCity(ctx, cam, viewW, time);
   drawSteamCity(ctx, cam, viewW, time);
   drawSeaCity(ctx, cam, viewW, time);
+  drawDelve(ctx, time);
+  drawDwarfCity(ctx, time);
   drawDrakeNests(ctx, cam, viewW);
   drawSoulScenery(ctx, time);
   drawShrine(ctx, cam, viewW, time);
@@ -428,7 +459,11 @@ function draw() {
   if (deadT <= 0) drawPlayer(ctx, player, time);
   drawCampFront(ctx, cam, viewW, time);
   drawWater(ctx, cam, viewW, viewH, time);
-  if (deadT <= 0) drawSeaDark(ctx, cam, viewW, viewH, player);
+  if (deadT <= 0 && !drawDelveDark(ctx, cam, viewW, viewH, player)) drawSeaDark(ctx, cam, viewW, viewH, player); // the deep caves have a dark of their own
+  drawLava(ctx, cam, viewW, viewH, time);
+  drawDelveLights(ctx, time);
+  drawDwarfCityLights(ctx, time);
+  drawBeastLights(ctx, time);
   drawTempleLights(ctx, cam, viewW, time);
   drawSeaLights(ctx, cam, viewW, time);
   if (deadT <= 0) drawPlayerLights(ctx, player, time);

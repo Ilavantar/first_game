@@ -1,7 +1,7 @@
 // Traders: people at a market stall who buy what's in your bag for energy. Walk up to one and a
 // small "Push up to talk" sign shows over their head; push up to open their window (tradeMenu.js),
-// where you can talk with them or trade. There's one in the forest people's village and one in the brass
-// harbour. They're placed in `traders` in the level data: [column, ground row, kind], and each
+// where you can talk with them or trade. There's one in the forest people's village, one in the brass
+// harbour and one in the city of the dwarves. They're placed in `traders` in the level data: [column, ground row, kind], and each
 // kind (below) has its own look and words. What they pay is in TRADE in config.js.
 // A kind with `testOnly` is only there in Test mode (the obelisk keeper in town, whose window wakes
 // the obelisks instead of trading: its `menu` names that page in tradeMenu.js).
@@ -12,6 +12,7 @@ import { input } from './input.js';
 import { onScreen } from './view.js';
 import { drawVillager } from './village.js';
 import { drawFolk } from './steamCity.js';
+import { drawDwarf } from './dwarfCity.js';
 
 export const TRADER_KINDS = {
   forest: {
@@ -40,6 +41,20 @@ export const TRADER_KINDS = {
     stall: (ctx, t, time) => drawSteamStall(ctx, t, time),
     person: (ctx, t) => drawFolk(ctx, { x: t.x, y: t.y, dir: t.dir, pause: 1, step: 0, coat: '#3a4a6a', hat: true }),
     color: '232, 192, 112',
+  },
+  dwarf: {
+    name: 'Dwarven trader',
+    greeting: 'A surface walker! Come in from the dark. What have you dug up?',
+    talk: [
+      'You came down the old road? On foot? Ha! Nobody has done that since the rockmaws ate their way into the galleries.',
+      'Bring me what the deep gives you: fire opals, moonsilver, rune stones, even spiders\' silk. I\'ll buy it raw, just as it is.',
+      'The sentinels on the road don\'t know friend from foe any more. Don\'t knock on their shields: let the hammer come down, or get behind them.',
+      'There\'s a lift by the great forge, if you\'ve had enough of climbing. It only goes up, mind. The way down has to be earned.',
+      'And should your alchemists ever forge a mountain heart, bring it here first. Our king would empty his purse for one.',
+    ],
+    stall: (ctx, t, time) => drawDwarfStall(ctx, t, time),
+    person: (ctx, t) => drawDwarf(ctx, { x: t.x, y: t.y, dir: t.dir, pause: 1, step: 0, coat: '#7a2e3a', beard: '#d8a040', helm: true, tool: 'none' }),
+    color: '255, 190, 110',
   },
   // An engineer from the brass harbour who builds the town's infrastructure (infra.js): their window
   // has a Build page instead of Sell (tradeMenu.js).
@@ -210,6 +225,26 @@ function drawSteamStall(ctx, t, time) {
   ctx.strokeStyle = '#c89b4a'; ctx.lineWidth = 1; ctx.strokeRect(x + 17, y - 17, 20, 13);
   ctx.fillStyle = '#c8b090'; ctx.beginPath(); ctx.arc(x + 27, y - 7, 6, Math.PI, 0); ctx.fill();
   ctx.fillStyle = '#f2ecf8'; ctx.beginPath(); ctx.arc(x + 27, y - 9, 2.5, 0, Math.PI * 2); ctx.fill();
+}
+
+// A stone counter under a canopy of hide on two carved posts: ore in trays, a pair of scales, a lantern.
+function drawDwarfStall(ctx, t, time) {
+  const x = t.x, y = t.y;
+  ctx.fillStyle = '#5c5866'; ctx.fillRect(x - 42, y - 62, 7, 62); ctx.fillRect(x + 35, y - 62, 7, 62);
+  ctx.fillStyle = '#b88a40'; for (const px of [x - 43, x + 34]) { ctx.fillRect(px, y - 48, 9, 3); ctx.fillRect(px, y - 14, 9, 3); }
+  ctx.fillStyle = '#7a2e3a'; ctx.beginPath(); ctx.moveTo(x - 50, y - 56); ctx.lineTo(x - 38, y - 72); ctx.lineTo(x + 38, y - 72); ctx.lineTo(x + 50, y - 56);
+  for (let i = 0; i < 5; i++) ctx.quadraticCurveTo(x + 40 - i * 20, y - 48, x + 30 - i * 20, y - 56);
+  ctx.fill();
+  ctx.fillStyle = '#e0b050'; ctx.fillRect(x - 38, y - 73, 76, 3);
+  ctx.fillStyle = '#6a6474'; ctx.fillRect(x + 12, y - 20, 34, 20); ctx.fillRect(x - 46, y - 20, 28, 20);
+  ctx.fillStyle = '#8c8696'; ctx.fillRect(x + 10, y - 23, 38, 4); ctx.fillRect(x - 48, y - 23, 32, 4);
+  // Trays of opals and moonsilver
+  ctx.fillStyle = '#ff7a3a'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x - 42 + i * 6, y - 26 - (i % 2), 3, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#c8dcf4'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(x + 15 + i * 7, y - 23); ctx.lineTo(x + 18 + i * 7, y - 31); ctx.lineTo(x + 22 + i * 7, y - 23); ctx.fill(); }
+  // A lantern swinging from the canopy
+  const sw = Math.sin(time * 1.4) * 1.5;
+  ctx.fillStyle = 'rgba(255, 190, 100, 0.25)'; ctx.beginPath(); ctx.arc(x + 26 + sw, y - 44, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#b88a40'; ctx.fillRect(x + 22 + sw, y - 50, 8, 2); ctx.fillStyle = '#ffd88a'; ctx.fillRect(x + 23 + sw, y - 48, 6, 7);
 }
 
 // The obelisk keeper: four little rune stones beside them, one for each obelisk, glowing in its

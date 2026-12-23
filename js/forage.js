@@ -5,7 +5,8 @@
 // The rarer a kind, the harder the place it grows: redcaps and sage by the paths, water mint on the
 // lake floor (one breath is enough), glowcaps in caves and the mouse tunnel, cloudbells on sky
 // platforms and the hill top, star coral around the sea city among the sharks, giant's truffles
-// right where the giants stand, storm orchids among the drakes (see ITEMS for the list).
+// right where the giants stand, storm orchids among the drakes,
+// moonsilver and rune stones far down on the way to the dwarves (see ITEMS for the list).
 //
 // Laid out in the level data as `forage`: [column, row of the ground it grows on, kind, size].
 // Size is optional (1 is about 26 units tall); a small one fits in a tiny tunnel.
@@ -21,6 +22,7 @@ const SIZE = 26;
 const GLOW = {
   glowcap: '120, 255, 225', starCoral: '255, 190, 110', stormOrchid: '200, 160, 255', seaGrapes: '150, 255, 180',
   giantTruffle: '255, 215, 120', caveAmber: '255, 180, 60',
+  fireOpal: '255, 120, 60', moonsilver: '170, 215, 255', runeStone: '120, 220, 255', caveSilk: '235, 235, 255',
 };
 // Rarer kinds twinkle more, so they catch the eye.
 const SPARKLE = { common: 0.25, uncommon: 0.5, rare: 1 };

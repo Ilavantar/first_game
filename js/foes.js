@@ -20,7 +20,7 @@ export function foesNear(x, y, range, inSight = false) {
   const out = [];
   const add = (list, as) => {
     for (const e of list) {
-      if (!e.alive || Math.abs(e.x - x) > range + 100) continue;
+      if (!e.alive || e.buried || Math.abs(e.x - x) > range + 100) continue;
       const o = as(e);
       o.d = Math.hypot(o.x - x, o.y - y);
       if (o.d < range + o.r && (!inSight || clear(x, y, o.x, o.y))) out.push(o);
@@ -97,7 +97,7 @@ export function drawFrozen(ctx, time) {
 
 export function sweepUp(x, y, range, speed, t) {
   foesNear(x, y, range).forEach(({ e, kind, d, ...o }, i) => {
-    if (kind === 'giant' || kind === 'shark' || e.kind === 'thornback' || !thawed(e)) return; // too heavy, or out of its reach
+    if (kind === 'giant' || kind === 'shark' || e.kind === 'thornback' || e.kind === 'worm' || e.kind === 'sentinel' || !thawed(e)) return; // too heavy, or out of its reach
     if (kind === 'flyer' && e.kind === 'bat') return; // bats only ever circle their spot
     const a = t * 6 + i * 2.1, dx = x + Math.cos(a) * 34 - o.x, dy = y + Math.sin(a) * 40 - o.y;
     const n = Math.hypot(dx, dy) || 1, k = Math.min(1, n / 30) * speed;

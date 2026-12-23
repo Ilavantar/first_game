@@ -17,21 +17,24 @@ export let ENEMY_SPAWNS = [], GEM_SPAWNS = [], PLAYER_START = { x: 0, y: 0 };
 const WATER_GAP = 10; // open water sits this far below the top of its tile
 
 // Tile kinds.
-const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11;
+const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11, DWARF = 14, LAVA = 15;
 const SOUL = 12, ROOF = 13, VEIL = 20; // VEIL + n: the veil of the soul palace's layer n (see levels/soul.js)
 const KIND = {
-  '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE,
+  '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE, D: DWARF, L: LAVA,
   A: SOUL, 2: VEIL + 2, 3: VEIL + 3, 4: VEIL + 4,
 };
 let tiles = new Uint8Array(0);
 let surfaceOf = [];
 let SKY = null; // the map's sky colours
 let TREES = [];
+let caveBackdrop = null; // draws a far wall behind a cave, over its flat dark (see setCaveBackdrop)
 let backdrop = null; // draws a map's own far background instead of the hills (see setBackdrop)
 let veilLayers = 1;  // the soul palace's awakened layers: a veil into a layer past these is a wall
 
 // A map's own far background, drawn over the sky in place of the hills: fn(ctx, cam, viewW, viewH, lift), or null.
 export function setBackdrop(fn) { backdrop = fn; }
+// Something to see at the back of a great cave (the dwarven city's far walls): fn(ctx, cam, viewW, viewH), or null.
+export function setCaveBackdrop(fn) { caveBackdrop = fn; }
 // How many layers of the soul palace are awake (see soulLayers() in buildings.js): veils into them open.
 export function setVeilLayers(n) {
   veilLayers = n;
@@ -78,7 +81,7 @@ function tileAt(c, r) {
 // A burrow (tiny tunnel) is solid for every body except a tiny one (mouse form), which can
 // run along the gap at its bottom (see solidsIn).
 export const BURROW_GAP = 12; // height of the tunnel inside a burrow tile
-const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE || k === PLATE || k === RUIN || k === NACRE ||
+const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE || k === PLATE || k === RUIN || k === NACRE || k === DWARF ||
   k === SOUL || k === ROOF || (k > VEIL && k - VEIL > veilLayers);
 const isHidden = (k) => k === ROOF || k > VEIL; // solid (or not) but never drawn: the veils draw themselves (soul.js)
 const isWaterKind = (k) => k === WATER || k === CAVE_WATER;
@@ -107,6 +110,20 @@ export function waterAt(x, y) {
   if (c < 0 || c >= COLS || r < 0 || r >= ROWS || !isWaterKind(tiles[r * COLS + c])) return null;
   const s = surfaceOf[r * COLS + c];
   return y >= s.y ? s : null;
+}
+
+// Is there lava at (x, y)? Its surface lies a little below the top of its tile.
+const LAVA_GAP = 8;
+export function lavaAt(x, y) {
+  const c = Math.floor(x / TILE), r = Math.floor(y / TILE);
+  return tileAt(c, r) === LAVA && (tileAt(c, r - 1) === LAVA || y >= r * TILE + LAVA_GAP);
+}
+// The y of the surface of the lava at (x, y).
+export function lavaTop(x, y) {
+  const c = Math.floor(x / TILE);
+  let r = Math.floor(y / TILE);
+  while (tileAt(c, r - 1) === LAVA) r--;
+  return r * TILE + LAVA_GAP;
 }
 
 export function isSolid(x, y) {
@@ -161,13 +178,14 @@ export function drawLevel(ctx, cam, viewW, viewH) {
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
       const k = tileAt(c, r);
-      if (k === CAVE || k === CAVE_WATER) {
+      if (k === CAVE || k === CAVE_WATER || k === LAVA) {
         ctx.fillStyle = '#1e2433';
         ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
         if (isSolidKind(tileAt(c, r - 1))) { ctx.fillStyle = '#2b2230'; ctx.fillRect(c * TILE, r * TILE, TILE, 4); }
       }
     }
   }
+  caveBackdrop?.(ctx, cam, viewW, viewH);
   drawTrees(ctx, cam, viewW);
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
@@ -179,6 +197,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       if (k === PLATE) { drawPlate(ctx, c, r, x, y); continue; }
       if (k === RUIN) { drawRuin(ctx, c, r, x, y); continue; }
       if (k === NACRE) { drawNacre(ctx, c, r, x, y); continue; }
+      if (k === DWARF) { drawDwarfStone(ctx, c, r, x, y); continue; }
       if (k === SOUL) { drawSoulStone(ctx, c, r, x, y); continue; }
       if (k === BURROW) { drawBurrow(ctx, x, y, isOpenKind(tileAt(c - 1, r)), isOpenKind(tileAt(c + 1, r))); continue; }
       if (k === BLOCK) drawBlock(ctx, x, y);
@@ -253,6 +272,87 @@ function drawNacre(ctx, c, r, x, y) {
   }
   for (const [open, ex] of [[left, x], [right, x + TILE - 3]]) {
     if (open) { ctx.fillStyle = '#30365a'; ctx.fillRect(ex, y, 3, TILE); }
+  }
+}
+
+// Dwarven masonry: great squared blocks of dark granite, their edges cut true, a band of brass inlay under the
+// paving, and now and then a rune. A single row with air above and below is a bridge hung on chains.
+function drawDwarfStone(ctx, c, r, x, y) {
+  const h = hash(c, r);
+  const top = !isSolidKind(tileAt(c, r - 1)), bottom = !isSolidKind(tileAt(c, r + 1));
+  const left = !isSolidKind(tileAt(c - 1, r)), right = !isSolidKind(tileAt(c + 1, r));
+  ctx.fillStyle = '#2c2a33'; ctx.fillRect(x, y, TILE, TILE);
+  if (top && bottom) { // the bridge: a slab with an arched underside and a low rail
+    ctx.fillStyle = '#4e4a58'; ctx.fillRect(x, y, TILE, 18);
+    ctx.fillStyle = '#3c3945'; ctx.fillRect(x + (c % 2 ? 0 : 15), y + 6, 2, 12); ctx.fillRect(x, y + 18, TILE, 6);
+    ctx.fillStyle = '#a8803c'; ctx.fillRect(x, y + 20, TILE, 2);
+    if (c % 3 === 0) { ctx.fillStyle = '#5c5868'; ctx.fillRect(x + 12, y - 11, 6, 11); ctx.fillStyle = '#c89a48'; ctx.fillRect(x + 12, y - 13, 6, 3); }
+  } else {
+    const shift = r % 2 ? 0 : 16; // courses of blocks, their joints staggered
+    ctx.fillStyle = ['#45414f', '#4a4654', '#413e4a'][h % 3];
+    ctx.fillRect(x + (shift ? 0 : 1), y + 1, shift ? 15 : 30, 30);
+    if (shift) { ctx.fillStyle = ['#4a4654', '#413e4a', '#45414f'][h % 3]; ctx.fillRect(x + 17, y + 1, 15, 30); }
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)'; ctx.fillRect(x, y + 1, TILE, 2);
+    if (h % 13 === 0) { // a rune cut into the stone
+      ctx.fillStyle = '#7a6238';
+      ctx.fillRect(x + 7, y + 11, 2, 12); ctx.fillRect(x + 9, y + 12, 5, 2); ctx.fillRect(x + 9, y + 17, 4, 2);
+    }
+  }
+  if (top) {
+    ctx.fillStyle = '#7a7486'; ctx.fillRect(x, y, TILE, 5);
+    ctx.fillStyle = '#938da0'; ctx.fillRect(x, y, TILE, 1.5);
+    ctx.fillStyle = '#a8803c'; ctx.fillRect(x, y + 6, TILE, 2); // brass inlay
+  }
+  for (const [open, ex] of [[left, x], [right, x + TILE - 3]]) {
+    if (open) { ctx.fillStyle = '#24222b'; ctx.fillRect(ex, y, 3, TILE); }
+  }
+}
+
+// Lava, drawn over the player and the dark: it's its own light. Neighbouring columns are filled as one
+// shape, under a crust of darker plates that drift along it, with a bright rim and a glow rising off it.
+export function drawLava(ctx, cam, viewW, viewH, time) {
+  const c0 = Math.max(0, Math.floor(cam.x / TILE) - 2), c1 = Math.min(COLS - 1, Math.floor((cam.x + viewW) / TILE) + 2);
+  const r0 = Math.max(0, Math.floor(cam.y / TILE) - 2), r1 = Math.min(ROWS - 1, Math.floor((cam.y + viewH) / TILE));
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
+      if (tiles[r * COLS + c] !== LAVA || tileAt(c, r - 1) === LAVA) continue;
+      let e = c, d = r, b = c; // the whole pool, even what's out of view, so its glow doesn't shift as you walk
+      while (b > 0 && tiles[r * COLS + b - 1] === LAVA && tileAt(b - 1, r - 1) !== LAVA) b--;
+      while (e < COLS - 1 && tiles[r * COLS + e + 1] === LAVA && tileAt(e + 1, r - 1) !== LAVA) e++;
+      while (d < ROWS - 1 && tiles[(d + 1) * COLS + c] === LAVA) d++;
+      const x = b * TILE, w = (e - b + 1) * TILE, y = r * TILE + LAVA_GAP, bottom = (d + 1) * TILE;
+      const pulse = 0.85 + 0.15 * Math.sin(time * 1.3 + x);
+      const reach = w / 2 + 44; // the glow over it: half an oval of light, fading out on every side
+      ctx.save();
+      ctx.translate(x + w / 2, y); ctx.scale(1, 100 / reach);
+      const up = ctx.createRadialGradient(0, 0, 0, 0, 0, reach);
+      up.addColorStop(0, `rgba(255, 120, 40, ${0.45 * pulse})`);
+      up.addColorStop(0.6, `rgba(255, 115, 35, ${0.2 * pulse})`);
+      up.addColorStop(1, 'rgba(255, 110, 30, 0)');
+      ctx.fillStyle = up; ctx.fillRect(-reach, -reach, reach * 2, reach);
+      ctx.restore();
+      const g = ctx.createLinearGradient(0, y, 0, bottom);
+      g.addColorStop(0, '#ff9a2a'); g.addColorStop(0.35, '#f0561a'); g.addColorStop(1, '#8a1c10');
+      ctx.fillStyle = g; ctx.fillRect(x, y, w, bottom - y);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x, y, w, bottom - y); ctx.clip();
+      ctx.fillStyle = 'rgba(90, 20, 10, 0.5)'; // crust, drifting
+      for (let i = 0; i < w / 26 + 1; i++) {
+        const px = x + ((i * 37 + time * 7) % (w + 40)) - 20;
+        ctx.beginPath(); ctx.ellipse(px, y + 9 + (i * 13) % 22, 11, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#ffd86a'; // bubbles, swelling and bursting
+      for (let i = 0; i < w / 48; i++) {
+        const t = (time * 0.6 + i * 0.37 + b * 0.13) % 1;
+        ctx.beginPath(); ctx.arc(x + 14 + (i * 53) % Math.max(1, w - 20), y + 3, 5 * Math.sin(t * Math.PI), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let sx = x; sx <= x + w; sx += 8) { const sy = y + Math.sin(sx * 0.07 + time * 1.6) * 1.5; if (sx === x) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy); }
+      ctx.stroke();
+      c = e;
+    }
   }
 }
 

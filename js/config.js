@@ -355,6 +355,71 @@ export const THORNBACK = {
   hitGuard: 0.3, respawn: 150,
 };
 
+// The beasts of the deep caves (deepBeasts.js), under the burrows.
+// Cave spiders hang from the roof on a thread. One that feels you pass under it shakes and its eyes flare
+// (the warning), then it drops, dangles snapping for a moment (your chance to hit it), and climbs back up.
+export const SPIDER = {
+  w: 34, h: 24, hp: 3, energy: 5,
+  senseWidth: 76,     // you're this close to right under it (sideways)...
+  senseDepth: 330,    // ...and no further below than this
+  shake: 0.42,        // the warning
+  dropSpeed: 560,
+  dangle: 1.15,       // it hangs at the bottom this long
+  swing: 60,          // ...swinging toward you at this speed, up to
+  swingReach: 40,     // this far from its thread's foot
+  climbSpeed: 95,
+  rest: 0.9,          // back at the top, it waits this long before it drops again
+  damage: 20,
+  hitGuard: 0.3, respawn: 120,
+};
+// Rockmaws: huge worms that swim through the floor. They feel your steps on their stretch of ground and
+// come for you underneath (a little slower than you run), the ground cracks and glows where they stop (the
+// warning: get off that spot), and they burst up, jaws first. Out of the ground they're slow to go back: hit them then.
+export const ROCKMAW = {
+  w: 38, h: 78, hp: 6, energy: 9,
+  prowlSpeed: 45,
+  senseRange: 270, senseHeight: 130, // how far along the ground, and how high over it, it feels you
+  swimSpeed: 172,     // you run at 200
+  strikeRange: 22,    // this close under you, it strikes
+  rumble: 0.5,        // the warning
+  rise: 0.16,         // how long it takes to burst up...
+  out: 1.35,          // ...how long it stays out...
+  sink: 0.45,         // ...and to go back down
+  rest: [0.5, 1.1],   // before it comes after you again
+  biteDamage: 28,     // caught by it bursting up
+  damage: 15,         // touching it once it's out
+  hitGuard: 0.3, respawn: 150,
+};
+// Stone sentinels: the dwarves' old guardians, on the road to their city. Slow and heavy, behind a tower shield that
+// turns aside swords and all but the mightiest spells (power 3 and up) from the front. They raise a hammer (the warning) and slam it down:
+// a shockwave rolls along the ground (jump it). Then the hammer is stuck for a moment and the shield is down.
+// They're slow to turn: get behind one.
+export const SENTINEL = {
+  w: 42, h: 66, hp: 10, energy: 16,
+  walkSpeed: 26,
+  sightRange: 270, sightUp: 130,
+  wake: 0.6,          // its runes light up this long when it first sees you
+  marchSpeed: 74,
+  turnTime: 0.75,     // how long it takes to turn round
+  slamRange: 92,      // you're this close in front of it: it raises its hammer...
+  raise: 0.62,        // ...this long
+  slamTime: 0.14,
+  reach: 74, reachHeight: 74, // where the hammer lands
+  stuck: 1.25,        // the hammer is stuck this long: shield down
+  breakPower: 3,      // a blow at least this mighty goes through the shield
+  damage: 15, slamDamage: 34,
+  shockSpeed: 250, shockRange: 250, shockHeight: 20, shockDamage: 18,
+  leash: 200, loseRange: 420,
+  hitGuard: 0.3, respawn: 180,
+};
+
+// Lava in the deep caves: touching it burns, and throws you back up out of it.
+export const LAVA = { damage: 30, throwUp: 560 };
+
+// The dark of the deep caves (delve.js): a pool of light this wide round you, and how dark it gets
+// beyond it at the top and at the bottom.
+export const DELVE = { light: 270, darkTop: 0.12, darkBottom: 0.72, city: 0.1 };
+
 // Giants in the hunting grounds: they block the way. One hit takes all your health, and their
 // health bar is so long that beating one is nearly hopeless.
 export const GIANT = {
@@ -537,10 +602,16 @@ export const TRADE = {
   prices: {
     forest: { drakeEgg: 20, pearl: 15,
       healingTonic: 12, mintSalve: 9, glowLamp: 18, cloudDraught: 24, grapeCordial: 20, coralBalm: 40, stormPerfume: 60, truffleBroth: 80,
-      tideElixir: 45, emberDraught: 48, coralCharm: 70, amberElixir: 90, stormPhial: 95, giantsBrew: 150, sunPearl: 210 },
+      tideElixir: 45, emberDraught: 48, coralCharm: 70, amberElixir: 90, stormPhial: 95, giantsBrew: 150, sunPearl: 210,
+      silkBandage: 26, opalLantern: 52, moonsilverBell: 88, runeCharm: 125, mountainHeart: 290 },
     steam: { pearl: 40, drakeEgg: 8,
       healingTonic: 9, mintSalve: 12, glowLamp: 24, cloudDraught: 20, grapeCordial: 28, coralBalm: 55, stormPerfume: 46, truffleBroth: 62,
-      tideElixir: 70, emberDraught: 34, coralCharm: 100, amberElixir: 75, stormPhial: 80, giantsBrew: 115, sunPearl: 250 },
+      tideElixir: 70, emberDraught: 34, coralCharm: 100, amberElixir: 75, stormPhial: 80, giantsBrew: 115, sunPearl: 250,
+      silkBandage: 20, opalLantern: 66, moonsilverBell: 80, runeCharm: 110, mountainHeart: 310 },
+    // The dwarves buy ore and stones just as they are, and pay best for what's made of them (and for strong drink).
+    dwarf: { caveSilk: 6, caveAmber: 14, fireOpal: 16, moonsilver: 20, runeStone: 30,
+      glowLamp: 26, truffleBroth: 85, emberDraught: 58, amberElixir: 95, giantsBrew: 175,
+      silkBandage: 24, opalLantern: 74, moonsilverBell: 100, runeCharm: 150, mountainHeart: 360 },
   },
 };
 

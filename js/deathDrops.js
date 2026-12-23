@@ -1,6 +1,6 @@
 // Dying spills your bag, like in Minecraft: every kind of thing you carried bursts out as a stack
 // where you fell, and lies there for 5 minutes (DEATH_DROP.despawn, counted only while you're on that
-// map) waiting for you to come back and touch it. Stacks fall and rest on the ground, hover in water,
+// map) waiting for you to come back and touch it. Stacks fall and rest on the ground, hover in water, ride on lava,
 // spin slowly and glow so you can find them in the dark, and blink before they vanish.
 // Each map keeps its own stacks, so they're still there when you respawn or travel away and back.
 import { DEATH_DROP, WORLD } from './config.js';
@@ -8,7 +8,7 @@ import { ITEMS, addItem } from './inventory.js';
 import { progress } from './progress.js';
 import { itemPicture } from './forage.js';
 import { boxOf, moveAndCollide } from './physics.js';
-import { waterAt, LEVEL_HEIGHT } from './level.js';
+import { waterAt, lavaAt, lavaTop, LEVEL_HEIGHT } from './level.js';
 import { burst } from './effects.js';
 
 const GRAVITY = 900;
@@ -54,6 +54,9 @@ export function updateDeathDrops(p, dt, canCollect) {
     if (ready && dist < DEATH_DROP.magnetRange + b.h / 2) { // slide to the player
       d.vx += ((dx / dist) * 260 - d.vx) * Math.min(1, dt * 8);
       d.vy += ((dy / dist) * 260 - d.vy) * Math.min(1, dt * 8);
+    } else if (lavaAt(d.x, d.y)) { // rides on top of lava, so it isn't lost
+      d.vx *= Math.max(0, 1 - dt * 4); d.vy = 0;
+      d.y = lavaTop(d.x, d.y);
     } else if (waterAt(d.x, cy)) { // hover where it is, bobbing gently
       const k = Math.max(0, 1 - dt * 3);
       d.vx *= k; d.vy *= k;

@@ -71,6 +71,19 @@ const AMBER_ICON = `<svg viewBox="0 0 24 24"><defs><radialGradient id="amberG" c
   <ellipse cx="12.4" cy="15.6" rx="1.9" ry="1.2" fill="#5a2e04"/>
   <path d="M8 13c.6-2.4 2-4 3.6-4.6" stroke="#fff6d0" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".85"/></svg>`;
 
+const SILK_ICON = `<svg viewBox="0 0 24 24"><path d="M4 23c-2-5 0-13 8-14s11 8 8 14z" fill="#d8d6ea"/>
+  <path d="M4.5 21c5-1 10-1 15 0M4 17.5c5-1.5 11-1.5 16 0M5.5 14c4-1.5 9-1.5 13 0M8.5 11c2.5-.8 4.5-.8 7 0" stroke="#9a96b8" stroke-width="1" fill="none"/>
+  <path d="M12 9c0-3-1-5 1-8M15 10c1-3 4-3 5-6" stroke="#f4f2ff" stroke-width="1" fill="none"/><path d="M7 19c.4-3 1.6-5 3.6-6" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".8"/></svg>`;
+const OPAL_ICON = `<svg viewBox="0 0 24 24"><defs><radialGradient id="opalG" cx=".4" cy=".35" r=".8">
+  <stop offset="0" stop-color="#fff0a8"/><stop offset=".4" stop-color="#ff8a34"/><stop offset="1" stop-color="#a81c2c"/></radialGradient></defs>
+  <path d="M2 23l3-6 4 2 3-1 4 1 3-3 3 7z" fill="#4a3a40"/><path d="M12 4l6 5-1.5 9-4.5 3-4.5-3L6 9z" fill="url(#opalG)"/>
+  <path d="M12 4l-2 6 2 11 2-11zM6 9l4 1M18 9l-4 1" stroke="#ffe0a0" stroke-width=".7" fill="none" opacity=".8"/><circle cx="9.6" cy="13.5" r="1" fill="#7af0c8"/><circle cx="14.2" cy="8.2" r=".8" fill="#ffd0f0"/></svg>`;
+const MOONSILVER_ICON = `<svg viewBox="0 0 24 24"><path d="M2 23c0-5 3-9 6-10l3 2 4-3c4 1 7 6 7 11z" fill="#4c5468"/>
+  <path d="M7 14l2-9 4 3-1 8zM13 13l4-8 3 5-3 7zM4 19l1-5 3 2v4z" fill="#cfe2fa"/><path d="M9 5l1 10M17 5l-1 11" stroke="#fff" stroke-width=".9"/>
+  <path d="M13 8l-1 8M20 10l-3 7M8 16v4" stroke="#8aa8d0" stroke-width=".9"/></svg>`;
+const RUNE_ICON = `<svg viewBox="0 0 24 24"><path d="M5 23 4 8l4-5 9-1 4 6-1 9 1 6z" fill="#6c6878"/><path d="M5 23 4 8l4-5 1 20z" fill="#8a8698"/>
+  <path d="M12.5 5.5v13M12.5 6.5l4 3.5-4 3.5M12.5 13.5l4 4.5" stroke="#7ae0ff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+
 // Things brewed and made in the alchemist laboratory (see alchemy.js). A potion is a round flask
 // with a cork, in the colour of what's inside.
 const potion = (liquid, glow, extra = '') => `<svg viewBox="0 0 24 24">
@@ -116,6 +129,20 @@ const STONE_ICON = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill
   <circle cx="12" cy="12" r="6.5" fill="#f2c64a"/><circle cx="12" cy="12" r="4.5" fill="#ffe9a8"/>
   <circle cx="10.4" cy="10.4" r="1.6" fill="#fff"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b8862a" stroke-width="1"/></svg>`;
 
+const BANDAGE_ICON = `<svg viewBox="0 0 24 24"><ellipse cx="9.5" cy="13" rx="7" ry="8.5" fill="#efeef8"/><ellipse cx="9.5" cy="13" rx="4.4" ry="5.6" fill="#cfcce2"/><ellipse cx="9.5" cy="13" rx="1.8" ry="2.4" fill="#9a96b8"/>
+  <path d="M9.5 21.5H21v-4.6l-5-.4" fill="#efeef8"/><path d="M16 17v4.4M18.5 17v4.4" stroke="#cfcce2" stroke-width=".8"/><path d="M12 6.5c2-.4 3.4-2 3.6-4 1.6 1.6 1 4.4-3.6 4z" fill="#6ed090"/></svg>`;
+const OPAL_LANTERN_ICON = `<svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="9" fill="#ff8a34" opacity=".25"/><path d="M8.5 5.5C8.5 1 15.5 1 15.5 5.5" stroke="#c89b4a" stroke-width="1.4" fill="none"/>
+  <path d="M7 5.5h10l1 2.5H6zM6 19.5h12l1 2.5H5z" fill="#b88a40"/><path d="M7 8h10v11.5H7z" fill="#5a2a1c" opacity=".55"/><path d="M12 9l3.6 4-3.6 5.5L8.4 13z" fill="#ff8a34"/><path d="M12 9l1.2 4-1.2 5.5L10.6 13z" fill="#fff0a8"/>
+  <path d="M7 8v11.5M17 8v11.5" stroke="#b88a40" stroke-width="1.3"/></svg>`;
+const BELL_ICON = `<svg viewBox="0 0 24 24"><path d="M10 4a2 2 0 1 1 4 0" stroke="#9a96b8" stroke-width="1.4" fill="none"/>
+  <path d="M12 4.5c5 0 6 5 6.4 9 .2 2 1.1 3.4 2.6 4.5H3c1.5-1.1 2.4-2.5 2.6-4.5.4-4 1.4-9 6.4-9z" fill="#cfe2fa"/><path d="M3 18h18v1.8H3z" fill="#8aa8d0"/><circle cx="12" cy="21" r="1.8" fill="#8aa8d0"/>
+  <path d="M8.6 8.5c-.8 2-1 4-1.3 6" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M15.5 9.5a3 3 0 1 0 0 5 3.6 3.6 0 0 1 0-5z" fill="#6a86b8"/></svg>`;
+const RUNE_CHARM_ICON = `<svg viewBox="0 0 24 24"><path d="M5 1.5c0 5 3 7 7 7s7-2 7-7" stroke="#cfe2fa" stroke-width="1.3" fill="none"/><path d="M7 9.5 12 7.5l5 2 1.5 6.5L12 22.5 5.5 16z" fill="#6c6878"/>
+  <path d="M7 9.5 12 7.5l5 2 1.5 6.5L12 22.5 5.5 16z" fill="none" stroke="#cfe2fa" stroke-width="1.1"/><path d="M11 10.5v8M11 11l3.5 2.5L11 16" stroke="#7ae0ff" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.7" fill="#ff8a34"/></svg>`;
+const HEART_ICON = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="11" fill="#ff7a34" opacity=".2"/><path d="M12 22 3 12.5 5 5l5-1.5L12 6l2-2.5L19 5l2 7.5z" fill="#a82430"/>
+  <path d="M12 22 8 12l4-6 4 6z" fill="#ff9a3a"/><path d="M12 19l-2-7 2-3.5L14 12z" fill="#fff0b0"/><path d="M3 12.5 8 12 5 5M21 12.5 16 12l3-7" stroke="#ff8a6a" stroke-width=".8" fill="none"/>
+  <path d="M12 22 3 12.5 5 5l5-1.5L12 6l2-2.5L19 5l2 7.5z" fill="none" stroke="#cfe2fa" stroke-width="1.1"/></svg>`;
+
 // Every kind of thing the bag can hold, in the order they're shown. tier: how rare it is, shown in
 // the bag ('common' things grow where anyone can walk or dive, 'uncommon' ones need a spell or a form
 // to reach, 'rare' ones grow by the most dangerous places, 'crafted' ones are made in the alchemist
@@ -149,6 +176,14 @@ export const ITEMS = {
     description: 'Blooms on the ruins of the old sky city, among the drakes.' },
   caveAmber: { name: 'Cave amber', plural: 'Cave amber', icon: AMBER_ICON, color: '240, 160, 40', tier: 'rare',
     description: 'Glowing amber from the burrows under the deepwood, with a tiny creature caught inside. Only a mouse can get there.' },
+  caveSilk: { name: 'Cave silk', plural: 'Cave silk', icon: SILK_ICON, color: '216, 214, 234', tier: 'uncommon',
+    description: 'A bundle of spiders\' silk, light and stronger than rope. The spiders of the deep shafts won\'t miss it. Probably.' },
+  fireOpal: { name: 'Fire opal', plural: 'Fire opals', icon: OPAL_ICON, color: '255, 138, 52', tier: 'rare',
+    description: 'A gem still warm from the lava caves where it grew, with a flame turning inside.' },
+  moonsilver: { name: 'Moonsilver ore', plural: 'Moonsilver ore', icon: MOONSILVER_ICON, color: '190, 215, 250', tier: 'rare',
+    description: 'Pale ore that shines with a light of its own. The dwarves dug their deepest mines for it.' },
+  runeStone: { name: 'Rune stone', plural: 'Rune stones', icon: RUNE_ICON, color: '122, 224, 255', tier: 'rare',
+    description: 'A piece of the old dwarven road with a rune on it, still glowing. The sentinels guard what\'s left of them.' },
   // Made in the alchemist laboratory (alchemy.js), to sell to the traders.
   healingTonic: { name: 'Healing tonic', plural: 'Healing tonics', icon: TONIC_ICON, color: '230, 90, 80', tier: 'crafted',
     description: 'A red tonic of redcaps and sage. Every village healer wants a few.' },
@@ -176,6 +211,16 @@ export const ITEMS = {
     description: 'A captured spark of the storm, from storm orchids and a drake egg.' },
   amberElixir: { name: 'Amber elixir', plural: 'Amber elixirs', icon: AMBER_ELIXIR_ICON, color: '240, 160, 32', tier: 'crafted',
     description: 'Cave amber melted down with glowcaps. It glows like a lantern, and the creature inside still swims.' },
+  silkBandage: { name: 'Silk bandage', plural: 'Silk bandages', icon: BANDAGE_ICON, color: '226, 224, 244', tier: 'crafted',
+    description: 'Cave silk steeped in water mint. Wounds close under it overnight.' },
+  opalLantern: { name: 'Opal lantern', plural: 'Opal lanterns', icon: OPAL_LANTERN_ICON, color: '255, 150, 70', tier: 'crafted',
+    description: 'Fire opals set over glowcap spores. It lights a whole mine shaft, and warms it too.' },
+  moonsilverBell: { name: 'Moonsilver bell', plural: 'Moonsilver bells', icon: BELL_ICON, color: '200, 224, 250', tier: 'crafted',
+    description: 'Cast from moonsilver, with a clapper hung on cave silk. You feel its note more than you hear it.' },
+  runeCharm: { name: 'Rune charm', plural: 'Rune charms', icon: RUNE_CHARM_ICON, color: '122, 224, 255', tier: 'crafted',
+    description: 'A rune stone bound in moonsilver with a fire opal to wake it. The dwarves wear them into the deep.' },
+  mountainHeart: { name: 'Mountain heart', plural: 'Mountain hearts', icon: HEART_ICON, color: '255, 110, 70', tier: 'crafted',
+    description: 'Everything the deep holds, fused over a drake egg and a pearl. It beats, very slowly.' },
   giantsBrew: { name: 'Giant\'s brew', plural: 'Giant\'s brews', icon: GIANT_BREW_ICON, color: '200, 224, 90', tier: 'crafted',
     description: 'A frothing mug of truffle and drake egg. Strong enough for a giant.' },
   sunPearl: { name: 'Sun pearl', plural: 'Sun pearls', icon: STONE_ICON, color: '255, 216, 106', tier: 'crafted',
