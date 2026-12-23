@@ -22,6 +22,10 @@ import { onScreen } from './view.js';
 let shrines = [], palace = null;
 let back = null; // where to wake up: { map, at: [column, ground row, facing], form you meditated in }
 
+// For saves (saveGame.js): you may stop playing while in the soul palace.
+export const wakeSpot = () => back;
+export const setWakeSpot = (spot) => { back = spot; };
+
 // Called whenever a map is loaded.
 export function setupSoul(level) {
   shrines = (level.shrines ?? []).map(([c, r]) => ({ x: c * TILE, y: r * TILE, near: false }));

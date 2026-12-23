@@ -14,6 +14,7 @@ import { TILE, waterAt } from './level.js';
 import { ITEMS } from './inventory.js';
 import { boxOf } from './physics.js';
 import { burst } from './effects.js';
+import { takenKey, isTaken, take } from './progress.js';
 import { onScreen } from './view.js';
 
 const SIZE = 26;
@@ -51,7 +52,8 @@ export function setupForage(mapId, level) {
   if (!findsByMap.has(mapId)) {
     findsByMap.set(mapId, (level.forage ?? []).map(([c, r, kind, size = 1], i) => {
       if (!ITEMS[kind]) throw new Error(`forage: unknown kind '${kind}'`);
-      return { x: c * TILE, y: r * TILE, kind, s: SIZE * size, phase: i * 1.7, taken: false, wet: false };
+      const key = takenKey(mapId, kind, c, r);
+      return { x: c * TILE, y: r * TILE, kind, s: SIZE * size, phase: i * 1.7, key, get taken() { return isTaken(key); }, wet: false };
     }));
   }
   finds = findsByMap.get(mapId);
@@ -68,7 +70,7 @@ export function updateForage(p) {
     if (f.taken) continue;
     const r = f.s * 0.4, cy = f.y - f.s / 2;
     if (f.x + r > b.x && f.x - r < b.x + b.w && cy + r > b.y && cy - r < b.y + b.h) {
-      f.taken = true;
+      take(f.key);
       (got ??= {})[f.kind] = (got[f.kind] ?? 0) + 1;
       burst(f.x, cy, `rgb(${ITEMS[f.kind].color})`, 12);
     }

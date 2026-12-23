@@ -8,18 +8,20 @@ import { TILE } from './level.js';
 import { CLAM } from './config.js';
 import { boxOf } from './physics.js';
 import { burst } from './effects.js';
+import { takenKey, isTaken, take } from './progress.js';
 import { onScreen } from './view.js';
 
-// Each map keeps its own clams, so a pearl you took stays taken when you come back.
+// A pearl you took stays taken (progress.taken).
 let clams = [];
 const clamsByMap = new Map();
 let time = 0;
 
 export function setupClams(mapId, level) {
   if (!clamsByMap.has(mapId)) {
-    clamsByMap.set(mapId, (level.clams ?? []).map(([c, r], i) => ({
-      x: c * TILE, y: r * TILE, pearl: true, phase: i * 2.3 + (i % 3) * 0.7,
-    })));
+    clamsByMap.set(mapId, (level.clams ?? []).map(([c, r], i) => {
+      const key = takenKey(mapId, 'pearl', c, r);
+      return { x: c * TILE, y: r * TILE, key, get pearl() { return !isTaken(key); }, phase: i * 2.3 + (i % 3) * 0.7 };
+    }));
   }
   clams = clamsByMap.get(mapId);
 }
@@ -46,7 +48,7 @@ export function updateClams(p, dt) {
     if (!cl.pearl || openness(cl) < CLAM.takeFrom) continue;
     const px = cl.x, py = cl.y - 12;
     if (px + 10 > b.x && px - 10 < b.x + b.w && py + 10 > b.y && py - 10 < b.y + b.h) {
-      cl.pearl = false;
+      take(cl.key);
       got++;
       burst(px, py, '#f4f0ff', 16);
     }

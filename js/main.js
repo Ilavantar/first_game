@@ -4,7 +4,8 @@ import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_D
 import { drawLevel, drawWater, drawLava, lavaAt, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf, isImmune } from './player.js';
-import { boxOf } from './physics.js';
+import { FORMS } from './forms/index.js';
+import { boxOf, roomFor } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyShots, clearEnemyShots } from './enemies.js';
 import { fireballs, updateFireballs, drawFireballs, drawWaterMagic, strike, shotOn, shotOnBox, clearFireballs } from './projectiles.js';
 import { setFoes, thawed, thawAll, updateFrozen, drawFrozen, brittle, blow } from './foes.js';
@@ -29,6 +30,8 @@ import { setupSkyCity, updateSkyCity, drawSkyCity, skyCityNote } from './skyCity
 import { setupSteamCity, updateSteamCity, drawSteamCity, steamCityNote } from './steamCity.js';
 import { setupSeaCity, updateSeaCity, drawSeaCity, drawSeaDark, drawSeaLights, seaCityNote } from './seaCity.js';
 import { initMainMenu, isMainMenuOpen } from './mainMenu.js';
+import { initPauseMenu, isPauseMenuOpen, showTaken } from './pauseMenu.js';
+import { initSaveGame, startSlot, claimSlot, saveNow, updateSaveGame } from './saveGame.js';
 import { setView } from './view.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 import { initInventory, isInventoryOpen, addItem, ITEMS } from './inventory.js';
@@ -67,14 +70,20 @@ resize();
 initInput();
 initSpells();
 initInventory();
-initMainMenu();
+initMainMenu(play);
+initPauseMenu(() => isWindowOpen());
+initSaveGame({
+  getWhere: () => ({ map: mapId, player: deadT > 0 || player.hp <= 0 ? null : player }),
+  onTaken: showTaken,
+  onFailed: () => toast('The browser wouldn\'t save your progress. Its storage may be full.', 5000),
+});
 
 // Maps: only one is loaded at a time. Each map keeps its own enemies (and gems, in pickups.js),
 // so whatever you defeated or picked up stays that way when you come back.
 let mapId = null;
 let enemies = [];
 const enemiesByMap = new Map();
-function enterMap(id, entry) {
+function enterMap(id, entry, form = 'human') {
   const data = MAPS[id];
   mapId = id;
   loadLevel(data);
@@ -109,12 +118,31 @@ function enterMap(id, entry) {
   setFoes(enemies);
   // entry: a named spot in the map's `entries`, or the spot itself ([column, ground row, facing]);
   // none means its start.
+  // form: the form you arrive in at a spot, if it fits there. A spot from an old save may be inside rock
+  // now that the map has changed: then you're at the start.
+  const fits = (f) => roomFor(entry[0] * TILE, entry[1] * TILE - 0.5, FORMS[f].w - 1, FORMS[f].h - 1, !!FORMS[f].tiny);
+  if (Array.isArray(entry)) {
+    if (!fits(form)) form = 'human';
+    if (!fits(form)) entry = null;
+  } else form = 'human';
   const at = Array.isArray(entry) ? entry : entry ? data.entries[entry] : data.start;
   Object.assign(player, createPlayer(), { hp: player.hp ?? PLAYER.maxHp, waterBreath: player.waterBreath ?? 0 }); // you arrive as a human, with the health (and Water breathing) you had
   player.x = at[0] * TILE; player.y = at[1] * TILE; player.fallTop = player.y;
+  if (form !== 'human') { setForm(player, form); player.x = at[0] * TILE; player.y = player.fallTop = at[1] * TILE; }
   if (at[2]) player.facing = at[2];
   camGround = player.y;
   cam.snap = true;
+}
+
+// Play in a save slot, from the main menu: go on from a save, or (null) start a new game.
+function play(slot, save) {
+  const { map, at, form, hp } = startSlot(slot, save);
+  if (save) {
+    enterMap(map, at, form);
+    player.hp = hp;
+    bagShown = true;
+  }
+  claimSlot();
 }
 
 // Going through an exit: fade to black, switch maps, fade back in.
@@ -126,6 +154,7 @@ function updateTravel(dt) {
     enterMap(...travel.to);
     if (travel.form) setForm(player, travel.form); // you arrive as a human, unless the trip says otherwise
     travel.switched = true;
+    saveNow();
     const name = MAPS[mapId].title;
     if (name) toast(name, 2200);
   }
@@ -147,6 +176,7 @@ function circleHitsBox(cx, cy, r, b) {
 
 function update(dt) {
   time += dt;
+  progress.playTime += dt;
   if (travel) { updateTravel(dt); return; }
   if (deadT > 0) {
     deadT -= dt;
@@ -190,6 +220,7 @@ function update(dt) {
       if (spillBag(player.x, player.y - player.h / 2)) {
         toast(`Your bag spilled where you fell: get back within ${Math.round(DEATH_DROP.despawn / 60)} minutes to pick it up`, 4500);
       }
+      saveNow(); // so closing the game can't undo it
     }
   }
   // Only enemies near the player move and fight; the rest wait, however big the world is.
@@ -518,6 +549,9 @@ function watchFrameRate(gap) {
   if (fps.time >= Math.max(RENDER.checkEvery, fps.upAfter) || (fps.time >= RENDER.checkEvery && rate < RENDER.sharpenFps)) { fps.time = 0; fps.frames = 0; }
 }
 
+// The spellbook, the bag, the obelisk menu, a trader's stall, the laboratory and the chest pause the game too.
+const isWindowOpen = () => isPaused() || isMenuOpen() || isInventoryOpen() || isTradeOpen() || isLabOpen() || isChestOpen();
+
 let last = performance.now();
 function frame(now) {
   // rAF timestamps can be slightly earlier than performance.now() at start-up: never step backwards.
@@ -525,8 +559,9 @@ function frame(now) {
   const dt = Math.min(0.033, gap);
   last = now;
   pollInput();
-  const playing = !isMainMenuOpen() && !isPaused() && !isMenuOpen() && !isInventoryOpen() && !isTradeOpen() && !isLabOpen() && !isChestOpen(); // the main menu, the spellbook, the bag, the obelisk menu, a trader's stall, the laboratory and the chest pause the game
+  const playing = !isMainMenuOpen() && !isPauseMenuOpen() && !isWindowOpen();
   if (playing) update(dt);
+  updateSaveGame(gap);
   draw();
   if (playing && !travel) watchFrameRate(gap);
   requestAnimationFrame(frame);

@@ -21,6 +21,19 @@ export function setupDeathDrops(mapId) {
   drops = dropsByMap.get(mapId);
 }
 
+const stack = (kind, n, x, y) => ({ kind, n, x, y, w: BOX, h: BOX, vx: 0, vy: 0, tiny: true, onGround: false, age: 0, life: DEATH_DROP.despawn, phase: Math.random() * 6 });
+
+// For saves (saveGame.js): every stack still lying somewhere, as { map, kind, n, x, y, life }, and putting them back.
+export const savedDrops = () => [...dropsByMap].flatMap(([map, list]) => list.map(({ kind, n, x, y, life }) => ({ map, kind, n, x, y, life })));
+export function setSavedDrops(list) {
+  dropsByMap.clear(); // setupDeathDrops picks up the new lists when the map loads
+  for (const { map, kind, n, x, y, life } of list) {
+    if (!Object.hasOwn(ITEMS, kind)) continue;
+    if (!dropsByMap.has(map)) dropsByMap.set(map, []);
+    dropsByMap.get(map).push({ ...stack(kind, n, x, y), life: Math.min(life, DEATH_DROP.despawn) });
+  }
+}
+
 // Empties the bag onto the ground at (x, y), one stack per kind. Returns how many things fell out.
 export function spillBag(x, y) {
   const kinds = Object.keys(ITEMS).filter((id) => (progress.inventory[id] ?? 0) > 0);
@@ -32,8 +45,7 @@ export function spillBag(x, y) {
     // Fan them out upward, so they land spread around the spot instead of in one heap.
     const a = -Math.PI / 2 + (kinds.length > 1 ? (i / (kinds.length - 1) - 0.5) * 2.2 : 0) + (Math.random() - 0.5) * 0.3;
     const s = DEATH_DROP.scatter * (0.7 + Math.random() * 0.5);
-    drops.push({ kind, n, x, y, w: BOX, h: BOX, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, tiny: true,
-                 onGround: false, age: 0, life: DEATH_DROP.despawn, phase: Math.random() * 6 });
+    drops.push({ ...stack(kind, n, x, y), vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60 });
   });
   return total;
 }

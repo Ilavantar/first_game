@@ -8,16 +8,31 @@ Play it at https://ilavantar.github.io/first_game/
 
 The game opens on a main menu (the world waits behind it):
 
-- **Play**: the normal game.
+- **Continue** (**Play** when there are no saves yet): goes on with the playthrough you played last.
+- **Save slots**: five separate playthroughs (see Saves below).
 - **Test mode**: the same game, but you start with 10,000 energy (`ENERGY.testModeStart` in `js/config.js`) to try out building. A TEST tag shows next to the energy counter, and you have the **God mode** spell from the start (see Spells).
-  An **obelisk keeper** (a robed figure with a crystal staff) also stands at the west end of town, a few steps left of where you start. Push up beside them to open their window: **Obelisks** lists the four obelisks (town, forest, sunken and sky), each asleep or awake, with a **Wake** button for each and **Wake all**, free of charge. Waking the town one opens your soul palace and raises its temple, just like paying to wake it. **Fill my bag** puts 10 of everything you can gather (plants, pearls, drake eggs...) in your bag, to try out the alchemist laboratory. The keeper isn't there in the normal game.
+  An **obelisk keeper** (a robed figure with a crystal staff) also stands at the west end of town, a few steps left of where you start. Push up beside them to open their window: **Obelisks** lists the four obelisks (town, forest, sunken and sky), each asleep or awake, with a **Wake** button for each and **Wake all**, free of charge. Waking the town one opens your soul palace and raises its temple, just like paying to wake it. **Fill my bag** puts 10 of everything you can gather (plants, pearls, drake eggs...) in your bag, to try out the alchemist laboratory. The keeper isn't there in the normal game. Test mode isn't saved.
 
-The menu lives in `js/mainMenu.js`.
+The menu lives in `js/mainMenu.js`. While playing, the menu button in the top-left corner (or P) pauses the game and takes you back here (`js/pauseMenu.js`).
+
+## Saves
+
+The game saves by itself, in the browser: every 10 seconds (`SAVE` in `js/config.js`), when you die or change maps, and when you leave the page. Each of the five slots is its own playthrough. A save holds your energy, buildings, obelisks, bag, chest, spell slots, health, everything you've picked up, where you are, and a bag you dropped on dying. Enemies are all back when you load.
+
+Saves belong to one browser on one device, and clearing its data deletes them. **Backup** gives a code to copy; **Use a code** in an empty slot loads it, on any device.
+
+A playthrough only runs in one tab: opening it in another stops the first, so they don't write over each other.
+
+How saves survive upgrades:
+
+- Everything in `progress` (`js/progress.js`) is saved. Something new kept there is saved too, and old saves start with its default. A new object or list there also needs a line in `restore` in `js/saveGame.js`.
+- Things in the world are remembered by region and place inside it (`js/places.js`), so maps can grow and regions can move. If you saved somewhere that is now rock, you start at the map's start.
+- Renaming a region, map, item, spell or form breaks old saves unless you raise `VERSION` in `js/saves.js` and add a step to `MIGRATIONS` there. `node tools/check-saves.mjs` (CI runs it) loads a save of every version so far (`tools/saves/`) and says what's missing.
 
 ## Controls
 
 - Touch: joystick on the left moves (and steers up/down as a fish or bird). On the right: jump, sword, and the big spell button.
-- Spells: tap a quick slot to pick the spell the spell button casts. Tap the book (or an empty slot) to open the spellbook, which lists every spell in sections, one per magic school (Shrine, Nature, Water, Skies; tabs at the top pick one, and a dot marks a school with a new spell; spells run from the lowest level needed to the highest): tap a slot, then a spell, to put it there. The game pauses while the book is open, and your slots are remembered. The arrow at the start of the spell bar folds the quick slots away to save space (the book stays); tap it again to bring them back.
+- Spells: tap a quick slot to pick the spell the spell button casts. Tap the book (or an empty slot) to open the spellbook, which lists every spell in sections, one per magic school (Shrine, Nature, Water, Skies; tabs at the top pick one, and a dot marks a school with a new spell; spells run from the lowest level needed to the highest): tap a slot, then a spell, to put it there. The game pauses while the book is open, and your slots are saved with your playthrough. The arrow at the start of the spell bar folds the quick slots away to save space (the book stays); tap it again to bring them back.
 - While transformed, the spell button turns you back into a human.
 - Push up (to use an obelisk or go through an exit): push the joystick firmly almost straight up. Running with the stick tilted a little up doesn't count. On a keyboard, the up arrow.
 - Bag: the bag button, at the end of the spell bar after the book, shows what you carry (pearls, drake eggs and the plants and other things you gather, see The bag below). It glows when something new goes in. The game pauses while it's open.

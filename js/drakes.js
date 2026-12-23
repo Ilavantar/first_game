@@ -24,12 +24,12 @@
 import { TILE, isSolid, waterAt } from './level.js';
 import { DRAKE } from './config.js';
 import { burst } from './effects.js';
+import { takenKey, isTaken, take } from './progress.js';
 import { onScreen } from './view.js';
 
 // Each map keeps its own drakes (and their wounds) while you're away.
 export let drakes = [];
 const drakesByMap = new Map();
-const eggsByMap = new Map(); // which eggs are still in each map's nests: one [bool, bool, bool] per nest
 export const drakeFire = []; // fire bolts in flight
 let nests = [], ruins = [], area = null, inArea = false;
 let target = null; // the player's middle and speed this frame, or null
@@ -47,9 +47,7 @@ export function setupDrakes(mapId, level) {
   drakes = drakesByMap.get(mapId);
   drakeFire.length = 0;
   const D = level.drakeSkies ?? {};
-  if (!eggsByMap.has(mapId)) eggsByMap.set(mapId, (D.nests ?? []).map(() => [true, true, true]));
-  const eggs = eggsByMap.get(mapId);
-  nests = (D.nests ?? []).map(([c, r], i) => ({ x: c * TILE, y: r * TILE, seed: i, eggs: eggs[i] }));
+  nests = (D.nests ?? []).map(([c, r], i) => ({ x: c * TILE, y: r * TILE, seed: i, eggs: [0, 1, 2].map((e) => takenKey(mapId, `egg${e}`, c, r)) })); // eggs: what each is called in progress.taken
   ruins = (D.ruins ?? []).map(([c, r, kind, size], i) => ({ x: c * TILE, y: r * TILE, kind, size: size ?? 1, seed: i }));
   area = D.area && { x: D.area[0] * TILE, w: D.area[1] * TILE, bottom: (D.area[2] ?? 999) * TILE };
   inArea = false;
@@ -438,10 +436,10 @@ export function takeDrakeEggs(box) {
   for (const n of nests) {
     if (box.x > n.x + 40 || box.x + box.w < n.x - 40 || box.y > n.y + 10 || box.y + box.h < n.y - 40) continue;
     for (let i = 0; i < 3; i++) {
-      if (!n.eggs[i]) continue;
+      if (isTaken(n.eggs[i])) continue;
       const e = eggAt(n, i);
       if (e.x + 6 > box.x && e.x - 6 < box.x + box.w && e.y + 8 > box.y && e.y - 8 < box.y + box.h) {
-        n.eggs[i] = false;
+        take(n.eggs[i]);
         got++;
         burst(e.x, e.y, '#d0dcea', 12);
       }
@@ -472,7 +470,7 @@ export function drawDrakeNests(ctx, cam, viewW) {
     // Eggs, then the bowl of sticks in front of them
     const eggs = ['#c8d8e8', '#b8cce0', '#d0dcea'];
     for (let i = 0; i < 3; i++) {
-      if (!n.eggs[i]) continue;
+      if (isTaken(n.eggs[i])) continue;
       const e = eggAt(n, i);
       ctx.fillStyle = eggs[(i + n.seed) % 3];
       ctx.beginPath(); ctx.ellipse(e.x, e.y, 6, 8, 0, 0, Math.PI * 2); ctx.fill();

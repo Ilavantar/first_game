@@ -1,16 +1,19 @@
 // Pickups: gems placed in the level, and energy orbs dropped by defeated enemies.
-import { GEM_SPAWNS } from './level.js';
+import { GEM_SPAWNS, TILE } from './level.js';
 import { boxOf } from './physics.js';
 import { burst } from './effects.js';
 import { ENERGY } from './config.js';
-import { addEnergy } from './progress.js';
+import { addEnergy, takenKey, isTaken, take } from './progress.js';
 
 const R = 9;
-// The current map's gems. Each map keeps its own list, so gems you took stay taken when you come back.
+// The current map's gems. Gems you took stay taken (progress.taken).
 export let gems = [];
 const gemsByMap = new Map();
 export function setupGems(mapId) {
-  if (!gemsByMap.has(mapId)) gemsByMap.set(mapId, GEM_SPAWNS.map((g) => ({ ...g, taken: false })));
+  if (!gemsByMap.has(mapId)) gemsByMap.set(mapId, GEM_SPAWNS.map((g) => {
+    const key = takenKey(mapId, 'gem', g.x / TILE, g.y / TILE);
+    return { ...g, key, get taken() { return isTaken(key); } };
+  }));
   gems = gemsByMap.get(mapId);
 }
 // Energy orbs left behind belong to the map you left: clear them when changing maps.
@@ -23,7 +26,7 @@ export function updateGems(p) {
   for (const g of gems) {
     if (g.taken) continue;
     if (g.x + R > b.x && g.x - R < b.x + b.w && g.y + R > b.y && g.y - R < b.y + b.h) {
-      g.taken = true;
+      take(g.key);
       got = true;
       addEnergy(ENERGY.perGem);
       burst(g.x, g.y, '#7ff5d0', 18);

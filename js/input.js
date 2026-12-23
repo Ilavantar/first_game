@@ -26,8 +26,11 @@ export function down(name) {
 }
 export function up(name) { held[name] = false; }
 
+const isTextBox = (el) => el?.tagName === 'TEXTAREA';
+
 export function initInput() {
   addEventListener('keydown', (e) => {
+    if (isTextBox(e.target)) return; // typing or pasting a backup code
     const names = KEYMAP[e.code];
     if (!names) return;
     e.preventDefault();
@@ -63,7 +66,7 @@ export function initInput() {
   }
 
   initJoystick();
-  addEventListener('contextmenu', (e) => e.preventDefault());
+  addEventListener('contextmenu', (e) => { if (!isTextBox(e.target)) e.preventDefault(); }); // but a text box needs its Paste menu
 }
 
 // Virtual joystick: drag the knob in any direction. Left/right always move;

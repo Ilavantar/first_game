@@ -151,7 +151,9 @@ export function buildWorld({ regions, ...rest }) {
       }
     });
   }
-  const world = { ...rest, map: grid.map((r) => r.join('')), horizon: ground };
+  // `regions` says where each one ended up, so saves can name places by region (see places.js).
+  const world = { ...rest, map: grid.map((r) => r.join('')), horizon: ground,
+                  regions: regions.map((g) => ({ id: g.id, ...pos.get(g.id), w: width(g), h: g.map.length })) };
   for (const g of regions) merge(world, g, RULES, { c: pos.get(g.id).c, r: pos.get(g.id).r }, g.id);
   return world;
 }

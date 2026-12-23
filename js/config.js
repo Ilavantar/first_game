@@ -552,6 +552,10 @@ export const DEATH_DROP = {
   scatter: 140,      // how hard they burst out
 };
 
+export const SAVE = {
+  every: 10,         // seconds between automatic saves (see saveGame.js)
+};
+
 export const SPELL_SLOTS = 4; // quick slots on screen; the rest live in the spellbook
 
 // The soul obelisk, its temple (the shrine in the code) and the six towers around it, in the soul palace (see buildings.js).
