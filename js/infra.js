@@ -17,13 +17,13 @@ export const INFRA_KINDS = {
   lab: {
     name: 'Alchemist laboratory',
     site: 'an alchemist laboratory',
-    about: 'Brew potions and make items from what you gather, to sell at the traders. A higher level teaches new recipes.',
+    about: 'Brew potions and make items from what you gather, to sell at the traders.',
     icon: FLASK_ICON,
     color: '120, 230, 170',
     prompt: 'Push up to brew', // the sign over it once it's built
     draw: drawLab,
     drawSite: drawLabSite,
-    signHeight: (level) => level >= 4 ? 176 : 122, // over the roof (or the tower)
+    signHeight: (level) => level >= 2 ? 176 : 122, // over the roof (or the tower)
   },
   chest: {
     name: 'Storage chest',
@@ -157,13 +157,13 @@ function flask(ctx, x, y, color, time, seed, s = 1) {
 }
 
 // The alchemist laboratory, in the brass harbour's style: brick walls under a slate roof, a big round
-// window glowing green with bubbling flasks, a chimney puffing coloured smoke. It grows with its level:
-//   2  a copper still beside it, 3  a glass greenhouse for herbs, 4  a brass tower with a second
-//   chimney, 5  a great crystal over the tower, ringed with light.
+// window glowing green with bubbling flasks, a chimney puffing coloured smoke. Level 2 adds a
+// copper still beside it, a glass greenhouse for herbs, and a brass tower with a second chimney and a
+// great crystal over it, ringed with light.
 function drawLab(ctx, x, y, L, time) {
   const BRICK = '#8a4a34', BRICK_DARK = '#6a3424', BRASS = '#c89b4a', SLATE = '#3e4658';
-  // Level 3: the greenhouse, to the left
-  if (L >= 3) {
+  if (L >= 2) {
+    // The greenhouse, to the left
     ctx.fillStyle = 'rgba(190, 235, 220, 0.25)';
     ctx.beginPath(); ctx.moveTo(x - 82, y); ctx.lineTo(x - 82, y - 22); ctx.arc(x - 66, y - 22, 16, Math.PI, 0); ctx.lineTo(x - 50, y); ctx.fill();
     ctx.strokeStyle = BRASS; ctx.lineWidth = 1.2;
@@ -175,9 +175,7 @@ function drawLab(ctx, x, y, L, time) {
     }
     ctx.fillStyle = '#d23a2c'; ctx.beginPath(); ctx.arc(x - 71, y - 15, 2.5, Math.PI, 0); ctx.fill();
     ctx.fillStyle = '#b39ad8'; ctx.beginPath(); ctx.arc(x - 55, y - 14, 1.6, 0, Math.PI * 2); ctx.fill();
-  }
-  // Level 4: a brass tower rising behind the left of the roof, with its own chimney
-  if (L >= 4) {
+    // A brass tower rising behind the left of the roof, with its own chimney
     ctx.fillStyle = '#5a4a3a'; ctx.fillRect(x - 46, y - 118, 26, 70);
     ctx.fillStyle = BRASS; ctx.fillRect(x - 49, y - 120, 32, 4); ctx.fillRect(x - 49, y - 90, 32, 3);
     ctx.fillStyle = 'rgba(200, 150, 255, 0.8)';
@@ -185,9 +183,7 @@ function drawLab(ctx, x, y, L, time) {
     ctx.strokeStyle = BRASS; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = SLATE; ctx.fillRect(x - 30, y - 132, 7, 14);
     puff(ctx, x - 26, y - 134, time, 0.5, '200, 160, 255', 0.9);
-  }
-  // Level 5: a crystal floating over the tower, ringed with light
-  if (L >= 5) {
+    // A crystal floating over the tower, ringed with light
     const cy = y - 140 + Math.sin(time * 1.6) * 2.5, cx = x - 33;
     ctx.fillStyle = 'rgba(255, 220, 120, 0.18)';
     ctx.beginPath(); ctx.arc(cx, cy, 15, 0, Math.PI * 2); ctx.fill();

@@ -204,23 +204,27 @@ They're placed in `forage` in the level data ([column, row of the ground it grow
 
 ## Crafting
 
-East of where you start in town, an engineer from the brass harbour, the **constructor**, stands at a workbench with a little brass crane, next to a roped-off building site. Push up beside them: besides **Talk**, their window has **Build**, the town's infrastructure. There are two things to build: the **storage chest** (see The storage chest below) and the **alchemist laboratory**. Build the laboratory for 60 energy, then upgrade it up to level 5 (100, 160, 240 and 350 energy). It grows with each level: a copper still, a glass greenhouse, a brass tower with a second chimney, and at last a floating crystal.
+East of where you start in town, an engineer from the brass harbour, the **constructor**, stands at a workbench with a little brass crane, next to a roped-off building site. Push up beside them: besides **Talk**, their window has **Build**, the town's infrastructure. There are two things to build: the **storage chest** (see The storage chest below) and the **alchemist laboratory**. Build the laboratory for 60 energy, then upgrade it to level 2 for 240. The upgrade adds a copper still, a glass greenhouse, and a brass tower with a second chimney and a floating crystal.
 
-Push up beside the built laboratory to brew (the game pauses). Every recipe is listed with what it needs and how many of each you have; **Make 1** or **All** turns them into a potion or item in your bag. Recipes the laboratory doesn't know yet are dimmed with the level that teaches them. The higher ones need pearls and drake eggs:
+Push up beside the built laboratory to brew (the game pauses). Every recipe is listed with what it needs and how many of each you have; **Make 1** or **All** turns them into a potion or item in your bag. Recipes the laboratory doesn't know yet are dimmed with the level that teaches them. Level 1 uses everything you can gather, common or rare; level 2 adds the stronger recipes, which need pearls or drake eggs:
 
 | Level | Makes | From |
 |---|---|---|
 | 1 | Healing tonic | 2 redcaps, 1 wild sage |
 | 1 | Mint salve | 2 water mint, 1 sea lettuce |
-| 2 | Glow lamp | 2 glowcaps, 1 water mint |
-| 2 | Cloud draught | 2 cloudbells, 1 gull feather |
-| 3 | Tide elixir | 2 sea grapes, 1 pearl |
-| 3 | Ember draught | 1 drake egg, 2 redcaps, 1 wild sage |
-| 4 | Coral charm | 2 star coral, 1 pearl |
-| 4 | Amber elixir | 2 cave amber, 2 glowcaps |
-| 4 | Storm phial | 2 storm orchids, 1 drake egg, 1 cloudbell |
-| 5 | Giant's brew | 1 giant's truffle, 2 drake eggs, 2 redcaps |
-| 5 | Sun pearl | 2 pearls, 2 drake eggs, 1 star coral, 1 storm orchid, 2 glowcaps |
+| 1 | Glow lamp | 2 glowcaps, 1 water mint |
+| 1 | Cloud draught | 2 cloudbells, 1 gull feather |
+| 1 | Sea grape cordial | 2 sea grapes, 1 sea lettuce |
+| 1 | Coral balm | 2 star coral, 1 water mint |
+| 1 | Storm perfume | 2 storm orchids, 1 wild sage |
+| 1 | Truffle broth | 1 giant's truffle, 2 wild sage |
+| 1 | Amber elixir | 2 cave amber, 2 glowcaps |
+| 2 | Ember draught | 1 drake egg, 2 redcaps, 1 wild sage |
+| 2 | Tide elixir | 2 sea grapes, 1 pearl |
+| 2 | Storm phial | 2 storm orchids, 1 drake egg, 1 cloudbell |
+| 2 | Coral charm | 2 star coral, 1 pearl |
+| 2 | Giant's brew | 1 giant's truffle, 2 drake eggs, 2 redcaps |
+| 2 | Sun pearl | 2 pearls, 2 drake eggs, 1 star coral, 1 storm orchid, 2 glowcaps |
 
 Both traders buy everything the laboratory makes, each worth more than what went into it: the forest trader pays more for the herbal ones, the harbour trader for the ones from the sea.
 

@@ -536,11 +536,11 @@ export const TRADE = {
   // The forest trader pays more for herbal things, the harbour trader for things from the sea.
   prices: {
     forest: { drakeEgg: 20, pearl: 15,
-      healingTonic: 12, mintSalve: 9, glowLamp: 18, cloudDraught: 24, tideElixir: 45, emberDraught: 48,
-      coralCharm: 70, amberElixir: 90, stormPhial: 95, giantsBrew: 150, sunPearl: 210 },
+      healingTonic: 12, mintSalve: 9, glowLamp: 18, cloudDraught: 24, grapeCordial: 20, coralBalm: 40, stormPerfume: 60, truffleBroth: 80,
+      tideElixir: 45, emberDraught: 48, coralCharm: 70, amberElixir: 90, stormPhial: 95, giantsBrew: 150, sunPearl: 210 },
     steam: { pearl: 40, drakeEgg: 8,
-      healingTonic: 9, mintSalve: 12, glowLamp: 24, cloudDraught: 20, tideElixir: 70, emberDraught: 34,
-      coralCharm: 100, amberElixir: 75, stormPhial: 80, giantsBrew: 115, sunPearl: 250 },
+      healingTonic: 9, mintSalve: 12, glowLamp: 24, cloudDraught: 20, grapeCordial: 28, coralBalm: 55, stormPerfume: 46, truffleBroth: 62,
+      tideElixir: 70, emberDraught: 34, coralCharm: 100, amberElixir: 75, stormPhial: 80, giantsBrew: 115, sunPearl: 250 },
   },
 };
 
@@ -548,7 +548,7 @@ export const TRADE = {
 // costs: energy to build it (level 1), then to upgrade it to level 2, 3 ...
 export const INFRA = {
   near: 3,          // how close (in tiles, side to side) you must stand to use a building
-  lab: { costs: [60, 100, 160, 240, 350] }, // the alchemist laboratory: a higher level unlocks more recipes (alchemy.js)
+  lab: { costs: [60, 240] }, // the alchemist laboratory: level 2 unlocks the pearl and drake egg recipes (alchemy.js)
   chest: { costs: [40], near: 1.6 }, // the storage chest: one level, and small, so you stand closer to use it
 };
 
