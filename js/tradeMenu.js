@@ -95,10 +95,13 @@ function fillBag() {
   toast('10 of everything you can gather are in your bag', 1800);
 }
 
+// What the laboratory's next level teaches (the other buildings teach nothing).
+const newRecipes = (id, level) => id === 'lab' ? recipesAt(level) : [];
+
 function build(id) {
   const was = infraLevel(id), fail = buildInfra(id);
   if (fail) { toast(fail, 1800); render(); return; }
-  const k = INFRA_KINDS[id], fresh = recipesAt(was + 1).map((r) => ITEMS[r.id].name.toLowerCase());
+  const k = INFRA_KINDS[id], fresh = newRecipes(id, was + 1).map((r) => ITEMS[r.id].name.toLowerCase());
   toast(`${was ? `The ${k.name.toLowerCase()} is now level ${was + 1}` : `The ${k.name.toLowerCase()} is built: push up beside it to use it`}${fresh.length ? ` · new recipes: ${fresh.join(', ')}` : ''}`, 3600);
   render();
 }
@@ -106,13 +109,13 @@ function build(id) {
 function buildPage() {
   const rows = Object.entries(INFRA_KINDS).map(([id, k]) => {
     const L = infraLevel(id), cost = infraCost(id), max = infraMax(id);
-    const next = cost == null ? '' : recipesAt(L + 1).map((r) => ITEMS[r.id].name).join(', ');
-    const state = L ? `Level ${L} of ${max}` : 'Not built yet';
-    const what = cost == null ? 'As grand as it gets.' : `${L ? `Level ${L + 1}` : 'Build it'}${next ? `: learn ${next}` : ''}.`;
+    const next = cost == null ? '' : newRecipes(id, L + 1).map((r) => ITEMS[r.id].name).join(', ');
+    const state = !L ? 'Not built yet' : max > 1 ? `Level ${L} of ${max}` : 'Built';
+    const what = cost == null ? (max > 1 ? 'As grand as it gets.' : 'Push up beside it to use it.') : `${L ? `Level ${L + 1}` : 'Build it'}${next ? `: learn ${next}` : ''}.`;
     return `<div class="card" style="--item:${k.color}">
       <span class="icon build-icon">${k.icon}</span>
       <span class="text"><b>${k.name}</b><small>${state} · ${k.about}</small><small class="next">${what}</small></span>
-      <span class="sell">${cost == null ? '<button disabled>Complete</button>'
+      <span class="sell">${cost == null ? `<button disabled>${max > 1 ? 'Complete' : 'Built'}</button>`
         : `<button data-act="build" data-item="${id}" ${progress.energy < cost ? 'disabled' : ''}>${L ? 'Upgrade' : 'Build'} <span class="cost">${ENERGY}${cost}</span></button>`}</span></div>`;
   }).join('');
   return `<div class="grid">${rows}</div><div class="choices">${choice('hello', 'Back')}</div>`;

@@ -342,60 +342,60 @@ body:not(.test-mode) #book .card.test-only { display: none; }
 #bag .tier.crafted { background: rgba(120, 230, 170, .25); color: #c8ffd8; }
 #bag .empty { margin: 4px 0; text-align: center; font-size: 13px; opacity: .7; }
 
-/* A trader's stall (and the alchemist laboratory, which looks the same): same look as the bag, in the trader's colour. */
-body:has(#trade.open, #lab.open) #toast { top: auto; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%); }
-:is(#trade, #lab) {
+/* A trader's stall (and the alchemist laboratory and the storage chest, which look the same): same look as the bag, in the trader's colour. */
+body:has(#trade.open, #lab.open, #chest.open) #toast { top: auto; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%); }
+:is(#trade, #lab, #chest) {
   position: fixed; inset: 0; display: none; place-items: center; z-index: 6;
   background: rgba(5, 8, 20, .6);
   padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 12px)
            calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);
 }
-:is(#trade, #lab).open { display: grid; grid-template-rows: minmax(0, 1fr); }
-:is(#trade, #lab) .panel {
+:is(#trade, #lab, #chest).open { display: grid; grid-template-rows: minmax(0, 1fr); }
+:is(#trade, #lab, #chest) .panel {
   width: min(460px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 10px;
   background: #1d2440; border: 2px solid rgba(var(--trader), .55); border-radius: 18px; padding: 14px;
 }
-:is(#trade, #lab) header { display: flex; align-items: center; gap: 10px; }
-:is(#trade, #lab) h2 { margin: 0; font-size: 18px; flex: 1; }
-:is(#trade, #lab) .have { font-weight: 600; }
-:is(#trade, #lab) .orb {
+:is(#trade, #lab, #chest) header { display: flex; align-items: center; gap: 10px; }
+:is(#trade, #lab, #chest) h2 { margin: 0; font-size: 18px; flex: 1; }
+:is(#trade, #lab, #chest) .have { font-weight: 600; }
+:is(#trade, #lab, #chest) .orb {
   display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 4px; vertical-align: -1px;
   background: radial-gradient(circle at 35% 35%, #fff6c8 0 22%, #ffc93a 45%, #e09a10);
 }
-:is(#trade, #lab) button { font: inherit; color: inherit; cursor: pointer; }
-:is(#trade, #lab) .close { width: 40px; height: 40px; border-radius: 50%; border: 0; font-size: 18px; background: rgba(255, 255, 255, .1); }
-:is(#trade, #lab) .grid { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; touch-action: pan-y; min-height: 0; }
-:is(#trade, #lab) .card {
+:is(#trade, #lab, #chest) button { font: inherit; color: inherit; cursor: pointer; }
+:is(#trade, #lab, #chest) .close { width: 40px; height: 40px; border-radius: 50%; border: 0; font-size: 18px; background: rgba(255, 255, 255, .1); }
+:is(#trade, #lab, #chest) .grid { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; touch-action: pan-y; min-height: 0; }
+:is(#trade, #lab, #chest) .card {
   flex: none;
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 12px; min-height: 60px; border-radius: 12px;
   background: rgba(var(--item), .1); border: 2px solid rgba(var(--item), .35);
 }
-:is(#trade, #lab) .card .icon {
+:is(#trade, #lab, #chest) .card .icon {
   flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
   background: rgba(var(--item), .2);
 }
-:is(#trade, #lab) .card svg { width: 30px; height: 30px; }
-:is(#trade, #lab) .card .text { flex: 1; min-width: 120px; display: flex; flex-direction: column; }
-:is(#trade, #lab) .card small { opacity: .8; font-size: 13px; line-height: 1.4; }
-:is(#trade, #lab) .sell { display: flex; gap: 6px; margin-left: auto; }
-:is(#trade, #lab) .sell button {
+:is(#trade, #lab, #chest) .card svg { width: 30px; height: 30px; }
+:is(#trade, #lab, #chest) .card .text { flex: 1; min-width: 120px; display: flex; flex-direction: column; }
+:is(#trade, #lab, #chest) .card small { opacity: .8; font-size: 13px; line-height: 1.4; }
+:is(#trade, #lab, #chest) .sell { display: flex; gap: 6px; margin-left: auto; }
+:is(#trade, #lab, #chest) .sell button {
   display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border-radius: 12px; font-weight: 600;
   background: rgba(var(--trader), .2); border: 2px solid rgba(var(--trader), .65);
 }
-:is(#trade, #lab) .sell button[disabled] { opacity: .4; cursor: default; }
-:is(#trade, #lab) .cost { display: inline-flex; align-items: center; padding-left: 6px; border-left: 1px solid rgba(255, 255, 255, .25); }
-:is(#trade, #lab) .empty { margin: 4px 0; text-align: center; font-size: 13px; opacity: .7; }
-:is(#trade, #lab) .say {
+:is(#trade, #lab, #chest) .sell button[disabled] { opacity: .4; cursor: default; }
+:is(#trade, #lab, #chest) .cost { display: inline-flex; align-items: center; padding-left: 6px; border-left: 1px solid rgba(255, 255, 255, .25); }
+:is(#trade, #lab, #chest) .empty { margin: 4px 0; text-align: center; font-size: 13px; opacity: .7; }
+:is(#trade, #lab, #chest) .say {
   display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-radius: 12px; overflow-y: auto; min-height: 0;
   background: rgba(var(--trader), .08); border-left: 3px solid rgba(var(--trader), .7);
 }
-:is(#trade, #lab) .say p { margin: 0; font-size: 15px; line-height: 1.4; }
-:is(#trade, #lab) .choices { display: flex; gap: 8px; justify-content: flex-end; }
-:is(#trade, #lab) .choice {
+:is(#trade, #lab, #chest) .say p { margin: 0; font-size: 15px; line-height: 1.4; }
+:is(#trade, #lab, #chest) .choices { display: flex; gap: 8px; justify-content: flex-end; }
+:is(#trade, #lab, #chest) .choice {
   min-width: 96px; min-height: 44px; padding: 6px 16px; border-radius: 12px; font-weight: 600;
   background: rgba(var(--trader), .2); border: 2px solid rgba(var(--trader), .65);
 }
-:is(#trade, #lab) .choice[disabled] { opacity: .4; cursor: default; }
+:is(#trade, #lab, #chest) .choice[disabled] { opacity: .4; cursor: default; }
 
 /* The alchemist laboratory (labMenu.js): recipes, each with what it needs. Same look as a trader's stall. */
 #lab .card.locked { opacity: .5; filter: grayscale(.4); }
@@ -411,3 +411,22 @@ body:has(#trade.open, #lab.open) #toast { top: auto; bottom: calc(env(safe-area-
 #lab .locked-at { margin-left: auto; font-size: 12px; font-weight: 600; color: #ffe08a; }
 #trade .card .build-icon svg { fill: rgb(var(--item)); }
 #trade .card small.next { color: #ffe08a; opacity: .9; }
+
+/* The storage chest (chestMenu.js): a tab for the bag and one for the chest, above the list. */
+#chest .tabs { display: flex; gap: 8px; flex: none; }
+#chest .tab {
+  flex: 1; min-height: 44px; padding: 6px 10px; border-radius: 12px; opacity: .75;
+  background: rgba(var(--trader), .08); border: 2px solid rgba(var(--trader), .25);
+}
+#chest .tab.selected { background: rgba(var(--trader), .3); border-color: rgb(var(--trader)); opacity: 1; font-weight: 600; }
+@media (min-width: 350px) { /* one line each, so more fit (the narrowest phones put the buttons below) */
+  #chest .card { flex-wrap: nowrap; }
+  #chest .card .text { min-width: 0; }
+}
+#chest .sell { flex: none; }
+#chest .tab b { margin-left: 4px; color: #ffe08a; }
+@media (max-height: 420px) { /* phone in landscape: leave room for the list */
+  #chest .panel { padding: 8px 12px; gap: 6px; }
+  #chest .tab { min-height: 38px; padding: 2px 10px; }
+  #chest .choice { min-height: 38px; padding: 2px 16px; }
+}

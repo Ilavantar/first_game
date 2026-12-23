@@ -52,6 +52,7 @@ export const TRADER_KINDS = {
       'Give me the energy and I\'ll put up whatever this town needs. I\'m starting with an alchemist laboratory, right on that plot next to me.',
       'In a laboratory you can brew the mushrooms and herbs you find into potions, and make charms and lamps. The traders will pay good energy for those.',
       'Pearls and drake eggs make the strongest brews, but only a bigger laboratory knows those recipes. Come back and I\'ll upgrade it.',
+      'Carrying a full bag around? Fall out there and it spills. Let me build you a good solid chest, and what you put in it stays put.',
     ],
     stall: (ctx, t, time) => drawWorkbench(ctx, t, time),
     person: (ctx, t, time) => drawConstructor(ctx, t, time),
