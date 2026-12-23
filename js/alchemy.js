@@ -1,7 +1,8 @@
 // Alchemy: what the alchemist laboratory can make (its window is labMenu.js, the building itself
 // infra.js). Each recipe turns things from your bag into one potion or item, which goes into the bag
 // to sell at the traders (TRADE in config.js). The laboratory's level decides which recipes you know:
-// the constructor upgrades it. The higher recipes need pearls and drake eggs as well as plants.
+// the constructor upgrades it. There are two levels: the first uses everything that grows out in the
+// world, common or rare; the second adds the stronger recipes, which need pearls or drake eggs.
 //
 // To add a recipe: add its product to ITEMS in inventory.js (tier 'crafted'), a line here, and what
 // the traders pay for it in TRADE.prices.
@@ -12,15 +13,19 @@ import { ITEMS, addItem } from './inventory.js';
 export const RECIPES = [
   { id: 'healingTonic', level: 1, needs: { redcap: 2, sage: 1 } },
   { id: 'mintSalve', level: 1, needs: { waterMint: 2, seaLettuce: 1 } },
-  { id: 'glowLamp', level: 2, needs: { glowcap: 2, waterMint: 1 } },
-  { id: 'cloudDraught', level: 2, needs: { cloudbell: 2, gullFeather: 1 } },
-  { id: 'tideElixir', level: 3, needs: { seaGrapes: 2, pearl: 1 } },
-  { id: 'emberDraught', level: 3, needs: { drakeEgg: 1, redcap: 2, sage: 1 } },
-  { id: 'coralCharm', level: 4, needs: { starCoral: 2, pearl: 1 } },
-  { id: 'amberElixir', level: 4, needs: { caveAmber: 2, glowcap: 2 } },
-  { id: 'stormPhial', level: 4, needs: { stormOrchid: 2, drakeEgg: 1, cloudbell: 1 } },
-  { id: 'giantsBrew', level: 5, needs: { giantTruffle: 1, drakeEgg: 2, redcap: 2 } },
-  { id: 'sunPearl', level: 5, needs: { pearl: 2, drakeEgg: 2, starCoral: 1, stormOrchid: 1, glowcap: 2 } },
+  { id: 'glowLamp', level: 1, needs: { glowcap: 2, waterMint: 1 } },
+  { id: 'cloudDraught', level: 1, needs: { cloudbell: 2, gullFeather: 1 } },
+  { id: 'grapeCordial', level: 1, needs: { seaGrapes: 2, seaLettuce: 1 } },
+  { id: 'coralBalm', level: 1, needs: { starCoral: 2, waterMint: 1 } },
+  { id: 'stormPerfume', level: 1, needs: { stormOrchid: 2, sage: 1 } },
+  { id: 'truffleBroth', level: 1, needs: { giantTruffle: 1, sage: 2 } },
+  { id: 'amberElixir', level: 1, needs: { caveAmber: 2, glowcap: 2 } },
+  { id: 'emberDraught', level: 2, needs: { drakeEgg: 1, redcap: 2, sage: 1 } },
+  { id: 'tideElixir', level: 2, needs: { seaGrapes: 2, pearl: 1 } },
+  { id: 'stormPhial', level: 2, needs: { stormOrchid: 2, drakeEgg: 1, cloudbell: 1 } },
+  { id: 'coralCharm', level: 2, needs: { starCoral: 2, pearl: 1 } },
+  { id: 'giantsBrew', level: 2, needs: { giantTruffle: 1, drakeEgg: 2, redcap: 2 } },
+  { id: 'sunPearl', level: 2, needs: { pearl: 2, drakeEgg: 2, starCoral: 1, stormOrchid: 1, glowcap: 2 } },
 ];
 for (const r of RECIPES) {
   if (!ITEMS[r.id]) throw new Error(`recipe '${r.id}': no such item in ITEMS`);

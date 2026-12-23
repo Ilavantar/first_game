@@ -76,7 +76,7 @@ function render() {
   const head = `<header><h2>${lab.name}</h2><span class="have">Level ${L} of ${infraMax('lab')}</span>
     <button class="close" data-act="close" aria-label="Close">✕</button></header>`;
   const known = RECIPES.filter(knows), later = RECIPES.filter((r) => !knows(r));
-  const hint = later.length ? '<p class="empty">The constructor can upgrade the laboratory to teach the dimmed recipes.</p>' : '';
+  const hint = later.length ? '<p class="empty">The constructor can upgrade the laboratory to teach the dimmed recipes, made with pearls and drake eggs.</p>' : '';
   el.innerHTML = `<div class="panel" role="dialog" aria-label="${lab.name}" style="--trader:${lab.color}">${head}
     <div class="grid">${known.map(card).join('')}${later.map(card).join('')}${hint}</div></div>`;
 }

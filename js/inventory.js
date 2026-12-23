@@ -85,6 +85,18 @@ const TIDE_ICON = potion('#2fb89a', '#c8fff0');
 const EMBER_ICON = potion('#ff8a1e', '#ffe27a', '<path d="M12 9.5c1.5 1.4 1.8 2.8.4 4 .1-1.1-.7-1.7-1.3-1.9.4 1-.3 1.6-.9 1.8-.9-1.6.3-2.9 1.8-3.9z" fill="#ffd24a"/>');
 const AMBER_ELIXIR_ICON = potion('#f0a020', '#fff0b0', '<path d="M11 14.5c.8-.9 2-.9 2.6 0M12.3 14.3l-.6-1.2M12.9 14.2l.6-1.2" stroke="#6a3604" stroke-width=".8" fill="none"/>');
 const STORM_ICON = potion('#8a58e0', '#e8d8ff', '<path d="M12.8 11 10.6 15h1.8l-1.2 3.2 3.2-4.4h-1.8l1.4-2.8z" fill="#ffe25a"/>');
+const CORDIAL_ICON = potion('#7ccf5a', '#eaffd8', '<g fill="#5fd38a" stroke="#2d8a5a" stroke-width=".5"><circle cx="17.5" cy="5" r="2"/><circle cx="20.5" cy="7.5" r="2"/><circle cx="17.3" cy="8.7" r="1.8"/></g>');
+const PERFUME_ICON = `<svg viewBox="0 0 24 24"><path d="M6 12h12l1.5 8c.2 1.2-.7 2-1.8 2H6.3c-1.1 0-2-.8-1.8-2z" fill="#e2c8ff" opacity=".45"/>
+  <path d="M5.6 15.5h12.8l.8 4.6c.1.7-.4 1.1-1 1.1H5.8c-.6 0-1.1-.4-1-1.1z" fill="#9a6ae8"/>
+  <path d="M10 8.5h4V12h-4z" fill="#c89b4a"/><path d="M14 9.5c3-1 4-3 6-2.5" stroke="#c89b4a" stroke-width="1" fill="none"/><circle cx="20.5" cy="6.5" r="2" fill="#8a58e0"/>
+  <g fill="#c49af4"><ellipse cx="12" cy="3.6" rx="1.7" ry="2.6"/><ellipse cx="8.8" cy="6.5" rx="2.7" ry="1.5"/><ellipse cx="15.2" cy="6.5" rx="2.7" ry="1.5"/></g><circle cx="12" cy="6.6" r="1.2" fill="#ffe25a"/></svg>`;
+const BALM_ICON = `<svg viewBox="0 0 24 24"><path d="M3 13h18l-1.5 7c-.3 1.3-1.2 2-2.5 2H7c-1.3 0-2.2-.7-2.5-2z" fill="#f4eefa"/>
+  <path d="M4 16.5h16" stroke="#ff9a5c" stroke-width="1.4"/><ellipse cx="12" cy="13" rx="9" ry="2.6" fill="#ff9a7a"/><path d="M8 13c1.5-1 3-.8 4 0s2.5.8 4 0" stroke="#ffd8c4" stroke-width="1" fill="none"/>
+  <path d="M12 11V4M12 8 8.5 6V3M12 7l3.5-2V2" stroke="#ff8a5c" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`;
+const BROTH_ICON = `<svg viewBox="0 0 24 24"><path d="M2.5 12h19c0 5-3.5 9-7 9.5h-5C6 21 2.5 17 2.5 12z" fill="#8a5a34"/><path d="M8 21h8v1.5H8z" fill="#5a3a22"/>
+  <ellipse cx="12" cy="12" rx="9.5" ry="2.8" fill="#5a3a22"/><ellipse cx="12" cy="12.2" rx="8.2" ry="2" fill="#d8a050"/>
+  <circle cx="9" cy="12" r="1.3" fill="#3e281c"/><circle cx="13.5" cy="12.6" r="1.1" fill="#3e281c"/><ellipse cx="16" cy="11.8" rx="1.3" ry=".6" fill="#9cb58a"/>
+  <path d="M8 8c-1.5-2 1.5-3 0-5M12 7.5c-1.5-2 1.5-3 0-5M16 8c-1.5-2 1.5-3 0-5" stroke="#f2e8d6" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".75"/></svg>`;
 const GIANT_BREW_ICON = `<svg viewBox="0 0 24 24"><path d="M5 7h14l-1.4 14.5c-.1.9-.9 1.5-1.8 1.5H8.2c-.9 0-1.7-.6-1.8-1.5z" fill="#7a4e2e"/>
   <path d="M5.3 10h13.4M5.9 16h12.2" stroke="#4a2e1a" stroke-width="1.4"/><path d="M19 9.5h1.5a2.5 2.5 0 0 1 0 5H18.6" stroke="#7a4e2e" stroke-width="1.8" fill="none"/>
   <path d="M4.5 7.5c0-2 2-3.5 3.5-2.8C8.6 3 10.5 2.4 12 3.4c1.4-1 3.6-.6 4.2 1 1.8-.4 3.5 1 3.3 3.1z" fill="#c8e05a"/>
@@ -146,6 +158,14 @@ export const ITEMS = {
     description: 'A brass lamp lit by glowcap spores. It never needs oil.' },
   cloudDraught: { name: 'Cloud draught', plural: 'Cloud draughts', icon: DRAUGHT_ICON, color: '156, 200, 244', tier: 'crafted',
     description: 'Light as air: brewed from cloudbells with a gull feather stirred in.' },
+  grapeCordial: { name: 'Sea grape cordial', plural: 'Sea grape cordials', icon: CORDIAL_ICON, color: '124, 207, 90', tier: 'crafted',
+    description: 'Sea grapes pressed with sea lettuce. Salty, sweet and full of bubbles.' },
+  coralBalm: { name: 'Coral balm', plural: 'Coral balms', icon: BALM_ICON, color: '255, 154, 122', tier: 'crafted',
+    description: 'Star coral ground fine into water mint. It leaves a faint glow on the skin.' },
+  stormPerfume: { name: 'Storm perfume', plural: 'Storm perfumes', icon: PERFUME_ICON, color: '180, 136, 244', tier: 'crafted',
+    description: 'Storm orchids and wild sage. It smells of the air just before thunder.' },
+  truffleBroth: { name: 'Truffle broth', plural: 'Truffle broths', icon: BROTH_ICON, color: '216, 160, 80', tier: 'crafted',
+    description: 'A whole giant\'s truffle simmered with sage. One bowl feeds a family.' },
   tideElixir: { name: 'Tide elixir', plural: 'Tide elixirs', icon: TIDE_ICON, color: '47, 184, 154', tier: 'crafted',
     description: 'Sea grapes steeped over a dissolved pearl. The harbour folk swear by it.' },
   emberDraught: { name: 'Ember draught', plural: 'Ember draughts', icon: EMBER_ICON, color: '255, 138, 30', tier: 'crafted',

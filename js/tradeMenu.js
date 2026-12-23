@@ -101,15 +101,16 @@ const newRecipes = (id, level) => id === 'lab' ? recipesAt(level) : [];
 function build(id) {
   const was = infraLevel(id), fail = buildInfra(id);
   if (fail) { toast(fail, 1800); render(); return; }
-  const k = INFRA_KINDS[id], fresh = newRecipes(id, was + 1).map((r) => ITEMS[r.id].name.toLowerCase());
-  toast(`${was ? `The ${k.name.toLowerCase()} is now level ${was + 1}` : `The ${k.name.toLowerCase()} is built: push up beside it to use it`}${fresh.length ? ` · new recipes: ${fresh.join(', ')}` : ''}`, 3600);
+  const k = INFRA_KINDS[id], fresh = newRecipes(id, was + 1).length;
+  toast(`${was ? `The ${k.name.toLowerCase()} is now level ${was + 1}` : `The ${k.name.toLowerCase()} is built: push up beside it to use it`}${fresh ? ` · ${fresh} new recipes` : ''}`, 3600);
   render();
 }
 
 function buildPage() {
   const rows = Object.entries(INFRA_KINDS).map(([id, k]) => {
     const L = infraLevel(id), cost = infraCost(id), max = infraMax(id);
-    const next = cost == null ? '' : newRecipes(id, L + 1).map((r) => ITEMS[r.id].name).join(', ');
+    const recipes = cost == null ? [] : newRecipes(id, L + 1);
+    const next = recipes.length > 6 ? `${recipes.length} recipes` : recipes.map((r) => ITEMS[r.id].name).join(', '); // a long list would push the other buildings off a phone's screen
     const state = !L ? 'Not built yet' : max > 1 ? `Level ${L} of ${max}` : 'Built';
     const what = cost == null ? (max > 1 ? 'As grand as it gets.' : 'Push up beside it to use it.') : `${L ? `Level ${L + 1}` : 'Build it'}${next ? `: learn ${next}` : ''}.`;
     return `<div class="card" style="--item:${k.color}">
