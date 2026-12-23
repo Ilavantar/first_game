@@ -69,6 +69,8 @@ export function drawLandmarks(ctx, time) {
   for (const e of exits) {
     if (e.kind === 'path') drawForestPath(ctx, e, time);
     else if (e.kind === 'sky') drawSkyGate(ctx, e, time);
+    else if (e.kind === 'hatch') drawHatch(ctx, e);
+    // The dwarves' 'lift' is drawn with their city (dwarfCity.js).
     // 'burrow': the tunnel is drawn by the level tiles (see 'm' in levels/meadow/hill.js).
   }
 }
@@ -187,6 +189,18 @@ function drawForestPath(ctx, e, time) {
   ctx.moveTo(sx + 12 * d, sy - 35); ctx.lineTo(sx - 10 * d, sy - 35); ctx.lineTo(sx - 18 * d, sy - 28);
   ctx.lineTo(sx - 10 * d, sy - 21); ctx.lineTo(sx + 12 * d, sy - 21);
   ctx.fill();
+}
+
+// The top of the dwarves' lift: a round bronze hatch set in a ring of cut stone, half sunk in the ground,
+// with a rune on it. It only opens from below.
+function drawHatch(ctx, e) {
+  const x = e.x + e.w / 2, y = e.y + e.h;
+  ctx.fillStyle = '#4e4a58'; ctx.beginPath(); ctx.ellipse(x, y, 33, 17, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#7a7486'; ctx.beginPath(); ctx.ellipse(x, y, 33, 17, 0, Math.PI, 0); ctx.ellipse(x, y, 27, 12, 0, 0, Math.PI, true); ctx.fill();
+  ctx.fillStyle = '#a8803c'; ctx.beginPath(); ctx.ellipse(x, y, 25, 11, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#d8b060'; ctx.fillRect(x - 17, y - 4, 34, 2);
+  ctx.fillStyle = '#5a4220'; ctx.fillRect(x - 1, y - 10, 2, 8); ctx.fillRect(x - 5, y - 8, 10, 1.5);
+  for (const dx of [-28, 28]) { ctx.fillStyle = '#5c5868'; ctx.fillRect(x + dx - 3, y - 13, 6, 13); ctx.fillStyle = '#c89a48'; ctx.fillRect(x + dx - 3, y - 15, 6, 2); }
 }
 
 // A stone archway with a shimmering light, standing on the top sky platform.

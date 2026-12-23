@@ -20,12 +20,17 @@ export const RECIPES = [
   { id: 'stormPerfume', level: 1, needs: { stormOrchid: 2, sage: 1 } },
   { id: 'truffleBroth', level: 1, needs: { giantTruffle: 1, sage: 2 } },
   { id: 'amberElixir', level: 1, needs: { caveAmber: 2, glowcap: 2 } },
+  { id: 'silkBandage', level: 1, needs: { caveSilk: 2, waterMint: 1 } },
+  { id: 'opalLantern', level: 1, needs: { fireOpal: 2, glowcap: 1 } },
+  { id: 'moonsilverBell', level: 1, needs: { moonsilver: 2, caveSilk: 1 } },
+  { id: 'runeCharm', level: 1, needs: { runeStone: 1, moonsilver: 1, fireOpal: 1 } },
   { id: 'emberDraught', level: 2, needs: { drakeEgg: 1, redcap: 2, sage: 1 } },
   { id: 'tideElixir', level: 2, needs: { seaGrapes: 2, pearl: 1 } },
   { id: 'stormPhial', level: 2, needs: { stormOrchid: 2, drakeEgg: 1, cloudbell: 1 } },
   { id: 'coralCharm', level: 2, needs: { starCoral: 2, pearl: 1 } },
   { id: 'giantsBrew', level: 2, needs: { giantTruffle: 1, drakeEgg: 2, redcap: 2 } },
   { id: 'sunPearl', level: 2, needs: { pearl: 2, drakeEgg: 2, starCoral: 1, stormOrchid: 1, glowcap: 2 } },
+  { id: 'mountainHeart', level: 2, needs: { runeStone: 2, moonsilver: 2, fireOpal: 2, drakeEgg: 1, pearl: 1 } },
 ];
 for (const r of RECIPES) {
   if (!ITEMS[r.id]) throw new Error(`recipe '${r.id}': no such item in ITEMS`);

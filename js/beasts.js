@@ -11,15 +11,16 @@
 //              and lobs volleys of quills high through the air at where you're going (its quills rise and
 //              glow first). Up close it bristles and sprays quills all round. Your sword cuts quills.
 // The numbers are in CRAWLER, WOLF and THORNBACK in config.js.
+// The beasts of the deep caves (cave spiders, rockmaws, stone sentinels) are in deepBeasts.js: DEEP.
 import { TILE, isSolid, waterAt } from './level.js';
-import { moveAndCollide, boxOf } from './physics.js';
 import { CRAWLER, WOLF, THORNBACK } from './config.js';
+import { GRAVITY, sign, pick, inSight, dropAhead, move, patrol, goHome } from './beastMoves.js';
+import { DEEP, updateShocks, clearShocks, drawShocks } from './deepBeasts.js';
 import { burst } from './effects.js';
 import { onScreen } from './view.js';
 import { stamp } from './sprites.js';
 
-const KINDS = { crawler: CRAWLER, wolf: WOLF, thornback: THORNBACK };
-const GRAVITY = 1500;
+const KINDS = { crawler: CRAWLER, wolf: WOLF, thornback: THORNBACK, ...Object.fromEntries(Object.entries(DEEP).map(([k, d]) => [k, d.K])) };
 
 // Each map keeps its own beasts (and their wounds) while you're away.
 export let beasts = [];
@@ -31,17 +32,20 @@ export function setupBeasts(mapId, level) {
     beastsByMap.set(mapId, (level.beasts ?? []).map(([c, r, kind, patrol = 2], i) => {
       const K = KINDS[kind];
       if (!K) throw new Error(`beasts: unknown kind '${kind}'`);
-      return {
+      const b = {
         kind, K, home: c * TILE, homeY: r * TILE, range: patrol * TILE,
         x: c * TILE, y: r * TILE, w: K.w, h: K.h, vx: 0, vy: 0, onGround: false,
         facing: i % 2 ? 1 : -1, hp: K.hp, alive: true, respawnT: 0,
         state: 'walk', stateT: 0, hitT: 0, flashT: 0, knockT: 0, step: Math.random() * 6,
         unseenT: 0, // how long it has gone without seeing (or feeling) you while it hunts
       };
+      DEEP[kind]?.reset(b);
+      return b;
     }));
   }
   beasts = beastsByMap.get(mapId);
   quills.length = 0;
+  clearShocks();
 }
 
 // Beaten beasts come back after a while, at home, where you can't see them appear.
@@ -53,6 +57,7 @@ export function updateBeastRespawns(dt, mapId, isHidden) {
       b.respawnT -= dt;
       if (b.respawnT <= 0 && (id !== mapId || isHidden(b))) {
         Object.assign(b, { alive: true, hp: b.K.hp, x: b.home, y: b.homeY, vx: 0, vy: 0, state: 'walk', stateT: 0 });
+        DEEP[b.kind]?.reset(b);
       }
     }
   }
@@ -66,7 +71,8 @@ export function updateBeasts(dt, target, isNear) {
     if (!b.alive || !isNear(b)) continue;
     b.hitT -= dt; b.flashT -= dt; b.stateT -= dt; b.knockT -= dt;
     const before = b.state;
-    if (b.kind === 'crawler') updateCrawler(b, dt, target);
+    if (DEEP[b.kind]) DEEP[b.kind].update(b, dt, target);
+    else if (b.kind === 'crawler') updateCrawler(b, dt, target);
     else if (b.kind === 'wolf') updateWolf(b, dt, target);
     else updateThornback(b, dt, target);
     if (b.kind === 'wolf' && b.state === 'howl' && before !== 'howl') howls.push(b);
@@ -82,63 +88,13 @@ export function updateBeasts(dt, target, isNear) {
     }
   }
   updateQuills(dt);
+  updateShocks(dt);
 }
 
 // A new map: no quills left flying from the last one.
 export function clearQuills() { quills.length = 0; }
 
 const GIVE_UP = 3; // seconds without a sight (or feel) of you before a hunting beast goes home
-
-const sign = (v, d = 1) => (v > 0 ? 1 : v < 0 ? -1 : d);
-const pick = ([lo, hi]) => lo + Math.random() * (hi - lo);
-
-// Can it see (or feel) you? Nothing solid on the straight line between its head and your middle.
-function inSight(b, t) {
-  const ax = b.x, ay = b.y - b.h * 0.7, bx = t.x, by = t.y - t.h / 2;
-  const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 14);
-  for (let i = 1; i < n; i++) if (isSolid(ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n)) return false;
-  return true;
-}
-
-// Is the way ahead blocked by a drop deeper than `maxDrop` tiles, or by water?
-function dropAhead(b, maxDrop) {
-  const ax = b.x + b.facing * (b.w / 2 + 4);
-  if (waterAt(ax, b.y - 4) || waterAt(ax, b.y + 6)) return true;
-  for (let d = 0; d <= maxDrop; d++) if (isSolid(ax, b.y + 6 + d * TILE)) return false;
-  return true;
-}
-
-// Walk (or run) at `speed` the way it faces, with gravity. Stops at a drop deeper than maxDrop tiles.
-// Returns true if it bumped into a wall.
-function move(b, dt, speed, maxDrop = 0) {
-  if (b.onGround && b.knockT <= 0) {
-    if (speed > 0 && dropAhead(b, maxDrop)) speed = 0;
-    b.vx = b.facing * speed;
-  } else if (b.onGround) b.vx *= Math.max(0, 1 - dt * 6); // sliding after a knock
-  else if (speed > 0 && b.knockT <= 0) b.vx = b.facing * speed;  // jumping up a step: keep going
-  b.vy = Math.min(900, b.vy + GRAVITY * dt);
-  const wasX = b.x;
-  moveAndCollide(b, dt);
-  if (speed > 0) b.step += dt * speed * 0.09;
-  return speed > 0 && b.onGround && Math.abs(b.x - wasX) < speed * dt * 0.5;
-}
-
-// Pace up and down its patch, turning at the ends, at walls and at drops.
-function patrol(b, dt) {
-  const fromHome = b.x - b.home;
-  if (Math.abs(fromHome) > b.range && sign(fromHome) === b.facing) b.facing = -b.facing;
-  if (b.onGround && dropAhead(b, 0)) b.facing = -b.facing;
-  if (move(b, dt, b.K.walkSpeed)) b.facing = -b.facing;
-}
-
-// Walk home; true once it's there.
-function goHome(b, dt, speed) {
-  const d = b.home - b.x;
-  if (Math.abs(d) < 8) return true;
-  b.facing = sign(d);
-  if (move(b, dt, speed, 3) && b.onGround) b.vy = -(b.kind === 'wolf' ? WOLF.jumpSpeed : 420); // hop up a step on the way
-  return false;
-}
 
 // ---------------------------------------------------------------------------------------------
 // Cave crawlers: walk -> rattle -> charge -> recover -> (rattle again | seek | return)
@@ -342,24 +298,30 @@ function updateQuills(dt) {
 // Fighting
 
 // How much it hurts when it touches you this frame (a wolf's pounce bites harder).
-export const beastDamage = (b) => (b.kind === 'wolf' && b.state === 'pounce' ? WOLF.pounceDamage : b.K.damage);
+export const beastDamage = (b) => (DEEP[b.kind] ? DEEP[b.kind].damage(b) : b.kind === 'wolf' && b.state === 'pounce' ? WOLF.pounceDamage : b.K.damage);
 
 // It just hurt you: a wolf or a crawler backs off for a moment, so it doesn't sit on top of you.
 export function beastHitPlayer(b) {
+  if (DEEP[b.kind]) { DEEP[b.kind].hitPlayer?.(b); return; }
   if (b.kind === 'thornback') return;
   b.state = 'recover';
   b.stateT = b.kind === 'wolf' ? pick(WOLF.recover) : CRAWLER.recover;
 }
 
-// You hit it (sword or spell) from (fromX): returns 'killed', 'hurt', or null if it was just hit
+// Where else it can hurt you besides its body this frame: a box (a sentinel's hammer coming down), or null.
+export const beastReach = (b) => DEEP[b.kind]?.reach?.(b) ?? null;
+
+// You hit it (sword or spell) from (fromX): returns 'killed', 'hurt', 'blocked' (by a sentinel's shield), or null if it was just hit
 // (one sword swing counts once). power: how many ordinary hits the blow counts as.
 export function hitBeast(b, fromX, power = 1) {
   if (!b.alive || b.hitT > 0) return null;
   b.hitT = b.K.hitGuard;
+  if (DEEP[b.kind]?.blocks?.(b, fromX, power)) return 'blocked';
   b.flashT = 0.15;
   b.hp -= power;
   if (b.hp <= 0) { b.alive = false; b.respawnT = b.K.respawn; return 'killed'; }
-  if (b.kind === 'thornback') {
+  if (DEEP[b.kind]) DEEP[b.kind].hurt(b, fromX);
+  else if (b.kind === 'thornback') {
     // Too heavy to knock back; it turns on you and gets ready to shoot.
     if (b.state === 'walk') { b.state = 'aim'; b.stateT = THORNBACK.aim; }
     b.facing = sign(fromX - b.x, b.facing);
@@ -382,12 +344,20 @@ export function hitBeast(b, fromX, power = 1) {
 export function drawBeasts(ctx, time) {
   for (const q of quills) if (onScreen(q.x, q.y, 30, 30)) drawQuill(ctx, q);
   for (const b of beasts) {
-    if (!b.alive || !onScreen(b.x, b.y, 90, 120)) continue;
-    if (b.kind === 'crawler') drawCrawler(ctx, b, time);
+    if (!b.alive || !onScreen(b.x, b.y, 90, 260)) continue;
+    if (DEEP[b.kind]) DEEP[b.kind].draw(ctx, b, time);
+    else if (b.kind === 'crawler') drawCrawler(ctx, b, time);
     else if (b.kind === 'wolf') drawWolf(ctx, b, time);
     else drawThornback(ctx, b, time);
-    if (b.hp < b.K.hp && b.K.hp > 3) drawHealthBar(ctx, b);
+    if (b.hp < b.K.hp && b.K.hp > 3 && !b.buried) drawHealthBar(ctx, b);
   }
+}
+
+// What glows on the beasts of the deep, drawn over the dark: a spider's eyes, a sentinel's runes, the
+// ground cracking over a rockmaw.
+export function drawBeastLights(ctx, time) {
+  for (const b of beasts) if (b.alive && DEEP[b.kind] && onScreen(b.x, b.y, 90, 260)) DEEP[b.kind].lights(ctx, b, time);
+  drawShocks(ctx, time);
 }
 
 // A cave crawler: a low, pale, segmented shell with glowing spots, a fringe of little legs,

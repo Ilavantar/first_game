@@ -42,11 +42,13 @@ export default {
   exits: [
     { id: 'west', name: 'Forest path to the hunting grounds', kind: 'path', area: [9, 3, 10, 14], to: ['hunting', 'path'] },
     { id: 'burrow', name: 'Tiny tunnel', kind: 'burrow', area: [0, 1, 13, 14], note: 'A tiny tunnel under the hill: far too small for you to fit through', mouseNote: 'A tiny tunnel under the hill: just right for a mouse' },
+    { id: 'dwarfHatch', name: 'Dwarven hatch', kind: 'hatch', area: [6, 2, 12, 14], note: 'A dwarven hatch, shut tight: it only opens from below' },
   ],
 
   // Where you arrive from other maps: [column, ground row, facing (1 right, -1 left)].
   entries: {
     path: [13.6, 14, 1],
+    liftTop: [7, 14, 1], // out of the dwarves' hatch, up from their city's lift (dwarfCity.js)
   },
 
   // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].

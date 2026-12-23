@@ -3,7 +3,10 @@
 // at the deepwood's west edge; and one in the mesas), each stepping down into a cave:
 //   the root hollow     under the deepwood, where both deepwood tunnels come out, with a gem on a ledge
 //   the amber vault     under the mesas, where the mesas' tunnel comes out, with a gem over a rock
-//   the crystal deep    a long cavern below both, with a pool and a gem on a ledge over it
+//   the crystal deep    a long cavern below the vault, with a pool and a gem on a ledge over it
+// The two halves don't meet up here: the root hollow and its east cave are cut off from the vault and the
+// crystal deep. Each has a hole in its floor that leads further down, and those two ways only join far below,
+// in the ember deep (wormGalleries.js under the crystal deep, spiderShafts.js under the east cave).
 // Inside, the caves are tall enough to turn back into a human and fight. Cave crawlers (see
 // beasts.js) patrol the floors, and lumps of cave amber lie about.
 // tools/check-levels.mjs checks that no way in is bigger than a mouse.
@@ -34,8 +37,8 @@ export default {
     '#########,,,,##,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#########,,,,,,#######################',
     '#########,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,###wwwwwwwww###,,,,,,,,,##,,,#########,,,,,,#######################',
     '############,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,###,,,,,####wwwwwwwww###,,,,,,,,####,,############,,,#######################',
-    '############,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,###,,,,,####wwwwwwwww###,,,,,,,,####,,############,,,#######################',
-    '############################################################################################################################',
+    '############,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,###,,,,,####wwwwwwwww###,,,,,,,,####,,########,,,,,,,#######################',
+    '##############################,,,#############################################################,,,,,,,#######################',
   ],
 
   // Beasts that walk the ground (see beasts.js): [column, row of the ground they stand on, kind, how far
