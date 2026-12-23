@@ -4,6 +4,7 @@
 // row]). Push up at one to meditate: you sink into your own soul, the soul palace (levels/soul.js),
 // a floating island in an ethereal sky where you build the temple and towers (buildings.js). You
 // arrive on a lotus of light; push up on it to wake from meditation, back at the shrine you left.
+// Meditating also heals you fully.
 // The shrines stay still and dark until you wake the town obelisk, which opens your soul.
 //
 // The island is in layers round the temple (LAYERS in buildings.js), each walled off by a veil of
@@ -11,7 +12,7 @@
 // (setVeilLayers), and draws the shrines, the palace's sky, the lotus, the veils and the mist over
 // the layers still asleep.
 import { TILE, setVeilLayers } from './level.js';
-import { SOUL } from './config.js';
+import { PLAYER, SOUL } from './config.js';
 import { input } from './input.js';
 import { progress } from './progress.js';
 import { boxOf } from './physics.js';
@@ -48,10 +49,12 @@ export function updateSoul(p, mapId) {
     if (near && push && !progress.obelisks.town) { s.near = near; return { note: 'The shrine is still: wake the town obelisk first to open your soul' }; }
     if (near && push) {
       back = { map: mapId, at: [s.x / TILE + 0.8, s.y / TILE, 1], form: p.form };
-      return { go: ['soul', 'arrive'], note: 'You close your eyes and meditate...' };
+      const hurt = p.hp < PLAYER.maxHp;
+      p.hp = PLAYER.maxHp;
+      return { go: ['soul', 'arrive'], note: hurt ? 'You close your eyes and meditate... your wounds heal' : 'You close your eyes and meditate...' };
     }
     if (near && !s.near) {
-      note = progress.obelisks.town ? 'A meditation shrine: push up to meditate and enter your soul palace'
+      note = progress.obelisks.town ? 'A meditation shrine: push up to meditate, heal and enter your soul palace'
         : 'A meditation shrine, still and dark: wake the town obelisk to open your soul';
     }
     s.near = near;
