@@ -4,7 +4,7 @@
 // at a time. Tap a quick slot to pick which spell the big Cast button fires. Tap the
 // book (or an empty slot) to open the spellbook: it lists every spell; tap a slot at
 // the top, then a spell, to put that spell there. The game pauses while it's open.
-// The chosen spells are remembered on this device. Spells not learned yet (see buildings.js)
+// The chosen spells are part of each playthrough's save (saveGame.js). Spells not learned yet (see buildings.js)
 // show in the book as locked, with what unlocks them.
 // The book is split into sections, one per magic school (see SECTIONS): tabs above the list
 // pick which school's spells show, cheapest (lowest level needed) first. A tab with a newly learned spell is marked.
@@ -23,14 +23,13 @@ import { FORMS } from './forms/index.js';
 import { SPELLS, SPELL_BY_ID, RETURN_ICON, RETURN_COLOR } from './spells/index.js';
 import { isUnlocked, unlockText, SCHOOLS } from './buildings.js';
 
-const STORAGE_KEY = 'spellSlots';
 const FOLDED_KEY = 'spellBarFolded';
 const BUILD = document.querySelector('meta[name=build]')?.content || 'dev';
 const BOOK_ICON = '<svg viewBox="0 0 24 24"><path d="M4 4c3-1 6-1 8 1 2-2 5-2 8-1v15c-3-1-6-1-8 1-2-2-5-2-8-1zm2 2v10c2-.4 4-.2 5 .5V6.6C10 6 8 5.7 6 6zm12 0c-2-.3-4 0-5 .6v9.9c1-.7 3-.9 5-.5z" fill-rule="evenodd"/></svg>';
 const FOLD_ICON = '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7-1.6-1.6 5.4-5.4-5.4-5.4z"/></svg>';
 const PLUS_ICON = '<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>';
 
-let slots = loadSlots();  // spell id or null for each quick slot
+let slots = Array(SPELL_SLOTS).fill(null); // spell id or null for each quick slot
 let selected = 0;         // the slot the Cast button fires
 let target = 0;           // the slot the spellbook fills
 let cooldown = 0;         // short lock on the Cast button after a failed cast or turning back
@@ -57,19 +56,18 @@ const SECTIONS = [
 const unlockLevel = (s) => s.unlock?.level ?? s.unlock?.shrine ?? 0;
 const sectionOf = (s) => s.testOnly ? 'test' : s.unlock?.school || 'shrine';
 
-function loadSlots() {
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch {}
+// For saves (saveGame.js): the spells in the quick slots, and putting them back. Spells that
+// aren't learned, or no longer exist, leave their slot empty.
+export const spellSlots = () => [...slots];
+export function setSpellSlots(saved) {
   const out = [];
   for (let i = 0; i < SPELL_SLOTS; i++) {
-    const id = Array.isArray(saved) ? saved[i] : SPELLS[i]?.id;
-    out.push(SPELL_BY_ID[id] && isUnlocked(SPELL_BY_ID[id]) && !out.includes(id) ? id : null);
+    const s = Array.isArray(saved) && SPELLS.find((s) => s.id === saved[i]);
+    out.push(s && isUnlocked(s) && !out.includes(s.id) ? s.id : null);
   }
-  return out;
-}
-
-function saveSlots() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(slots)); } catch {}
+  slots = out;
+  selected = Math.max(0, slots.findIndex(Boolean));
+  render();
 }
 
 export const isPaused = () => bookOpen;
@@ -202,7 +200,6 @@ function equip(id) {
   // Move on to the next empty slot, if any, so filling several is quick.
   const empty = slots.indexOf(null);
   if (empty >= 0) target = empty;
-  saveSlots();
   render();
   renderBook();
 }

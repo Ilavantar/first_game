@@ -1,7 +1,9 @@
 // What the player has earned: energy, what they carry, and what they've woken and built (see buildings.js).
 // Kept in one place so the obelisk menu can read and spend it without touching the rest of
-// the game. It lasts for the session and is kept when the player dies (except the bag, see deathDrops.js;
-// what's in the chest is safe).
+// the game. It's kept when the player dies (except the bag, see deathDrops.js; what's in the chest is safe),
+// and all of it but testMode is saved (saveGame.js): new things to remember belong here.
+
+import { placeAt } from './places.js';
 
 export const progress = {
   energy: 0,     // current energy, ready to spend
@@ -14,8 +16,16 @@ export const progress = {
   inventory: { pearl: 0, drakeEgg: 0 }, // what you carry, by item id (see inventory.js)
   chest: {},     // what's stored in the town's chest, by item id (see chestMenu.js)
   infra: { lab: 0, chest: 0 }, // the town's buildings, by kind: 0 until the constructor builds it, then its level (see infra.js)
+  taken: {},     // what's been picked up for good (gems, pearls, eggs, finds), by takenKey: 1
+  playTime: 0,   // seconds played
   testMode: false, // started from the main menu's Test mode: test-only spells (God mode) are available
 };
+
+// Things that stay gone once picked up. The key names the thing's kind and its place in its region
+// (places.js), so it still fits when the map around it grows.
+export const takenKey = (mapId, kind, c, r) => `${mapId}/${kind}/${placeAt(mapId, c, r)}`;
+export const isTaken = (key) => key in progress.taken;
+export const take = (key) => { progress.taken[key] = 1; };
 
 export function addEnergy(n) {
   progress.energy += n;

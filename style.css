@@ -150,7 +150,7 @@ body:not(.test-mode) #book .tab.test-only { display: none; }
 #hud {
   position: fixed; display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px;
   border-radius: 16px; background: rgba(10, 14, 30, .5); font-weight: 600; font-size: 14px;
-  top: calc(env(safe-area-inset-top) + 8px); left: calc(env(safe-area-inset-left) + 8px);
+  top: calc(env(safe-area-inset-top) + 13px); left: calc(env(safe-area-inset-left) + 58px);
 }
 #hud .energy { width: 13px; height: 13px; border-radius: 50%; margin-left: 6px; background: radial-gradient(circle at 35% 35%, #fff6c8 0 22%, #ffc93a 45%, #e09a10); box-shadow: 0 0 6px rgba(255, 201, 58, .7); }
 #energyCount { min-width: 1.5em; display: inline-block; }
@@ -258,31 +258,63 @@ body:has(#build.open) #toast { top: auto; bottom: calc(env(safe-area-inset-botto
 #book .card.locked { opacity: .7; cursor: default; filter: grayscale(.5); }
 
 /* Main menu, shown at start (mainMenu.js). Sits above the touch pad and spell bar. */
-#menu {
+:is(#menu, #pause) {
   position: fixed; inset: 0; display: none; place-items: center; z-index: 10;
   background: rgba(5, 8, 20, .72);
   padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 12px)
            calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);
 }
-#menu.open { display: grid; }
-#menu .panel {
+:is(#menu, #pause).open { display: grid; }
+:is(#menu, #pause) .panel {
   width: min(340px, 100%); display: flex; flex-direction: column; align-items: stretch; gap: 14px;
   background: #1d2440; border: 2px solid rgba(230, 200, 140, .5); border-radius: 18px; padding: 22px 20px;
   text-align: center;
 }
-#menu h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: .04em; color: #f0d79a; }
-#menu button {
+:is(#menu, #pause) h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: .04em; color: #f0d79a; }
+:is(#menu, #pause) button {
   min-height: 56px; border-radius: 14px; font: 600 19px/1 system-ui, sans-serif; color: inherit; cursor: pointer;
   background: rgba(244, 239, 230, .1); border: 2px solid rgba(244, 239, 230, .4);
 }
-#menu button.play { background: rgba(120, 200, 255, .3); border-color: rgba(160, 220, 255, .75); }
-#menu button:active { transform: scale(.97); }
-#menu .hint { margin: 0; font-size: 13px; opacity: .65; }
+:is(#menu, #pause) button.play { background: rgba(120, 200, 255, .3); border-color: rgba(160, 220, 255, .75); }
+:is(#menu, #pause) button:active { transform: scale(.97); }
+:is(#menu, #pause) .hint { margin: 0; font-size: 13px; opacity: .65; }
 @media (max-height: 420px) {
-  #menu .panel { padding: 14px 18px; gap: 10px; }
-  #menu h1 { font-size: 22px; margin: 0; }
-  #menu button { min-height: 48px; }
+  :is(#menu, #pause) .panel { padding: 14px 18px; gap: 10px; }
+  :is(#menu, #pause) h1 { font-size: 22px; margin: 0; }
+  :is(#menu, #pause) button { min-height: 48px; }
 }
+:is(#menu, #pause) .panel { max-height: 100%; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+:is(#menu, #pause) .panel > * { flex: none; }
+:is(#menu, #pause).open { grid-template-rows: minmax(0, 1fr); }
+:is(#menu, #pause) p { margin: 0; font-size: 15px; line-height: 1.4; }
+:is(#menu, #pause) .hint { font-size: 13px; }
+:is(#menu, #pause) .message:empty { display: none; }
+#menu button small { display: block; margin-top: 5px; font-size: 13px; font-weight: 400; opacity: .8; }
+#menu button[disabled] { opacity: .4; }
+#menu button.danger { background: rgba(255, 90, 100, .25); border-color: rgba(255, 130, 140, .7); }
+#menu textarea {
+  width: 100%; resize: none; padding: 10px; border-radius: 12px; font: 16px/1.3 ui-monospace, monospace; color: inherit; word-break: break-all;
+  background: rgba(0, 0, 0, .3); border: 2px solid rgba(244, 239, 230, .3); touch-action: pan-y; -webkit-user-select: text; user-select: text;
+}
+#menu .panel.slots { width: min(560px, 100%); }
+#menu .panel > .saves { flex: 0 1 auto; min-height: 0; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; gap: 8px; }
+#menu .save {
+  flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; border-radius: 12px; text-align: left;
+  background: rgba(120, 200, 255, .1); border: 2px solid rgba(160, 220, 255, .35);
+}
+#menu .save.empty { background: none; border-style: dashed; border-color: rgba(244, 239, 230, .25); }
+#menu .save .text { flex: 1 1 200px; display: flex; flex-direction: column; }
+#menu .save small { font-size: 13px; opacity: .8; }
+#menu .save .acts { display: flex; gap: 6px; }
+#menu .save button { min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 14px; }
+#menu .save button.main { background: rgba(120, 200, 255, .3); border-color: rgba(160, 220, 255, .75); }
+
+/* The menu button in the top-left corner; the health and energy sit beside it. */
+#menuBtn {
+  position: fixed; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 14px; cursor: pointer;
+  background: rgba(10, 14, 30, .5); top: calc(env(safe-area-inset-top) + 6px); left: calc(env(safe-area-inset-left) + 8px);
+}
+#menuBtn svg { width: 24px; height: 24px; fill: #f4efe6; }
 /* In test mode a small tag sits after the energy counter. */
 body.test-mode #hud::after {
   content: 'TEST'; margin-left: 8px; padding: 1px 6px; border-radius: 6px; font-size: 11px; font-weight: 700;

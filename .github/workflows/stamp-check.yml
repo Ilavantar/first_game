@@ -13,3 +13,4 @@ jobs:
           node-version: 22
       - run: node tools/stamp.mjs --check
       - run: node tools/check-levels.mjs
+      - run: node tools/check-saves.mjs

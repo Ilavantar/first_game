@@ -1,0 +1,88 @@
+// Save slots: where playthroughs are kept (this browser's localStorage), their version, and backup codes.
+// What goes into a save, and putting it back into the game, is in saveGame.js.
+//
+// Saves must keep working when the game is upgraded:
+//   - every save carries the version of its format (`v`). When a change to the game makes old saves
+//     wrong (something renamed, or counted differently), raise VERSION and add a step to MIGRATIONS
+//     that turns the version before into the new one. Old saves then go through every step they missed.
+//   - only adding things needs no new version: whatever a save doesn't have keeps the new game's start value.
+//   - a save from a newer version than this code (a phone still running an old copy) is left alone.
+// tools/check-saves.mjs (run by CI) checks that old saves still load.
+export const SLOTS = 5;
+export const VERSION = 1;
+// MIGRATIONS[n] turns a version n save into a version n + 1 one (it may change the save it's given).
+const MIGRATIONS = {
+  // 1: (save) => { save.progress.inventory.newName = save.progress.inventory.oldName; return save; },
+};
+
+const KEY = (slot) => `first_game.save.${slot}`; // other games on the same site share the storage
+
+const isObject = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+
+// Brings a save up to today's version. Returns { state: 'ok', save }, or 'newer' or 'broken' without one.
+export function upgrade(save) {
+  if (!isObject(save) || !Number.isInteger(save.v) || save.v < 1 || !isObject(save.progress)) return { state: 'broken' };
+  if (save.v > VERSION) return { state: 'newer' };
+  try {
+    while (save.v < VERSION) {
+      const from = save.v;
+      save = MIGRATIONS[from](save);
+      save.v = from + 1;
+    }
+  } catch { return { state: 'broken' }; }
+  return { state: 'ok', save };
+}
+
+// What's in a slot (1 to SLOTS): { state: 'empty' | 'ok' | 'newer' | 'broken', save (when ok) }.
+export function readSlot(slot) {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY(slot)); } catch {}
+  if (raw === null) return { state: 'empty' };
+  try { return upgrade(JSON.parse(raw)); } catch { return { state: 'broken' }; }
+}
+
+// Returns false if the browser wouldn't store it.
+export function writeSlot(slot, save) {
+  try { localStorage.setItem(KEY(slot), JSON.stringify(save)); return true; } catch { return false; }
+}
+
+// Returns false if it couldn't be deleted.
+export function deleteSlot(slot) {
+  try { localStorage.removeItem(KEY(slot)); return true; } catch { return false; }
+}
+
+// Whether this browser lets the game store anything at all.
+export function canStore() {
+  try {
+    localStorage.setItem('first_game.test', '1');
+    localStorage.removeItem('first_game.test');
+    return true;
+  } catch { return false; }
+}
+
+// ---- Backup codes: a whole save as text to copy, paste and keep anywhere.
+// 'MVz.' is squeezed (gzip, which also notices a damaged code); 'MVj.' is for browsers that can't squeeze.
+const toText = (bytes) => {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+};
+const toBytes = (text) => Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
+const through = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+
+export async function toCode(save) {
+  const bytes = new TextEncoder().encode(JSON.stringify(save));
+  if (typeof CompressionStream === 'undefined') return 'MVj.' + toText(bytes);
+  return 'MVz.' + toText(await through(bytes, new CompressionStream('gzip')));
+}
+
+// Same answer as readSlot (never 'empty'). Spaces and line breaks that crept in while pasting don't matter.
+export async function fromCode(code) {
+  const m = /^MV([zj])\.([\w-]+)$/.exec(code.replace(/\s+/g, ''));
+  if (!m) return { state: 'broken' };
+  try {
+    let bytes = toBytes(m[2]);
+    if (m[1] === 'z') bytes = await through(bytes, new DecompressionStream('gzip'));
+    return upgrade(JSON.parse(new TextDecoder().decode(bytes)));
+  } catch { return { state: 'broken' }; }
+}
