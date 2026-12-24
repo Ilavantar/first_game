@@ -1,7 +1,7 @@
 // Mountain lion form (nature school level 6, see spells/lionForm.js): a tawny cougar. A little slower
 // than the wolf, but it leaps far higher and its claws hit harder. How it moves is in runner.js.
 import { LION } from '../config.js';
-import { makeRunner, bodyBob, bodyRock, drawLeg, drawScarf } from './runner.js';
+import { makeRunner, bodyBob, bodyRock, drawLeg } from './runner.js';
 
 const C = { fur: '#cf9f60', back: '#ad7c42', far: '#a67a45', pale: '#f3e3c4', dark: '#4a3322', eye: '#b8e04a', nose: '#c9737a' };
 
@@ -49,7 +49,6 @@ export default makeRunner(LION, {
     // A strong neck.
     ctx.fillStyle = C.fur;
     ctx.beginPath(); ctx.moveTo(6, -25); ctx.quadraticCurveTo(12, -33, 21, -30); ctx.lineTo(23, -20); ctx.quadraticCurveTo(19, -13, 14, -13); ctx.closePath(); ctx.fill();
-    drawScarf(ctx, pose, 14, -21);
     drawHead(ctx, swipe);
     ctx.restore();
     drawLeg(ctx, pose, { x: -13, y: -16 + y, hind: true, thick: 10, color: C.fur, paw: C.pale });

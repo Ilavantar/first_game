@@ -112,15 +112,3 @@ export function drawLeg(ctx, pose, { x, y, hind = false, ph = 0, thick = 6, colo
   ctx.fillStyle = paw;
   ctx.beginPath(); ctx.ellipse(fx + 1.5, fy + 0.2, 3.4, 2, 0, 0, Math.PI * 2); ctx.fill();
 }
-
-// The red scarf that shows it's you (the colour of your cape), its ends streaming behind.
-export function drawScarf(ctx, pose, x, y) {
-  const wave = Math.sin(pose.time * (pose.run || pose.air ? 14 : 3)) * (pose.run || pose.air ? 2.5 : 1);
-  const back = pose.run || pose.air ? 13 : 5, drop = pose.run || pose.air ? 1 : 9;
-  ctx.strokeStyle = '#8e2c39';
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(x - 4, y - 4); ctx.quadraticCurveTo(x - 4 - back / 2, y - 6 + wave, x - 4 - back, y - 4 + drop - wave); ctx.stroke();
-  ctx.strokeStyle = '#b23a48';
-  ctx.lineWidth = 4.5;
-  ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.quadraticCurveTo(x + 1, y + 1, x + 5, y + 6); ctx.stroke();
-}

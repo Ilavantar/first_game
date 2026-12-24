@@ -1,7 +1,7 @@
 // Wolf form (nature school level 3, see spells/wolfForm.js): a silver wolf, the fastest thing on land.
 // The sword button bites. How it moves is in runner.js.
 import { WOLF_FORM } from '../config.js';
-import { makeRunner, bodyBob, bodyRock, drawLeg, drawScarf } from './runner.js';
+import { makeRunner, bodyBob, bodyRock, drawLeg } from './runner.js';
 
 const C = { fur: '#929dad', back: '#5f6a7b', far: '#6d7787', pale: '#dfe5ec', dark: '#2b303a', eye: '#7fe0ff' };
 
@@ -44,7 +44,6 @@ export default makeRunner(WOLF_FORM, {
     // Neck with a shaggy ruff.
     ctx.fillStyle = C.fur;
     ctx.beginPath(); ctx.moveTo(3, -27); ctx.lineTo(12, -33); ctx.lineTo(23, -25); ctx.lineTo(20, -18); ctx.lineTo(17.5, -19); ctx.lineTo(16, -13); ctx.lineTo(12, -16); ctx.lineTo(8, -13); ctx.closePath(); ctx.fill();
-    drawScarf(ctx, pose, 13, -22);
     drawHead(ctx, snap);
     ctx.restore();
     drawLeg(ctx, pose, { x: -14, y: -17 + y, hind: true, thick: 8, color: C.fur, paw: C.pale });
