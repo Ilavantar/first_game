@@ -42,6 +42,8 @@ import earthquake from './earthquake.js';
 import boulder from './boulder.js';
 import waterBreathing from './waterBreathing.js';
 import krakenForm from './krakenForm.js';
+import light from './light.js';
+import nightVision from './nightVision.js';
 import waterLance from './waterLance.js';
 import maelstrom from './maelstrom.js';
 import levitation from './levitation.js';
@@ -55,7 +57,7 @@ import deepFreeze from './deepFreeze.js';
 import thunderbolt from './thunderbolt.js';
 import tornado from './tornado.js';
 
-export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, phoenixForm, paradiseForm, dragonForm, elderForm, mouseForm, golemForm, mend, highJump, thornDart, waterBolt, waterBreathing, krakenForm, magicWave, levitation,
+export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, phoenixForm, paradiseForm, dragonForm, elderForm, mouseForm, golemForm, mend, highJump, thornDart, waterBolt, waterBreathing, light, nightVision, krakenForm, magicWave, levitation,
   comet, meteorStorm, brambleWall, thornSwarm, tidalWave, deepFreeze, thunderbolt, tornado];
 export const FORM_SPELLS = [phoenixFlame, rainbowDash, tailwind, sunVeil, lightning, dragonFire, inferno, dragonRoar, earthquake, boulder, waterLance, maelstrom]; // God mode first: top of the book in Test mode, hidden otherwise
 export const SPELL_BY_ID = Object.fromEntries([...SPELLS, ...FORM_SPELLS].map((s) => [s.id, s]));

@@ -10,6 +10,7 @@
 import { TILE, isSolid, waterAt } from './level.js';
 import { COMET, METEOR, BRAMBLE, SWARM, TIDAL, FREEZE, THUNDER, TORNADO } from './config.js';
 import { spawnFireball } from './projectiles.js';
+import { inkShots } from './seaMonsters.js';
 import { foesNear, freeze, sweepUp } from './foes.js';
 import { enemyShots } from './enemies.js';
 import { quills } from './beasts.js';
@@ -114,7 +115,7 @@ const grown = (f) => Math.max(0.05, Math.min(1, f.t / BRAMBLE.grow, (BRAMBLE.lif
 
 // Enemies' quills, globs and fire can't get through.
 function stopShots(f) {
-  for (const list of [enemyShots, quills, drakeFire]) {
+  for (const list of [enemyShots, quills, drakeFire, inkShots]) {
     for (const b of list) {
       const dx = Math.max(0, Math.abs(b.x - f.x) - f.hw), dy = Math.max(0, Math.abs(b.y - f.y) - f.hh);
       if (!b.dead && dx * dx + dy * dy < (f.r + b.r) ** 2) { b.dead = true; burst(b.x, b.y, '#e8f0e0', 5); }

@@ -1,13 +1,13 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM, SENTINEL, LAVA } from './config.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM, SENTINEL, LAVA, SWIM, MONSTERS } from './config.js';
 import { drawLevel, drawWater, drawLava, lavaAt, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf, isImmune } from './player.js';
 import { FORMS } from './forms/index.js';
 import { boxOf, roomFor } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyShots, clearEnemyShots } from './enemies.js';
-import { fireballs, updateFireballs, drawFireballs, drawWaterMagic, strike, shotOn, shotOnBox, clearFireballs } from './projectiles.js';
+import { fireballs, updateFireballs, drawFireballs, drawWaterMagic, strike, shotOn, shotOnBox, shotOnParts, clearFireballs } from './projectiles.js';
 import { setFoes, thawed, thawAll, updateFrozen, drawFrozen, brittle, blow } from './foes.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
 import { updateGems, drawGems, gems, setupGems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs, clearEnergyOrbs } from './pickups.js';
@@ -26,6 +26,11 @@ import { setupDwarfCity, updateDwarfCity, drawDwarfCity, drawDwarfCityLights, dw
 import { setupCamp, drawCamp, drawCampFront } from './camp.js';
 import { setupDrakes, updateDrakes, updateDrakeRespawns, drawDrakes, drawDrakeNests, drakes, drakeFire, hitDrake, drakeHitPlayer, drakeDamage, drakeBites, drakeNote, takeDrakeEggs } from './drakes.js';
 import { setupSharks, updateSharks, pullSharks, updateSharkRespawns, drawSharks, drawSharkLights, sharks, hitShark, sharkBites, sharkJaws, sharkHitPlayer } from './sharks.js';
+import { setupMonsters, updateMonsters, updateMonsterRespawns, pullMonsters, monsters, inkShots, monsterParts, monsterBites, monsterHitPlayer, hitMonster } from './seaMonsters.js';
+import { drawMonsters, drawMonsterLights } from './monsterArt.js';
+import { setupAbyss, drawAbyss, drawAbyssDark, drawAbyssLights, abyssNote, depthBelow } from './abyss.js';
+import { setupDeepCity, updateDeepCity, drawDeepCity, drawDeepCityLights, deepCityNote, inDeepCity } from './deepCity.js';
+import { updateSight } from './sight.js';
 import { setupSkyCity, updateSkyCity, drawSkyCity, skyCityNote } from './skyCity.js';
 import { setupSteamCity, updateSteamCity, drawSteamCity, steamCityNote } from './steamCity.js';
 import { setupSeaCity, updateSeaCity, drawSeaCity, drawSeaDark, drawSeaLights, seaCityNote } from './seaCity.js';
@@ -98,11 +103,14 @@ function enterMap(id, entry, form = 'human') {
   setupSteamCity(data);
   setupSeaCity(data);
   setupDwarfCity(data);
+  setupDeepCity(data);
+  setupAbyss(data);
   setupDelve(data);
   setupGiants(id, data);
   setupBeasts(id, data);
   setupDrakes(id, data);
   setupSharks(id, data);
+  setupMonsters(id, data);
   setupClams(id, data);
   setupForage(id, data);
   setupTraders(data);
@@ -126,7 +134,8 @@ function enterMap(id, entry, form = 'human') {
     if (!fits(form)) entry = null;
   } else form = 'human';
   const at = Array.isArray(entry) ? entry : entry ? data.entries[entry] : data.start;
-  Object.assign(player, createPlayer(), { hp: player.hp ?? PLAYER.maxHp, waterBreath: player.waterBreath ?? 0 }); // you arrive as a human, with the health (and Water breathing) you had
+  Object.assign(player, createPlayer(), { hp: player.hp ?? PLAYER.maxHp, waterBreath: player.waterBreath ?? 0,
+    light: !!player.light, nightVision: player.nightVision ?? 0 }); // you arrive as a human, with the health and lasting spells you had
   player.x = at[0] * TILE; player.y = at[1] * TILE; player.fallTop = player.y;
   if (form !== 'human') { setForm(player, form); player.x = at[0] * TILE; player.y = player.fallTop = at[1] * TILE; }
   if (at[2]) player.facing = at[2];
@@ -180,9 +189,11 @@ function update(dt) {
   if (travel) { updateTravel(dt); return; }
   if (deadT > 0) {
     deadT -= dt;
-    if (deadT <= 0) { player.hp = PLAYER.maxHp; player.waterBreath = 0; enterMap(mapId); resetSpells(); } // respawn at the start of this map
+    if (deadT <= 0) { player.hp = PLAYER.maxHp; player.waterBreath = player.nightVision = 0; player.light = false; enterMap(mapId); resetSpells(); } // respawn at the start of this map
   } else {
     updatePlayer(player, dt);
+    if (inDeepCity(player)) player.oxygen = SWIM.maxOxygen; // the Heart of the Sea keeps the water there alive
+    updateSight(player, dt);
     touchLava();
     updateSpells(player, dt);
     if (updateGems(player)) {
@@ -196,7 +207,7 @@ function update(dt) {
     // So do the mushrooms, herbs and other finds (see forage.js).
     const found = updateForage(player);
     if (found) for (const [kind, n] of Object.entries(found)) toast(`${ITEMS[kind].name}! ${bagNote(kind, n)}`, 2000);
-    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? drakeNote(player);
+    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? deepCityNote(player) ?? abyssNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
     const ob = obeliskUsed();
     if (ob === 'menu' && player.form === 'human') openBuildMenu();
@@ -254,19 +265,29 @@ function update(dt) {
     return d.hx + mx < cam.x || d.hx - mx > cam.x + viewW || d.hy + my < cam.y || d.hy - my > cam.y + viewH;
   });
   // Sharks guard the deep sea; they only hunt you while you're in the water.
-  for (const f of fireballs) if (f.kind === 'maelstrom') pullSharks(f.x, f.y, MAELSTROM.pullRange, MAELSTROM.pull); // the kraken's whirlpool
-  const sharkNote = updateSharks(dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, inWater: !!player.inWater } : null,
+  for (const f of fireballs) if (f.kind === 'maelstrom') { pullSharks(f.x, f.y, MAELSTROM.pullRange, MAELSTROM.pull); pullMonsters(f.x, f.y, MAELSTROM.pullRange, MAELSTROM.pull); } // the kraken's whirlpool
+  const sharkNote = updateSharks(dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, inWater: !!player.inWater, lit: player.light } : null,
     (s) => thawed(s) && Math.abs(s.x - player.x) < viewW + WORLD.activeMargin && Math.abs(s.y - player.y) < viewH + WORLD.activeMargin);
   if (sharkNote) toast(sharkNote, 3200);
   updateSharkRespawns(dt, mapId, (s) => {
     const m = s.half + 120;
     return s.hx + m < cam.x || s.hx - m > cam.x + viewW || s.hy + m < cam.y || s.hy - m > cam.y + viewH;
   });
+  // The monsters of the abyss: a light draws them, a human without one they hardly notice.
+  const monsterNote = updateMonsters(dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy,
+    inWater: !!player.inWater, lit: player.light, quiet: player.form === 'human' } : null,
+    (m) => thawed(m) && Math.abs(m.x - player.x) < viewW + WORLD.activeMargin && Math.abs(m.y - player.y) < viewH + WORLD.activeMargin);
+  if (monsterNote) toast(monsterNote, 3200);
+  updateMonsterRespawns(dt, mapId, (m) => {
+    const far = m.reach + 700; // the longest of them, and its way
+    return m.hx + far < cam.x || m.hx - far > cam.x + viewW || m.hy + 700 < cam.y || m.hy - 700 > cam.y + viewH;
+  });
   updateVillage(dt);
   updateSkyCity(dt);
   updateSteamCity(dt);
   updateSeaCity(dt);
   updateDwarfCity(dt);
+  updateDeepCity(dt);
   updateShrine(dt);
   updateEnergyOrbs(player, dt, deadT <= 0);
   const regained = updateDeathDrops(player, dt, deadT <= 0);
@@ -383,6 +404,40 @@ function update(dt) {
       sharkHitPlayer(s);
     }
   }
+  // The monsters of the abyss: the big ones have many parts to hit, and more than one way to hurt you.
+  for (const m of monsters) {
+    if (!m.alive || Math.abs(m.x - player.x) > viewW + WORLD.activeMargin || Math.abs(m.y - player.y) > viewH + WORLD.activeMargin) continue;
+    const parts = monsterParts(m), mid = player.y - player.h / 2;
+    let hit = null, at = m;
+    const cut = deadT <= 0 && sb && parts.find((q) => circleHitsBox(q.x, q.y, q.r + 5, sb));
+    if (cut) { at = cut; hit = hitMonster(m, player.x, mid, brittle(m, sp)); }
+    const f = shotOnParts(m, parts);
+    if (f) { strike(f, m); at = f; hit = hitMonster(m, f.x, f.y, blow(m, f)) ?? hit; }
+    if (hit === 'killed') {
+      for (const q of parts) burst(q.x, q.y, '#a8f0ff', m.K.huge ? 16 : 22);
+      dropEnergy(at.x, at.y, m.K.energy);
+      if (m.K.huge) toast(`${MONSTERS.names[m.kind]} is beaten!`, 3200);
+      continue;
+    }
+    if (hit === 'hurt') burst(at.x, at.y, '#d8e4f0', 8);
+    if (deadT > 0 || !thawed(m) || player.hurtT > 0) continue;
+    const bite = monsterBites(m).find((q) => circleHitsBox(q.x, q.y, q.r, body));
+    if (!bite) continue;
+    if (!immune) burst(player.x, mid, '#ff6a6a', 12);
+    hurtPlayer(player, bite.x, bite.damage);
+    monsterHitPlayer(m);
+  }
+  // The lantern squids' burning ink: your sword cuts it.
+  for (const b of inkShots) {
+    if (b.dead || deadT > 0) continue;
+    if (sb && circleHitsBox(b.x, b.y, b.r + 4, sb)) { b.dead = true; burst(b.x, b.y, '#ff9ae0', 6); continue; }
+    if (circleHitsBox(b.x, b.y, b.r - 1, body)) {
+      b.dead = true;
+      if (shotProof) { burst(b.x, b.y, '#c8c0a8', 6); continue; }
+      burst(b.x, b.y, '#ff7ad0', 10);
+      hurtPlayer(player, b.x, MONSTERS.squid.damage);
+    }
+  }
   // Spitters' globs: your sword cuts them too.
   for (const b of enemyShots) {
     if (b.dead || deadT > 0) continue;
@@ -442,7 +497,8 @@ function updateCamera(dt) {
   const targetX = player.x - viewW / 2 + player.facing * CAMERA.lookAhead;
   // Vertically: rest with camGround near the bottom of the view, follow the player down when
   // they drop or dive below it, and scroll up when their head nears the top (flying, big jumps).
-  const bottomMargin = baseCamY + viewH - VIEW_HEIGHT + CAMERA.bottomMargin; // gap under the feet (more in portrait)
+  let bottomMargin = baseCamY + viewH - VIEW_HEIGHT + CAMERA.bottomMargin; // gap under the feet (more in portrait)
+  bottomMargin = Math.max(bottomMargin, Math.min(viewH * CAMERA.diveMargin, depthBelow(player))); // diving into the dark: see what's below
   let targetY = Math.max(camGround, player.y) + bottomMargin - viewH;
   targetY = Math.min(targetY, player.y - player.h - CAMERA.topMargin);
   const kx = cam.snap ? 1 : Math.min(1, dt * CAMERA.followX), ky = cam.snap ? 1 : Math.min(1, dt * CAMERA.followY);
@@ -467,6 +523,8 @@ function draw() {
   drawSeaCity(ctx, cam, viewW, time);
   drawDelve(ctx, time);
   drawDwarfCity(ctx, time);
+  drawAbyss(ctx);
+  drawDeepCity(ctx, time);
   drawDrakeNests(ctx, cam, viewW);
   drawSoulScenery(ctx, time);
   drawShrine(ctx, cam, viewW, time);
@@ -484,22 +542,27 @@ function draw() {
   drawEnemies(ctx, enemies, time);
   drawDrakes(ctx, cam, viewW, time);
   drawSharks(ctx, time);
+  drawMonsters(ctx, time);
   drawEnergyOrbs(ctx, time);
   drawDeathDrops(ctx, time);
   drawFireballs(ctx);
   if (deadT <= 0) drawPlayer(ctx, player, time);
   drawCampFront(ctx, cam, viewW, time);
   drawWater(ctx, cam, viewW, viewH, time);
-  if (deadT <= 0 && !drawDelveDark(ctx, cam, viewW, viewH, player)) drawSeaDark(ctx, cam, viewW, viewH, player); // the deep caves have a dark of their own
+  // The abyss and the deep caves have a dark of their own.
+  if (!drawAbyssDark(ctx, cam, viewW, viewH, player) && deadT <= 0 && !drawDelveDark(ctx, cam, viewW, viewH, player)) drawSeaDark(ctx, cam, viewW, viewH, player);
   drawLava(ctx, cam, viewW, viewH, time);
   drawDelveLights(ctx, time);
   drawDwarfCityLights(ctx, time);
   drawBeastLights(ctx, time);
   drawTempleLights(ctx, cam, viewW, time);
   drawSeaLights(ctx, cam, viewW, time);
+  drawAbyssLights(ctx, time);
+  drawDeepCityLights(ctx, time);
   if (deadT <= 0) drawPlayerLights(ctx, player, time);
   drawWaterMagic(ctx);
   drawSharkLights(ctx, time);
+  drawMonsterLights(ctx, time);
   drawFrozen(ctx, time);
   drawClamLights(ctx, time);
   drawForageLights(ctx, time);
@@ -569,4 +632,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Handy for debugging in the console.
-window.game = { player, fireballs, cam, progress, enterMap, get sharpness() { return RENDER.steps[sharpness]; }, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; }, get beasts() { return beasts; }, get drakes() { return drakes; }, get sharks() { return sharks; } };
+window.game = { player, fireballs, cam, progress, enterMap, get sharpness() { return RENDER.steps[sharpness]; }, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; }, get beasts() { return beasts; }, get drakes() { return drakes; }, get sharks() { return sharks; }, get monsters() { return monsters; } };

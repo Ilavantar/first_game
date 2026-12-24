@@ -17,16 +17,17 @@ export let ENEMY_SPAWNS = [], GEM_SPAWNS = [], PLAYER_START = { x: 0, y: 0 };
 const WATER_GAP = 10; // open water sits this far below the top of its tile
 
 // Tile kinds.
-const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11, DWARF = 14, LAVA = 15;
+const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11, DWARF = 14, LAVA = 15, ABYSS = 16, DEEP = 17;
 const SOUL = 12, ROOF = 13, VEIL = 20; // VEIL + n: the veil of the soul palace's layer n (see levels/soul.js)
 const KIND = {
-  '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE, D: DWARF, L: LAVA,
+  '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE, D: DWARF, L: LAVA, V: ABYSS, O: DEEP,
   A: SOUL, 2: VEIL + 2, 3: VEIL + 3, 4: VEIL + 4,
 };
 let tiles = new Uint8Array(0);
 let surfaceOf = [];
 let SKY = null; // the map's sky colours
 let TREES = [];
+let deepBackdrop = null; // draws what's far off in the dark water of the abyss (see setDeepBackdrop)
 let caveBackdrop = null; // draws a far wall behind a cave, over its flat dark (see setCaveBackdrop)
 let backdrop = null; // draws a map's own far background instead of the hills (see setBackdrop)
 let veilLayers = 1;  // the soul palace's awakened layers: a veil into a layer past these is a wall
@@ -35,6 +36,8 @@ let veilLayers = 1;  // the soul palace's awakened layers: a veil into a layer p
 export function setBackdrop(fn) { backdrop = fn; }
 // Something to see at the back of a great cave (the dwarven city's far walls): fn(ctx, cam, viewW, viewH), or null.
 export function setCaveBackdrop(fn) { caveBackdrop = fn; }
+// What's far off behind the water of the abyss (abyss.js): fn(ctx, cam, viewW, viewH), or null.
+export function setDeepBackdrop(fn) { deepBackdrop = fn; }
 // How many layers of the soul palace are awake (see soulLayers() in buildings.js): veils into them open.
 export function setVeilLayers(n) {
   veilLayers = n;
@@ -81,7 +84,7 @@ function tileAt(c, r) {
 // A burrow (tiny tunnel) is solid for every body except a tiny one (mouse form), which can
 // run along the gap at its bottom (see solidsIn).
 export const BURROW_GAP = 12; // height of the tunnel inside a burrow tile
-const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE || k === PLATE || k === RUIN || k === NACRE || k === DWARF ||
+const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE || k === PLATE || k === RUIN || k === NACRE || k === DWARF || k === ABYSS || k === DEEP ||
   k === SOUL || k === ROOF || (k > VEIL && k - VEIL > veilLayers);
 const isHidden = (k) => k === ROOF || k > VEIL; // solid (or not) but never drawn: the veils draw themselves (soul.js)
 const isWaterKind = (k) => k === WATER || k === CAVE_WATER;
@@ -98,13 +101,13 @@ function buildWater() {
       const top = r === 0 || !isWaterKind(tileAt(c, r - 1)) ? r : null;
       if (top === null) { surfaceOf[r * COLS + c] = surfaceOf[(r - 1) * COLS + c]; continue; }
       const y = top * TILE + (isOpenKind(tileAt(c, top - 1)) ? WATER_GAP : 0);
-      if (!surfaces.has(y)) surfaces.set(y, { y });
+      if (!surfaces.has(y)) surfaces.set(y, { y, open: y !== top * TILE }); // open: to the air, not under rock
       surfaceOf[r * COLS + c] = surfaces.get(y);
     }
   }
 }
 
-// The water at point (x, y) as { y: surface y }, or null.
+// The water at point (x, y) as { y: surface y, open: whether there's air over it }, or null.
 export function waterAt(x, y) {
   const c = Math.floor(x / TILE), r = Math.floor(y / TILE);
   if (c < 0 || c >= COLS || r < 0 || r >= ROWS || !isWaterKind(tiles[r * COLS + c])) return null;
@@ -174,6 +177,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
   const r0 = Math.floor(cam.y / TILE), r1 = Math.floor((cam.y + viewH) / TILE);
 
   if (data().deep) drawDeep(ctx, cam, viewW, viewH);
+  deepBackdrop?.(ctx, cam, viewW, viewH);
   // Cave backgrounds first, so trees and tiles go on top.
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
@@ -198,6 +202,8 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       if (k === RUIN) { drawRuin(ctx, c, r, x, y); continue; }
       if (k === NACRE) { drawNacre(ctx, c, r, x, y); continue; }
       if (k === DWARF) { drawDwarfStone(ctx, c, r, x, y); continue; }
+      if (k === ABYSS) { drawAbyssRock(ctx, c, r, x, y); continue; }
+      if (k === DEEP) { drawDeepStone(ctx, c, r, x, y); continue; }
       if (k === SOUL) { drawSoulStone(ctx, c, r, x, y); continue; }
       if (k === BURROW) { drawBurrow(ctx, x, y, isOpenKind(tileAt(c - 1, r)), isOpenKind(tileAt(c + 1, r))); continue; }
       if (k === BLOCK) drawBlock(ctx, x, y);
@@ -273,6 +279,58 @@ function drawNacre(ctx, c, r, x, y) {
   for (const [open, ex] of [[left, x], [right, x + TILE - 3]]) {
     if (open) { ctx.fillStyle = '#30365a'; ctx.fillRect(ex, y, 3, TILE); }
   }
+}
+
+// The rock of the abyss: black basalt, cracked into columns, with a cold sheen where it meets the water and
+// now and then a speck of something that glints.
+function drawAbyssRock(ctx, c, r, x, y) {
+  const h = hash(c, r);
+  const top = !isSolidKind(tileAt(c, r - 1)), bottom = !isSolidKind(tileAt(c, r + 1));
+  const left = !isSolidKind(tileAt(c - 1, r)), right = !isSolidKind(tileAt(c + 1, r));
+  const rim = top || bottom || left || right;
+  ctx.fillStyle = rim ? '#2a3550' : '#1a2236'; ctx.fillRect(x, y, TILE, TILE);
+  ctx.fillStyle = rim ? '#222b43' : '#161d2f'; // columns
+  ctx.fillRect(x + 2 + h % 9, y, 7, TILE); ctx.fillRect(x + 18 + (h >> 4) % 7, y, 5, TILE);
+  if (h % 4 === 0) { ctx.fillStyle = '#10162a'; ctx.fillRect(x, y + (h >> 6) % 26, TILE, 2); }
+  if (h % 17 === 0) { ctx.fillStyle = '#6a8ab8'; ctx.fillRect(x + (h >> 8) % 26, y + (h >> 12) % 26, 3, 2); }
+  if (top) { // silt, and pebbles in it
+    ctx.fillStyle = '#4c5b7c'; ctx.fillRect(x, y, TILE, 5);
+    ctx.fillStyle = '#6a7ca0'; ctx.fillRect(x, y, TILE, 2);
+    if (h % 3 === 0) ctx.fillRect(x + (h >> 5) % 24, y - 2, 6, 3);
+  }
+  if (bottom) { // stone teeth
+    ctx.fillStyle = '#2a3550';
+    const cx = x + 7 + h % 16, len = 5 + (h >> 3) % 16;
+    ctx.beginPath(); ctx.moveTo(cx - 6, y + TILE); ctx.lineTo(cx + 6, y + TILE); ctx.lineTo(cx + 1, y + TILE + len); ctx.fill();
+  }
+  ctx.fillStyle = '#3c4a6a';
+  if (left) ctx.fillRect(x, y, 3, TILE);
+  if (right) ctx.fillRect(x + TILE - 3, y, 3, TILE);
+}
+
+// The deep folk's stone: slabs of dark sea-green marble, veined, with gold along the edge and lines of light let
+// into it. A single row with water above and below is a bridge on golden brackets.
+function drawDeepStone(ctx, c, r, x, y) {
+  const h = hash(c, r);
+  const top = !isSolidKind(tileAt(c, r - 1)), bottom = !isSolidKind(tileAt(c, r + 1));
+  const left = !isSolidKind(tileAt(c - 1, r)), right = !isSolidKind(tileAt(c + 1, r));
+  ctx.fillStyle = '#1c4456'; ctx.fillRect(x, y, TILE, TILE);
+  ctx.fillStyle = ['#26566a', '#235062', '#2a5c6e'][h % 3]; ctx.fillRect(x + (r % 2 ? 0 : 1), y + 1, TILE - 1, TILE - 2);
+  ctx.strokeStyle = 'rgba(150, 220, 220, 0.22)'; ctx.lineWidth = 1; // a vein
+  ctx.beginPath(); ctx.moveTo(x + h % 20, y + 4); ctx.lineTo(x + 10 + (h >> 4) % 14, y + 16); ctx.lineTo(x + (h >> 8) % 28, y + TILE - 2); ctx.stroke();
+  if (top) {
+    ctx.fillStyle = '#7fc0c4'; ctx.fillRect(x, y, TILE, 5);
+    ctx.fillStyle = '#d8f4ec'; ctx.fillRect(x, y, TILE, 1.5);
+    ctx.fillStyle = '#e0b858'; ctx.fillRect(x, y + 5, TILE, 3);
+    ctx.fillStyle = '#5cf0e0'; ctx.fillRect(x + 6, y + 13, 20, 2);
+  }
+  if (bottom) {
+    ctx.fillStyle = '#c89a40'; ctx.fillRect(x, y + TILE - 4, TILE, 4);
+    if (c % 3 === 0) { ctx.beginPath(); ctx.moveTo(x + 4, y + TILE); ctx.lineTo(x + 28, y + TILE); ctx.lineTo(x + 16, y + TILE + 13); ctx.fill(); }
+  }
+  ctx.fillStyle = '#c89a40';
+  if (left) ctx.fillRect(x, y, 3, TILE);
+  if (right) ctx.fillRect(x + TILE - 3, y, 3, TILE);
 }
 
 // Dwarven masonry: great squared blocks of dark granite, their edges cut true, a band of brass inlay under the
@@ -631,6 +689,12 @@ function drawTree(ctx, s, back) {
 // Drawn after the player so the player shows through the water. Deeper water is darker.
 // Neighbouring columns with the same water span are drawn as one rectangle, so no seams show.
 const gradients = new Map(); // surface y -> gradient
+const ABYSS_WATER = 'rgba(12, 38, 92, 0.34)';
+function fillWater(ctx, rects) {
+  ctx.beginPath();
+  for (const w of rects) ctx.rect(w.x, w.y, w.w, w.h);
+  ctx.fill();
+}
 export function drawWater(ctx, cam, viewW, viewH, time) {
   const c0 = Math.max(0, Math.floor(cam.x / TILE)), c1 = Math.min(COLS - 1, Math.floor((cam.x + viewW) / TILE));
   const r0 = Math.max(0, Math.floor(cam.y / TILE)), r1 = Math.min(ROWS - 1, Math.floor((cam.y + viewH) / TILE));
@@ -664,17 +728,23 @@ export function drawWater(ctx, cam, viewW, viewH, time) {
   for (const [surface, list] of bySurface) {
     let g = gradients.get(surface);
     if (!g) {
-      g = ctx.createLinearGradient(0, surface, 0, surface + 320);
+      // In the abyss the water itself is clear again: it's the dark that hides things there (see abyss.js).
+      const clear = data().abyss?.areas ? Math.min(...data().abyss.areas.map((a) => a[2])) * TILE : Infinity;
+      if (surface >= clear) { ctx.fillStyle = ABYSS_WATER; fillWater(ctx, list); continue; }
+      const far = clear + 12 * TILE - surface, long = clear < Infinity && surface >= data().deep?.[0] * TILE - 9 * TILE;
+      g = ctx.createLinearGradient(0, surface, 0, surface + (long ? far : 320));
       // Water whose top is down in the deep sea (a cave under the rock) is deep-dark all through.
       const deep = data().deep && surface >= data().deep[0] * TILE;
       g.addColorStop(0, deep ? 'rgba(20, 50, 120, 0.78)' : 'rgba(60, 140, 220, 0.55)');
-      g.addColorStop(1, 'rgba(20, 50, 120, 0.78)');
+      if (long) {
+        g.addColorStop(Math.min(1, 320 / far), 'rgba(20, 50, 120, 0.78)');
+        g.addColorStop((clear - surface) / far, 'rgba(20, 50, 120, 0.78)');
+        g.addColorStop(1, ABYSS_WATER);
+      } else g.addColorStop(1, 'rgba(20, 50, 120, 0.78)');
       gradients.set(surface, g);
     }
     ctx.fillStyle = g;
-    ctx.beginPath();
-    for (const w of list) ctx.rect(w.x, w.y, w.w, w.h);
-    ctx.fill();
+    fillWater(ctx, list);
   }
   for (const w of rects) {
     if (!w.open) continue;

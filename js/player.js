@@ -1,7 +1,7 @@
 // The player: one body that can take different forms (see forms/).
 // This file holds what every form shares: state, form switching, hits, breath and stamina.
 import { PLAYER_START, waterAt } from './level.js';
-import { PLAYER, SWIM, BIRD, WATER_BREATHING, PARADISE } from './config.js';
+import { PLAYER, SWIM, BIRD, WATER_BREATHING, NIGHT_VISION, PARADISE } from './config.js';
 import { moveAndCollide, pushOut, roomFor } from './physics.js';
 import { FORMS } from './forms/index.js';
 import { swordBox as humanSwordBox } from './forms/human.js';
@@ -24,6 +24,8 @@ export function createPlayer() {
     inWater: false, headUnder: false,
     oxygen: SWIM.maxOxygen,
     waterBreath: 0,  // seconds of the Water breathing spell left
+    light: false,    // the Light spell burns (sight.js)
+    nightVision: 0,  // seconds of the Night vision spell left
     levitate: 0,     // seconds of the Levitation spell left...
     levitateMax: 0,  // ...of this many
     levitated: false, // true from casting it until you next touch the ground or water
@@ -61,6 +63,7 @@ export function setForm(p, id) {
   p.swordT = 0;
   p.charging = false;
   p.levitate = 0; // only a human levitates
+  p.nightVision = 0; // or sees in the dark
   p.dash = p.tailwind = p.veil = 0; // and only the paradise bird keeps its spells
   p.canCutJump = false;
   pushOut(p); // e.g. turning human under a low platform: nudge out of the block
@@ -104,6 +107,7 @@ export function updatePlayer(p, dt) {
 
   // Breath: drains while the head is under water, refills in air. The Water breathing spell keeps it full.
   p.waterBreath = Math.max(0, p.waterBreath - dt);
+  p.nightVision = Math.max(0, p.nightVision - dt);
   if (f.breathesWater || p.waterBreath > 0) p.oxygen = SWIM.maxOxygen;
   else if (p.headUnder) {
     p.oxygen = Math.max(0, p.oxygen - dt);
@@ -136,8 +140,23 @@ export function drawPlayer(ctx, p, time) {
 
 // The glowing parts of a form that has them, drawn over the water.
 export function drawPlayerLights(ctx, p, time) {
+  if (p.light) drawGlobe(ctx, p, time);
   if (p.hurtT > 0 && Math.floor(p.hurtT * 20) % 2) return;
   formOf(p).drawLights?.(ctx, p, time);
+  if (p.nightVision > 0) { // cat's eyes
+    ctx.fillStyle = 'rgba(150, 255, 160, 0.95)';
+    ctx.fillRect(p.facing > 0 ? p.x + p.w / 2 - 9 : p.x - p.w / 2 + 6, p.y - p.h + 4, 3, 3);
+  }
+}
+
+// The Light spell: a globe of light bobbing over your shoulder.
+function drawGlobe(ctx, p, time) {
+  const x = p.x - p.facing * (p.w / 2 + 6), y = p.y - p.h - 6 + Math.sin(time * 2) * 3, r = 44 + Math.sin(time * 5) * 2;
+  const g = ctx.createRadialGradient(x, y, 1, x, y, r);
+  g.addColorStop(0, 'rgba(255, 240, 190, 0.75)'); g.addColorStop(0.3, 'rgba(255, 226, 140, 0.28)'); g.addColorStop(1, 'rgba(255, 226, 140, 0)');
+  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  ctx.fillStyle = '#fffbe8';
+  ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
 }
 
 // Health bar in the top-left corner (a page element, so it respects the phone's notch).
@@ -153,7 +172,7 @@ export function syncHealthBar(p) {
   el.setAttribute('aria-label', `Health ${hp} of ${PLAYER.maxHp}`);
 }
 
-// Small bars above the player's head: breath (in water, or the Water breathing spell's time left), Levitation's time left, wing stamina (as a bird), and the time left of the paradise bird's spells.
+// Small bars above the player's head: breath (in water, or the Water breathing spell's time left), Night vision's and Levitation's time left, wing stamina (as a bird), and the time left of the paradise bird's spells.
 export function drawMeters(ctx, p) {
   const bars = [];
   if (p.form === 'human' && p.waterBreath > 0) { // the spell's time left, instead of breath
@@ -161,6 +180,7 @@ export function drawMeters(ctx, p) {
   } else if (!formOf(p).breathesWater && (p.inWater || p.oxygen < SWIM.maxOxygen)) {
     bars.push({ f: p.oxygen / SWIM.maxOxygen, color: '#7fd8ff', icon: drawBubble });
   }
+  if (p.nightVision > 0) bars.push({ f: p.nightVision / NIGHT_VISION.time, color: '#8ef29a', icon: drawEye });
   if (p.levitate > 0) bars.push({ f: p.levitate / p.levitateMax, color: '#cdb9ff', icon: drawLift });
   if (formOf(p).flies || p.stamina < BIRD.maxStamina) {
     bars.push({ f: p.stamina / BIRD.maxStamina, color: '#ffd76a', icon: drawFeather });
@@ -184,6 +204,13 @@ function drawBubble(ctx, x, y) {
   ctx.beginPath();
   ctx.arc(x, y, 4, 0, Math.PI * 2);
   ctx.stroke();
+}
+
+function drawEye(ctx, x, y) {
+  ctx.fillStyle = '#d8ffdc';
+  ctx.beginPath(); ctx.ellipse(x, y, 5.5, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#1c5a2c';
+  ctx.beginPath(); ctx.ellipse(x, y, 1.3, 3, 0, 0, Math.PI * 2); ctx.fill();
 }
 
 function drawLift(ctx, x, y) { // an arrow pointing up

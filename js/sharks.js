@@ -68,7 +68,7 @@ export function updateSharkRespawns(dt, mapId, isHidden) {
 const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
 const gap = () => SHARK.attackGap[0] + Math.random() * (SHARK.attackGap[1] - SHARK.attackGap[0]);
 
-// tgt: the player's middle, and whether they're in the water ({ x, y, inWater }), or null.
+// tgt: the player's middle, and whether they're in the water ({ x, y, inWater }) and lit up by the Light spell (lit), or null.
 // isNear(s): only sharks near the player move. Returns a message the first time one spots you.
 export function updateSharks(dt, tgt, isNear) {
   let note = null;
@@ -78,17 +78,18 @@ export function updateSharks(dt, tgt, isNear) {
     s.flashT -= dt; s.hitT -= dt; s.stateT -= dt;
     s.tail += dt * (2 + Math.hypot(s.vx, s.vy) / 40);
     const t = tgt && tgt.inWater ? tgt : null;
+    const sight = SHARK.sightRange * (t?.lit ? SHARK.lit : 1);
     const toPlayer = t ? dist(s.x, s.y, t.x, t.y) : Infinity;
     const hunting = s.state !== 'patrol' && s.state !== 'home';
     if (hunting && (!t || toPlayer > SHARK.loseRange || dist(s.x, s.y, s.hx, s.hy) > SHARK.leash)) s.state = 'home';
 
     if (s.state === 'patrol') {
       patrol(s, dt);
-      if (toPlayer < SHARK.sightRange) { notice(s); spotted.push(s); }
+      if (toPlayer < sight) { notice(s); spotted.push(s); }
     } else if (s.state === 'home') {
       steer(s, s.hx, s.hy, SHARK.returnSpeed, 3, dt);
       if (dist(s.x, s.y, s.hx, s.hy) < 10) { s.state = 'patrol'; s.vx = s.vy = 0; }
-      else if (toPlayer < SHARK.sightRange * 0.8 && dist(s.x, s.y, s.hx, s.hy) < SHARK.leash * 0.5) { notice(s); spotted.push(s); }
+      else if (toPlayer < sight * 0.8 && dist(s.x, s.y, s.hx, s.hy) < SHARK.leash * 0.5) { notice(s); spotted.push(s); }
     } else if (s.state === 'notice') {
       slow(s, dt, 5);
       face(s, t.x - s.x, t.y - s.y, dt, 8);

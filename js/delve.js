@@ -9,6 +9,7 @@ import { TILE } from './level.js';
 import { DELVE } from './config.js';
 import { onScreen } from './view.js';
 import { stamp } from './sprites.js';
+import { drawDark } from './sight.js';
 import { drawColossus, cityGlow } from './dwarfCity.js';
 
 const TAU = Math.PI * 2;
@@ -41,11 +42,7 @@ export function drawDelveDark(ctx, cam, viewW, viewH, p) {
   const down = Math.min(1, ((py - depth.top) / (depth.bottom - depth.top)) * 1.5);
   let a = DELVE.darkTop + (DELVE.darkBottom - DELVE.darkTop) * down;
   a += (DELVE.city - a) * cityGlow(p.x, py);
-  const g = ctx.createRadialGradient(p.x, py, 60, p.x, py, DELVE.light);
-  g.addColorStop(0, 'rgba(6, 3, 10, 0)');
-  g.addColorStop(1, `rgba(6, 3, 10, ${a})`);
-  ctx.fillStyle = g;
-  ctx.fillRect(cam.x, cam.y, viewW, viewH);
+  drawDark(ctx, cam, viewW, viewH, p.x, py, '6, 3, 10', a, 60, DELVE.light);
   return true;
 }
 

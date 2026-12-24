@@ -24,6 +24,7 @@ const GLOW = {
   glowcap: '120, 255, 225', starCoral: '255, 190, 110', stormOrchid: '200, 160, 255', seaGrapes: '150, 255, 180',
   giantTruffle: '255, 215, 120', caveAmber: '255, 180, 60',
   fireOpal: '255, 120, 60', moonsilver: '170, 215, 255', runeStone: '120, 220, 255', caveSilk: '235, 235, 255',
+  lanternKelp: '255, 220, 110', ghostLily: '180, 205, 255', blackPearl: '170, 130, 255', leviathanScale: '80, 240, 210',
 };
 // Rarer kinds twinkle more, so they catch the eye.
 const SPARKLE = { common: 0.25, uncommon: 0.5, rare: 1 };

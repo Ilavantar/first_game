@@ -6,6 +6,7 @@ import { beasts } from './beasts.js';
 import { drakes } from './drakes.js';
 import { sharks } from './sharks.js';
 import { giants } from './giants.js';
+import { monsters } from './seaMonsters.js';
 import { onScreen } from './view.js';
 
 let flyers = []; // this map's bats, hunters and spitters (main.js keeps them)
@@ -31,6 +32,7 @@ export function foesNear(x, y, range, inSight = false) {
   add(sharks, round('shark'));
   add(beasts, walker('beast'));
   add(giants, walker('giant'));
+  add(monsters, round('monster'));
   return out.sort((a, b) => a.d - b.d);
 }
 
@@ -46,7 +48,7 @@ const frozen = new Map(); // enemy -> its entry from foesNear (for its size)
 export const thawed = (e) => !(e.frozenT > 0);
 
 export function freeze(o) {
-  if (o.kind === 'giant') return; // too big
+  if (o.kind === 'giant' || o.e.K?.huge) return; // too big
   o.e.frozenT = FREEZE.time;
   frozen.set(o.e, o);
 }
@@ -97,7 +99,7 @@ export function drawFrozen(ctx, time) {
 
 export function sweepUp(x, y, range, speed, t) {
   foesNear(x, y, range).forEach(({ e, kind, d, ...o }, i) => {
-    if (kind === 'giant' || kind === 'shark' || e.kind === 'thornback' || e.kind === 'worm' || e.kind === 'sentinel' || !thawed(e)) return; // too heavy, or out of its reach
+    if (kind === 'giant' || kind === 'shark' || kind === 'monster' || e.kind === 'thornback' || e.kind === 'worm' || e.kind === 'sentinel' || !thawed(e)) return; // too heavy, or out of its reach
     if (kind === 'flyer' && e.kind === 'bat') return; // bats only ever circle their spot
     const a = t * 6 + i * 2.1, dx = x + Math.cos(a) * 34 - o.x, dy = y + Math.sin(a) * 40 - o.y;
     const n = Math.hypot(dx, dy) || 1, k = Math.min(1, n / 30) * speed;

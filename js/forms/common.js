@@ -57,7 +57,7 @@ export function swimFreely(p, dt, K) {
   if (!controlLocked(p)) p.vy = approach(p.vy, inputY() * K.speed, K.accel, dt);
 
   // Stay below the surface; jump at the surface leaps out as a human.
-  const nearSurface = p.y - p.h <= pool.y + 4;
+  const nearSurface = pool.open && p.y - p.h <= pool.y + 4; // under rock there's nowhere to leap
   if (nearSurface && input.pressed('jump')) {
     p.vy = -SWIM.waterJump;
     p.canCutJump = false;
