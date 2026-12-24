@@ -22,6 +22,7 @@ export const CAMERA = {
   followY: 5,        // ... and up / down
   lookAhead: 40,     // shift toward where the player faces
   bottomMargin: 40,  // keep this much ground in view under a diving player
+  diveMargin: 0.42,  // ...or, down in the abyss, at least this share of the view
   topMargin: 140,    // scroll up when the player's head comes this close to the top
   climbToFollow: 112, // the view rises to a new ground level only after climbing more than this (3.5 blocks)
 };
@@ -504,6 +505,7 @@ export const SHARK = {
   patrolSpeed: 70,     // cruising back and forth along its own short stretch of the school's lane
   bob: 0.4,            // tiles it rises and sinks while cruising
   sightRange: 270,     // it notices you this close (only while you're in the water)...
+  lit: 1.6,            // ...and this many times as far while your Light spell burns
   noticeTime: 0.4,     // ...and turns toward you, shaking, this long (your warning)
   circleSpeed: 235,    // circling you while it picks its moment: a fish swims at 200, so you can't outswim it
   circleDist: 120,     // how far from you it circles
@@ -529,6 +531,55 @@ export const CLAM = {
   open: 2.6,         // ...gapes this long...
   closing: 0.25,     // ...and snaps shut
   takeFrom: 0.55,    // how open it must be (0-1) to reach in for the pearl
+};
+
+// The dark under the sea (abyss.js), and the two spells for it (spells/light.js, spells/nightVision.js).
+export const ABYSS = {
+  fade: 13,            // rows of swimming down from its top until it's completely dark
+  dark: 0.985,         // how dark that is (1: nothing at all shows but what glows)
+  reach: 74,           // without a light you can only just make out yourself, this far
+  light: 330,          // the Light spell lights up this far round you
+  nightDark: 0.12,     // how dark it stays with Night vision
+};
+export const NIGHT_VISION = { time: 120, warn: 6 }; // seconds; it flickers for the last few
+
+// What hunts in that dark (seaMonsters.js). Each notices you from `sight` away in the dark, but from `sightLit`
+// away while the Light spell burns; a human without a light is quieter still (quiet, below). It gives up once
+// you're `lose` away (`loseLit` with a light), so putting out your light can shake one off.
+//   chase: how fast it comes after you. strike: this close, it stops and lines up for `aim` seconds (your warning),
+//   then lunges at `lunge` for `lungeTime`, bending its way by up to `turn` radians a second, and needs `recover` after.
+//   touch: what bumping into its body costs. huge: too big to freeze, sweep up or knock back; has a health bar.
+export const MONSTERS = {
+  quiet: 0.3,          // a human without a light is noticed from only this share of the distance (Night vision's gift)...
+  forget: 0.5,         // ...and shaken off this much sooner
+  hitGuard: 0.25, spacing: 50,
+  names: { megalodon: 'The megalodon', leviathan: 'The leviathan', elderKraken: 'The elder kraken' },
+  // Stinging jellies drift about their spot. One that feels you near drifts after you, swells and brightens (the
+  // warning), then lets off a shock all round it.
+  jelly: { radius: 15, hp: 2, energy: 4, respawn: 120, sight: 150, sightLit: 430, lose: 260, loseLit: 560, leash: 420,
+    patrol: 16, chase: 52, aim: 0.8, shock: 78, shockTime: 0.35, recover: 1.7, damage: 16 },
+  // Gulper eels: all mouth, with a red light at the tip of the tail.
+  gulper: { radius: 15, hp: 4, energy: 7, respawn: 120, sight: 170, sightLit: 400, lose: 340, loseLit: 640, leash: 640, notice: 0.45,
+    patrol: 42, chase: 172, strike: 125, aim: 0.42, lunge: 420, lungeTime: 0.42, turn: 0, recover: 0.9, damage: 24 },
+  // Anglerfish: you see only their lure, a little golden light. The jaws are right behind it.
+  angler: { radius: 24, hp: 6, energy: 10, respawn: 150, sight: 125, sightLit: 370, lose: 300, loseLit: 520, leash: 380, notice: 0.2,
+    patrol: 14, chase: 96, strike: 150, aim: 0.5, lunge: 480, lungeTime: 0.38, turn: 0, recover: 1.3, damage: 32 },
+  // Lantern squid keep their distance and spit burning ink where you're going. Your sword cuts it.
+  squid: { radius: 16, hp: 3, energy: 8, respawn: 120, sight: 220, sightLit: 480, lose: 400, loseLit: 700, leash: 640, notice: 0.4,
+    patrol: 40, chase: 160, range: 190, reload: [1.3, 2.2], aim: 0.5, shotSpeed: 245, shotRadius: 7, shotLife: 2.4, lead: 0.3, damage: 14 },
+  // Megalodon: a shark as long as a house. It charges from far off, straight as an arrow.
+  megalodon: { huge: true, radius: 34, hp: 45, energy: 45, respawn: 300, sight: 270, sightLit: 620, lose: 560, loseLit: 1000, leash: 1300, notice: 0.7,
+    patrol: 80, chase: 205, strike: 330, aim: 0.8, lunge: 560, lungeTime: 0.95, turn: 0.35, recover: 1.7, damage: 42, touch: 16 },
+  // The leviathan: a sea serpent twenty blocks long. Its lights run down its sides; when they turn red, move.
+  leviathan: { huge: true, radius: 32, hp: 80, energy: 80, respawn: 420, sight: 300, sightLit: 700, lose: 640, loseLit: 1100, leash: 1700, notice: 0.9,
+    patrol: 95, rise: 7, chase: 195, strike: 340, aim: 0.75, lunge: 480, lungeTime: 1.3, turn: 0.9, recover: 1.5, damage: 40, touch: 18, joints: 22, gap: 29 },
+  // The elder kraken never leaves its hall. It strikes with one arm after another along a line that glows first,
+  // and lets off a cloud of burning ink when you come too close.
+  elderKraken: { huge: true, radius: 62, hp: 130, energy: 150, respawn: 600, sight: 330, sightLit: 760, lose: 620, loseLit: 1000, leash: 330, notice: 1,
+    patrol: 18, chase: 46, gap: [0.9, 1.6], aim: 0.8, reach: 440, whip: 0.16, hold: 0.4, back: 0.5, damage: 38,
+    close: 170, inkAim: 0.9, shock: 215, shockTime: 0.4, shockDamage: 30, touch: 20 },
+  heal: 1,             // a huge one that has lost you heals this much per second...
+  calm: 8,             // ...once it hasn't been hit for this long
 };
 
 // Energy: dropped by defeated enemies and given by gems. Saved up for upgrades later.
@@ -607,15 +658,22 @@ export const TRADE = {
     forest: { drakeEgg: 20, pearl: 15,
       healingTonic: 12, mintSalve: 9, glowLamp: 18, cloudDraught: 24, grapeCordial: 20, coralBalm: 40, stormPerfume: 60, truffleBroth: 80,
       tideElixir: 45, emberDraught: 48, coralCharm: 70, amberElixir: 90, stormPhial: 95, giantsBrew: 150, sunPearl: 210,
+      lanternOil: 34, ghostPerfume: 62, nightBrooch: 95, scaleAegis: 110, heartOfTheSea: 330,
       silkBandage: 26, opalLantern: 52, moonsilverBell: 88, runeCharm: 125, mountainHeart: 290 },
     steam: { pearl: 40, drakeEgg: 8,
       healingTonic: 9, mintSalve: 12, glowLamp: 24, cloudDraught: 20, grapeCordial: 28, coralBalm: 55, stormPerfume: 46, truffleBroth: 62,
       tideElixir: 70, emberDraught: 34, coralCharm: 100, amberElixir: 75, stormPhial: 80, giantsBrew: 115, sunPearl: 250,
+      lanternOil: 38, ghostPerfume: 70, nightBrooch: 135, scaleAegis: 125, heartOfTheSea: 370,
       silkBandage: 20, opalLantern: 66, moonsilverBell: 80, runeCharm: 110, mountainHeart: 310 },
     // The dwarves buy ore and stones just as they are, and pay best for what's made of them (and for strong drink).
     dwarf: { caveSilk: 6, caveAmber: 14, fireOpal: 16, moonsilver: 20, runeStone: 30,
       glowLamp: 26, truffleBroth: 85, emberDraught: 58, amberElixir: 95, giantsBrew: 175,
       silkBandage: 24, opalLantern: 74, moonsilverBell: 100, runeCharm: 150, mountainHeart: 360 },
+    // The deep folk take the finds of the dark just as they are, and pay best for what's made of them.
+    // Fire and stone from the mountains are wonders to them.
+    deep: { pearl: 30, lanternKelp: 8, ghostLily: 18, blackPearl: 32, leviathanScale: 36, fireOpal: 26,
+      grapeCordial: 24, coralBalm: 48, tideElixir: 64, coralCharm: 95, opalLantern: 90,
+      lanternOil: 42, ghostPerfume: 82, nightBrooch: 165, scaleAegis: 160, heartOfTheSea: 450, mountainHeart: 380 },
   },
 };
 

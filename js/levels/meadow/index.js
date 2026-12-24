@@ -1,5 +1,6 @@
 // The first map: the forest village and everything around it, from the mesas at the west edge to
-// the sea at the east edge, from the high ruins in the sky down to the city of the dwarves far underground.
+// the sea at the east edge, from the high ruins in the sky down to the city of the dwarves far underground
+// and the city of the deep folk far under the sea.
 //
 // It's built out of regions, one file each in this folder (see levels/world.js for how they work).
 // Every position in a region counts from that region's own top-left tile, so you can change one
@@ -19,6 +20,8 @@
 //   wormGalleries, spiderShafts   the two ways further down, under the burrows' west and east halves
 //   emberDeep    under both, where they meet, and the lava caves past it
 //   dwarfRoad    under the ember deep: the old dwarven road, its mine and its drains
+//   rift, lanternCaves, boneTrench, krakenHall   under the sea, one below another: the dark way down from the ruin field
+//   deepCity     at the bottom of the world, under them all: the city of the deep folk
 //   dwarfCity    at the end of the road, deep under the forest and the town: the city of the dwarves
 //
 // Tiles, in every region's `map` (one string per row, one character per tile, 32 units each):
@@ -30,6 +33,8 @@
 //   P  the brass harbour's iron platforms (a wooden deck where it's one row thick: airships, pontoons)
 //   R  ruined sky stone: the broken platforms of an older sky city, where the drakes nest
 //   L  lava, in the deep caves: burns whatever touches it and throws it back out
+//   V  abyss rock: the black basalt of the deeps under the sea
+//   O  the deep folk's stone: dark marble with gold and light set into it (a bridge if only one row)
 //   D  dwarven masonry: the old road and the city of the dwarves (a chained bridge if only one row)
 //   C  nacre stone: the terraces and paving of the sea people's city, deep under the sea
 // Anything outside the whole map is solid rock below and to the sides, and open sky above.
@@ -58,9 +63,15 @@ import spiderShafts from './spiderShafts.js';
 import emberDeep from './emberDeep.js';
 import dwarfRoad from './dwarfRoad.js';
 import dwarfCity from './dwarfCity.js';
+import rift from './rift.js';
+import lanternCaves from './lanternCaves.js';
+import boneTrench from './boneTrench.js';
+import krakenHall from './krakenHall.js';
+import deepCity from './deepCity.js';
 
 export const REGIONS = [hill, woods, village, forest, town, lake, plains, sea, skyCity, harbour, drakeSkies, caves, mesas, deepwood, burrows,
-  wormGalleries, spiderShafts, emberDeep, dwarfRoad, dwarfCity];
+  wormGalleries, spiderShafts, emberDeep, dwarfRoad, dwarfCity,
+  rift, lanternCaves, boneTrench, krakenHall, deepCity];
 
 export default buildWorld({
   name: 'Meadow',

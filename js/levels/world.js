@@ -31,7 +31,7 @@
 const point = (v, o) => [v[0] + o.c, v[1] + o.r, ...v.slice(2)];             // [column, row, ...]
 const span = (v, o) => [v[0] + o.c, v[1] + o.c, v[2] + o.r, ...v.slice(3)];  // [from column, to column, row, ...]
 const area = (v, o) => [v[0] + o.c, v[1], v[2] + o.r];                         // [first column, width, row]
-const box = (v, o) => [v[0] + o.c, v[1], v[2] + o.r, v[3] + o.r];             // [first column, width, top row, bottom row]
+const box = (v, o) => [v[0] + o.c, v[1], v[2] + o.r, v[3] + o.r, ...v.slice(4)]; // [first column, width, top row, bottom row]
 const rows = (v, o) => v.map((r) => r + o.r);                                  // [row, row]
 const col = (v, o) => v + o.c;
 const piece = (v, o) => ({ ...v, at: point(v.at, o) });                        // { at: [column, row], ... }
@@ -58,6 +58,7 @@ export const RULES = {
   trees: list(point),
   drakes: list(point),
   sharks: list(point),
+  monsters: list(point),
   clams: list(point),
   forage: list(point),
   giants: list(point),
@@ -79,10 +80,12 @@ export const RULES = {
   drakeSkies: { area, ruins: list(point), nests: list(point) },
   delve: { areas: list(box), props: list(point) },
   dwarfCity: { area: box, buildings: list(point), lamps: list(point), folk: list(point) },
+  abyss: { areas: list(box), props: list(point) },
+  deepCity: { area: box, heart: point, buildings: list(point), lamps: list(point), coral: list(point), folk: list(point), riders: list(point) },
   steamCity: { area, buildings: list(point), airships: list(span), propellers: list(point), lamps: list(point), folk: list(point), clouds: list(point) },
   seaRuins: { ruins: list(piece), seaweed: list(point) },
   seaCity: {
-    area, dark: rows, buildings: list(point), lamps: list(point), folk: list(point), jellies: list(point), coral: list(point),
+    area: box, dark: rows, buildings: list(point), lamps: list(point), folk: list(point), jellies: list(point), coral: list(point),
     kelp: list(point), crystals: list(point), fish: list(point), vents: list(point),
   },
 };

@@ -21,13 +21,13 @@ try {
   process.exit(1);
 }
 
-const TILES = '.,#B=~wmSPRCDLA234';
-const SOLID = new Set('#B=mSPRCDA');
+const TILES = '.,#B=~wmSPRCDLVOA234';
+const SOLID = new Set('#B=mSPRCDVOA');
 
 // Things that float (they must not be inside rock) and things that stand on something (the tile
 // at their row is what they stand on, so it must be solid or water, with room above it).
 // Anything not listed is only checked for being inside its region and on the map.
-const FLOATS = new Set(['gems', 'enemies', 'drakes', 'sharks', 'seaCity.jellies', 'seaCity.fish', 'seaCity.folk', 'skyCity.lamps', 'entries', 'start']);
+const FLOATS = new Set(['gems', 'enemies', 'drakes', 'sharks', 'seaCity.jellies', 'seaCity.fish', 'seaCity.folk', 'monsters', 'deepCity.heart', 'deepCity.folk', 'deepCity.riders', 'skyCity.lamps', 'entries', 'start']);
 const STANDS = new Set([
   'trees', 'obelisk', 'giants', 'beasts', 'camp', 'clams', 'forage', 'traders', 'infra', 'shrines',
   'village.huts', 'village.obelisk', 'village.fire', 'village.villagers',
@@ -36,6 +36,7 @@ const STANDS = new Set([
   'drakeSkies.ruins', 'drakeSkies.nests',
   'steamCity.buildings', 'steamCity.lamps', 'steamCity.folk',
   'dwarfCity.buildings', 'dwarfCity.lamps', 'dwarfCity.folk', 'delve.props',
+  'abyss.props', 'deepCity.buildings', 'deepCity.lamps', 'deepCity.coral',
   'seaCity.buildings', 'seaCity.lamps', 'seaCity.coral', 'seaCity.kelp', 'seaCity.vents',
 ]);
 
@@ -88,7 +89,7 @@ function checkThings(where, data, o, map) {
     if (FLOATS.has(name) && SOLID.has(tile(c, name === 'start' || name === 'entries' ? r - 1 : r))) {
       problem(where, `${name} ${show(v)} is buried in rock`);
     }
-    if ((name === 'beasts' && v[2] === 'spider') || (name === 'delve.props' && v[2] === 'web') || (name === 'dwarfCity.buildings' && v[2] === 'chandelier')) {
+    if ((name === 'beasts' && v[2] === 'spider') || (name === 'delve.props' && v[2] === 'web') || (name === 'dwarfCity.buildings' && v[2] === 'chandelier') || (name === 'deepCity.buildings' && v[2] === 'hanging')) {
       // These hang from the rock over them: their row is the first open one under it.
       if (SOLID.has(tile(c, r))) problem(where, `${name} ${show(v)} is buried in rock`);
       else if (!SOLID.has(tile(c, r - 1))) problem(where, `${name} ${show(v)} hangs from thin air (its row should be the first open row under the rock)`);
@@ -196,6 +197,33 @@ for (const g of REGIONS) {
         problem(`region 'dwarfCity'`, `${kind} ${show(v)} (map position) is in the city or at its gate, and the city is safe`);
       }
     }
+  }
+}
+
+// 6. The way down to the city of the deep folk: a kraken (the biggest form that swims) can get there from the open sea,
+// every monster of the abyss has room for its body where it lives, and none lives in the city, which is safe.
+{
+  const { MONSTERS } = await import('../js/config.js');
+  const map = MAPS.meadow.map, W = map[0].length, H = map.length, { pos } = placeRegions(REGIONS);
+  const wet = (c, r) => c >= 0 && c < W && r >= 0 && r < H && '~w'.includes(map[r][c]);
+  const sea = pos.get('sea'), city = MAPS.meadow.deepCity.area;
+  const room = (c, r) => wet(c, r) && wet(c + 1, r) && wet(c, r + 1) && wet(c + 1, r + 1); // two tiles each way
+  const seen = new Set(), queue = [];
+  const visit = (c, r) => { if (room(c, r) && !seen.has(r * W + c)) { seen.add(r * W + c); queue.push([c, r]); } };
+  for (let c = 0; c < W; c++) visit(c, sea.r);
+  let arrived = false;
+  for (let i = 0; i < queue.length && !arrived; i++) {
+    const [c, r] = queue[i];
+    arrived = r > city[2] + 10 && c > city[0] && c < city[0] + city[1];
+    for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) visit(c + dc, r + dr);
+  }
+  if (!arrived) problem(`region 'deepCity'`, 'there is no way down to it from the sea wide enough for a kraken');
+  for (const v of MAPS.meadow.monsters) {
+    const [c, r, kind] = v, K = MONSTERS[kind];
+    if (!K?.radius) { problem('monsters', `${show(v)} (map position): unknown kind`); continue; }
+    const m = K.radius / TILE;
+    if (![[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([x, y]) => wet(Math.floor(c + x), Math.floor(r + y)))) problem('monsters', `${show(v)} (map position) has no room for its body there`);
+    if (r >= city[2]) problem(`region 'deepCity'`, `monster ${show(v)} (map position) is in the city, and the city is safe`);
   }
 }
 

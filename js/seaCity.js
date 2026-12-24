@@ -10,6 +10,7 @@
 import { TILE } from './level.js';
 import { boxOf } from './physics.js';
 import { onScreen } from './view.js';
+import { drawDark } from './sight.js';
 
 const at = ([c, r]) => ({ x: c * TILE, y: r * TILE });
 let area = null, inCity = false, dark = null;
@@ -25,7 +26,7 @@ const HAIR = ['#205a6a', '#5a2a5a', '#e0e8f0', '#2a3a6a'];
 // Called whenever a map is loaded (most maps have no sea city).
 export function setupSeaCity(level) {
   const S = level.seaCity ?? {};
-  area = S.area && { x: S.area[0] * TILE, w: S.area[1] * TILE, top: S.area[2] * TILE };
+  area = S.area && { x: S.area[0] * TILE, w: S.area[1] * TILE, top: S.area[2] * TILE, bottom: S.area[3] * TILE };
   inCity = false;
   // [row where the dark begins, row where it's darkest, the middle column of the city's glow]
   dark = S.dark && { y0: S.dark[0] * TILE, y1: S.dark[1] * TILE };
@@ -65,7 +66,7 @@ export function updateSeaCity(dt) {
 export function seaCityNote(p) {
   if (!area) return null;
   const b = boxOf(p);
-  const inside = b.x + b.w > area.x && b.x < area.x + area.w && b.y > area.top;
+  const inside = b.x + b.w > area.x && b.x < area.x + area.w && b.y > area.top && b.y < area.bottom;
   const msg = inside && !inCity ? 'The city of the sea people, at the bottom of the deep sea' : null;
   inCity = inside;
   return msg;
@@ -104,12 +105,7 @@ export function drawSeaDark(ctx, cam, viewW, viewH, p) {
     glow = Math.max(0, 1 - out / (14 * TILE)) * Math.max(0, Math.min(1, (py - area.top + 6 * TILE) / (8 * TILE)));
   }
   const a = 0.66 * depth * (1 - 0.5 * glow);
-  const sx = p.x, sy = py;
-  const g = ctx.createRadialGradient(sx, sy, 40, sx, sy, 230);
-  g.addColorStop(0, 'rgba(0, 4, 12, 0)');
-  g.addColorStop(1, `rgba(0, 4, 12, ${a})`);
-  ctx.fillStyle = g;
-  ctx.fillRect(cam.x, cam.y, viewW, viewH);
+  drawDark(ctx, cam, viewW, viewH, p.x, py, '0, 4, 12', a, 40, 230);
 }
 
 // Everything that glows, drawn over the water and the dark.

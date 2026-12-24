@@ -1,8 +1,8 @@
 // Traders: people at a market stall who buy what's in your bag for energy. Walk up to one and a
 // small "Push up to talk" sign shows over their head; push up to open their window (tradeMenu.js),
 // where you can talk with them or trade. There's one in the forest people's village, one in the brass
-// harbour and one in the city of the dwarves. They're placed in `traders` in the level data: [column, ground row, kind], and each
-// kind (below) has its own look and words. What they pay is in TRADE in config.js.
+// harbour, one in the city of the dwarves and one in the city of the deep folk. They're placed in `traders` in the level data: [column, ground row, kind], and each
+// kind (below) has its own look and words (and `near`, if you must come closer than usual). What they pay is in TRADE in config.js.
 // A kind with `testOnly` is only there in Test mode (the obelisk keeper in town, whose window wakes
 // the obelisks instead of trading: its `menu` names that page in tradeMenu.js).
 import { TILE, TRADE } from './config.js';
@@ -13,6 +13,7 @@ import { onScreen } from './view.js';
 import { drawVillager } from './village.js';
 import { drawFolk } from './steamCity.js';
 import { drawDwarf } from './dwarfCity.js';
+import { drawDeepFolk } from './deepCity.js';
 
 export const TRADER_KINDS = {
   forest: {
@@ -55,6 +56,21 @@ export const TRADER_KINDS = {
     stall: (ctx, t, time) => drawDwarfStall(ctx, t, time),
     person: (ctx, t) => drawDwarf(ctx, { x: t.x, y: t.y, dir: t.dir, pause: 1, step: 0, coat: '#7a2e3a', beard: '#d8a040', helm: true, tool: 'none' }),
     color: '255, 190, 110',
+  },
+  deep: {
+    name: 'Trader of the deep',
+    near: 2, // you swim past this one: pushing up by the stall shouldn't open the window by accident
+    greeting: 'A breather of air, down here! Swim closer. What did the dark give you?',
+    talk: [
+      'We felt your light on the water long before you came. So did everything else. A light in the deep is a dinner bell, traveller.',
+      'Bring me what grows and lies in the dark: lantern kelp, ghost lilies, black pearls, the leviathan\'s old scales. I buy it all, just as it is.',
+      'The sea people up in the pearl city are our cousins. They went up to look for the sun and never came home. Small houses they build, but we love them.',
+      'The elder kraken? It has slept over our roof since before the Heart was lit. Swim past with no light and it may never know you were there.',
+      'When you want to go home, take the rising tide in the east. And if your alchemists ever make a little heart of the sea, I would trade half my stall for it.',
+    ],
+    stall: (ctx, t, time) => drawDeepStall(ctx, t, time),
+    person: (ctx, t, time) => drawDeepFolk(ctx, { x: t.x, y: t.y - 24, dir: t.dir, t: time, pause: 1, robe: '#6a4a9a', skin: '#a8b4e0', staff: false }),
+    color: '120, 245, 225',
   },
   // An engineer from the brass harbour who builds the town's infrastructure (infra.js): their window
   // has a Build page instead of Sell (tradeMenu.js).
@@ -99,7 +115,7 @@ export let traders = [];
 export function setupTraders(level) {
   traders = (level.traders ?? []).map(([c, r, kind]) => ({
     x: c * TILE, y: r * TILE, kind, ...TRADER_KINDS[kind], prices: TRADE.prices[kind] ?? {},
-    dir: -1, near: false, sign: 0, // sign: how far the "Push up to talk" sign has faded in (0-1)
+    reach: TRADER_KINDS[kind].near, dir: -1, near: false, sign: 0, // sign: how far the "Push up to talk" sign has faded in (0-1)
   }));
 }
 
@@ -110,7 +126,7 @@ export function updateTraders(p, dt) {
   let used = null;
   for (const t of traders) {
     if (!present(t)) continue;
-    t.near = Math.abs(p.x - t.x) < TRADE.near * TILE && b.y < t.y && b.y + b.h > t.y - 3 * TILE;
+    t.near = Math.abs(p.x - t.x) < (t.reach ?? TRADE.near) * TILE && b.y < t.y && b.y + b.h > t.y - 3 * TILE;
     if (t.near) t.dir = p.x < t.x ? -1 : 1;
     t.sign = Math.max(0, Math.min(1, t.sign + (t.near ? dt * 4 : -dt * 3)));
     if (t.near && input.pressed('enter')) used = t;
@@ -225,6 +241,26 @@ function drawSteamStall(ctx, t, time) {
   ctx.strokeStyle = '#c89b4a'; ctx.lineWidth = 1; ctx.strokeRect(x + 17, y - 17, 20, 13);
   ctx.fillStyle = '#c8b090'; ctx.beginPath(); ctx.arc(x + 27, y - 7, 6, Math.PI, 0); ctx.fill();
   ctx.fillStyle = '#f2ecf8'; ctx.beginPath(); ctx.arc(x + 27, y - 9, 2.5, 0, Math.PI * 2); ctx.fill();
+}
+
+// A counter of green marble under a giant clam's shell, with pearls of light hanging from it.
+function drawDeepStall(ctx, t, time) {
+  const x = t.x, y = t.y;
+  ctx.fillStyle = '#d8a848'; ctx.fillRect(x - 41, y - 62, 5, 62); ctx.fillRect(x + 36, y - 62, 5, 62);
+  ctx.fillStyle = '#b4e4de'; ctx.beginPath(); ctx.moveTo(x - 54, y - 56); ctx.quadraticCurveTo(x - 40, y - 88, x, y - 92); ctx.quadraticCurveTo(x + 40, y - 88, x + 54, y - 56);
+  for (let i = 0; i < 6; i++) ctx.arc(x + 45 - i * 18, y - 56, 9, 0, Math.PI);
+  ctx.fill();
+  ctx.strokeStyle = '#5fa8b2'; ctx.lineWidth = 2; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(x + i * 18, y - 50); ctx.quadraticCurveTo(x + i * 13, y - 78, x + i * 4, y - 91); ctx.stroke(); }
+  ctx.fillStyle = '#2f6a7c'; ctx.fillRect(x + 12, y - 20, 34, 20); ctx.fillRect(x - 46, y - 20, 28, 20);
+  ctx.fillStyle = '#d8a848'; ctx.fillRect(x + 10, y - 23, 38, 4); ctx.fillRect(x - 48, y - 23, 32, 4);
+  // A scale, black pearls and a jar of lantern kelp
+  ctx.fillStyle = '#2fa89a'; ctx.beginPath(); ctx.ellipse(x - 38, y - 30, 7, 8, 0.2, 0, Math.PI * 2); ctx.fill();
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = '#3a2c66'; ctx.beginPath(); ctx.arc(x + 17 + i * 6, y - 26, 3, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#d8ccff'; ctx.fillRect(x + 16 + i * 6, y - 28, 1.5, 1.5); }
+  for (const [dx, i] of [[-27, 0], [0, 1], [27, 2]]) {
+    const by = y - 42 + (i % 2) * 5 + Math.sin(time * 1.3 + i) * 1.5;
+    ctx.fillStyle = 'rgba(255, 236, 170, 0.25)'; ctx.beginPath(); ctx.arc(x + dx, by, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff4d0'; ctx.beginPath(); ctx.arc(x + dx, by, 3, 0, Math.PI * 2); ctx.fill();
+  }
 }
 
 // A stone counter under a canopy of hide on two carved posts: ore in trays, a pair of scales, a lantern.

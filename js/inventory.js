@@ -83,6 +83,22 @@ const MOONSILVER_ICON = `<svg viewBox="0 0 24 24"><path d="M2 23c0-5 3-9 6-10l3 
   <path d="M13 8l-1 8M20 10l-3 7M8 16v4" stroke="#8aa8d0" stroke-width=".9"/></svg>`;
 const RUNE_ICON = `<svg viewBox="0 0 24 24"><path d="M5 23 4 8l4-5 9-1 4 6-1 9 1 6z" fill="#6c6878"/><path d="M5 23 4 8l4-5 1 20z" fill="#8a8698"/>
   <path d="M12.5 5.5v13M12.5 6.5l4 3.5-4 3.5M12.5 13.5l4 4.5" stroke="#7ae0ff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+const LANTERN_KELP_ICON = `<svg viewBox="0 0 24 24"><path d="M12 24C9 19 15 15 12 10 10 7 12 4 14 2" stroke="#3a7a4a" stroke-width="2" fill="none"/>
+  <g fill="#4f9a58"><ellipse cx="7.5" cy="19" rx="4.5" ry="1.9" transform="rotate(25 7.5 19)"/><ellipse cx="17" cy="15.5" rx="4.5" ry="1.9" transform="rotate(-25 17 15.5)"/><ellipse cx="7.5" cy="9.5" rx="4" ry="1.7" transform="rotate(25 7.5 9.5)"/></g>
+  <g fill="#ffe27a" stroke="#d89a2a" stroke-width=".7"><circle cx="16.5" cy="10.5" r="2.5"/><circle cx="8" cy="14" r="2.5"/><circle cx="14.5" cy="3.5" r="2.8"/></g>
+  <g fill="#fffbe0"><circle cx="15.8" cy="9.8" r=".9"/><circle cx="7.3" cy="13.3" r=".9"/><circle cx="13.7" cy="2.7" r="1"/></g></svg>`;
+const GHOST_LILY_ICON = `<svg viewBox="0 0 24 24"><path d="M12 24c-1-5 1-7 0-12" stroke="#6a8ab0" stroke-width="1.5" fill="none"/>
+  <path d="M12 22c-4 .5-7-1-8-3 3-.8 6 .2 8 3zM12 20c3-2.5 6-2.5 8-1-2 2-5 2.5-8 1z" fill="#5a7aa0"/>
+  <g fill="#e8f0ff" stroke="#9ab4e8" stroke-width=".7"><path d="M12 13C6 13 2.5 9 2 5c4 0 8 2 10 8zM12 13c6 0 9.5-4 10-8-4 0-8 2-10 8z"/><path d="M12 13C8 10 7 5 8.5 1.5 11 4 12.5 8 12 13zM12 13c4-3 5-8 3.5-11.5C13 4 11.5 8 12 13z"/></g>
+  <g fill="#8ab8ff"><circle cx="10" cy="7.5" r=".9"/><circle cx="14" cy="7.5" r=".9"/><circle cx="12" cy="9.8" r="1.2"/></g></svg>`;
+const BLACK_PEARL_ICON = `<svg viewBox="0 0 24 24"><defs><radialGradient id="blackPearlG" cx=".36" cy=".32" r=".75">
+  <stop offset="0" stop-color="#e8e0ff"/><stop offset=".3" stop-color="#7a6ab0"/><stop offset=".75" stop-color="#241c44"/><stop offset="1" stop-color="#4a8a9a"/></radialGradient></defs>
+  <path d="M1.5 17c2 5 6 7 10.5 7s8.5-2 10.5-7c-3 1.5-18 1.5-21 0z" fill="#8a8498"/><path d="M5 19l1 3M9 20l.5 3.5M15 20l-.5 3.5M19 19l-1 3" stroke="#5c566c" stroke-width="1"/>
+  <circle cx="12" cy="12" r="7.5" fill="url(#blackPearlG)"/><path d="M7.5 15.5c2 2.5 6 3 8.5.5" stroke="#6ad0d8" stroke-width="1" fill="none" opacity=".7"/></svg>`;
+const SCALE_ICON = `<svg viewBox="0 0 24 24"><defs><linearGradient id="scaleG" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#b8fff0"/><stop offset=".45" stop-color="#2fa89a"/><stop offset="1" stop-color="#134a5c"/></linearGradient></defs>
+  <path d="M12 1.5c6 1 9.5 5 9.5 10.5S17 22 12 23.5C7 22 2.5 17.5 2.5 12S6 2.5 12 1.5z" fill="url(#scaleG)" stroke="#0e3a48" stroke-width=".9"/>
+  <path d="M5.5 12c0-4 2.5-6.5 6.5-7.2 4 .7 6.5 3.2 6.5 7.2M8.5 13.5c0-3 1.3-4.7 3.5-5.2 2.2.5 3.5 2.2 3.5 5.2M12 13v8" stroke="#d8fff8" stroke-width="1" fill="none" opacity=".75"/></svg>`;
 
 // Things brewed and made in the alchemist laboratory (see alchemy.js). A potion is a round flask
 // with a cork, in the colour of what's inside.
@@ -142,6 +158,19 @@ const RUNE_CHARM_ICON = `<svg viewBox="0 0 24 24"><path d="M5 1.5c0 5 3 7 7 7s7-
 const HEART_ICON = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="11" fill="#ff7a34" opacity=".2"/><path d="M12 22 3 12.5 5 5l5-1.5L12 6l2-2.5L19 5l2 7.5z" fill="#a82430"/>
   <path d="M12 22 8 12l4-6 4 6z" fill="#ff9a3a"/><path d="M12 19l-2-7 2-3.5L14 12z" fill="#fff0b0"/><path d="M3 12.5 8 12 5 5M21 12.5 16 12l3-7" stroke="#ff8a6a" stroke-width=".8" fill="none"/>
   <path d="M12 22 3 12.5 5 5l5-1.5L12 6l2-2.5L19 5l2 7.5z" fill="none" stroke="#cfe2fa" stroke-width="1.1"/></svg>`;
+const LANTERN_OIL_ICON = potion('#f2b830', '#fff4b8', '<circle cx="12" cy="15.5" r="2.3" fill="#fffbe0"/><path d="M12 11.5v1M8.6 13.5l.9.6M15.4 13.5l-.9.6" stroke="#fffbe0" stroke-width=".9"/>');
+const GHOST_PERFUME_ICON = `<svg viewBox="0 0 24 24"><circle cx="12" cy="16" r="7.5" fill="#cfe0ff" opacity=".45"/><path d="M5 17.5c3-1.5 5 1 7.5 0s4.5-1 6.5 0a7.2 7.2 0 0 1-14 0z" fill="#8ab0f0"/>
+  <circle cx="12" cy="16" r="7.5" fill="none" stroke="#b8ccf4" stroke-width="1"/><path d="M10 6h4v3h-4z" fill="#d8a848"/>
+  <g fill="#f2f6ff" stroke="#9ab4e8" stroke-width=".5"><path d="M12 6C9 6 7 4 7 1.8 9.5 1.8 11.5 3 12 6zM12 6c3 0 5-2 5-4.2C14.5 1.8 12.5 3 12 6z"/><path d="M12 6c-1.5-1.5-1.5-4 0-5.5C13.5 2 13.5 4.5 12 6z"/></g></svg>`;
+const NIGHT_BROOCH_ICON = `<svg viewBox="0 0 24 24"><path d="M12 1l2.6 4.5L20 4l-1.5 5.4L23 12l-4.5 2.6L20 20l-5.4-1.5L12 23l-2.6-4.5L4 20l1.5-5.4L1 12l4.5-2.6L4 4l5.4 1.5z" fill="#cfe2fa" stroke="#7a94bc" stroke-width=".7"/>
+  <circle cx="12" cy="12" r="5.6" fill="#3a4a6c"/><circle cx="12" cy="12" r="4.6" fill="#2a2050"/><path d="M8.8 13.6c1.2 2 4 2.6 5.8 1" stroke="#6ad0d8" stroke-width=".9" fill="none"/><circle cx="10.4" cy="10.3" r="1.4" fill="#e8e0ff"/></svg>`;
+const AEGIS_ICON = `<svg viewBox="0 0 24 24"><path d="M12 1.5l9 3V12c0 5.5-4 9.3-9 11-5-1.7-9-5.5-9-11V4.5z" fill="#d8a848"/><path d="M12 3.5l7.2 2.4V12c0 4.5-3.2 7.5-7.2 9-4-1.5-7.2-4.5-7.2-9V5.9z" fill="#1c6a72"/>
+  <g fill="#3fb8aa" stroke="#134a5c" stroke-width=".6"><path d="M5 8a3 3 0 0 0 4.7 0A3 3 0 0 0 14.3 8 3 3 0 0 0 19 8V6L12 3.6 5 6z"/><path d="M5.2 13a3 3 0 0 0 4.5 0 3 3 0 0 0 4.6 0 3 3 0 0 0 4.5 0c.3-1.3.2-2.3.2-3.5a3 3 0 0 1-4.7 0 3 3 0 0 1-4.6 0 3 3 0 0 1-4.7 0c0 1.2 0 2.2.2 3.5z"/></g>
+  <circle cx="12" cy="12" r="2.5" fill="#b8fff0"/></svg>`;
+const SEA_HEART_ICON = `<svg viewBox="0 0 24 24"><defs><radialGradient id="seaHeartG" cx=".38" cy=".34" r=".75">
+  <stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#8af0ea"/><stop offset="1" stop-color="#2a5ac0"/></radialGradient></defs>
+  <circle cx="12" cy="12" r="11" fill="#6af0e0" opacity=".22"/><path d="M12 21C6 16.5 3.5 13 3.5 9.5a4.5 4.5 0 0 1 8.5-2 4.5 4.5 0 0 1 8.5 2C20.5 13 18 16.5 12 21z" fill="url(#seaHeartG)"/>
+  <ellipse cx="12" cy="12" rx="11" ry="3.4" fill="none" stroke="#e0b050" stroke-width="1.3" transform="rotate(-20 12 12)"/><path d="M6.5 9c.2-1.3 1-2 2.2-2.2" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>`;
 
 // Every kind of thing the bag can hold, in the order they're shown. tier: how rare it is, shown in
 // the bag ('common' things grow where anyone can walk or dive, 'uncommon' ones need a spell or a form
@@ -184,6 +213,14 @@ export const ITEMS = {
     description: 'Pale ore that shines with a light of its own. The dwarves dug their deepest mines for it.' },
   runeStone: { name: 'Rune stone', plural: 'Rune stones', icon: RUNE_ICON, color: '122, 224, 255', tier: 'rare',
     description: 'A piece of the old dwarven road with a rune on it, still glowing. The sentinels guard what\'s left of them.' },
+  lanternKelp: { name: 'Lantern kelp', plural: 'Lantern kelp', icon: LANTERN_KELP_ICON, color: '255, 220, 110', tier: 'uncommon',
+    description: 'Kelp that never saw the sun, so it grew little lights of its own. From the dark under the sea.' },
+  ghostLily: { name: 'Ghost lily', plural: 'Ghost lilies', icon: GHOST_LILY_ICON, color: '200, 220, 255', tier: 'rare',
+    description: 'A pale sea lily of the lantern caves, where the anglerfish wait. It opens only in complete darkness.' },
+  blackPearl: { name: 'Black pearl', plural: 'Black pearls', icon: BLACK_PEARL_ICON, color: '150, 130, 220', tier: 'rare',
+    description: 'From the bone trench, where the great whales come to rest. It holds the dark like a white pearl holds the light.' },
+  leviathanScale: { name: 'Leviathan scale', plural: 'Leviathan scales', icon: SCALE_ICON, color: '80, 220, 200', tier: 'rare',
+    description: 'As big as a plate and harder than steel. The leviathan sheds them along its way. Best picked up while it\'s elsewhere.' },
   // Made in the alchemist laboratory (alchemy.js), to sell to the traders.
   healingTonic: { name: 'Healing tonic', plural: 'Healing tonics', icon: TONIC_ICON, color: '230, 90, 80', tier: 'crafted',
     description: 'A red tonic of redcaps and sage. Every village healer wants a few.' },
@@ -219,6 +256,16 @@ export const ITEMS = {
     description: 'Cast from moonsilver, with a clapper hung on cave silk. You feel its note more than you hear it.' },
   runeCharm: { name: 'Rune charm', plural: 'Rune charms', icon: RUNE_CHARM_ICON, color: '122, 224, 255', tier: 'crafted',
     description: 'A rune stone bound in moonsilver with a fire opal to wake it. The dwarves wear them into the deep.' },
+  lanternOil: { name: 'Lantern oil', plural: 'Flasks of lantern oil', icon: LANTERN_OIL_ICON, color: '242, 190, 60', tier: 'crafted',
+    description: 'Pressed from lantern kelp and glowcaps. One flask burns all winter, even under water.' },
+  ghostPerfume: { name: 'Ghost perfume', plural: 'Ghost perfumes', icon: GHOST_PERFUME_ICON, color: '170, 200, 255', tier: 'crafted',
+    description: 'Ghost lilies in sea grape juice. Cold, sweet, and gone the moment you notice it.' },
+  nightBrooch: { name: 'Night brooch', plural: 'Night brooches', icon: NIGHT_BROOCH_ICON, color: '170, 160, 230', tier: 'crafted',
+    description: 'A black pearl in a star of moonsilver. The deep folk say it brings you home in the dark.' },
+  scaleAegis: { name: 'Scale aegis', plural: 'Scale aegises', icon: AEGIS_ICON, color: '80, 200, 190', tier: 'crafted',
+    description: 'A shield of leviathan scales bound with cave silk. Light as a leaf, and nothing has ever bitten through one.' },
+  heartOfTheSea: { name: 'Heart of the sea', plural: 'Hearts of the sea', icon: SEA_HEART_ICON, color: '120, 240, 230', tier: 'crafted',
+    description: 'A small sister of the great Heart in the city of the deep folk: every treasure of the deep around a drake egg\'s fire. Hold it to your ear.' },
   mountainHeart: { name: 'Mountain heart', plural: 'Mountain hearts', icon: HEART_ICON, color: '255, 110, 70', tier: 'crafted',
     description: 'Everything the deep holds, fused over a drake egg and a pearl. It beats, very slowly.' },
   giantsBrew: { name: 'Giant\'s brew', plural: 'Giant\'s brews', icon: GIANT_BREW_ICON, color: '200, 224, 90', tier: 'crafted',

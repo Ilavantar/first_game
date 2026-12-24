@@ -70,7 +70,7 @@ export function drawLandmarks(ctx, time) {
     if (e.kind === 'path') drawForestPath(ctx, e, time);
     else if (e.kind === 'sky') drawSkyGate(ctx, e, time);
     else if (e.kind === 'hatch') drawHatch(ctx, e);
-    // The dwarves' 'lift' is drawn with their city (dwarfCity.js).
+    // The dwarves' 'lift' and the deep folk's 'tide' are drawn with their cities (dwarfCity.js, deepCity.js).
     // 'burrow': the tunnel is drawn by the level tiles (see 'm' in levels/meadow/hill.js).
   }
 }

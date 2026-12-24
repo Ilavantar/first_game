@@ -2,7 +2,8 @@
 // a drowned shrine), the floor steps down a cliff of ledges with drowned ruins (a crystal grotto inside
 // the cliff) to a basin 66 rows under the surface. The city of the sea people stands on nacre terraces
 // (`C`) right below the harbour, a ruin field lies east of it, and a grotto opens in the east wall.
-// Fish form gets you down there. The brass harbour (harbour.js) floats above this region.
+// Fish form gets you down there. In the ruin field the floor is split by the great rift (columns 199-212 of the
+// last two rows), which leads on down into the dark: see rift.js. The brass harbour (harbour.js) floats above this region.
 //
 // A region of the forest village map: see levels/meadow/index.js for how regions fit together, and
 // levels/world.js for the details. Positions are [column, row] counted from this region's own
@@ -78,8 +79,8 @@ export default {
     '####################################################~~~~~~~~~~CCCCCCCCCCCCCCCCCCC~~~~~~~~~~~~~CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC~~~~~~~~~~~CCCCCCCCCCCCCCCCCCCCCCC~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~############',
     '####################################################~~~~~~~~~~CCCCCCCCCCCCCCCCCCC~~~~~~~~~CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC~~~~~~~CCCCCCCCCCCCCCCCCCCCCCC~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~############',
     '####################################################~~~~~~~~~~CCCCCCCCCCCCCCCCCCC~~~~~~~~~CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC~~~~~~~CCCCCCCCCCCCCCCCCCCCCCC~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~############',
-    '########################################################CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC###########################################################################',
-    '################################################################################################################################################################################################################################################',
+    '########################################################CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC##################################~~~~~~~~~~~~~~###########################',
+    '#######################################################################################################################################################################################################~~~~~~~~~~~~~~###########################',
   ],
 
   // Gems to collect: [column, row] of the gem's centre.
@@ -123,16 +124,16 @@ export default {
       { kind: 'column', at: [181, 66], h: 2.6, broken: true },
       { kind: 'head', at: [187, 66] },
       { kind: 'wall', at: [191, 66], w: 5, h: 3.5 },
-      { kind: 'fallen', at: [199.5, 66], w: 3 },
-      { kind: 'column', at: [206, 66], h: 4.2 },
-      { kind: 'steps', at: [210, 66], w: 8 },
+      { kind: 'fallen', at: [183, 66], w: 3 },
+      { kind: 'column', at: [226.5, 66], h: 4.2 },
+      { kind: 'steps', at: [215.5, 66], w: 7 },
       { kind: 'column', at: [220, 66], h: 3, broken: true },
       { kind: 'column', at: [232, 61], h: 2.4, broken: true },
     ],
     seaweed: [
       [1.5, 10, 1.6], [10, 10, 2.2], [14, 10, 1.4], [20, 20, 2], [26, 20, 1.3], [31, 32, 1.8], [39, 32, 1.2],
       [41.5, 48, 2.2], [50, 48, 1.5], [5.5, 18, 1.2], [11, 18, 1.4], [19.5, 45, 1.4], [168, 66, 2],
-      [184, 66, 1.6], [197, 66, 2.4], [208, 66, 1.4], [216, 66, 2], [224, 66, 1.8], [230, 46, 1.6],
+      [184, 66, 1.6], [197, 66, 2.4], [216, 66, 2], [224, 66, 1.8], [230, 46, 1.6],
       [236, 26, 2],
     ],
   },
@@ -147,7 +148,7 @@ export default {
   // Coral: [column, floor row, size]. Kelp: [column, floor row, height]. Crystals: [column, floor (or
   // ceiling) row, size, hanging?]. Fish: [column, row, how far they swim]. Vents: bubbles rise from them.
   seaCity: {
-    area: [56, 110, 48],
+    area: [56, 110, 48, 67],
     dark: [16, 48],
     buildings: [
       [65.5, 63, 'gate'], [72, 63, 'dome'], [78, 63, 'dome', 0.7], [84, 66, 'dome', 1.2],
@@ -169,7 +170,7 @@ export default {
     coral: [
       [57, 66, 1.2], [61, 66, 0.8], [81, 63, 1.3], [89.5, 64, 0.9], [93, 62, 0.8], [127, 62, 0.9],
       [131.2, 66, 1.3], [136.5, 66, 0.8], [161.5, 62, 1.2], [163.5, 66, 1], [18.5, 20, 0.8], [36, 32, 1],
-      [45, 48, 0.9], [4, 10, 0.9], [12, 10, 1.1], [174.5, 66, 1], [188.5, 66, 0.8], [203, 66, 1.2],
+      [45, 48, 0.9], [4, 10, 0.9], [12, 10, 1.1], [174.5, 66, 1], [188.5, 66, 0.8], [193, 66, 1.2],
       [218, 66, 0.9], [230, 46, 1], [235.5, 26, 1.1],
     ],
     kelp: [
@@ -184,6 +185,9 @@ export default {
     fish: [[20, 6, 4], [80, 14, 6], [140, 24, 6], [200, 32, 5], [100, 40, 5]],
     vents: [[86.5, 66], [133, 66], [148, 62], [32, 32], [194, 66]],
   },
+
+  // Two idols of the deep folk at the rift's lips, pointing down (see abyss.js).
+  abyss: { props: [[197.6, 66, 'idol', 1.2], [214.4, 66, 'idol', 1.2]] },
 
   // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
   // The deeper and better guarded, the better: sea lettuce on the shelf by the shore (one breath gets

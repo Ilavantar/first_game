@@ -50,6 +50,9 @@ const canStrike = (f, e) => !f.dead && !f.hits.has(e) && !(f.patient && e.hitT >
 const away = (d, half) => Math.max(0, Math.abs(d) - half);
 export const shotOn = (e) => fireballs.find((f) => canStrike(f, e) &&
   away(f.x - e.x, f.hw) ** 2 + away(f.y - e.y, f.hh) ** 2 < (e.r + f.r) ** 2);
+// One with several parts to its body (circles, see monsterParts in seaMonsters.js).
+export const shotOnParts = (e, parts) => fireballs.find((f) => canStrike(f, e) && parts.some((p) =>
+  away(f.x - p.x, f.hw) ** 2 + away(f.y - p.y, f.hh) ** 2 < (p.r + f.r) ** 2));
 export const shotOnBox = (e, b) => fireballs.find((f) => canStrike(f, e) &&
   away(f.x - b.x - b.w / 2, f.hw + b.w / 2) ** 2 + away(f.y - b.y - b.h / 2, f.hh + b.h / 2) ** 2 < f.r * f.r);
 

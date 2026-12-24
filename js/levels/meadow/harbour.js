@@ -102,6 +102,9 @@ export default {
   },
 
   // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
+  // Where the rising tide from the city of the deep folk lets you out: the pontoon nearest the shore.
+  entries: { tideTop: [12, 50, 1] },
+
   // Gull feathers: on the lookout tower's top and on two airships.
   forage: [[152, 1, 'gullFeather'], [135, 26, 'gullFeather'], [101, 27, 'gullFeather']],
 };
