@@ -195,6 +195,34 @@ export const GOLEM = {
   damageTaken: 0.15,   // it takes this share of any hit: almost 7 times the health of a human
 };
 
+// Wolf and mountain lion forms (nature school levels 3 and 6, see forms/runner.js): swift on land, with
+// a bite or claws on the sword button and no spells. Both bound up a ledge one block high without
+// slowing down. The wolf is the faster of the two; the lion jumps higher and hits harder.
+export const WOLF_FORM = {
+  w: 40, h: 34,        // too tall for a one-block gap, like a human (22 x 36)
+  runSpeed: 340,       // a human: 200, a shadow wolf: 255
+  accel: 1500,
+  jumpSpeed: 600,      // as high as a human (3.7 blocks), but its speed carries it much further
+  stepUp: 32,          // it bounds up a ledge this high as it runs into it
+  attackTime: 0.22,
+  attackCooldown: 0.4,
+  attackReach: 36,     // how far in front of its body the bite reaches
+  attackHeight: 38,
+  attackPower: 2,      // one bite counts as 2 sword hits
+};
+export const LION = {
+  w: 40, h: 34,
+  runSpeed: 300,
+  accel: 1500,
+  jumpSpeed: 775,      // about 6 blocks (a human: 3.7, the High jump spell: 10)
+  stepUp: 32,
+  attackTime: 0.24,
+  attackCooldown: 0.45,
+  attackReach: 44,
+  attackHeight: 48,
+  attackPower: 4,      // one swipe counts as 4 sword hits (the earth golem's fist: 6)
+};
+
 // God mode (test mode only, see spells/godMode.js): fly anywhere with no stamina, and nothing hurts you.
 export const GOD = {
   speed: 320,          // top speed in every direction (faster than the bird, to get around quickly)

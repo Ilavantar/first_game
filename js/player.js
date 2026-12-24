@@ -76,6 +76,14 @@ export function roomForForm(p, id) {
   return roomFor(p.x, y, f.w, f.h, !!f.tiny);
 }
 
+// Where to stand to take a form wider than you: here, or a little to one side (you may be right up
+// against a wall). Returns the x, or null if there's no room.
+export function roomBeside(p, id) {
+  const side = Math.max(0, (FORMS[id].w - p.w) / 2);
+  for (const x of [p.x, p.x - side, p.x + side]) if (roomForForm({ ...p, x }, id)) return x;
+  return null;
+}
+
 export function bodyInWater(p) {
   return !!waterAt(p.x, p.y - p.h / 2);
 }
