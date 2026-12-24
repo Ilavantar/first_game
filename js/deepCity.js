@@ -110,7 +110,7 @@ export function drawFarCity(ctx, cam, viewW, viewH) {
       ctx.beginPath(); ctx.moveTo(x - w / 2, base); ctx.lineTo(x - w / 2 + 4, y + w); ctx.quadraticCurveTo(x - w * 0.42, y + 6, x, y - w * 0.9); ctx.quadraticCurveTo(x + w * 0.42, y + 6, x + w / 2 - 4, y + w); ctx.lineTo(x + w / 2, base); ctx.fill();
       ctx.fillStyle = edge; for (let k = 0.2; k < 1; k += 0.27) ctx.fillRect(x - w / 2 - 3, y + H * k, w + 6, 5);
       ctx.fillStyle = `rgba(${h & 1 ? WARM : GLOW}, ${lit})`;
-      for (let wy = y + w + 14, n = 0; wy < base - 40; wy += 26, n++) for (let k = -1; k <= 1; k++) if ((h >> ((n + k + 1) % 14)) & 1) ctx.fillRect(x + k * w * 0.26 - 1.5, wy, 3, 8);
+      for (let wy = y + w + 14, n = 0; wy < base - 40; wy += 26, n++) if (![0.2, 0.47, 0.74].some((b) => wy < y + H * b + 9 && wy + 8 > y + H * b - 4)) for (let k = -1; k <= 1; k++) if ((h >> ((n + k + 1) % 14)) & 1) ctx.fillRect(x + k * w * 0.26 - 1.5, wy, 3, 8);
     }
     if (slip > 0.6) drawWhale(ctx, cam, viewW, time);
   }
@@ -145,10 +145,12 @@ function drawWhale(ctx, cam, viewW, time) {
 
 export function drawDeepCity(ctx, time) {
   if (!area || !onScreen(area.x + area.w / 2, area.y + area.h / 2, area.w / 2 + 400, area.h / 2 + 300)) return;
-  for (const b of buildings) {
+  if (onScreen(heart.x, heart.y, 900, 1200)) drawHeart(ctx, heart, time);
+  for (const b of buildings) { // each with its own lights, so whatever stands in front of a building covers those too
     const K = KINDS[b.kind], [l, t, w, h] = K.box(b.size);
-    if (!onScreen(b.x, b.y, Math.max(-l, l + w) + 8, Math.max(-t, t + h) + 8)) continue;
+    if (!onScreen(b.x, b.y, Math.max(-l, l + w) + 60, Math.max(-t, t + h) + 60)) continue;
     stamp(ctx, `deep ${b.kind} ${b.size}`, b.x, b.y, [l, t, w, h], (c) => K.draw(c, b.size));
+    K.lights(ctx, b, time);
   }
   for (const c of coral) if (onScreen(c.x, c.y, 90, 130)) stamp(ctx, `deep coral ${c.hue} ${c.size}`, c.x, c.y, [-62 * c.size, -104 * c.size, 124 * c.size, 106 * c.size], (k) => { k.scale(c.size, c.size); drawCoralTree(k, CORAL[c.hue][0]); });
   for (const l of lamps) if (onScreen(l.x, l.y, 30, 90)) stamp(ctx, 'deep lamp', l.x, l.y, [-14, -66, 28, 67], drawLamp);
@@ -159,11 +161,6 @@ export function drawDeepCity(ctx, time) {
 // What glows, drawn over the water.
 export function drawDeepCityLights(ctx, time) {
   if (!area || !onScreen(area.x + area.w / 2, area.y + area.h / 2, area.w / 2 + 400, area.h / 2 + 300)) return;
-  if (onScreen(heart.x, heart.y, 900, 1200)) drawHeart(ctx, heart, time);
-  for (const b of buildings) {
-    const K = KINDS[b.kind], [l, t, w, h] = K.box(b.size);
-    if (K.lights && onScreen(b.x, b.y, Math.max(-l, l + w) + 60, Math.max(-t, t + h) + 60)) K.lights(ctx, b, time);
-  }
   for (const l of lamps) {
     if (!onScreen(l.x, l.y, 70, 130)) continue;
     const k = 0.8 + 0.2 * Math.sin(time * 1.6 + l.seed);
@@ -266,12 +263,23 @@ function drawRider(ctx, f) {
 
 // ---- Buildings: a box round the foot, draw (at 0, 0), and the lights ----
 
-const window_ = (ctx, x, y, w, h, time, seed, rgb = GLOW) => arch(ctx, `rgba(${rgb}, ${0.72 + 0.2 * Math.sin(time * 1.3 + seed * 1.9)})`, x, y, w, h);
-// Where a spire's windows are, from its foot up: [x, y].
-const spireWindows = (H) => { const out = []; for (let y = 70, i = 0; y < H * 0.78; y += 44, i++) out.push([i % 2 ? 9 : -9, y]); return out; };
+// A window in a frame of gold, standing on (x, y). Which light burns in it (or none) depends on i.
+const PANES = ['#ffdf94', '#ffdf94', '#6ee8d8', '#ffdf94', '#1b4a5c', '#6ee8d8', '#ffdf94'];
+function pane(ctx, x, y, w, h, i = 0) {
+  arch(ctx, GOLD, x, y + 1, w + 4, h + 3); arch(ctx, PANES[i % PANES.length], x, y, w, h);
+  rect(ctx, GOLD, x - w / 2 - 4, y, w + 8, 3);
+}
+// Rows of windows that fit between two galleries, evenly spaced: the foot of each, counted up from lo.
+function rows(lo, hi, h, gap) {
+  const n = Math.floor((hi - lo + gap) / (h + gap)), left = hi - lo - n * h;
+  return Array.from({ length: Math.max(0, n) }, (_, i) => lo + left * (i + 1) / (n + 1) + h * i);
+}
 const spireWide = (H, y) => (36 + H * 0.022) * (1 - 0.62 * (y / H) ** 1.4);
 const HALL = [-352, -300, -248, -196, 196, 248, 300, 352]; // the throne hall's windows
 const TOWERS = [[-392, 470, 34], [392, 470, 34], [-262, 580, 40], [262, 580, 40], [-134, 690, 44], [134, 690, 44]]; // its towers: [x, height, half width]
+
+// Half the width of the great shell in front of them, this far up.
+const shellWide = (y) => { if (y < 330) return 150; if (y > 600) return 0; const t = (y - 330) / 270; return 150 * Math.sqrt(1 - t * t * 0.9) * (1 - t * 0.35) + 6; };
 
 const KINDS = {
   // A tower, tapering in tiers with rings of gold. Size: height in tiles.
@@ -280,11 +288,11 @@ const KINDS = {
     draw(ctx, s) {
       const H = s * TILE, w = (y) => spireWide(H, y);
       ctx.beginPath(); ctx.moveTo(-w(0), 0);
-      for (let k = 0; k <= 1; k += 0.05) ctx.lineTo(-w(H * k), -H * k);
-      for (let k = 1; k >= 0; k -= 0.05) ctx.lineTo(w(H * k), -H * k);
+      for (let i = 0; i <= 20; i++) ctx.lineTo(-w(H * i / 20), -H * i / 20);
+      for (let i = 20; i >= 0; i--) ctx.lineTo(w(H * i / 20), -H * i / 20);
       ctx.fillStyle = STONE; ctx.fill();
       ctx.save(); ctx.clip();
-      ctx.fillStyle = DARK; ctx.beginPath(); ctx.moveTo(w(0), 0); ctx.lineTo(w(0) * 0.3, 0); ctx.lineTo(w(H) * 0.3, -H); ctx.lineTo(w(0), -H); ctx.fill();
+      ctx.fillStyle = DARK; ctx.beginPath(); ctx.moveTo(w(0), 0); for (let i = 0; i <= 20; i++) ctx.lineTo(w(H * i / 20) * 0.74, -H * i / 20); ctx.lineTo(w(0), -H); ctx.fill();
       ctx.fillStyle = LIGHT; ctx.beginPath(); ctx.moveTo(-w(0), 0); ctx.lineTo(-w(0) + 7, 0); ctx.lineTo(-w(H) + 4, -H); ctx.lineTo(-w(0), -H); ctx.fill();
       ctx.strokeStyle = 'rgba(180, 235, 230, 0.25)'; ctx.lineWidth = 1; ctx.beginPath(); for (let y = 24; y < H; y += 22) { ctx.moveTo(-80, -y); ctx.lineTo(80, -y - 6); } ctx.stroke();
       ctx.restore();
@@ -292,14 +300,14 @@ const KINDS = {
         const y = -H * k, r = w(H * k) + 9;
         poly(ctx, DARK, [-r, y], [r, y], [r - 10, y + 15], [-r + 10, y + 15]); rect(ctx, GOLD, -r - 2, y - 5, r * 2 + 4, 5); rect(ctx, GOLD_LIGHT, -r - 2, y - 5, r * 2 + 4, 1.5);
       }
-      for (const [x, y] of spireWindows(H)) { const k = w(y) / w(0); arch(ctx, GOLD, x * k, -y + 1, 13, 25); arch(ctx, DEEP, x * k, -y, 9, 21); }
+      for (let t = 0, i = Math.round(s); t < 4; t++) for (const y of rows(t ? H * 0.24 * t + 12 : 62, H * 0.24 * (t + 1) - 22, 24, 20)) {
+        for (const x of w(y + 24) > 27 ? [-0.42, 0.42] : [0]) pane(ctx, x * w(y + 12), -y, 9, 21, i++);
+      }
       poly(ctx, GOLD, [-w(H) - 5, -H], [w(H) + 5, -H], [3, -H - 34], [-3, -H - 34]);
-      arch(ctx, GOLD, 0, 0, 30, 50); arch(ctx, DEEP, 0, 0, 22, 44); rect(ctx, DARK, -w(0) - 9, -9, w(0) * 2 + 18, 9); rect(ctx, GOLD, -w(0) - 9, -12, w(0) * 2 + 18, 3);
+      arch(ctx, GOLD, 0, 0, 30, 50); arch(ctx, '#c9a868', 0, 0, 22, 44); rect(ctx, DARK, -w(0) - 9, -9, w(0) * 2 + 18, 9); rect(ctx, GOLD, -w(0) - 9, -12, w(0) * 2 + 18, 3);
     },
     lights(ctx, b, time) {
       const H = b.size * TILE, k = 0.7 + 0.3 * Math.sin(time * 1.1 + b.seed);
-      for (const [i, [x, y]] of spireWindows(H).entries()) window_(ctx, b.x + x * spireWide(H, y) / spireWide(H, 0), b.y - y, 9, 21, time, i + b.seed, i % 3 ? GLOW : WARM);
-      arch(ctx, `rgba(${WARM}, 0.5)`, b.x, b.y - 9, 22, 35);
       halo(ctx, b.x, b.y - H - 40, 52, PEARL, 0.55 * k); ctx.fillStyle = '#f4feff'; ctx.beginPath(); ctx.arc(b.x, b.y - H - 40, 6, 0, TAU); ctx.fill();
     },
   },
@@ -310,14 +318,15 @@ const KINDS = {
       const H = s * TILE;
       poly(ctx, DARK, [-62, -20], [62, -20], [50, 12], [-50, 12]);
       ctx.fillStyle = STONE; ctx.beginPath(); ctx.moveTo(-46, 10); ctx.quadraticCurveTo(-40, H * 0.55, 0, H); ctx.quadraticCurveTo(40, H * 0.55, 46, 10); ctx.fill();
-      ctx.fillStyle = DARK; ctx.beginPath(); ctx.moveTo(14, 10); ctx.quadraticCurveTo(14, H * 0.6, 0, H); ctx.quadraticCurveTo(40, H * 0.55, 46, 10); ctx.fill();
+      ctx.fillStyle = DARK; ctx.beginPath(); ctx.moveTo(32, 10); ctx.quadraticCurveTo(28, H * 0.55, 0, H); ctx.quadraticCurveTo(40, H * 0.55, 46, 10); ctx.fill();
       for (const k of [0.1, 0.38, 0.66]) { const r = 47 * (1 - k ** 1.7) + 6; rect(ctx, GOLD, -r, H * k, r * 2, 6); poly(ctx, DARK, [-r, H * k + 6], [r, H * k + 6], [r - 9, H * k + 16], [-r + 9, H * k + 16]); }
-      for (let y = 44, i = 0; y < H * 0.72; y += 36, i++) arch(ctx, DEEP, (i % 2 ? 9 : -9) * (1 - y / H), y + 20, 9, 20);
+      for (let t = 0, i = Math.round(s); t < 2; t++) for (const y of rows(H * (0.1 + 0.28 * t) + 22, H * (0.38 + 0.28 * t) - 8, 24, 16)) {
+        for (const x of t || y > H * 0.3 ? [0] : [-15, 15]) pane(ctx, x, y + 22, 9, 20, i++);
+      }
       rect(ctx, GOLD, -2, H - 4, 4, 14);
     },
     lights(ctx, b, time) {
       const H = b.size * TILE;
-      for (let y = 44, i = 0; y < H * 0.72; y += 36, i++) window_(ctx, b.x + (i % 2 ? 9 : -9) * (1 - y / H), b.y + y + 20, 9, 20, time, i + b.seed, i % 2 ? WARM : GLOW);
       halo(ctx, b.x, b.y + H + 12, 70, WARM, 0.45); ctx.fillStyle = '#fff6d8'; ctx.beginPath(); ctx.arc(b.x, b.y + H + 12, 7, 0, TAU); ctx.fill();
     },
   },
@@ -328,19 +337,18 @@ const KINDS = {
       ctx.scale(s, s);
       rect(ctx, STONE, -108, -70, 216, 70); rect(ctx, DARK, 30, -70, 78, 70);
       for (let i = -4; i <= 4; i++) { rect(ctx, LIGHT, i * 26 - 4, -70, 8, 70); rect(ctx, GOLD, i * 26 - 6, -72, 12, 5); }
-      for (let i = -4; i < 4; i++) if (i !== 0 && i !== -1) arch(ctx, DEEP, i * 26 + 13, -12, 13, 42);
+      for (let i = -4; i < 4; i++) if (i !== 0 && i !== -1) pane(ctx, i * 26 + 13, -14, 9, 38, i + 5);
       ctx.fillStyle = LIGHT; ctx.beginPath(); ctx.ellipse(0, -78, 102, 88, 0, Math.PI, 0); ctx.fill();
       ctx.fillStyle = STONE; ctx.beginPath(); ctx.moveTo(22, -78); ctx.quadraticCurveTo(30, -140, 0, -166); ctx.quadraticCurveTo(92, -156, 102, -78); ctx.fill();
       ctx.strokeStyle = PALE; ctx.lineWidth = 2.5; for (const k of [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75]) { ctx.beginPath(); ctx.moveTo(k * 102, -78); ctx.quadraticCurveTo(k * 78, -146, 0, -166); ctx.stroke(); }
       rect(ctx, GOLD, -112, -82, 224, 9); rect(ctx, GOLD_LIGHT, -112, -82, 224, 2);
       poly(ctx, GOLD, [-10, -162], [10, -162], [0, -186]);
-      arch(ctx, GOLD, 0, 0, 44, 66); arch(ctx, DEEP, 0, 0, 34, 59); rect(ctx, DARK, -120, -7, 240, 7);
+      arch(ctx, GOLD, 0, 0, 38, 62); arch(ctx, '#c9a868', 0, 0, 30, 56); rect(ctx, DARK, -120, -7, 240, 7);
     },
     lights(ctx, b, time) {
       const s = b.size;
-      for (let i = -4; i < 4; i++) if (i !== 0 && i !== -1) window_(ctx, b.x + (i * 26 + 13) * s, b.y - 12 * s, 13 * s, 42 * s, time, i + b.seed, WARM);
-      arch(ctx, `rgba(${WARM}, 0.55)`, b.x, b.y - 7 * s, 34 * s, 52 * s); halo(ctx, b.x, b.y - 30 * s, 90 * s, WARM, 0.2);
-      for (let i = -3; i <= 3; i++) { ctx.fillStyle = `rgba(${GLOW}, ${0.5 + 0.4 * Math.sin(time * 1.2 - i * 0.7)})`; ctx.beginPath(); ctx.arc(b.x + i * 25 * s, b.y - (112 + (9 - i * i) * 3) * s, 3.4 * s, 0, TAU); ctx.fill(); }
+      halo(ctx, b.x, b.y - 30 * s, 90 * s, WARM, 0.2);
+      for (let i = -4; i <= 4; i++) { ctx.fillStyle = `rgba(${GLOW}, ${0.5 + 0.4 * Math.sin(time * 1.2 - i * 0.7)})`; ctx.beginPath(); ctx.arc(b.x + i * 26 * s, b.y - 77 * s, 2.6 * s, 0, TAU); ctx.fill(); }
     },
   },
   // An arch over the avenue, two sea serpents of gold meeting on its top.
@@ -350,7 +358,7 @@ const KINDS = {
       for (const s of [-1, 1]) {
         rect(ctx, STONE, s * 104 - 26, -190, 52, 190); rect(ctx, s < 0 ? LIGHT : DARK, s * 104 - 26, -190, 7, 190);
         rect(ctx, DARK, s * 104 - 34, -14, 68, 14); rect(ctx, GOLD, s * 104 - 34, -18, 68, 4); rect(ctx, GOLD, s * 104 - 32, -196, 64, 8);
-        arch(ctx, DEEP, s * 104, -46, 20, 74); arch(ctx, DEEP, s * 104, -136, 12, 34);
+        pane(ctx, s * 104, -46, 18, 70); pane(ctx, s * 104, -138, 11, 32, 2);
       }
       ctx.strokeStyle = STONE; ctx.lineWidth = 44; ctx.beginPath(); ctx.arc(0, -190, 104, Math.PI, 0); ctx.stroke();
       ctx.strokeStyle = LIGHT; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, -190, 124, Math.PI, 0); ctx.stroke();
@@ -362,7 +370,6 @@ const KINDS = {
       }
     },
     lights(ctx, b, time) {
-      for (const s of [-1, 1]) { window_(ctx, b.x + s * 104, b.y - 46, 20, 74, time, s, WARM); window_(ctx, b.x + s * 104, b.y - 136, 12, 34, time, s + 2); }
       halo(ctx, b.x, b.y - 284, 60, PEARL, 0.5); ctx.fillStyle = '#f4feff'; ctx.beginPath(); ctx.arc(b.x, b.y - 284, 10, 0, TAU); ctx.fill();
       for (let i = 0; i < 9; i++) { const a = Math.PI + (i + 0.5) * Math.PI / 9; ctx.fillStyle = `rgba(${GLOW}, ${0.5 + 0.45 * Math.sin(time * 1.6 - i * 0.6)})`; ctx.beginPath(); ctx.arc(b.x + Math.cos(a) * 104, b.y - 190 + Math.sin(a) * 104, 5, 0, TAU); ctx.fill(); }
     },
@@ -374,6 +381,7 @@ const KINDS = {
       ctx.scale(s, s);
       rect(ctx, DARK, -140, -10, 280, 10); rect(ctx, GOLD, -140, -13, 280, 3);
       for (let i = 0; i < 6; i++) { const x = -115 + i * 46; rect(ctx, STONE, x - 7, -100, 14, 90); rect(ctx, LIGHT, x - 7, -100, 5, 90); rect(ctx, GOLD, x - 10, -104, 20, 6); rect(ctx, GOLD, x - 9, -16, 18, 4); }
+      for (const x of [-92, 0, 92]) rect(ctx, GOLD, x - 1, -104, 2, 32); // the lamps hang from the roof
       ctx.fillStyle = LIGHT; ctx.beginPath(); ctx.moveTo(-148, -104); ctx.quadraticCurveTo(-120, -160, 0, -166); ctx.quadraticCurveTo(120, -160, 148, -104); ctx.fill();
       ctx.strokeStyle = STONE; ctx.lineWidth = 3; for (let i = -5; i <= 5; i++) { ctx.beginPath(); ctx.moveTo(i * 27, -104); ctx.quadraticCurveTo(i * 20, -140, i * 7, -164); ctx.stroke(); }
       for (let i = -5; i < 6; i++) { ctx.fillStyle = PALE; ctx.beginPath(); ctx.arc(i * 27, -104, 13, 0, Math.PI); ctx.fill(); }
@@ -432,16 +440,18 @@ const KINDS = {
         ctx.fillStyle = LIGHT; ctx.beginPath(); ctx.moveTo(x - w - 7, -h); ctx.quadraticCurveTo(x - w * 0.7, -h - w * 1.5, x, -h - w * 2.4); ctx.quadraticCurveTo(x + w * 0.7, -h - w * 1.5, x + w + 7, -h); ctx.fill();
         ctx.fillStyle = STONE; ctx.beginPath(); ctx.moveTo(x + 5, -h); ctx.lineTo(x, -h - w * 2.4); ctx.quadraticCurveTo(x + w * 0.7, -h - w * 1.5, x + w + 7, -h); ctx.fill();
         rect(ctx, GOLD, x - w - 9, -h - 4, w * 2 + 18, 8);
-        for (let y = 190; y < h - 40; y += 58) for (const k of [-0.45, 0.45]) arch(ctx, DEEP, x + k * w, -y, 12, 34);
+        // Only where neither the hall nor the great shell in front would cut a window in two
+        for (let y = 250, i = Math.round(h / 10); y < h - 44; y += 58) for (const k of [-0.45, 0.45]) { const wx = x + k * w; if (Math.abs(wx) - 12 > shellWide(y - 6)) pane(ctx, wx, -y, 10, 30, i++); }
       }
       // the hall
       rect(ctx, STONE, -440, -196, 880, 196); rect(ctx, DARK, -440, -196, 880, 30); rect(ctx, GOLD, -452, -204, 904, 9); rect(ctx, GOLD_LIGHT, -452, -204, 904, 2);
-      for (const x of HALL) { arch(ctx, GOLD, x, -26, 34, 116); arch(ctx, DEEP, x, -26, 26, 110); }
+      for (const x of HALL) { pane(ctx, x, -30, 20, 104, 0); }
       for (const x of [-430, -326, -274, -222, -170, 170, 222, 274, 326, 430, -378, 378]) { rect(ctx, LIGHT, x - 9, -164, 18, 146); rect(ctx, PALE, x - 9, -164, 5, 146); rect(ctx, GOLD, x - 13, -168, 26, 8); rect(ctx, GOLD, x - 13, -24, 26, 6); }
       // the great front: a shell of marble as tall as a tower, standing open
       ctx.fillStyle = LIGHT; ctx.beginPath(); ctx.moveTo(-150, 0); ctx.lineTo(-150, -330); ctx.bezierCurveTo(-140, -470, -64, -560, 0, -600); ctx.bezierCurveTo(64, -560, 140, -470, 150, -330); ctx.lineTo(150, 0); ctx.fill();
-      ctx.fillStyle = STONE; ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(30, -400); ctx.lineTo(0, -600); ctx.bezierCurveTo(64, -560, 140, -470, 150, -330); ctx.lineTo(150, 0); ctx.fill();
-      ctx.strokeStyle = PALE; ctx.lineWidth = 4; for (const k of [-0.8, -0.5, -0.2, 0.2, 0.5, 0.8]) { ctx.beginPath(); ctx.moveTo(k * 92, -310); ctx.quadraticCurveTo(k * 160, -440, k * 10, -594); ctx.stroke(); }
+      const rib = (k) => { ctx.lineTo(k * 150, -330); ctx.bezierCurveTo(k * 140, -470, k * 64, -560, 0, -600); }; // k: how far out from the middle, -1 to 1
+      ctx.fillStyle = STONE; ctx.beginPath(); ctx.moveTo(30, 0); rib(0.2); ctx.bezierCurveTo(64, -560, 140, -470, 150, -330); ctx.lineTo(150, 0); ctx.fill();
+      ctx.strokeStyle = PALE; ctx.lineWidth = 4; for (const k of [-0.85, -0.52, -0.2, 0.2, 0.52, 0.85]) { ctx.beginPath(); ctx.moveTo(k * 150, 0); rib(k); ctx.stroke(); }
       arch(ctx, GOLD, 0, 0, 212, 326); arch(ctx, DARK, 0, 0, 190, 314); arch(ctx, DEEP, 0, 0, 168, 302);
       // the throne inside, on its steps
       for (let i = 0; i < 5; i++) rect(ctx, i % 2 ? STONE : LIGHT, -80 + i * 11, -14 - i * 13, 160 - i * 22, 14);
@@ -453,13 +463,9 @@ const KINDS = {
       rect(ctx, DARK, -462, -16, 320, 16); rect(ctx, DARK, 142, -16, 320, 16); rect(ctx, GOLD, -462, -20, 320, 4); rect(ctx, GOLD, 142, -20, 320, 4);
     },
     lights(ctx, b, time) {
-      for (const [i, x] of HALL.entries()) window_(ctx, b.x + x, b.y - 26, 26, 110, time, i, WARM);
-      for (const [j, [x, h, w]] of TOWERS.entries()) {
-        for (let y = 190, i = 0; y < h - 40; y += 58, i++) for (const k of [-0.45, 0.45]) window_(ctx, b.x + x + k * w, b.y - y, 12, 34, time, i + j + k, (i + j) % 3 ? GLOW : WARM);
-        halo(ctx, b.x + x, b.y - h - w * 2.4, 40, PEARL, 0.5);
-      }
+      for (const [x, h, w] of TOWERS) halo(ctx, b.x + x, b.y - h - w * 2.4, 40, PEARL, 0.5);
       halo(ctx, b.x, b.y - 150, 190, WARM, 0.4); // the light inside, on the throne
-      for (let i = 0; i < 30; i++) { ctx.fillStyle = `rgba(${GLOW}, ${0.4 + 0.5 * Math.max(0, Math.sin(time * 1.4 - Math.abs(i - 14.5) * 0.45))})`; ctx.fillRect(b.x - 428 + i * 29.5, b.y - 187, 14, 5); }
+      for (let i = 0; i < 30; i++) if (Math.abs(i - 14.5) > 5.5) { ctx.fillStyle = `rgba(${GLOW}, ${0.4 + 0.5 * Math.max(0, Math.sin(time * 1.4 - Math.abs(i - 14.5) * 0.45))})`; ctx.fillRect(b.x - 428 + i * 29.5, b.y - 187, 14, 5); }
       for (let i = 0; i < 6; i++) { const k = (time * 0.12 + i / 6) % 1; ctx.fillStyle = `rgba(${PEARL}, ${Math.sin(k * Math.PI) * 0.8})`; ctx.beginPath(); ctx.arc(b.x + Math.sin(k * 8 + i * 2) * 10, b.y - 610 - k * 260, 3, 0, TAU); ctx.fill(); } // light running up the mast
     },
   },
