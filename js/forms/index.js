@@ -15,6 +15,7 @@
 //   shotProof?               shots fired at it (quills, globs, drake fire) bounce off harmlessly (the earth golem)
 //   attackPower?             how many ordinary hits its sword-button attack counts as (default 1)
 //   immortal?                takes no damage and no knockback (God mode)
+//   windproof?               the celestial wind doesn't move it (see wind.js)
 //   spells?                  ids of the form's own spells: while in it, the spell bar shows just these and turning back
 //   canCharge?               the sword button does something else (the phoenix's charge; it sets p.swordT)
 //   attackIcon?, attackName? the sword button's own icon and name for a form with its own attack (the dragon's bite)

@@ -140,7 +140,7 @@ function drawFarSky(ctx, cam, viewW, viewH) {
   const g = ctx.createLinearGradient(0, 0, 0, viewH);
   g.addColorStop(0, '#3a2a5e'); g.addColorStop(0.4, '#9a4e70'); g.addColorStop(0.72, '#ec9a62'); g.addColorStop(1, '#ffdc98');
   ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, viewH);
-  // Rays from the celestial realm, through the roof
+  // Rays from the celestial realm
   for (let i = 0; i < 6; i++) {
     const rx = mod(i * 173 - cam.x * 0.18, viewW + 260) - 130, w = 26 + (i % 3) * 18, a = 0.1 + 0.05 * Math.sin(time * 0.4 + i * 2);
     ctx.fillStyle = `rgba(255, 240, 200, ${a})`;
@@ -197,7 +197,7 @@ export function drawDragonKingdom(ctx, time) {
   fly(true);
 }
 
-// The gate of the celestial realm in the roof of cloud, shut: rings of gold round two doors of light, chained.
+// The gate of the celestial realm, hanging shut in the celestial wind (wind.js): rings of gold round two doors of light, chained.
 function drawSeal(ctx, s, time) {
   const beat = 0.5 + 0.5 * Math.sin(time * 0.8);
   ctx.save(); ctx.translate(s.x, s.y);

@@ -21,8 +21,8 @@ try {
   process.exit(1);
 }
 
-const TILES = '.,#B=~wmSPRCDLVOA234THK';
-const SOLID = new Set('#B=mSPRCDVOATHK');
+const TILES = '.,#B=~wmSPRCDLVOA234TK';
+const SOLID = new Set('#B=mSPRCDVOATK');
 
 // Things that float (they must not be inside rock) and things that stand on something (the tile
 // at their row is what they stand on, so it must be solid or water, with room above it).
@@ -259,6 +259,9 @@ for (const g of REGIONS) {
     else if (dragon.has(i) || walker.has(i)) problem('forage', `${show(v)} (map position): this star shard isn't only for small birds`);
   }
   for (const v of meadow.skyFoes) if (!SKY_FOES[v[2]]?.radius) problem('skyFoes', `${show(v)} (map position): unknown kind`);
+  // The wind over the kingdom covers it from end to end.
+  const wind = meadow.wind;
+  if (!wind || wind[0] !== left || wind[0] + wind[1] !== W) problem(`region 'dragonKingdom'`, 'the wind over it has a gap at the side');
   for (const kind of ['enemies', 'giants', 'beasts', 'drakes', 'skyFoes']) {
     for (const v of meadow[kind] ?? []) if (v[0] >= left && v[1] < kingdom.r + 46) problem(`region 'dragonKingdom'`, `${kind} ${show(v)} (map position) is in the kingdom, and the kingdom is safe`);
   }

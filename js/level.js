@@ -17,10 +17,10 @@ export let ENEMY_SPAWNS = [], GEM_SPAWNS = [], PLAYER_START = { x: 0, y: 0 };
 const WATER_GAP = 10; // open water sits this far below the top of its tile
 
 // Tile kinds.
-const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11, DWARF = 14, LAVA = 15, ABYSS = 16, DEEP = 17, THUNDER = 18, HEAVEN = 19, KEEP = 30;
+const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11, DWARF = 14, LAVA = 15, ABYSS = 16, DEEP = 17, THUNDER = 18, KEEP = 30;
 const SOUL = 12, ROOF = 13, VEIL = 20; // VEIL + n: the veil of the soul palace's layer n (see levels/soul.js)
 const KIND = {
-  '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE, D: DWARF, L: LAVA, V: ABYSS, O: DEEP, T: THUNDER, H: HEAVEN, K: KEEP,
+  '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE, D: DWARF, L: LAVA, V: ABYSS, O: DEEP, T: THUNDER, K: KEEP,
   A: SOUL, 2: VEIL + 2, 3: VEIL + 3, 4: VEIL + 4,
 };
 let tiles = new Uint8Array(0);
@@ -89,7 +89,7 @@ function tileAt(c, r) {
 export const BURROW_GAP = 12; // height of the tunnel inside a burrow tile
 const isVeil = (k) => k > VEIL && k < KEEP;
 const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE || k === PLATE || k === RUIN || k === NACRE || k === DWARF || k === ABYSS || k === DEEP ||
-  k === THUNDER || k === HEAVEN || k === KEEP ||
+  k === THUNDER || k === KEEP ||
   k === SOUL || k === ROOF || (isVeil(k) && k - VEIL > veilLayers);
 const isHidden = (k) => k === ROOF || isVeil(k); // solid (or not) but never drawn: the veils draw themselves (soul.js)
 const isWaterKind = (k) => k === WATER || k === CAVE_WATER;
@@ -211,7 +211,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       if (k === DWARF) { drawDwarfStone(ctx, c, r, x, y); continue; }
       if (k === ABYSS) { drawAbyssRock(ctx, c, r, x, y); continue; }
       if (k === DEEP) { drawDeepStone(ctx, c, r, x, y); continue; }
-      if (k === THUNDER || k === HEAVEN) continue; // drawClouds
+      if (k === THUNDER) continue; // drawClouds
       if (k === KEEP) { drawKeepStone(ctx, c, r, x, y); continue; }
       if (k === SOUL) { drawSoulStone(ctx, c, r, x, y); continue; }
       if (k === BURROW) { drawBurrow(ctx, x, y, isOpenKind(tileAt(c - 1, r)), isOpenKind(tileAt(c + 1, r))); continue; }
@@ -342,29 +342,25 @@ function drawDeepStone(ctx, c, r, x, y) {
   if (right) ctx.fillRect(x + TILE - 3, y, 3, TILE);
 }
 
-// Solid cloud: the thunderclouds of the high skies, slate grey with pale tops and rain under them, and the floor of
-// the celestial realm, white and gold. A whole bank is painted in layers, not tile by tile, so it's one soft mass with
-// no seams between its tiles. Nothing in it blinks. It also paints the tiles just out of view, whose puffs reach in.
-const CLOUD = {
-  [THUNDER]: { body: '#4b4e74', shade: '#424468', light: '#5b5f88', rim: '#7d82ac', top: '#b4b9da', under: '#33345a', rain: 'rgba(170, 190, 235, 0.3)' },
-  [HEAVEN]: { body: '#f4e2b8', shade: '#eed8a8', light: '#fcf0d2', rim: '#fff4d8', top: '#ffffff', under: '#e8bc74' },
-};
+// Solid cloud: the thunderclouds of the high skies, slate grey with pale tops and rain under them. A whole bank is
+// painted in layers, not tile by tile, so it's one soft mass with no seams between its tiles. Nothing in it blinks.
+// It also paints the tiles just out of view, whose puffs reach in.
+const CLOUD = { body: '#4b4e74', shade: '#424468', light: '#5b5f88', rim: '#7d82ac', top: '#b4b9da', under: '#33345a', rain: 'rgba(170, 190, 235, 0.3)' };
 function drawClouds(ctx, c0, c1, r0, r1) {
   const list = [];
   for (let r = Math.max(0, r0 - 1); r <= Math.min(ROWS - 1, r1 + 1); r++) {
     for (let c = Math.max(0, c0 - 1); c <= Math.min(COLS - 1, c1 + 1); c++) {
-      const k = tileAt(c, r);
-      if (k !== THUNDER && k !== HEAVEN) continue;
+      if (tileAt(c, r) !== THUNDER) continue;
       const open = (dc, dr) => !isSolidKind(tileAt(c + dc, r + dr));
-      list.push({ x: c * TILE, y: r * TILE, h: hash(c, r), L: CLOUD[k], top: open(0, -1), bottom: open(0, 1), left: open(-1, 0), right: open(1, 0) });
+      list.push({ x: c * TILE, y: r * TILE, h: hash(c, r), top: open(0, -1), bottom: open(0, 1), left: open(-1, 0), right: open(1, 0) });
     }
   }
   if (!list.length) return;
   const puff = (x, y, s, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, s, 0, Math.PI * 2); ctx.fill(); };
   const time = performance.now() / 1000;
-  for (const { x, y, h, L, bottom } of list) { // rain, thin and fading, falling from the underside
-    if (!bottom || !L.rain) continue;
-    ctx.strokeStyle = L.rain; ctx.lineWidth = 1.2; ctx.beginPath();
+  for (const { x, y, h, bottom } of list) { // rain, thin and fading, falling from the underside
+    if (!bottom) continue;
+    ctx.strokeStyle = CLOUD.rain; ctx.lineWidth = 1.2; ctx.beginPath();
     for (let i = 0; i < 2; i++) {
       const fall = (time * 0.8 + ((h >> (i * 4)) % 16) / 16) % 1, rx = x + 6 + i * 16 + (h >> (i * 3)) % 8, ry = y + TILE + fall * 40, len = 9 * (1 - fall);
       ctx.moveTo(rx, ry); ctx.lineTo(rx - len * 0.3, ry + len);
@@ -372,21 +368,21 @@ function drawClouds(ctx, c0, c1, r0, r1) {
     ctx.stroke();
   }
   // Its puffs bulge a little out of the tiles (a body touching it sinks into them).
-  for (const { x, y, h, L, bottom } of list) if (bottom) { puff(x + 9, y + 23, 12 + (h >> 5) % 5, L.under); puff(x + 24, y + 22, 13 + (h >> 7) % 4, L.under); }
-  for (const { x, y, h, L, left, right } of list) { if (left) puff(x + 9, y + 16, 13 + (h >> 4) % 3, L.light); if (right) puff(x + 23, y + 16, 13 + (h >> 6) % 3, L.light); }
+  for (const { x, y, h, bottom } of list) if (bottom) { puff(x + 9, y + 23, 12 + (h >> 5) % 5, CLOUD.under); puff(x + 24, y + 22, 13 + (h >> 7) % 4, CLOUD.under); }
+  for (const { x, y, h, left, right } of list) { if (left) puff(x + 9, y + 16, 13 + (h >> 4) % 3, CLOUD.light); if (right) puff(x + 23, y + 16, 13 + (h >> 6) % 3, CLOUD.light); }
   for (const [key, dy] of [['top', 9], ['rim', 12], ['light', 16]]) {
-    for (const { x, y, h, L, top } of list) if (top) { puff(x + 8, y + dy, 12 + h % 4, L[key]); puff(x + 24, y + dy, 11 + (h >> 3) % 5, L[key]); }
+    for (const { x, y, h, top } of list) if (top) { puff(x + 8, y + dy, 12 + h % 4, CLOUD[key]); puff(x + 24, y + dy, 11 + (h >> 3) % 5, CLOUD[key]); }
   }
-  for (const { x, y, L, top, bottom, left, right } of list) { // the mass: each piece overlaps the next by a pixel
+  for (const { x, y, top, bottom, left, right } of list) { // the mass: each piece overlaps the next by a pixel
     const l = left ? 7 : -1, t = top ? 14 : -1;
-    ctx.fillStyle = L.body; ctx.fillRect(x + l, y + t, TILE + (right ? -7 : 1) - l, TILE + (bottom ? -7 : 1) - t);
+    ctx.fillStyle = CLOUD.body; ctx.fillRect(x + l, y + t, TILE + (right ? -7 : 1) - l, TILE + (bottom ? -7 : 1) - t);
   }
-  for (const { x, y, h, L, top, bottom, left, right } of list) { // broad soft billows inside it, across the tiles
+  for (const { x, y, h, top, bottom, left, right } of list) { // broad soft billows inside it, across the tiles
     if (h % 5 > 1 || top || bottom || left || right) continue;
     const s = 17 + (h >> 4) % 9, bx = x + (h >> 2) % TILE, by = y + 8 + (h >> 7) % 16;
-    puff(bx, by, s, L.light); puff(bx + 2, by + 6, s, L.body);
+    puff(bx, by, s, CLOUD.light); puff(bx + 2, by + 6, s, CLOUD.body);
   }
-  for (const { x, y, h, L, bottom } of list) if (bottom) { puff(x + 16, y + 20, 9 + (h >> 6) % 4, L.shade); }
+  for (const { x, y, h, bottom } of list) if (bottom) { puff(x + 16, y + 20, 9 + (h >> 6) % 4, CLOUD.shade); }
 }
 
 // The dragon kingdom's stone: blocks of dark red, a golden edge along the paving, some carved with a row of

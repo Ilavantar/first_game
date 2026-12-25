@@ -13,6 +13,7 @@ export default {
   canSword: true,
   breathesWater: true,
   immortal: true,
+  windproof: true,
 
   update(p, dt) {
     p.inWater = false;
