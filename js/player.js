@@ -100,10 +100,10 @@ export function updatePlayer(p, dt) {
   const wasOnGround = p.onGround;
   // Wind carries the body along, on top of its own speed.
   p.windproof = Math.max(0, (p.windproof ?? 0) - dt);
-  const own = { vx: p.vx, vy: p.vy }, wind = inWind(p, p.windproof > 0 || f.windproof);
-  if (wind) Object.assign(p, wind);
+  const own = p.vy, blown = inWind(p, p.windproof > 0 || f.windproof);
+  if (blown !== null) p.vy = blown;
   moveAndCollide(p, dt);
-  if (wind) { if (p.vx) p.vx = own.vx; if (p.vy) p.vy = own.vy; } // unless it met something solid
+  if (blown !== null && p.vy) p.vy = own; // unless it met something solid
   f.afterMove?.(p);
 
   // Falling: only a human falls hard. Water and the other forms break the fall.
