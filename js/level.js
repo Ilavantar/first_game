@@ -197,6 +197,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
   }
   caveBackdrop?.(ctx, cam, viewW, viewH);
   drawTrees(ctx, cam, viewW);
+  drawClouds(ctx, c0, c1, r0, r1);
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
       const k = tileAt(c, r);
@@ -210,7 +211,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       if (k === DWARF) { drawDwarfStone(ctx, c, r, x, y); continue; }
       if (k === ABYSS) { drawAbyssRock(ctx, c, r, x, y); continue; }
       if (k === DEEP) { drawDeepStone(ctx, c, r, x, y); continue; }
-      if (k === THUNDER || k === HEAVEN) { drawCloudWall(ctx, c, r, x, y, k); continue; }
+      if (k === THUNDER || k === HEAVEN) continue; // drawClouds
       if (k === KEEP) { drawKeepStone(ctx, c, r, x, y); continue; }
       if (k === SOUL) { drawSoulStone(ctx, c, r, x, y); continue; }
       if (k === BURROW) { drawBurrow(ctx, x, y, isOpenKind(tileAt(c - 1, r)), isOpenKind(tileAt(c + 1, r))); continue; }
@@ -341,35 +342,51 @@ function drawDeepStone(ctx, c, r, x, y) {
   if (right) ctx.fillRect(x + TILE - 3, y, 3, TILE);
 }
 
-// Solid cloud. The thunderclouds of the high skies: a churning mass of slate and violet, paler along the top, that
-// flickers from inside now and then. And the floor of the celestial realm: the same, but white and gold, and shining.
+// Solid cloud: the thunderclouds of the high skies, slate grey with pale tops and rain under them, and the floor of
+// the celestial realm, white and gold. A whole bank is painted in layers, not tile by tile, so it's one soft mass with
+// no seams between its tiles. Nothing in it blinks. It also paints the tiles just out of view, whose puffs reach in.
 const CLOUD = {
-  [THUNDER]: { deep: '#25233d', fold: ['#2e2c4a', '#2a2843', '#33304f'], rim: '#4a4870', top: '#7a78a4', under: '#1b1930' },
-  [HEAVEN]: { deep: '#f0dcae', fold: ['#f8e8c0', '#f4e0b4', '#fcf0d0'], rim: '#fff4d8', top: '#ffffff', under: '#e8bc74' },
+  [THUNDER]: { body: '#4b4e74', shade: '#424468', light: '#5b5f88', rim: '#7d82ac', top: '#b4b9da', under: '#33345a', rain: 'rgba(170, 190, 235, 0.3)' },
+  [HEAVEN]: { body: '#f4e2b8', shade: '#eed8a8', light: '#fcf0d2', rim: '#fff4d8', top: '#ffffff', under: '#e8bc74' },
 };
-function drawCloudWall(ctx, c, r, x, y, k) {
-  const L = CLOUD[k], h = hash(c, r);
-  const open = (dc, dr) => !isSolidKind(tileAt(c + dc, r + dr));
-  const puff = (px, py, s, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(px, py, s, 0, Math.PI * 2); ctx.fill(); };
-  const top = open(0, -1), bottom = open(0, 1), left = open(-1, 0), right = open(1, 0);
-  // Its puffs bulge a little out of the tile (a body touching it sinks into them).
-  if (top) { puff(x + 8, y + 9, 12 + h % 4, L.top); puff(x + 24, y + 9, 11 + (h >> 3) % 5, L.top); puff(x + 8, y + 12, 12 + h % 4, L.rim); puff(x + 24, y + 12, 11 + (h >> 3) % 5, L.rim); }
-  if (bottom) { puff(x + 9, y + 23, 12 + (h >> 5) % 5, L.under); puff(x + 24, y + 22, 13 + (h >> 7) % 4, L.under); }
-  if (left) puff(x + 9, y + 16, 13 + (h >> 4) % 3, L.rim);
-  if (right) puff(x + 23, y + 16, 13 + (h >> 6) % 3, L.rim);
-  ctx.fillStyle = L.deep;
-  ctx.fillRect(x + (left ? 7 : 0), y + (top ? 9 : 0), TILE - (left ? 7 : 0) - (right ? 7 : 0), TILE - (top ? 9 : 0) - (bottom ? 7 : 0));
-  puff(x + 8 + (h >> 2) % 16, y + 14 + (h >> 8) % 6, 8 + (h >> 10) % 4, L.fold[h % 3]);
-  if (h % 3 === 0) { // a curl in it
-    ctx.strokeStyle = L.rim; ctx.globalAlpha = 0.4; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(x + 16, y + 17, 7, Math.PI * 0.9, Math.PI * 1.9); ctx.stroke();
-    ctx.globalAlpha = 1;
+function drawClouds(ctx, c0, c1, r0, r1) {
+  const list = [];
+  for (let r = Math.max(0, r0 - 1); r <= Math.min(ROWS - 1, r1 + 1); r++) {
+    for (let c = Math.max(0, c0 - 1); c <= Math.min(COLS - 1, c1 + 1); c++) {
+      const k = tileAt(c, r);
+      if (k !== THUNDER && k !== HEAVEN) continue;
+      const open = (dc, dr) => !isSolidKind(tileAt(c + dc, r + dr));
+      list.push({ x: c * TILE, y: r * TILE, h: hash(c, r), L: CLOUD[k], top: open(0, -1), bottom: open(0, 1), left: open(-1, 0), right: open(1, 0) });
+    }
   }
-  // Lightning far inside: whole stretches of cloud light up together for a blink.
-  if (k === THUNDER) {
-    const s = (performance.now() / 1000 + (((c >> 3) * 7 + (r >> 2) * 13) % 23)) % 11;
-    if (s < 0.22 && s % 0.12 < 0.07) { ctx.fillStyle = 'rgba(190, 190, 255, 0.22)'; ctx.fillRect(x + (left ? 6 : 0), y + (top ? 6 : 0), TILE - (left ? 6 : 0) - (right ? 6 : 0), TILE - (top ? 6 : 0) - (bottom ? 6 : 0)); }
+  if (!list.length) return;
+  const puff = (x, y, s, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, s, 0, Math.PI * 2); ctx.fill(); };
+  const time = performance.now() / 1000;
+  for (const { x, y, h, L, bottom } of list) { // rain, thin and fading, falling from the underside
+    if (!bottom || !L.rain) continue;
+    ctx.strokeStyle = L.rain; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (let i = 0; i < 2; i++) {
+      const fall = (time * 0.8 + ((h >> (i * 4)) % 16) / 16) % 1, rx = x + 6 + i * 16 + (h >> (i * 3)) % 8, ry = y + TILE + fall * 40, len = 9 * (1 - fall);
+      ctx.moveTo(rx, ry); ctx.lineTo(rx - len * 0.3, ry + len);
+    }
+    ctx.stroke();
   }
+  // Its puffs bulge a little out of the tiles (a body touching it sinks into them).
+  for (const { x, y, h, L, bottom } of list) if (bottom) { puff(x + 9, y + 23, 12 + (h >> 5) % 5, L.under); puff(x + 24, y + 22, 13 + (h >> 7) % 4, L.under); }
+  for (const { x, y, h, L, left, right } of list) { if (left) puff(x + 9, y + 16, 13 + (h >> 4) % 3, L.light); if (right) puff(x + 23, y + 16, 13 + (h >> 6) % 3, L.light); }
+  for (const [key, dy] of [['top', 9], ['rim', 12], ['light', 16]]) {
+    for (const { x, y, h, L, top } of list) if (top) { puff(x + 8, y + dy, 12 + h % 4, L[key]); puff(x + 24, y + dy, 11 + (h >> 3) % 5, L[key]); }
+  }
+  for (const { x, y, L, top, bottom, left, right } of list) { // the mass: each piece overlaps the next by a pixel
+    const l = left ? 7 : -1, t = top ? 14 : -1;
+    ctx.fillStyle = L.body; ctx.fillRect(x + l, y + t, TILE + (right ? -7 : 1) - l, TILE + (bottom ? -7 : 1) - t);
+  }
+  for (const { x, y, h, L, top, bottom, left, right } of list) { // broad soft billows inside it, across the tiles
+    if (h % 5 > 1 || top || bottom || left || right) continue;
+    const s = 17 + (h >> 4) % 9, bx = x + (h >> 2) % TILE, by = y + 8 + (h >> 7) % 16;
+    puff(bx, by, s, L.light); puff(bx + 2, by + 6, s, L.body);
+  }
+  for (const { x, y, h, L, bottom } of list) if (bottom) { puff(x + 16, y + 20, 9 + (h >> 6) % 4, L.shade); }
 }
 
 // The dragon kingdom's stone: blocks of dark red, a golden edge along the paving, some carved with a row of
