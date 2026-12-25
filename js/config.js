@@ -69,6 +69,10 @@ export const SWIM = {
 
 export const FISH = { w: 28, h: 14, speed: 200, accel: 900 };
 
+// Sailfish form (water school level 5): faster than anything that chases you in the sea (a circling shark:
+// 235, the megalodon: 205), but not than their lunges. As small as the fish, so it fits wherever that does.
+export const SAILFISH = { w: 28, h: 14, speed: 330, accel: 1300 };
+
 // Water breathing (water school level 3): a human doesn't use up breath for this long.
 export const WATER_BREATHING = { time: 60 };
 
@@ -535,7 +539,7 @@ export const SHARK = {
   sightRange: 270,     // it notices you this close (only while you're in the water)...
   lit: 1.6,            // ...and this many times as far while your Light spell burns
   noticeTime: 0.4,     // ...and turns toward you, shaking, this long (your warning)
-  circleSpeed: 235,    // circling you while it picks its moment: a fish swims at 200, so you can't outswim it
+  circleSpeed: 235,    // circling you while it picks its moment: a fish swims at 200, so it can't outswim it (a sailfish, at 330, can)
   circleDist: 120,     // how far from you it circles
   attackGap: [0.9, 1.8], // seconds of circling between lunges (random in this range)
   aimTime: 0.35,       // it holds still and its eyes flare this long before a lunge...

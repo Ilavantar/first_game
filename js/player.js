@@ -17,7 +17,7 @@ export function createPlayer() {
   return {
     x: PLAYER_START.x, y: PLAYER_START.y, // x = centre, y = feet (bottom)
     vx: 0, vy: 0, w: f.w, h: f.h,
-    form: 'human', tiny: false,
+    form: 'human', tiny: false, seesDark: false,
     facing: 1, onGround: false, canCutJump: false,
     swordT: 0, swordCd: 0,
     hurtT: 0,
@@ -58,12 +58,14 @@ export function setForm(p, id) {
   p.form = id;
   p.w = f.w; p.h = f.h;
   p.tiny = !!f.tiny;
+  p.seesDark = !!f.seesDark;
+  if (p.seesDark) p.light = false; // it would only dazzle those eyes, and draw what hunts down there
   // Standing on the ground, the feet stay there; otherwise the body changes size around its middle.
   p.y = p.onGround ? p.y : cy + p.h / 2;
   p.swordT = 0;
   p.charging = false;
   p.levitate = 0; // only a human levitates
-  p.nightVision = 0; // or sees in the dark
+  p.nightVision = 0; // or keeps the Night vision spell
   p.dash = p.tailwind = p.veil = 0; // and only the paradise bird keeps its spells
   p.canCutJump = false;
   pushOut(p); // e.g. turning human under a low platform: nudge out of the block

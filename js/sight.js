@@ -1,15 +1,15 @@
 // How well you see in the dark. The deep sea (seaCity.js), the deep caves (delve.js) and the abyss (abyss.js) each
-// have a dark of their own; they all draw it with drawDark, so the Light and Night vision spells help in all of them.
+// have a dark of their own; they all draw it with drawDark, so the Light and Night vision spells, and the sailfish's eyes (p.seesDark), help in all of them.
 import { ABYSS, NIGHT_VISION } from './config.js';
 
-let light = 0, night = 0; // how far each spell has taken hold, 0 to 1: your eyes need a moment
+let light = 0, night = 0; // how far each kind of sight has taken hold, 0 to 1: your eyes need a moment
 
 export function updateSight(p, dt) {
   const ease = (from, to) => from + (to - from) * Math.min(1, dt * 5);
   // Night vision flickers for its last seconds, as a warning.
   const failing = p.nightVision < NIGHT_VISION.warn && Math.sin(p.nightVision * 9) > 0.55;
   light = ease(light, p.light ? 1 : 0);
-  night = ease(night, p.nightVision > 0 ? (failing ? 0.35 : 1) : 0);
+  night = ease(night, p.seesDark ? 1 : p.nightVision > 0 ? (failing ? 0.35 : 1) : 0);
 }
 
 // Darkens the view round (x, y), the player's middle. rgb: the dark's colour. a: how dark it gets.
