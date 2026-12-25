@@ -1,6 +1,6 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM, SENTINEL, LAVA, SWIM, MONSTERS } from './config.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM, SENTINEL, LAVA, SWIM, MONSTERS, SKY_FOES } from './config.js';
 import { drawLevel, drawWater, drawLava, lavaAt, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf, isImmune } from './player.js';
@@ -30,6 +30,8 @@ import { setupMonsters, updateMonsters, updateMonsterRespawns, pullMonsters, mon
 import { drawMonsters, drawMonsterLights } from './monsterArt.js';
 import { setupAbyss, drawAbyss, drawAbyssDark, drawAbyssLights, abyssNote, depthBelow } from './abyss.js';
 import { setupDeepCity, updateDeepCity, drawDeepCity, drawDeepCityLights, deepCityNote, inDeepCity } from './deepCity.js';
+import { setupSkyFoes, updateSkyFoes, updateSkyFoeRespawns, drawSkyFoes, skyFoes, bolts, boltBox, skyFoeBite, skyFoeHitPlayer, hitSkyFoe } from './skyFoes.js';
+import { setupDragonKingdom, updateDragonKingdom, drawDragonKingdom, dragonKingdomNote, inDragonKingdom } from './dragonKingdom.js';
 import { updateSight } from './sight.js';
 import { setupSkyCity, updateSkyCity, drawSkyCity, skyCityNote } from './skyCity.js';
 import { setupSteamCity, updateSteamCity, drawSteamCity, steamCityNote } from './steamCity.js';
@@ -105,12 +107,14 @@ function enterMap(id, entry, form = 'human') {
   setupDwarfCity(data);
   setupDeepCity(data);
   setupAbyss(data);
+  setupDragonKingdom(data);
   setupDelve(data);
   setupGiants(id, data);
   setupBeasts(id, data);
   setupDrakes(id, data);
   setupSharks(id, data);
   setupMonsters(id, data);
+  setupSkyFoes(id, data);
   setupClams(id, data);
   setupForage(id, data);
   setupTraders(data);
@@ -207,7 +211,7 @@ function update(dt) {
     // So do the mushrooms, herbs and other finds (see forage.js).
     const found = updateForage(player);
     if (found) for (const [kind, n] of Object.entries(found)) toast(`${ITEMS[kind].name}! ${bagNote(kind, n)}`, 2000);
-    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? deepCityNote(player) ?? abyssNote(player) ?? drakeNote(player);
+    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? deepCityNote(player) ?? abyssNote(player) ?? dragonKingdomNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
     const ob = obeliskUsed();
     if (ob === 'menu' && player.form === 'human') openBuildMenu();
@@ -257,12 +261,21 @@ function update(dt) {
     const away = (x, y) => x + 120 < cam.x || x - 120 > cam.x + viewW || y + 120 < cam.y || y - 120 > cam.y + viewH;
     return away(b.home, b.homeY) && away(b.x, b.y);
   });
-  // Drakes hunt you (in any form) and dodge your spells; only the ones near you move.
-  updateDrakes(dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs,
+  // Drakes hunt you (in any form) and dodge your spells; only the ones near you move. Nothing hunts you in the dragon kingdom.
+  const hunted = deadT <= 0 && !inDragonKingdom(player);
+  updateDrakes(dt, hunted ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs,
     (d) => thawed(d) && Math.abs(d.x - player.x) < viewW + WORLD.activeMargin && Math.abs(d.y - player.y) < viewH + WORLD.activeMargin);
   updateDrakeRespawns(dt, mapId, (d) => {
     const mx = d.rx + 80, my = d.ry + 80;
     return d.hx + mx < cam.x || d.hx - mx > cam.x + viewW || d.hy + my < cam.y || d.hy - my > cam.y + viewH;
+  });
+  // The other beasts of the high skies: gargoyles, storm wyverns and wisps.
+  const skyNote = updateSkyFoes(dt, hunted ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null,
+    (e) => thawed(e) && Math.abs(e.x - player.x) < viewW + WORLD.activeMargin && Math.abs(e.y - player.y) < viewH + WORLD.activeMargin);
+  if (skyNote) toast(skyNote, 3200);
+  updateSkyFoeRespawns(dt, mapId, (e) => {
+    const m = e.range + 80;
+    return e.hx + m < cam.x || e.hx - m > cam.x + viewW || e.hy + 80 < cam.y || e.hy - 80 > cam.y + viewH;
   });
   // Sharks guard the deep sea; they only hunt you while you're in the water.
   for (const f of fireballs) if (f.kind === 'maelstrom') { pullSharks(f.x, f.y, MAELSTROM.pullRange, MAELSTROM.pull); pullMonsters(f.x, f.y, MAELSTROM.pullRange, MAELSTROM.pull); } // the kraken's whirlpool
@@ -288,6 +301,7 @@ function update(dt) {
   updateSeaCity(dt);
   updateDwarfCity(dt);
   updateDeepCity(dt);
+  updateDragonKingdom(dt);
   updateShrine(dt);
   updateEnergyOrbs(player, dt, deadT <= 0);
   const regained = updateDeathDrops(player, dt, deadT <= 0);
@@ -427,6 +441,29 @@ function update(dt) {
     hurtPlayer(player, bite.x, bite.damage);
     monsterHitPlayer(m);
   }
+  // Gargoyles, storm wyverns and wisps.
+  for (const e of skyFoes) {
+    if (!e.alive || Math.abs(e.x - player.x) > viewW + WORLD.activeMargin || Math.abs(e.y - player.y) > viewH + WORLD.activeMargin) continue;
+    const mid = player.y - player.h / 2;
+    let hit = null;
+    if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r + 5, sb)) hit = hitSkyFoe(e, player.x, mid, brittle(e, sp));
+    const f = shotOn(e);
+    if (f) { strike(f, e); hit = hitSkyFoe(e, f.x, f.y, blow(e, f)) ?? hit; }
+    if (hit === 'killed') { burst(e.x, e.y, e.kind === 'gargoyle' ? '#aaa4b8' : '#c8d8ff', 24); dropEnergy(e.x, e.y, e.K.energy); continue; }
+    if (hit) burst(e.x, e.y, hit === 'blocked' ? '#d8d0c0' : '#d8e4f0', hit === 'blocked' ? 5 : 8);
+    if (!hunted || !thawed(e) || player.hurtT > 0) continue;
+    const bite = skyFoeBite(e, player.x, mid);
+    if (!bite || !circleHitsBox(e.x, e.y, bite.r, body)) continue;
+    if (!immune) burst(player.x, mid, '#ff7a6a', 10);
+    hurtPlayer(player, e.x, bite.damage);
+    skyFoeHitPlayer(e);
+  }
+  // The storm wyverns' lightning.
+  for (const b of bolts) {
+    if (b.mark > 0 || b.live <= 0 || !hunted || player.hurtT > 0 || !overlapsBox(boltBox(b), body)) continue;
+    if (!immune) burst(player.x, player.y - player.h / 2, '#e8e0ff', 16);
+    hurtPlayer(player, b.x, SKY_FOES.wyvern.damage);
+  }
   // The lantern squids' burning ink: your sword cuts it.
   for (const b of inkShots) {
     if (b.dead || deadT > 0) continue;
@@ -526,6 +563,7 @@ function draw() {
   drawAbyss(ctx);
   drawDeepCity(ctx, time);
   drawDrakeNests(ctx, cam, viewW);
+  drawDragonKingdom(ctx, time);
   drawSoulScenery(ctx, time);
   drawShrine(ctx, cam, viewW, time);
   drawMeditationShrines(ctx, time);
@@ -541,6 +579,7 @@ function draw() {
   drawBeasts(ctx, time);
   drawEnemies(ctx, enemies, time);
   drawDrakes(ctx, cam, viewW, time);
+  drawSkyFoes(ctx, time);
   drawSharks(ctx, time);
   drawMonsters(ctx, time);
   drawEnergyOrbs(ctx, time);
@@ -632,4 +671,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Handy for debugging in the console.
-window.game = { player, fireballs, cam, progress, enterMap, get sharpness() { return RENDER.steps[sharpness]; }, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; }, get beasts() { return beasts; }, get drakes() { return drakes; }, get sharks() { return sharks; }, get monsters() { return monsters; } };
+window.game = { player, fireballs, cam, progress, enterMap, get sharpness() { return RENDER.steps[sharpness]; }, get map() { return mapId; }, get enemies() { return enemies; }, get gems() { return gems; }, get giants() { return giants; }, get beasts() { return beasts; }, get drakes() { return drakes; }, get sharks() { return sharks; }, get monsters() { return monsters; }, get skyFoes() { return skyFoes; } };

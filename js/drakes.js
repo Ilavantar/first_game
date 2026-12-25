@@ -49,7 +49,7 @@ export function setupDrakes(mapId, level) {
   const D = level.drakeSkies ?? {};
   nests = (D.nests ?? []).map(([c, r], i) => ({ x: c * TILE, y: r * TILE, seed: i, eggs: [0, 1, 2].map((e) => takenKey(mapId, `egg${e}`, c, r)) })); // eggs: what each is called in progress.taken
   ruins = (D.ruins ?? []).map(([c, r, kind, size], i) => ({ x: c * TILE, y: r * TILE, kind, size: size ?? 1, seed: i }));
-  area = D.area && { x: D.area[0] * TILE, w: D.area[1] * TILE, bottom: (D.area[2] ?? 999) * TILE };
+  area = D.area && { x: D.area[0] * TILE, w: D.area[1] * TILE, bottom: (D.area[2] ?? 999) * TILE, top: (D.area[3] ?? -999) * TILE };
   inArea = false;
 }
 
@@ -71,7 +71,7 @@ export function updateDrakeRespawns(dt, mapId, isHidden) {
 // A message the first time you come into the drake skies, otherwise null.
 export function drakeNote(p) {
   if (!area) return null;
-  const inside = p.x > area.x && p.x < area.x + area.w && p.y < area.bottom;
+  const inside = p.x > area.x && p.x < area.x + area.w && p.y < area.bottom && p.y > area.top;
   const msg = inside && !inArea ? 'The drake skies: something big circles up here' : null;
   inArea = inside;
   return msg;

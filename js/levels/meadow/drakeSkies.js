@@ -59,9 +59,9 @@ export default {
 
   // Ruins: [column, row they stand on, kind, size]. Kinds: 'column' (size: height in tiles), 'arch',
   // 'statue', 'rubble'. Nests: [column, row they rest on]. area: names the drake skies when you enter:
-  // [first column, width, lowest row].
+  // [first column, width, lowest row, highest row].
   drakeSkies: {
-    area: [6, 322, 28],
+    area: [6, 322, 28, 0],
     ruins: [
       [86.5, 24, 'column', 2], [99, 23, 'rubble'], [102.5, 23, 'column', 1.4], [115, 22, 'arch', 3.5],
       [138, 25, 'statue'], [141, 25, 'column', 1.8], [153.5, 24, 'column', 2.6], [158, 24, 'rubble'],

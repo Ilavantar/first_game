@@ -50,17 +50,20 @@ export default {
   // Flying enemies circle in place: [column, row] of the orbit's centre, orbit radius in units.
   enemies: [[5, 22.5, 45], [53, 23.5, 50], [75, 20, 45]],
 
+  // Where the king's wind sets you down (levels/meadow/dragonKingdom.js): [column, deck row, facing].
+  entries: { windFoot: [22.5, 18, 1] },
+
   // A meditation shrine, to enter your soul palace (see soul.js): [column, deck row].
   shrines: [[51, 17]],
 
   // See skyCity.js. Positions are [column, row of the deck they stand on]. area: where the city is,
-  // for the welcome message: [first column, width, lowest row]. Buildings: [column, deck row, kind, size].
+  // for the welcome message: [first column, width, lowest row, highest row]. Buildings: [column, deck row, kind, size].
   // Kinds: 'gate', 'house', 'tower' (size: height in tiles), 'temple' (the great hall), 'windmill',
   // 'garden' (size: width in tiles), 'statue'. Lamps: [column, row]. Clouds: [column, row, size].
   // Folk drift about: [column, deck row, how far they wander in tiles].
   skyCity: {
     obelisk: [40, 17],
-    area: [6, 76, 20],
+    area: [6, 76, 20, 0],
     buildings: [
       [9, 18, 'gate'], [13, 18, 'house'], [17, 18, 'tower', 4], [32.5, 17, 'temple'], [45, 17, 'tower', 5.5],
       [48, 17, 'house'], [60.5, 19, 'windmill'], [65.5, 19, 'garden', 5], [71, 19, 'statue'],

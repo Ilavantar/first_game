@@ -527,6 +527,31 @@ export const DRAKE = {
   respawnTime: 120,
 };
 
+// The other beasts of the high skies (see skyFoes.js), between the drake skies and the dragon kingdom.
+//   sight: notices you this close. lose, leash: gives up this far from you, or from home. touch: damage from bumping into it.
+export const SKY_FOES = {
+  hitGuard: 0.25, spacing: 64,
+  // Gargoyles: broken statues until you come near.
+  gargoyle: { radius: 17, hp: 6, energy: 9, respawn: 150, sight: 215, lose: 540, leash: 640,
+    wake: 0.6,          // its eyes light up and the stone cracks this long before it takes off (your warning)
+    speed: 212, strike: 185, aim: 0.42, lunge: 430, lungeTime: 0.5, recover: 0.9,
+    damage: 24, touch: 12,
+    breakPower: 3 },    // asleep, only a blow at least this mighty gets through the stone
+  // Storm wyverns: they keep away and call down lightning.
+  wyvern: { radius: 22, hp: 12, energy: 20, respawn: 180, sight: 370, lose: 760, leash: 900,
+    wake: 0.6, patrol: 95, speed: 235,
+    dist: 200, height: 105, // it hovers this far to the side of you, and this far above
+    gap: [1.5, 2.6], aim: 0.45,
+    mark: 0.8,          // a line of light shows where lightning will fall for this long (your cue to move)
+    strike: 0.24, width: 26, reach: 320, // it burns this long, this wide, from this far above you
+    rage: 0.5,          // below this share of its health, three bolts at once
+    damage: 26, touch: 16 },
+  // Storm wisps: only their shock hurts, on a steady rhythm.
+  wisp: { radius: 9, hp: 2, energy: 4, respawn: 120, patrol: 34,
+    calm: 2.2, swell: 0.8, shock: 0.32, // calm this long, then it swells (your warning), then the shock
+    reach: 62, damage: 15 },
+};
+
 // Sharks in the deep sea (see sharks.js). Schools of them patrol a ring round the city of the sea
 // people, so whichever way you swim down to it you cross one. They out-swim a fish (200) and fish
 // form can't fight back: crossing them takes stronger magic under water (Water breathing, the kraken).
@@ -690,22 +715,32 @@ export const TRADE = {
     forest: { drakeEgg: 20, pearl: 15,
       healingTonic: 12, mintSalve: 9, glowLamp: 18, cloudDraught: 24, grapeCordial: 20, coralBalm: 40, stormPerfume: 60, truffleBroth: 80,
       tideElixir: 45, emberDraught: 48, coralCharm: 70, amberElixir: 90, stormPhial: 95, giantsBrew: 150, sunPearl: 210,
+      skyLens: 42, sunfireTonic: 74, starCompass: 150, celestialCrown: 480,
       lanternOil: 34, ghostPerfume: 62, nightBrooch: 95, scaleAegis: 110, heartOfTheSea: 330,
       silkBandage: 26, opalLantern: 52, moonsilverBell: 88, runeCharm: 125, mountainHeart: 290 },
     steam: { pearl: 40, drakeEgg: 8,
       healingTonic: 9, mintSalve: 12, glowLamp: 24, cloudDraught: 20, grapeCordial: 28, coralBalm: 55, stormPerfume: 46, truffleBroth: 62,
       tideElixir: 70, emberDraught: 34, coralCharm: 100, amberElixir: 75, stormPhial: 80, giantsBrew: 115, sunPearl: 250,
+      skyLens: 48, sunfireTonic: 56, starCompass: 190, celestialCrown: 480,
       lanternOil: 38, ghostPerfume: 70, nightBrooch: 135, scaleAegis: 125, heartOfTheSea: 370,
       silkBandage: 20, opalLantern: 66, moonsilverBell: 80, runeCharm: 110, mountainHeart: 310 },
     // The dwarves buy ore and stones just as they are, and pay best for what's made of them (and for strong drink).
     dwarf: { caveSilk: 6, caveAmber: 14, fireOpal: 16, moonsilver: 20, runeStone: 30,
       glowLamp: 26, truffleBroth: 85, emberDraught: 58, amberElixir: 95, giantsBrew: 175,
+      sunfireTonic: 66, starCompass: 165, celestialCrown: 520,
       silkBandage: 24, opalLantern: 74, moonsilverBell: 100, runeCharm: 150, mountainHeart: 360 },
     // The deep folk take the finds of the dark just as they are, and pay best for what's made of them.
     // Fire and stone from the mountains are wonders to them.
     deep: { pearl: 30, lanternKelp: 8, ghostLily: 18, blackPearl: 32, leviathanScale: 36, fireOpal: 26,
       grapeCordial: 24, coralBalm: 48, tideElixir: 64, coralCharm: 95, opalLantern: 90,
+      sunfireTonic: 84, starCompass: 170, celestialCrown: 540,
       lanternOil: 42, ghostPerfume: 82, nightBrooch: 165, scaleAegis: 160, heartOfTheSea: 450, mountainHeart: 380 },
+    // The dragons' hoard keeper buys finds of the high skies as they are, and anything that glitters. No drake eggs, mind.
+    hoard: { cloudglass: 9, sunfireLily: 22, stormOrchid: 14, starShard: 60, pearl: 26, fireOpal: 22, moonsilver: 24, blackPearl: 34,
+      stormPerfume: 62, skyLens: 56, sunfireTonic: 90, coralCharm: 90, opalLantern: 70, moonsilverBell: 105, runeCharm: 120, nightBrooch: 145,
+      scaleAegis: 130, sunPearl: 270, starCompass: 200, mountainHeart: 370, heartOfTheSea: 390, celestialCrown: 600 },
+    // The usurper king wants only what fell from the celestial realm, and pays like a king.
+    king: { starShard: 100, starCompass: 260, celestialCrown: 900 },
   },
 };
 

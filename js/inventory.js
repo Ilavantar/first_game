@@ -100,6 +100,18 @@ const SCALE_ICON = `<svg viewBox="0 0 24 24"><defs><linearGradient id="scaleG" x
   <path d="M12 1.5c6 1 9.5 5 9.5 10.5S17 22 12 23.5C7 22 2.5 17.5 2.5 12S6 2.5 12 1.5z" fill="url(#scaleG)" stroke="#0e3a48" stroke-width=".9"/>
   <path d="M5.5 12c0-4 2.5-6.5 6.5-7.2 4 .7 6.5 3.2 6.5 7.2M8.5 13.5c0-3 1.3-4.7 3.5-5.2 2.2.5 3.5 2.2 3.5 5.2M12 13v8" stroke="#d8fff8" stroke-width="1" fill="none" opacity=".75"/></svg>`;
 
+const CLOUDGLASS_ICON = `<svg viewBox="0 0 24 24"><defs><linearGradient id="cloudglassG" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#a8dcf4"/><stop offset="1" stop-color="#7a8ce0"/></linearGradient></defs>
+  <path d="M3 23c-1-3 2-4 4-3 1-3 6-3 7 0 3-2 7 0 6 3z" fill="#dfe6f6"/><path d="M11 21 8 9l4-8 4 7-1 13zM8 21l-4-7 1-5 3 4zM15 21l1-8 4-3v6z" fill="url(#cloudglassG)" stroke="#6a86c8" stroke-width=".7"/>
+  <path d="M12 1l-.6 20M4.6 10 8 21M20 10l-4 11" stroke="#fff" stroke-width=".8" opacity=".8" fill="none"/></svg>`;
+const SUNFIRE_ICON = `<svg viewBox="0 0 24 24"><path d="M12 24c0-5-1-7 0-12" stroke="#6a7a3a" stroke-width="1.6" fill="none"/><path d="M12 22c-4 0-7-2-8-5 4 0 7 2 8 5zM12 20c3-3 6-3 8-2-2 2-5 3-8 2z" fill="#7f9a44"/>
+  <g stroke="#b83a10" stroke-width=".6"><path d="M12 14C6 14 2 10 2 5c4 1 8 4 10 9zM12 14c6 0 10-4 10-9-4 1-8 4-10 9z" fill="#ff7a24"/><path d="M12 14C8 11 6 6 8 1c3 3 5 8 4 13zM12 14c4-3 6-8 4-13-3 3-5 8-4 13z" fill="#ffa632"/><path d="M12 14c-2-4-2-9 0-13 2 4 2 9 0 13z" fill="#ffd85a"/></g>
+  <g fill="#fff6c8"><circle cx="10" cy="8" r=".9"/><circle cx="14" cy="8" r=".9"/><circle cx="12" cy="5.5" r=".9"/></g></svg>`;
+const STAR_SHARD_ICON = `<svg viewBox="0 0 24 24"><defs><radialGradient id="starShardG" cx=".45" cy=".4" r=".7">
+  <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#fff0a8"/><stop offset="1" stop-color="#e0a028"/></radialGradient></defs>
+  <circle cx="12" cy="12" r="11" fill="#fff0b0" opacity=".25"/><path d="M12 1l3 7.4 8 .6-6 5.2 1.6 4L15 23l-3-5-5.5 4 1.7-7.4L1 9l8-.6z" fill="url(#starShardG)" stroke="#a86a10" stroke-width=".8"/>
+  <path d="M12 1v17M1 9l11 3 11-3M15 23l-3-11-5.5 10" stroke="#fffbe0" stroke-width=".8" fill="none" opacity=".85"/><path d="M16.6 18.2 15 23l-1.2-2z" fill="#8a5a10"/></svg>`;
+
 // Things brewed and made in the alchemist laboratory (see alchemy.js). A potion is a round flask
 // with a cork, in the colour of what's inside.
 const potion = (liquid, glow, extra = '') => `<svg viewBox="0 0 24 24">
@@ -159,6 +171,13 @@ const HEART_ICON = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="11" fi
   <path d="M12 22 8 12l4-6 4 6z" fill="#ff9a3a"/><path d="M12 19l-2-7 2-3.5L14 12z" fill="#fff0b0"/><path d="M3 12.5 8 12 5 5M21 12.5 16 12l3-7" stroke="#ff8a6a" stroke-width=".8" fill="none"/>
   <path d="M12 22 3 12.5 5 5l5-1.5L12 6l2-2.5L19 5l2 7.5z" fill="none" stroke="#cfe2fa" stroke-width="1.1"/></svg>`;
 const LANTERN_OIL_ICON = potion('#f2b830', '#fff4b8', '<circle cx="12" cy="15.5" r="2.3" fill="#fffbe0"/><path d="M12 11.5v1M8.6 13.5l.9.6M15.4 13.5l-.9.6" stroke="#fffbe0" stroke-width=".9"/>');
+const SKY_LENS_ICON = `<svg viewBox="0 0 24 24"><path d="M14.5 15.5 21 22" stroke="#8a5a2c" stroke-width="3.4" stroke-linecap="round"/><circle cx="10" cy="10" r="8.5" fill="#d8a848"/><circle cx="10" cy="10" r="6.6" fill="#bfe8fa"/>
+  <path d="M4.5 12c2-2 3-.5 4.5-1.500s3-1 4 .5 2 .5 3 .5a6.6 6.6 0 0 1-11.5.5z" fill="#fff"/><path d="M6 8c.8-1.8 2-2.6 3.6-2.8" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>`;
+const SUNFIRE_TONIC_ICON = potion('#ff7a24', '#fff0a0', '<path d="M12 9.500c2.6 2.4 2.8 5 0 7-2.8-2-2.6-4.6 0-7z" fill="#ffd85a"/><path d="M8 6c-2-.4-3-2-3-3.600C7 2.6 8.6 3.8 8 6zM16 6c2-.4 3-2 3-3.600C17 2.6 15.4 3.8 16 6z" fill="#ffa632"/>');
+const STAR_COMPASS_ICON = `<svg viewBox="0 0 24 24"><path d="M10 1h4v3h-4z" fill="#8aa8d0"/><circle cx="12" cy="13" r="10" fill="#cfe2fa"/><circle cx="12" cy="13" r="8" fill="#1e2a5a"/>
+  <g fill="#cfe2fa"><circle cx="12" cy="6.6" r=".8"/><circle cx="18.4" cy="13" r=".8"/><circle cx="12" cy="19.4" r=".8"/><circle cx="5.6" cy="13" r=".8"/></g><path d="M16.5 7.5 13.6 14.6 7.5 18.500l2.9-7.100z" fill="#fff0a8"/><path d="M16.5 7.5 13.6 14.6 10.4 11.400z" fill="#f0b030"/><circle cx="12" cy="13" r="1.3" fill="#fff"/></svg>`;
+const CROWN_ICON = `<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="10" ry="3" fill="none" stroke="#fff0a8" stroke-width="1.4"/><path d="M3 20 1.5 9l5.5 4.500L12 5l5 8.500L22.5 9 21 20z" fill="#f2c040" stroke="#9a6a10" stroke-width=".8"/><path d="M3 20h18v2.500H3z" fill="#d89a28"/>
+  <path d="M12 8.500l1.3 3.2 3.2.3-2.5 2 .8 3.2-2.8-1.7-2.8 1.7.8-3.2-2.5-2 3.2-.3z" fill="#fffbe0"/><circle cx="1.8" cy="8.6" r="1.4" fill="#ff7a24"/><circle cx="22.2" cy="8.6" r="1.4" fill="#ff7a24"/><circle cx="12" cy="4.5" r="1.6" fill="#bfe8fa"/></svg>`;
 const GHOST_PERFUME_ICON = `<svg viewBox="0 0 24 24"><circle cx="12" cy="16" r="7.5" fill="#cfe0ff" opacity=".45"/><path d="M5 17.5c3-1.5 5 1 7.5 0s4.5-1 6.5 0a7.2 7.2 0 0 1-14 0z" fill="#8ab0f0"/>
   <circle cx="12" cy="16" r="7.5" fill="none" stroke="#b8ccf4" stroke-width="1"/><path d="M10 6h4v3h-4z" fill="#d8a848"/>
   <g fill="#f2f6ff" stroke="#9ab4e8" stroke-width=".5"><path d="M12 6C9 6 7 4 7 1.8 9.5 1.8 11.5 3 12 6zM12 6c3 0 5-2 5-4.2C14.5 1.8 12.5 3 12 6z"/><path d="M12 6c-1.5-1.5-1.5-4 0-5.5C13.5 2 13.5 4.5 12 6z"/></g></svg>`;
@@ -175,7 +194,7 @@ const SEA_HEART_ICON = `<svg viewBox="0 0 24 24"><defs><radialGradient id="seaHe
 // Every kind of thing the bag can hold, in the order they're shown. tier: how rare it is, shown in
 // the bag ('common' things grow where anyone can walk or dive, 'uncommon' ones need a spell or a form
 // to reach, 'rare' ones grow by the most dangerous places, 'crafted' ones are made in the alchemist
-// laboratory: see RECIPES in alchemy.js).
+// laboratory: see RECIPES in alchemy.js), and 'legendary' ones lie where only a small bird fits, high in the shattered sky.
 export const ITEMS = {
   pearl: { name: 'Pearl', plural: 'Pearls', icon: PEARL_ICON, color: '230, 220, 245',
     description: 'From the giant clams in the sharks\' waters. Take one while the clam is open.' },
@@ -221,6 +240,12 @@ export const ITEMS = {
     description: 'From the bone trench, where the great whales come to rest. It holds the dark like a white pearl holds the light.' },
   leviathanScale: { name: 'Leviathan scale', plural: 'Leviathan scales', icon: SCALE_ICON, color: '80, 220, 200', tier: 'rare',
     description: 'As big as a plate and harder than steel. The leviathan sheds them along its way. Best picked up while it\'s elsewhere.' },
+  cloudglass: { name: 'Cloudglass', plural: 'Cloudglass', icon: CLOUDGLASS_ICON, color: '170, 220, 245', tier: 'uncommon',
+    description: 'Lightning struck a cloud, and the cloud froze to glass. It lies on the ruins above the drake skies.' },
+  sunfireLily: { name: 'Sunfire lily', plural: 'Sunfire lilies', icon: SUNFIRE_ICON, color: '255, 140, 50', tier: 'rare',
+    description: 'A flower that opens like a flame, high in the shattered sky and in the gardens of the dragon kingdom. Dragons are fond of the smell.' },
+  starShard: { name: 'Star shard', plural: 'Star shards', icon: STAR_SHARD_ICON, color: '255, 232, 150', tier: 'legendary',
+    description: 'A piece of the celestial realm, broken off when the dragon king was thrown out of it. They came to rest deep among the ruins, where only a small bird can go.' },
   // Made in the alchemist laboratory (alchemy.js), to sell to the traders.
   healingTonic: { name: 'Healing tonic', plural: 'Healing tonics', icon: TONIC_ICON, color: '230, 90, 80', tier: 'crafted',
     description: 'A red tonic of redcaps and sage. Every village healer wants a few.' },
@@ -264,6 +289,14 @@ export const ITEMS = {
     description: 'A black pearl in a star of moonsilver. The deep folk say it brings you home in the dark.' },
   scaleAegis: { name: 'Scale aegis', plural: 'Scale aegises', icon: AEGIS_ICON, color: '80, 200, 190', tier: 'crafted',
     description: 'A shield of leviathan scales bound with cave silk. Light as a leaf, and nothing has ever bitten through one.' },
+  skyLens: { name: 'Sky lens', plural: 'Sky lenses', icon: SKY_LENS_ICON, color: '160, 215, 240', tier: 'crafted',
+    description: 'Cloudglass ground smooth, with a cloudbell pressed inside. Look through it and the weather a week from now looks back.' },
+  sunfireTonic: { name: 'Sunfire tonic', plural: 'Sunfire tonics', icon: SUNFIRE_TONIC_ICON, color: '255, 130, 50', tier: 'crafted',
+    description: 'Sunfire lilies steeped with a redcap. One sip and you breathe a little smoke.' },
+  starCompass: { name: 'Star compass', plural: 'Star compasses', icon: STAR_COMPASS_ICON, color: '240, 220, 140', tier: 'crafted',
+    description: 'A star shard for a needle, in moonsilver, under cloudglass. It doesn\'t point north. It points up.' },
+  celestialCrown: { name: 'Celestial crown', plural: 'Celestial crowns', icon: CROWN_ICON, color: '255, 214, 100', tier: 'crafted',
+    description: 'Star shards set in sunfire and cloudglass, like the crowns they wear beyond the sealed gate. Somebody up there would give half a hoard for it.' },
   heartOfTheSea: { name: 'Heart of the sea', plural: 'Hearts of the sea', icon: SEA_HEART_ICON, color: '120, 240, 230', tier: 'crafted',
     description: 'A small sister of the great Heart in the city of the deep folk: every treasure of the deep around a drake egg\'s fire. Hold it to your ear.' },
   mountainHeart: { name: 'Mountain heart', plural: 'Mountain hearts', icon: HEART_ICON, color: '255, 110, 70', tier: 'crafted',
@@ -273,7 +306,7 @@ export const ITEMS = {
   sunPearl: { name: 'Sun pearl', plural: 'Sun pearls', icon: STONE_ICON, color: '255, 216, 106', tier: 'crafted',
     description: 'The alchemist\'s masterpiece: pearls and drake eggs fused into a little sun.' },
 };
-const TIER_NAMES = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', crafted: 'Crafted' };
+const TIER_NAMES = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', legendary: 'Legendary', crafted: 'Crafted' };
 
 let ui = null;
 let open = false;

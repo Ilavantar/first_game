@@ -7,6 +7,7 @@ import { drakes } from './drakes.js';
 import { sharks } from './sharks.js';
 import { giants } from './giants.js';
 import { monsters } from './seaMonsters.js';
+import { skyFoes } from './skyFoes.js';
 import { onScreen } from './view.js';
 
 let flyers = []; // this map's bats, hunters and spitters (main.js keeps them)
@@ -33,6 +34,7 @@ export function foesNear(x, y, range, inSight = false) {
   add(beasts, walker('beast'));
   add(giants, walker('giant'));
   add(monsters, round('monster'));
+  add(skyFoes, round('skyFoe'));
   return out.sort((a, b) => a.d - b.d);
 }
 

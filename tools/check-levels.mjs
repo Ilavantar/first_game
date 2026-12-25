@@ -21,13 +21,13 @@ try {
   process.exit(1);
 }
 
-const TILES = '.,#B=~wmSPRCDLVOA234';
-const SOLID = new Set('#B=mSPRCDVOA');
+const TILES = '.,#B=~wmSPRCDLVOA234THK';
+const SOLID = new Set('#B=mSPRCDVOATHK');
 
 // Things that float (they must not be inside rock) and things that stand on something (the tile
 // at their row is what they stand on, so it must be solid or water, with room above it).
 // Anything not listed is only checked for being inside its region and on the map.
-const FLOATS = new Set(['gems', 'enemies', 'drakes', 'sharks', 'seaCity.jellies', 'seaCity.fish', 'seaCity.folk', 'monsters', 'deepCity.heart', 'deepCity.folk', 'deepCity.riders', 'skyCity.lamps', 'entries', 'start']);
+const FLOATS = new Set(['gems', 'enemies', 'drakes', 'sharks', 'seaCity.jellies', 'seaCity.fish', 'seaCity.folk', 'monsters', 'deepCity.heart', 'deepCity.folk', 'deepCity.riders', 'skyCity.lamps', 'dragonKingdom.flyers', 'dragonKingdom.seal', 'entries', 'start']);
 const STANDS = new Set([
   'trees', 'obelisk', 'giants', 'beasts', 'camp', 'clams', 'forage', 'traders', 'infra', 'shrines',
   'village.huts', 'village.obelisk', 'village.fire', 'village.villagers',
@@ -36,6 +36,7 @@ const STANDS = new Set([
   'drakeSkies.ruins', 'drakeSkies.nests',
   'steamCity.buildings', 'steamCity.lamps', 'steamCity.folk',
   'dwarfCity.buildings', 'dwarfCity.lamps', 'dwarfCity.folk', 'delve.props',
+  'dragonKingdom.buildings', 'dragonKingdom.braziers', 'dragonKingdom.dragons',
   'abyss.props', 'deepCity.buildings', 'deepCity.lamps', 'deepCity.coral',
   'seaCity.buildings', 'seaCity.lamps', 'seaCity.coral', 'seaCity.kelp', 'seaCity.vents',
 ]);
@@ -89,11 +90,13 @@ function checkThings(where, data, o, map) {
     if (FLOATS.has(name) && SOLID.has(tile(c, name === 'start' || name === 'entries' ? r - 1 : r))) {
       problem(where, `${name} ${show(v)} is buried in rock`);
     }
+    // Of the beasts of the high skies, gargoyles perch on something and the others float.
+    if (name === 'skyFoes' && v[2] !== 'gargoyle' && SOLID.has(tile(c, r))) problem(where, `${name} ${show(v)} is buried in rock`);
     if ((name === 'beasts' && v[2] === 'spider') || (name === 'delve.props' && v[2] === 'web') || (name === 'dwarfCity.buildings' && v[2] === 'chandelier') || (name === 'deepCity.buildings' && v[2] === 'hanging')) {
       // These hang from the rock over them: their row is the first open one under it.
       if (SOLID.has(tile(c, r))) problem(where, `${name} ${show(v)} is buried in rock`);
       else if (!SOLID.has(tile(c, r - 1))) problem(where, `${name} ${show(v)} hangs from thin air (its row should be the first open row under the rock)`);
-    } else if (STANDS.has(name)) {
+    } else if (STANDS.has(name) || (name === 'skyFoes' && v[2] === 'gargoyle')) {
       const floor = tile(c, r), above = tile(c, r - 1);
       const inTunnel = name === 'forage' && above === 'm'; // finds may grow in a tiny tunnel
       if (SOLID.has(above) && !BEHIND.has(name) && !inTunnel) problem(where, `${name} ${show(v)} is sunk into the ground (its row should be the row it stands on)`);
@@ -224,6 +227,40 @@ for (const g of REGIONS) {
     const m = K.radius / TILE;
     if (![[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([x, y]) => wet(Math.floor(c + x), Math.floor(r + y)))) problem('monsters', `${show(v)} (map position) has no room for its body there`);
     if (r >= city[2]) problem(`region 'deepCity'`, `monster ${show(v)} (map position) is in the city, and the city is safe`);
+  }
+}
+
+// 7. The high skies: an elder dragon (the biggest form that flies) can get from the drake skies up to the dragon kingdom,
+// which is safe, and every star shard lies where only a small bird can go: not that dragon, a sky dragon or someone on foot.
+{
+  const { SKY_FOES } = await import('../js/config.js');
+  const meadow = MAPS.meadow, map = meadow.map, W = map[0].length, { pos } = placeRegions(REGIONS);
+  const drakes = pos.get('drakeSkies'), kingdom = pos.get('dragonKingdom');
+  const bottom = drakes.r + 20, left = drakes.c;
+  const open = (c, r) => c >= left && c < W && r >= 0 && r < bottom && !SOLID.has(map[r][c]);
+  // Every tile a body w x h tiles big can cover, coming from the open sky at the bottom.
+  const reach = (w, h) => {
+    const fits = (c, r) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!open(c + x, r + y)) return false; return true; };
+    const seen = new Set(), covered = new Set(), queue = [];
+    const visit = (c, r) => { if (!seen.has(r * W + c) && fits(c, r)) { seen.add(r * W + c); queue.push([c, r]); } };
+    for (let c = left; c < W; c++) visit(c, bottom - h);
+    for (const [c, r] of queue) {
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) covered.add((r + y) * W + c + x);
+      visit(c + 1, r); visit(c - 1, r); visit(c, r + 1); visit(c, r - 1);
+    }
+    return covered;
+  };
+  const elder = reach(3, 2);
+  if (![...elder].some((i) => i < (kingdom.r + 40) * W)) problem(`region 'dragonKingdom'`, 'there is no way up to it wide enough for an elder dragon');
+  const bird = reach(1, 1), dragon = reach(2, 2), walker = reach(1, 2);
+  for (const v of meadow.forage.filter((f) => f[2] === 'starShard')) {
+    const i = (Math.floor(v[1]) - 1) * W + Math.floor(v[0]);
+    if (!bird.has(i)) problem('forage', `${show(v)} (map position): a small bird can't get to this star shard`);
+    else if (dragon.has(i) || walker.has(i)) problem('forage', `${show(v)} (map position): this star shard isn't only for small birds`);
+  }
+  for (const v of meadow.skyFoes) if (!SKY_FOES[v[2]]?.radius) problem('skyFoes', `${show(v)} (map position): unknown kind`);
+  for (const kind of ['enemies', 'giants', 'beasts', 'drakes', 'skyFoes']) {
+    for (const v of meadow[kind] ?? []) if (v[0] >= left && v[1] < kingdom.r + 46) problem(`region 'dragonKingdom'`, `${kind} ${show(v)} (map position) is in the kingdom, and the kingdom is safe`);
   }
 }
 

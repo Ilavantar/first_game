@@ -12,11 +12,12 @@ import { ELDER } from '../config.js';
 import { approach } from '../physics.js';
 import { steerX, inputY, controlLocked } from './common.js';
 
-const C = {
+const RED = {
   back: '#5e1616', body: '#9c2a22', light: '#d0523a', belly: '#e6b25a', plate: '#b9873a',
   wing: '#b8452a', wingFar: '#6e2018', bone: '#3d1010', horn: '#efe0bd', claw: '#f6ecd0',
   eye: '#ffd23a', ember: '255, 140, 40',
 };
+let C = RED; // the colours being drawn with (see drawDragon)
 
 const mix = (a, b, k) => a + (b - a) * k;
 const ease = (k) => k * k * (3 - 2 * k);
@@ -27,7 +28,7 @@ function init(p) {
   return { phase: 0, air: p.onGround ? 0 : 1, jaw: 0, mouthT: 0, walk: 0, dt: 0 };
 }
 
-export default {
+const form = {
   id: 'elder',
   w: ELDER.w, h: ELDER.h,
   canSword: true,                  // the sword button rakes its claws (attackBox below)
@@ -121,6 +122,23 @@ export default {
     ctx.restore();
   },
 };
+
+export default form;
+
+// The same dragon for others of its kind (the dragon kingdom's, see dragonKingdom.js), standing with its feet at (x, y).
+// look: its colours, the same keys as RED. d: { facing, scale, air (0 standing, 1 flying), phase (of its wing beats), walk (of
+// its steps), vx, jaw (0-1 open), lying }.
+export function drawDragon(ctx, x, y, d, look, time) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(d.scale, d.scale);
+  C = look;
+  try {
+    form.draw(ctx, { x: 0, y: 0, w: ELDER.w, h: d.lying ? 48 : ELDER.h, vx: d.vx ?? 0, vy: 0, facing: d.facing, swordT: 0,
+      elder: { phase: d.phase ?? 0, air: d.air ?? 0, jaw: d.jaw ?? 0, walk: d.walk ?? 0 } }, time);
+  } finally { C = RED; }
+  ctx.restore();
+}
 
 // One great bat wing, seen from the side. It's laid out along two axes: the span (from the
 // shoulder out to the wingtip) and the chord (from the arm back towards the tail). Seen from the
