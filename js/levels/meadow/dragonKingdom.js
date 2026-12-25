@@ -2,7 +2,7 @@
 // before two islets and a bridge. West to east: the gate, the dens and the market (the hoard keeper, a
 // meditation shrine and the king's wind, the way back down), steps up to the royal way, steps up again to the
 // hall where the usurper king lies on his dais, then down to the gardens and the roosts. Balconies float over
-// it all. The roof of cloud (`H` tiles) is the floor of the celestial realm, sealed since the king was thrown out.
+// it all. Over it all blows the celestial wind (`wind`), which nothing that flies can cross: past it lies the celestial realm.
 // It's safe: nothing hunts you here. (See dragonKingdom.js.)
 //
 // A region of the forest village map: see levels/meadow/index.js for how regions fit together, and
@@ -12,12 +12,12 @@ export default {
   id: 'dragonKingdom',
   at: { from: 'shatteredSky', col: 0, row: -48 },
   map: [
-    'TTTHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH',
-    'TTTHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH',
-    'TTTHHHHHHHHHHHHHHHHHHHH..HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH..HHHHHHHHHHHHHHHHHHHHHHHHHHHH.HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH..HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH',
-    'TTTHHHHHHHHHHHHHHHHH........HHHHHHHHHHHHHHHHHHHHHHH.......HHHHHH....HHHHHHHHHHHHHH...HHHHHHH.......HHHHHHHHHHHHHHHHHHHHHHH........HHHHHHHHHHHHHHHHHHHHHH........HHHHHHHHHHHHHHHHHHHHHHH......HHHHHH.....HHHHHHHHHHHHHHH.HHHHHHH........HHHHHHHHHHHHHHHHHHHHHH........HHHHHHHHHHHHHHHHHHHHHHH........HHHHHHHHHHHHHHHHHHHHHH.......HHHHH..',
-    'TTTTHHH.....HHHHHH.......................HHHHHHHH......................HHHHHHHH......................HHHHHHHH.......................HHHHHH.....HHHHHHH......................HHHHHHHH.......................HHHHHHHH......................HHHHHHHH.......H...............HHHHH.....HHHHHHH.......................HHHHHHHH................',
-    'TTTT......................................................................HH.................................................................................................................................HHH....................................................................................................H...................',
+    'TTT.....................................................................................................................................................................................................................................................................................................................................',
+    'TTT.....................................................................................................................................................................................................................................................................................................................................',
+    'TTT.....................................................................................................................................................................................................................................................................................................................................',
+    'TTT.....................................................................................................................................................................................................................................................................................................................................',
+    'TTTT....................................................................................................................................................................................................................................................................................................................................',
+    'TTTT....................................................................................................................................................................................................................................................................................................................................',
     'TTTTT...................................................................................................................................................................................................................................................................................................................................',
     'TTTTTT..................................................................................................................................................................................................................................................................................................................................',
     'TTTTTT..................................................................................................................................................................................................................................................................................................................................',
@@ -77,6 +77,9 @@ export default {
     { id: 'kingsWind', name: 'The king\'s wind', kind: 'wind', area: [134, 3, 31, 35], to: ['meadow', 'windFoot'], note: 'The king\'s wind: push up to be carried down to the sky city' },
   ],
 
+  // The celestial wind, blowing down over the kingdom: [first column, width, lowest row]. See wind.js.
+  wind: [0, 328, 9],
+
   // See dragonKingdom.js. area: where it's safe, and named when you enter: [first column, width, top row, bottom row].
   // seal: the shut gate of the celestial realm, [column, row of its middle].
   // Buildings: [column, deck row, kind, size]. Kinds: 'gate', 'den', 'spire' (size: height in tiles), 'hall', 'hoard',
@@ -104,7 +107,7 @@ export default {
       [72, 25, 0, 0.55, 4], [100, 22, 1.8, 0.45, 2], [163, 20, 0, 0.5, 1], [280, 22, 2, 0.5, 0], [300, 14, 0, 0.7, 4],
     ],
     flyers: [
-      [30, 20, 12, 0.6, 1], [80, 14, 22, 0.8, 0], [115, 27, 9, 0.45, 3], [150, 10, 26, 0.7, 4], [178, 23, 10, 0.5, 2], [205, 9, 20, 0.85, 1], [268, 12, 18, 0.65, 2], [312, 21, 9, 0.5, 0],
+      [30, 20, 12, 0.6, 1], [80, 14, 22, 0.8, 0], [115, 27, 9, 0.45, 3], [150, 12, 26, 0.7, 4], [178, 23, 10, 0.5, 2], [205, 12, 20, 0.85, 1], [268, 13, 18, 0.65, 2], [312, 21, 9, 0.5, 0],
     ],
   },
 

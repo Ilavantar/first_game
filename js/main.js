@@ -31,6 +31,7 @@ import { drawMonsters, drawMonsterLights } from './monsterArt.js';
 import { setupAbyss, drawAbyss, drawAbyssDark, drawAbyssLights, abyssNote, depthBelow } from './abyss.js';
 import { setupDeepCity, updateDeepCity, drawDeepCity, drawDeepCityLights, deepCityNote, inDeepCity } from './deepCity.js';
 import { setupSkyFoes, updateSkyFoes, updateSkyFoeRespawns, drawSkyFoes, skyFoes, bolts, boltBox, skyFoeBite, skyFoeHitPlayer, hitSkyFoe } from './skyFoes.js';
+import { setupWind, windNote, drawWind } from './wind.js';
 import { setupDragonKingdom, updateDragonKingdom, drawDragonKingdom, dragonKingdomNote, inDragonKingdom } from './dragonKingdom.js';
 import { updateSight } from './sight.js';
 import { setupSkyCity, updateSkyCity, drawSkyCity, skyCityNote } from './skyCity.js';
@@ -108,6 +109,7 @@ function enterMap(id, entry, form = 'human') {
   setupDeepCity(data);
   setupAbyss(data);
   setupDragonKingdom(data);
+  setupWind(data);
   setupDelve(data);
   setupGiants(id, data);
   setupBeasts(id, data);
@@ -211,7 +213,7 @@ function update(dt) {
     // So do the mushrooms, herbs and other finds (see forage.js).
     const found = updateForage(player);
     if (found) for (const [kind, n] of Object.entries(found)) toast(`${ITEMS[kind].name}! ${bagNote(kind, n)}`, 2000);
-    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? deepCityNote(player) ?? abyssNote(player) ?? dragonKingdomNote(player) ?? drakeNote(player);
+    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? deepCityNote(player) ?? abyssNote(player) ?? dragonKingdomNote(player) ?? windNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
     const ob = obeliskUsed();
     if (ob === 'menu' && player.form === 'human') openBuildMenu();
@@ -606,6 +608,7 @@ function draw() {
   drawClamLights(ctx, time);
   drawForageLights(ctx, time);
   drawEffects(ctx);
+  drawWind(ctx, cam, viewW, viewH, time);
   drawTraderSigns(ctx);
   drawInfraSigns(ctx);
   if (deadT <= 0) drawMeters(ctx, player);

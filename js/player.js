@@ -1,5 +1,6 @@
 // The player: one body that can take different forms (see forms/).
 // This file holds what every form shares: state, form switching, hits, breath and stamina.
+import { inWind } from './wind.js';
 import { PLAYER_START, waterAt } from './level.js';
 import { PLAYER, SWIM, BIRD, WATER_BREATHING, NIGHT_VISION, PARADISE } from './config.js';
 import { moveAndCollide, pushOut, roomFor } from './physics.js';
@@ -97,7 +98,12 @@ export function updatePlayer(p, dt) {
   const next = f.update(p, dt);
   if (next) { setForm(p, next); p.fallTop = p.y; return; }
   const wasOnGround = p.onGround;
+  // Wind carries the body along, on top of its own speed.
+  p.windproof = Math.max(0, (p.windproof ?? 0) - dt);
+  const own = { vx: p.vx, vy: p.vy }, wind = inWind(p, p.windproof > 0 || f.windproof);
+  if (wind) Object.assign(p, wind);
   moveAndCollide(p, dt);
+  if (wind) { if (p.vx) p.vx = own.vx; if (p.vy) p.vy = own.vy; } // unless it met something solid
   f.afterMove?.(p);
 
   // Falling: only a human falls hard. Water and the other forms break the fall.

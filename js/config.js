@@ -552,6 +552,14 @@ export const SKY_FOES = {
     reach: 62, damage: 15 },
 };
 
+// The wind that shuts the way up from the dragon kingdom (see wind.js).
+export const WIND = {
+  depth: 5,       // it reaches full force this many blocks in from its lower edge
+  speed: 1300,    // how fast it carries you there (the fastest thing you can do is Rainbow dash, at 860)...
+  least: 160,     // ...and it always wins by at least this much
+  rim: 6,         // over this many blocks at its west end it blows outwards instead
+};
+
 // Sharks in the deep sea (see sharks.js). Schools of them patrol a ring round the city of the sea
 // people, so whichever way you swim down to it you cross one. They out-swim a fish (200) and fish
 // form can't fight back: crossing them takes stronger magic under water (Water breathing, the kraken).
