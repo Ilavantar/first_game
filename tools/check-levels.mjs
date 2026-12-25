@@ -259,9 +259,8 @@ for (const g of REGIONS) {
     else if (dragon.has(i) || walker.has(i)) problem('forage', `${show(v)} (map position): this star shard isn't only for small birds`);
   }
   for (const v of meadow.skyFoes) if (!SKY_FOES[v[2]]?.radius) problem('skyFoes', `${show(v)} (map position): unknown kind`);
-  // The wind over the kingdom covers it from end to end.
-  const wind = meadow.wind;
-  if (!wind || wind[0] !== left || wind[0] + wind[1] !== W) problem(`region 'dragonKingdom'`, 'the wind over it has a gap at the side');
+  if (!(meadow.wind > 0)) problem(`region 'dragonKingdom'`, 'there is no wind at the top of the world');
+  for (let r = kingdom.r; r < drakes.r; r++) if (!open(left, r)) problem('the high skies', `the west side is shut at map row ${r}: you should be able to fly in from there`);
   for (const kind of ['enemies', 'giants', 'beasts', 'drakes', 'skyFoes']) {
     for (const v of meadow[kind] ?? []) if (v[0] >= left && v[1] < kingdom.r + 46) problem(`region 'dragonKingdom'`, `${kind} ${show(v)} (map position) is in the kingdom, and the kingdom is safe`);
   }

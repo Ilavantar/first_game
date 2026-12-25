@@ -34,6 +34,7 @@ const area = (v, o) => [v[0] + o.c, v[1], v[2] + o.r, ...(v[3] === undefined ? [
 const box = (v, o) => [v[0] + o.c, v[1], v[2] + o.r, v[3] + o.r, ...v.slice(4)]; // [first column, width, top row, bottom row]
 const rows = (v, o) => v.map((r) => r + o.r);                                  // [row, row]
 const col = (v, o) => v + o.c;
+const row = (v, o) => v + o.r;
 const piece = (v, o) => ({ ...v, at: point(v.at, o) });                        // { at: [column, row], ... }
 const exit = (v, o) => ({ ...v, area: box(v.area, o) });
 const entries = (v, o) => Object.fromEntries(Object.entries(v).map(([k, p]) => [k, point(p, o)]));
@@ -45,6 +46,7 @@ span.spots = (v) => [[v[0], v[2]], [v[1], v[2]]];
 area.spots = (v) => [[v[0], v[2]]];
 box.spots = (v) => [[v[0], v[2]], [v[0] + v[1] - 1, v[3]]];
 col.spots = (v) => [[v, null]];
+row.spots = (v) => [[null, v]];
 rows.spots = (v) => v.map((r) => [null, r]);
 piece.spots = (v) => [v.at];
 exit.spots = (v) => box.spots(v.area);
@@ -79,7 +81,7 @@ export const RULES = {
   temple: { obelisk: point, ruins: list(piece), seaweed: list(point) },
   skyCity: { obelisk: point, area, buildings: list(point), lamps: list(point), clouds: list(point), folk: list(point) },
   drakeSkies: { area, ruins: list(point), nests: list(point) },
-  wind: area,
+  wind: row,
   highSkies: { areas: list(box) },
   dragonKingdom: { area: box, seal: point, buildings: list(point), braziers: list(point), dragons: list(point), flyers: list(point) },
   delve: { areas: list(box), props: list(point) },

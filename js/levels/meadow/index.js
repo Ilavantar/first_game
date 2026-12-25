@@ -34,7 +34,7 @@
 //   m  a tiny tunnel: solid, except for a gap along its bottom that only mouse form fits through
 //   P  the brass harbour's iron platforms (a wooden deck where it's one row thick: airships, pontoons)
 //   R  ruined sky stone: the broken platforms of an older sky city, where the drakes nest
-//   T  thundercloud: dark, solid storm cloud, the walls and belts of the high skies
+//   T  thundercloud: dark, solid storm cloud, the belts of the high skies
 //   K  dragon stone: the dragon kingdom's red masonry, trimmed with gold (a bridge if only one row)
 //   L  lava, in the deep caves: burns whatever touches it and throws it back out
 //   V  abyss rock: the black basalt of the deeps under the sea
