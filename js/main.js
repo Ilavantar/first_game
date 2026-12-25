@@ -666,6 +666,7 @@ function frame(now) {
   pollInput();
   const playing = !isMainMenuOpen() && !isPauseMenuOpen() && !isWindowOpen();
   if (playing) update(dt);
+  else if (isMainMenuOpen()) updateCamera(0); // the town, behind the menu
   updateSaveGame(gap);
   draw();
   if (playing && !travel) watchFrameRate(gap);

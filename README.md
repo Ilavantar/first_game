@@ -8,8 +8,9 @@ Play it at https://ilavantar.github.io/first_game/
 
 The game opens on a main menu (the world waits behind it):
 
-- **Continue** (**Play** when there are no saves yet): goes on with the playthrough you played last.
-- **Save slots**: five separate playthroughs (see Saves below).
+- **Continue**: goes on with the playthrough you played last (greyed out when there are no saves yet).
+- **New game**: starts a new playthrough in the first empty slot. When all five are full, you pick a save to replace.
+- **Load game**: lists your saves, to play, back up or delete one, or to load a backup code (see Saves below).
 - **Test mode**: the same game, but you start with 10,000 energy (`ENERGY.testModeStart` in `js/config.js`) to try out building. A TEST tag shows next to the energy counter, and you have the **God mode** spell from the start (see Spells).
   An **obelisk keeper** (a robed figure with a crystal staff) also stands at the west end of town, a few steps left of where you start. Push up beside them to open their window: **Obelisks** lists the four obelisks (town, forest, sunken and sky), each asleep or awake, with a **Wake** button for each and **Wake all**, free of charge. Waking the town one opens your soul palace and raises its temple, just like paying to wake it. **Fill my bag** puts 10 of everything you can gather (plants, pearls, drake eggs...) in your bag, to try out the alchemist laboratory. The keeper isn't there in the normal game. Test mode isn't saved.
 
@@ -19,7 +20,7 @@ The menu lives in `js/mainMenu.js`. While playing, the menu button in the top-le
 
 The game saves by itself, in the browser: every 10 seconds (`SAVE` in `js/config.js`), when you die or change maps, and when you leave the page. Each of the five slots is its own playthrough. A save holds your energy, buildings, obelisks, bag, chest, spell slots, health, everything you've picked up, where you are, and a bag you dropped on dying. Enemies are all back when you load.
 
-Saves belong to one browser on one device, and clearing its data deletes them. **Backup** gives a code to copy; **Use a code** in an empty slot loads it, on any device.
+Saves belong to one browser on one device, and clearing its data deletes them. **Backup** (under Load game) gives a code to copy; **Use a backup code** there loads it into an empty slot, on any device.
 
 A playthrough only runs in one tab: opening it in another stops the first, so they don't write over each other.
 
