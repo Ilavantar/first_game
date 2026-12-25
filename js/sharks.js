@@ -10,7 +10,7 @@
 //   aim -> lunge: it holds still while its eyes flare, then lunges straight at where you are.
 //           Only the lunge bites: swerve out of its way and it shoots past.
 //   home:   leave the water, get far enough away, or lure it too far from home and it swims back.
-// Fish form can't fight back and can't outswim them (a sailfish can, but not their lunge), and a human can't hold their breath this deep
+// Fish form can't fight back and can't outswim them (a lanternfish can, but not their lunge), and a human can't hold their breath this deep
 // for long: getting past them takes stronger magic under water. A water bolt or a sword hit while
 // it lines up a lunge stops the lunge.
 //

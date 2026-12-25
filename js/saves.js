@@ -9,10 +9,16 @@
 //   - a save from a newer version than this code (a phone still running an old copy) is left alone.
 // tools/check-saves.mjs (run by CI) checks that old saves still load.
 export const SLOTS = 5;
-export const VERSION = 1;
+export const VERSION = 2;
 // MIGRATIONS[n] turns a version n save into a version n + 1 one (it may change the save it's given).
 const MIGRATIONS = {
-  // 1: (save) => { save.progress.inventory.newName = save.progress.inventory.oldName; return save; },
+  // For a renamed item: (save) => { save.progress.inventory.newName = save.progress.inventory.oldName; return save; }
+  1: (save) => { // the sailfish became the lanternfish
+    const renamed = (id) => (id === 'sailfish' ? 'lanternfish' : id);
+    if (Array.isArray(save.spells)) save.spells = save.spells.map(renamed);
+    for (const s of [save.at, save.wake]) if (s?.form) s.form = renamed(s.form);
+    return save;
+  },
 };
 
 const KEY = (slot) => `first_game.save.${slot}`; // other games on the same site share the storage

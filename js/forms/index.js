@@ -6,7 +6,7 @@
 //   drawLights?(ctx, p, time) glowing parts, drawn over the water and the dark of the deep (the kraken)
 //   canSword?                can swing the sword
 //   breathesWater?           never runs out of oxygen
-//   seesDark?                sees in the dark, like the Night vision spell but without end (the sailfish)
+//   seesDark?                sees in the dark, like the Night vision spell but without end (the lanternfish)
 //   hurtKnockY?              upward knockback when hit (default PLAYER.knockbackY)
 //   flies?                   uses wing stamina (shows the stamina bar)
 //   tiny?                    fits through tiny tunnels, and giants don't notice it
@@ -22,7 +22,7 @@
 // Spells switch forms with setForm(p, id) from player.js.
 import human from './human.js';
 import fish from './fish.js';
-import sailfish from './sailfish.js';
+import lanternfish from './lanternfish.js';
 import bird from './bird.js';
 import mouse from './mouse.js';
 import raven from './raven.js';
@@ -36,4 +36,4 @@ import elder from './elder.js';
 import golem from './golem.js';
 import kraken from './kraken.js';
 
-export const FORMS = Object.fromEntries([human, fish, sailfish, bird, mouse, raven, phoenix, paradise, dragon, elder, golem, kraken, wolf, lion, god].map((f) => [f.id, f]));
+export const FORMS = Object.fromEntries([human, fish, lanternfish, bird, mouse, raven, phoenix, paradise, dragon, elder, golem, kraken, wolf, lion, god].map((f) => [f.id, f]));
