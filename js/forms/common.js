@@ -43,7 +43,7 @@ export function steerX(p, top, accel, dt) {
   p.vx = approach(p.vx, dir * top, accel, dt);
 }
 
-// Swimming for the water-only forms (the fish, the kraken): any direction at K.speed, no
+// Swimming for the water-only forms (the fish, the sailfish, the kraken): any direction at K.speed, no
 // gravity. Returns 'human' when out of the water, or leaping out of it with a jump at the surface.
 export function swimFreely(p, dt, K) {
   const pool = waterAt(p.x, p.y - p.h / 2);
