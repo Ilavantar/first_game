@@ -28,6 +28,9 @@ export const RECIPES = [
   { id: 'ghostPerfume', level: 1, needs: { ghostLily: 2, seaGrapes: 1 } },
   { id: 'nightBrooch', level: 1, needs: { blackPearl: 2, moonsilver: 1 } },
   { id: 'scaleAegis', level: 1, needs: { leviathanScale: 2, caveSilk: 1 } },
+  { id: 'skyLens', level: 1, needs: { cloudglass: 2, cloudbell: 1 } },
+  { id: 'sunfireTonic', level: 1, needs: { sunfireLily: 2, redcap: 1 } },
+  { id: 'starCompass', level: 1, needs: { starShard: 1, cloudglass: 1, moonsilver: 1 } },
   { id: 'emberDraught', level: 2, needs: { drakeEgg: 1, redcap: 2, sage: 1 } },
   { id: 'tideElixir', level: 2, needs: { seaGrapes: 2, pearl: 1 } },
   { id: 'stormPhial', level: 2, needs: { stormOrchid: 2, drakeEgg: 1, cloudbell: 1 } },
@@ -36,6 +39,7 @@ export const RECIPES = [
   { id: 'sunPearl', level: 2, needs: { pearl: 2, drakeEgg: 2, starCoral: 1, stormOrchid: 1, glowcap: 2 } },
   { id: 'mountainHeart', level: 2, needs: { runeStone: 2, moonsilver: 2, fireOpal: 2, drakeEgg: 1, pearl: 1 } },
   { id: 'heartOfTheSea', level: 2, needs: { blackPearl: 2, leviathanScale: 2, ghostLily: 2, pearl: 1, drakeEgg: 1 } },
+  { id: 'celestialCrown', level: 2, needs: { starShard: 3, sunfireLily: 2, cloudglass: 2, drakeEgg: 1, pearl: 1 } },
 ];
 for (const r of RECIPES) {
   if (!ITEMS[r.id]) throw new Error(`recipe '${r.id}': no such item in ITEMS`);

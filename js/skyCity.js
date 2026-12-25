@@ -25,7 +25,7 @@ const SASHES = ['#7fa8d8', '#d8b040', '#5c84b8', '#c98a3a'];
 export function setupSkyCity(level) {
   const S = level.skyCity ?? {};
   obelisk = S.obelisk && { ...at(S.obelisk), near: false };
-  area = S.area && { x: S.area[0] * TILE, w: S.area[1] * TILE, bottom: S.area[2] * TILE };
+  area = S.area && { x: S.area[0] * TILE, w: S.area[1] * TILE, bottom: S.area[2] * TILE, top: (S.area[3] ?? -999) * TILE };
   inCity = false;
   buildings = (S.buildings ?? []).map(([c, r, kind, size]) => ({ ...at([c, r]), kind, size: size ?? 1 }));
   lamps = (S.lamps ?? []).map((p, i) => ({ ...at(p), phase: i * 1.7 }));
@@ -61,7 +61,7 @@ export function skyCityNote(p) {
   const b = boxOf(p);
   let msg = null;
   if (area) {
-    const inside = b.x + b.w > area.x && b.x < area.x + area.w && b.y + b.h < area.bottom;
+    const inside = b.x + b.w > area.x && b.x < area.x + area.w && b.y + b.h < area.bottom && b.y > area.top;
     if (inside && !inCity && p.onGround) msg = 'The city in the clouds, home of the sky people';
     if (p.onGround || !inside) inCity = inside;
   }

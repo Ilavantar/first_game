@@ -30,7 +30,7 @@
 // value and the region's offset in tiles ({ c, r }) and returns the moved value.
 const point = (v, o) => [v[0] + o.c, v[1] + o.r, ...v.slice(2)];             // [column, row, ...]
 const span = (v, o) => [v[0] + o.c, v[1] + o.c, v[2] + o.r, ...v.slice(3)];  // [from column, to column, row, ...]
-const area = (v, o) => [v[0] + o.c, v[1], v[2] + o.r];                         // [first column, width, row]
+const area = (v, o) => [v[0] + o.c, v[1], v[2] + o.r, ...(v[3] === undefined ? [] : [v[3] + o.r])]; // [first column, width, bottom row, top row (if it has one)]
 const box = (v, o) => [v[0] + o.c, v[1], v[2] + o.r, v[3] + o.r, ...v.slice(4)]; // [first column, width, top row, bottom row]
 const rows = (v, o) => v.map((r) => r + o.r);                                  // [row, row]
 const col = (v, o) => v + o.c;
@@ -57,6 +57,7 @@ export const RULES = {
   enemies: list(point),
   trees: list(point),
   drakes: list(point),
+  skyFoes: list(point),
   sharks: list(point),
   monsters: list(point),
   clams: list(point),
@@ -78,6 +79,8 @@ export const RULES = {
   temple: { obelisk: point, ruins: list(piece), seaweed: list(point) },
   skyCity: { obelisk: point, area, buildings: list(point), lamps: list(point), clouds: list(point), folk: list(point) },
   drakeSkies: { area, ruins: list(point), nests: list(point) },
+  highSkies: { areas: list(box) },
+  dragonKingdom: { area: box, seal: point, buildings: list(point), braziers: list(point), dragons: list(point), flyers: list(point) },
   delve: { areas: list(box), props: list(point) },
   dwarfCity: { area: box, buildings: list(point), lamps: list(point), folk: list(point) },
   abyss: { areas: list(box), props: list(point) },

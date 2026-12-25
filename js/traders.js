@@ -1,8 +1,8 @@
 // Traders: people at a market stall who buy what's in your bag for energy. Walk up to one and a
 // small "Push up to talk" sign shows over their head; push up to open their window (tradeMenu.js),
 // where you can talk with them or trade. There's one in the forest people's village, one in the brass
-// harbour, one in the city of the dwarves and one in the city of the deep folk. They're placed in `traders` in the level data: [column, ground row, kind], and each
-// kind (below) has its own look and words (and `near`, if you must come closer than usual). What they pay is in TRADE in config.js.
+// harbour, one in the city of the dwarves, one in the city of the deep folk and two in the dragon kingdom. They're placed in `traders` in the level data: [column, ground row, kind], and each
+// kind (below) has its own look and words (and `near`, if you must come closer than usual or needn't come so close, and `tall`, how high the sign hangs over a big one). What they pay is in TRADE in config.js.
 // A kind with `testOnly` is only there in Test mode (the obelisk keeper in town, whose window wakes
 // the obelisks instead of trading: its `menu` names that page in tradeMenu.js).
 import { TILE, TRADE } from './config.js';
@@ -14,6 +14,7 @@ import { drawVillager } from './village.js';
 import { drawFolk } from './steamCity.js';
 import { drawDwarf } from './dwarfCity.js';
 import { drawDeepFolk } from './deepCity.js';
+import { drawKing, drawKingsHoard, drawHoardStall, drawHoardKeeper } from './dragonKingdom.js';
 
 export const TRADER_KINDS = {
   forest: {
@@ -71,6 +72,38 @@ export const TRADER_KINDS = {
     stall: (ctx, t, time) => drawDeepStall(ctx, t, time),
     person: (ctx, t, time) => drawDeepFolk(ctx, { x: t.x, y: t.y - 24, dir: t.dir, t: time, pause: 1, robe: '#6a4a9a', skin: '#a8b4e0', staff: false }),
     color: '120, 245, 225',
+  },
+  hoard: {
+    name: 'Keeper of the hoard',
+    greeting: 'Mind the tail. Mind the gold. Now, what does the small one bring?',
+    talk: [
+      'You climbed all the way up through the broken stair? The drakes there are our wild cousins. No manners, and no conversation.',
+      'I buy what the high skies grow and drop: cloudglass, sunfire lilies, storm orchids. And whatever glitters. I\'m a dragon, after all.',
+      'The gargoyles were our watchmen once. Since the sky broke they don\'t know who they\'re watching for. Hit them hard while they sleep, or fly by at a distance.',
+      'This hoard belonged to eleven kings. I counted every coin of it for each of them. The twelfth has never asked me how much there is. He only looks up.',
+      'You\'ll have seen the statues on the royal way. He had their heads taken off. Don\'t bring it up with him.',
+      'When you want to go home, the king\'s wind blows east of here. It only blows down.',
+    ],
+    stall: (ctx, t) => drawHoardStall(ctx, t),
+    person: (ctx, t, time) => drawHoardKeeper(ctx, t, time),
+    color: '255, 200, 110',
+  },
+  king: {
+    name: 'The usurper king',
+    near: 5, // you talk to him from the foot of his hoard
+    tall: 168,
+    greeting: 'Come closer, little one. It has been long since anything flew up here that wasn\'t afraid of me.',
+    talk: [
+      'You see the gate above my hall? I was on the other side of it once. I carried the stars of the celestial realm to their places, every evening, for a thousand years.',
+      'I said that one who carries the stars could as well rule them. They took my name, broke my halo and threw me out. I fell for nine days, and the sky broke where I went through it.',
+      'The dragons had a king. He was old, and he laughed when I asked him for shelter. Now I lie where he lay. They call me a usurper when they think I sleep.',
+      'Pieces of the realm fell with me: star shards. They lie in the thick of the ruins below, where I can\'t reach them. No great dragon can. But a small bird could slip in.',
+      'Bring them to me. I pay better than anyone under the gate. And if your alchemists can make a celestial crown, a true one, I\'ll open my hoard for it.',
+      'What I want them for? A key, little one. Every gate has a key. Now go, you stand in my light.',
+    ],
+    stall: (ctx, t) => drawKingsHoard(ctx, t),
+    person: (ctx, t, time) => drawKing(ctx, t, time),
+    color: '190, 200, 255',
   },
   // An engineer from the brass harbour who builds the town's infrastructure (infra.js): their window
   // has a Build page instead of Sell (tradeMenu.js).
@@ -137,7 +170,7 @@ export function updateTraders(p, dt) {
 // Drawn behind the player, in world coordinates.
 export function drawTraders(ctx, time) {
   for (const t of traders) {
-    if (!present(t) || !onScreen(t.x, t.y, 80, 120)) continue;
+    if (!present(t) || !onScreen(t.x, t.y, t.tall ? 330 : 80, t.tall ? 330 : 120)) continue;
     t.stall(ctx, t, time);
     t.person(ctx, t, time);
   }
@@ -145,7 +178,7 @@ export function drawTraders(ctx, time) {
 
 // The "Push up to talk" signs, drawn over everything else in the world (after the player).
 export function drawTraderSigns(ctx) {
-  for (const t of traders) if (present(t) && t.sign > 0 && onScreen(t.x, t.y, 100, 200)) drawSign(ctx, t);
+  for (const t of traders) if (present(t) && t.sign > 0 && onScreen(t.x, t.y, 100, t.tall ?? 200)) drawSign(ctx, t);
 }
 
 function drawSign(ctx, t) {
@@ -154,7 +187,7 @@ function drawSign(ctx, t) {
   ctx.font = 'bold 10px system-ui, sans-serif';
   const text = 'Push up to talk';
   const w = ctx.measureText(text).width + 22, h = 17;
-  const x = t.x - w / 2, y = t.y - (t.testOnly ? 70 : 78) - (1 - t.sign) * 5; // over the stall's roof, rising as it fades in
+  const x = t.x - w / 2, y = t.y - (t.tall ?? (t.testOnly ? 70 : 78)) - (1 - t.sign) * 5; // over the stall's roof, rising as it fades in
   ctx.fillStyle = 'rgba(14, 18, 34, 0.82)';
   ctx.strokeStyle = `rgba(${t.color}, 0.8)`;
   ctx.lineWidth = 1;

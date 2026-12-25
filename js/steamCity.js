@@ -20,7 +20,7 @@ const COATS = ['#6a4a30', '#4a5a6a', '#7a3a2a', '#5a5a3a'];
 // Called whenever a map is loaded (most maps have no harbour).
 export function setupSteamCity(level) {
   const S = level.steamCity ?? {};
-  area = S.area && { x: S.area[0] * TILE, w: S.area[1] * TILE, bottom: S.area[2] * TILE };
+  area = S.area && { x: S.area[0] * TILE, w: S.area[1] * TILE, bottom: S.area[2] * TILE, top: (S.area[3] ?? -999) * TILE };
   inCity = false;
   buildings = (S.buildings ?? []).map(([c, r, kind, size], i) => ({ ...at([c, r]), kind, size: size ?? 1, seed: i * 0.37 }));
   airships = (S.airships ?? []).map(([c0, c1, r], i) => ({ x0: c0 * TILE, x1: (c1 + 1) * TILE, y: r * TILE, phase: i * 1.9 }));
@@ -55,7 +55,7 @@ export function updateSteamCity(dt) {
 export function steamCityNote(p) {
   if (!area) return null;
   const b = boxOf(p);
-  const inside = b.x + b.w > area.x && b.x < area.x + area.w && b.y + b.h < area.bottom;
+  const inside = b.x + b.w > area.x && b.x < area.x + area.w && b.y + b.h < area.bottom && b.y > area.top;
   const msg = inside && !inCity && p.onGround ? 'The brass harbour: a floating city of engines and airships' : null;
   if (p.onGround || !inside) inCity = inside;
   return msg;

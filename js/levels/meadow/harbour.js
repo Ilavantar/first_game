@@ -71,13 +71,13 @@ export default {
   traders: [[86.5, 20, 'steam']],
 
   // See steamCity.js. Positions are [column, row of the deck they stand on]. area: for the welcome
-  // message: [first column, width, lowest row]. Buildings: [column, deck row, kind, size]. Kinds:
+  // message: [first column, width, lowest row, highest row]. Buildings: [column, deck row, kind, size]. Kinds:
   // 'workshop', 'house', 'clock' (size: height in tiles), 'boiler', 'lookout' (size: height in tiles
   // up to its top platform), 'factory', 'gasometer', 'beacon'. Airships: [first deck column, last deck
   // column, deck row]. Propellers: [column, row of the platform's underside]. Lamps: [column, deck row].
   // Folk: [column, deck row, how far they wander]. Clouds: [column, row, size].
   steamCity: {
-    area: [8, 152, 47],
+    area: [8, 152, 47, 0],
     buildings: [
       [47, 21, 'workshop'], [54.5, 21, 'clock', 6], [61, 21, 'house'], [83, 20, 'boiler'], [90.5, 20, 'house'],
       [114, 19, 'factory'], [122.5, 19, 'gasometer'], [145.5, 18, 'beacon'], [151, 18, 'lookout', 17],

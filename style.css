@@ -371,6 +371,7 @@ body:not(.test-mode) #book .card.test-only { display: none; }
   padding: 1px 6px; margin-left: 6px; border-radius: 8px; vertical-align: 2px; background: rgba(255, 255, 255, .12); opacity: .85; }
 #bag .tier.uncommon { background: rgba(110, 190, 255, .25); color: #bfe2ff; }
 #bag .tier.rare { background: rgba(255, 200, 90, .25); color: #ffe08a; }
+#bag .tier.legendary { background: linear-gradient(90deg, rgba(255, 220, 120, .45), rgba(190, 160, 255, .4)); color: #fff6d0; }
 #bag .tier.crafted { background: rgba(120, 230, 170, .25); color: #c8ffd8; }
 #bag .empty { margin: 4px 0; text-align: center; font-size: 13px; opacity: .7; }
 

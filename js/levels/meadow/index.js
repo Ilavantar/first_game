@@ -1,5 +1,5 @@
 // The first map: the forest village and everything around it, from the mesas at the west edge to
-// the sea at the east edge, from the high ruins in the sky down to the city of the dwarves far underground
+// the sea at the east edge, from the dragon kingdom at the top of the sky down to the city of the dwarves far underground
 // and the city of the deep folk far under the sea.
 //
 // It's built out of regions, one file each in this folder (see levels/world.js for how they work).
@@ -14,7 +14,9 @@
 // The rest float above (or hang below) one of those, placed by an offset from its top-left tile:
 //   skyCity      over the plains, far above the ground
 //   harbour      over the sea (the brass harbour)
-//   drakeSkies   over the sky city and the harbour, along the top of the world, to the east edge
+//   drakeSkies   over the sky city and the harbour, to the east edge
+//   brokenStair, shatteredSky   over the drake skies, one above the other: the way up, harder the higher it gets
+//   dragonKingdom   over them all, at the top of the world
 //   caves        under the plains, from the lake's underwater tunnel across to the sea
 //   burrows      under the deepwood and the mesas: caves that only a mouse can get into
 //   wormGalleries, spiderShafts   the two ways further down, under the burrows' west and east halves
@@ -32,6 +34,9 @@
 //   m  a tiny tunnel: solid, except for a gap along its bottom that only mouse form fits through
 //   P  the brass harbour's iron platforms (a wooden deck where it's one row thick: airships, pontoons)
 //   R  ruined sky stone: the broken platforms of an older sky city, where the drakes nest
+//   T  thundercloud: dark, solid storm cloud, the walls and belts of the high skies
+//   H  the floor of the celestial realm: shining cloud, sealed shut, the roof over the dragon kingdom
+//   K  dragon stone: the dragon kingdom's red masonry, trimmed with gold (a bridge if only one row)
 //   L  lava, in the deep caves: burns whatever touches it and throws it back out
 //   V  abyss rock: the black basalt of the deeps under the sea
 //   O  the deep folk's stone: dark marble with gold and light set into it (a bridge if only one row)
@@ -56,6 +61,9 @@ import sea from './deepSea.js';
 import skyCity from './skyCity.js';
 import harbour from './harbour.js';
 import drakeSkies from './drakeSkies.js';
+import brokenStair from './brokenStair.js';
+import shatteredSky from './shatteredSky.js';
+import dragonKingdom from './dragonKingdom.js';
 import caves from './caves.js';
 import burrows from './burrows.js';
 import wormGalleries from './wormGalleries.js';
@@ -69,7 +77,7 @@ import boneTrench from './boneTrench.js';
 import krakenHall from './krakenHall.js';
 import deepCity from './deepCity.js';
 
-export const REGIONS = [hill, woods, village, forest, town, lake, plains, sea, skyCity, harbour, drakeSkies, caves, mesas, deepwood, burrows,
+export const REGIONS = [hill, woods, village, forest, town, lake, plains, sea, skyCity, harbour, drakeSkies, brokenStair, shatteredSky, dragonKingdom, caves, mesas, deepwood, burrows,
   wormGalleries, spiderShafts, emberDeep, dwarfRoad, dwarfCity,
   rift, lanternCaves, boneTrench, krakenHall, deepCity];
 

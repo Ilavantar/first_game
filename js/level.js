@@ -17,10 +17,10 @@ export let ENEMY_SPAWNS = [], GEM_SPAWNS = [], PLAYER_START = { x: 0, y: 0 };
 const WATER_GAP = 10; // open water sits this far below the top of its tile
 
 // Tile kinds.
-const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11, DWARF = 14, LAVA = 15, ABYSS = 16, DEEP = 17;
+const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11, DWARF = 14, LAVA = 15, ABYSS = 16, DEEP = 17, THUNDER = 18, HEAVEN = 19, KEEP = 30;
 const SOUL = 12, ROOF = 13, VEIL = 20; // VEIL + n: the veil of the soul palace's layer n (see levels/soul.js)
 const KIND = {
-  '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE, D: DWARF, L: LAVA, V: ABYSS, O: DEEP,
+  '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE, D: DWARF, L: LAVA, V: ABYSS, O: DEEP, T: THUNDER, H: HEAVEN, K: KEEP,
   A: SOUL, 2: VEIL + 2, 3: VEIL + 3, 4: VEIL + 4,
 };
 let tiles = new Uint8Array(0);
@@ -29,6 +29,7 @@ let SKY = null; // the map's sky colours
 let TREES = [];
 let deepBackdrop = null; // draws what's far off in the dark water of the abyss (see setDeepBackdrop)
 let caveBackdrop = null; // draws a far wall behind a cave, over its flat dark (see setCaveBackdrop)
+let highBackdrop = null; // tints the sky, high up (see setHighBackdrop)
 let backdrop = null; // draws a map's own far background instead of the hills (see setBackdrop)
 let veilLayers = 1;  // the soul palace's awakened layers: a veil into a layer past these is a wall
 
@@ -36,6 +37,8 @@ let veilLayers = 1;  // the soul palace's awakened layers: a veil into a layer p
 export function setBackdrop(fn) { backdrop = fn; }
 // Something to see at the back of a great cave (the dwarven city's far walls): fn(ctx, cam, viewW, viewH), or null.
 export function setCaveBackdrop(fn) { caveBackdrop = fn; }
+// The far sky of the high skies (dragonKingdom.js), over the hills: fn(ctx, cam, viewW, viewH), or null.
+export function setHighBackdrop(fn) { highBackdrop = fn; }
 // What's far off behind the water of the abyss (abyss.js): fn(ctx, cam, viewW, viewH), or null.
 export function setDeepBackdrop(fn) { deepBackdrop = fn; }
 // How many layers of the soul palace are awake (see soulLayers() in buildings.js): veils into them open.
@@ -84,9 +87,11 @@ function tileAt(c, r) {
 // A burrow (tiny tunnel) is solid for every body except a tiny one (mouse form), which can
 // run along the gap at its bottom (see solidsIn).
 export const BURROW_GAP = 12; // height of the tunnel inside a burrow tile
+const isVeil = (k) => k > VEIL && k < KEEP;
 const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE || k === PLATE || k === RUIN || k === NACRE || k === DWARF || k === ABYSS || k === DEEP ||
-  k === SOUL || k === ROOF || (k > VEIL && k - VEIL > veilLayers);
-const isHidden = (k) => k === ROOF || k > VEIL; // solid (or not) but never drawn: the veils draw themselves (soul.js)
+  k === THUNDER || k === HEAVEN || k === KEEP ||
+  k === SOUL || k === ROOF || (isVeil(k) && k - VEIL > veilLayers);
+const isHidden = (k) => k === ROOF || isVeil(k); // solid (or not) but never drawn: the veils draw themselves (soul.js)
 const isWaterKind = (k) => k === WATER || k === CAVE_WATER;
 const isOpenKind = (k) => k === AIR || k === CAVE;
 
@@ -170,6 +175,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
 
   if (backdrop) backdrop(ctx, cam, viewW, viewH, lift);
   else drawHills(ctx, cam, viewW, viewH, lift);
+  highBackdrop?.(ctx, cam, viewW, viewH);
 
   ctx.save();
   ctx.translate(-cam.x, -cam.y);
@@ -204,6 +210,8 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       if (k === DWARF) { drawDwarfStone(ctx, c, r, x, y); continue; }
       if (k === ABYSS) { drawAbyssRock(ctx, c, r, x, y); continue; }
       if (k === DEEP) { drawDeepStone(ctx, c, r, x, y); continue; }
+      if (k === THUNDER || k === HEAVEN) { drawCloudWall(ctx, c, r, x, y, k); continue; }
+      if (k === KEEP) { drawKeepStone(ctx, c, r, x, y); continue; }
       if (k === SOUL) { drawSoulStone(ctx, c, r, x, y); continue; }
       if (k === BURROW) { drawBurrow(ctx, x, y, isOpenKind(tileAt(c - 1, r)), isOpenKind(tileAt(c + 1, r))); continue; }
       if (k === BLOCK) drawBlock(ctx, x, y);
@@ -329,6 +337,87 @@ function drawDeepStone(ctx, c, r, x, y) {
     if (c % 3 === 0) { ctx.beginPath(); ctx.moveTo(x + 4, y + TILE); ctx.lineTo(x + 28, y + TILE); ctx.lineTo(x + 16, y + TILE + 13); ctx.fill(); }
   }
   ctx.fillStyle = '#c89a40';
+  if (left) ctx.fillRect(x, y, 3, TILE);
+  if (right) ctx.fillRect(x + TILE - 3, y, 3, TILE);
+}
+
+// Solid cloud. The thunderclouds of the high skies: a churning mass of slate and violet, paler along the top, that
+// flickers from inside now and then. And the floor of the celestial realm: the same, but white and gold, and shining.
+const CLOUD = {
+  [THUNDER]: { deep: '#25233d', fold: ['#2e2c4a', '#2a2843', '#33304f'], rim: '#4a4870', top: '#7a78a4', under: '#1b1930' },
+  [HEAVEN]: { deep: '#f0dcae', fold: ['#f8e8c0', '#f4e0b4', '#fcf0d0'], rim: '#fff4d8', top: '#ffffff', under: '#e8bc74' },
+};
+function drawCloudWall(ctx, c, r, x, y, k) {
+  const L = CLOUD[k], h = hash(c, r);
+  const open = (dc, dr) => !isSolidKind(tileAt(c + dc, r + dr));
+  const puff = (px, py, s, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(px, py, s, 0, Math.PI * 2); ctx.fill(); };
+  const top = open(0, -1), bottom = open(0, 1), left = open(-1, 0), right = open(1, 0);
+  // Its puffs bulge a little out of the tile (a body touching it sinks into them).
+  if (top) { puff(x + 8, y + 9, 12 + h % 4, L.top); puff(x + 24, y + 9, 11 + (h >> 3) % 5, L.top); puff(x + 8, y + 12, 12 + h % 4, L.rim); puff(x + 24, y + 12, 11 + (h >> 3) % 5, L.rim); }
+  if (bottom) { puff(x + 9, y + 23, 12 + (h >> 5) % 5, L.under); puff(x + 24, y + 22, 13 + (h >> 7) % 4, L.under); }
+  if (left) puff(x + 9, y + 16, 13 + (h >> 4) % 3, L.rim);
+  if (right) puff(x + 23, y + 16, 13 + (h >> 6) % 3, L.rim);
+  ctx.fillStyle = L.deep;
+  ctx.fillRect(x + (left ? 7 : 0), y + (top ? 9 : 0), TILE - (left ? 7 : 0) - (right ? 7 : 0), TILE - (top ? 9 : 0) - (bottom ? 7 : 0));
+  puff(x + 8 + (h >> 2) % 16, y + 14 + (h >> 8) % 6, 8 + (h >> 10) % 4, L.fold[h % 3]);
+  if (h % 3 === 0) { // a curl in it
+    ctx.strokeStyle = L.rim; ctx.globalAlpha = 0.4; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x + 16, y + 17, 7, Math.PI * 0.9, Math.PI * 1.9); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  // Lightning far inside: whole stretches of cloud light up together for a blink.
+  if (k === THUNDER) {
+    const s = (performance.now() / 1000 + (((c >> 3) * 7 + (r >> 2) * 13) % 23)) % 11;
+    if (s < 0.22 && s % 0.12 < 0.07) { ctx.fillStyle = 'rgba(190, 190, 255, 0.22)'; ctx.fillRect(x + (left ? 6 : 0), y + (top ? 6 : 0), TILE - (left ? 6 : 0) - (right ? 6 : 0), TILE - (top ? 6 : 0) - (bottom ? 6 : 0)); }
+  }
+}
+
+// The dragon kingdom's stone: blocks of dark red, a golden edge along the paving, some carved with a row of
+// scales. Further down it's the bare mountain they were cut from, with embers in its cracks. A single row
+// with air above and below is a bridge.
+function drawKeepStone(ctx, c, r, x, y) {
+  const h = hash(c, r);
+  const top = !isSolidKind(tileAt(c, r - 1)), bottom = !isSolidKind(tileAt(c, r + 1));
+  const left = !isSolidKind(tileAt(c - 1, r)), right = !isSolidKind(tileAt(c + 1, r));
+  const wild = !top && tileAt(c, r - 2) === KEEP && tileAt(c, r - 3) === KEEP; // three rows down
+  if (top && bottom) {
+    ctx.fillStyle = '#6e3440'; ctx.fillRect(x, y, TILE, 18);
+    ctx.fillStyle = '#4a222c'; ctx.beginPath(); ctx.moveTo(x, y + 28); ctx.quadraticCurveTo(x + 16, y + 10, x + TILE, y + 28); ctx.lineTo(x + TILE, y + 16); ctx.lineTo(x, y + 16); ctx.fill();
+    ctx.fillStyle = '#f0c878'; ctx.fillRect(x, y, TILE, 2); ctx.fillStyle = '#c8923e'; ctx.fillRect(x, y + 2, TILE, 4);
+    ctx.fillStyle = '#c8923e'; ctx.beginPath(); ctx.moveTo(x + 11, y); ctx.lineTo(x + 16, y - 12); ctx.lineTo(x + 21, y); ctx.fill(); // spines for a railing
+    return;
+  }
+  if (wild) {
+    ctx.fillStyle = '#38212c'; ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = ['#432834', '#3e2530', '#482b37'][h % 3];
+    ctx.beginPath(); ctx.moveTo(x, y + 4 + (h >> 3) % 10); ctx.lineTo(x + TILE, y + (h >> 6) % 12); ctx.lineTo(x + TILE, y + 24); ctx.lineTo(x, y + TILE - (h >> 5) % 8); ctx.fill();
+    if (h % 7 === 0) {
+      ctx.strokeStyle = 'rgba(255, 130, 50, 0.65)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x + (h >> 4) % 14, y + 5); ctx.lineTo(x + 14, y + 15); ctx.lineTo(x + 12 + (h >> 8) % 16, y + 28); ctx.stroke();
+    }
+  } else {
+    ctx.fillStyle = '#42202a'; ctx.fillRect(x, y, TILE, TILE);
+    const shift = r % 2 ? 0 : 16;
+    ctx.fillStyle = ['#6a3340', '#62303c', '#703844'][h % 3];
+    ctx.fillRect(x + (shift ? 0 : 1), y + 1, shift ? 15 : 30, 30);
+    if (shift) { ctx.fillStyle = ['#62303c', '#6e3643', '#6a3340'][h % 3]; ctx.fillRect(x + 17, y + 1, 15, 30); }
+    if (h % 5 === 0) { // carved scales
+      ctx.strokeStyle = '#8a4a50'; ctx.lineWidth = 1.5;
+      for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x + 4 + i * 8, y + 16, 4, 0, Math.PI); ctx.stroke(); }
+    }
+  }
+  if (top) {
+    ctx.fillStyle = '#d8a050'; ctx.fillRect(x, y, TILE, 6);
+    ctx.fillStyle = '#f6d890'; ctx.fillRect(x, y, TILE, 2);
+    ctx.fillStyle = '#8a5a2c'; ctx.fillRect(x, y + 6, TILE, 2);
+    ctx.fillStyle = '#d8a050'; for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.moveTo(x + 3 + i * 16, y + 8); ctx.lineTo(x + 13 + i * 16, y + 8); ctx.lineTo(x + 8 + i * 16, y + 14); ctx.fill(); } // teeth
+  }
+  if (bottom) { // spikes of rock hanging from its underside
+    const cx = x + 8 + h % 14, len = 10 + (h >> 4) % 22;
+    ctx.fillStyle = '#2e1a24'; ctx.fillRect(x, y + TILE - 5, TILE, 5);
+    ctx.beginPath(); ctx.moveTo(cx - 8, y + TILE); ctx.lineTo(cx + 8, y + TILE); ctx.lineTo(cx + 1, y + TILE + len); ctx.fill();
+  }
+  ctx.fillStyle = '#2e1a24';
   if (left) ctx.fillRect(x, y, 3, TILE);
   if (right) ctx.fillRect(x + TILE - 3, y, 3, TILE);
 }
