@@ -132,8 +132,6 @@ function drawFarSky(ctx, cam, viewW, viewH) {
     const g = ctx.createLinearGradient(0, 0, 0, viewH);
     g.addColorStop(0, '#1c1a38'); g.addColorStop(0.55, '#38325e'); g.addColorStop(1, '#5c4a78');
     ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, viewH);
-    const flash = Math.max(0, Math.sin(time * 0.9) * Math.sin(time * 2.3 + 1) - 0.86) * 5; // far lightning behind the clouds
-    if (flash > 0) halo(ctx, mod(Math.floor(time / 3) * 211, viewW), viewH * 0.4, 240, '210, 200, 255', 0.45 * flash);
     clouds(ctx, cam, viewW, viewH, time, [[0.12, 'rgba(70, 62, 112, 0.55)', 90], [0.24, 'rgba(94, 80, 138, 0.4)', 130]]);
     ctx.globalAlpha = 1;
   }
