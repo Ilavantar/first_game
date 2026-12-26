@@ -17,14 +17,15 @@ export let ENEMY_SPAWNS = [], GEM_SPAWNS = [], PLAYER_START = { x: 0, y: 0 };
 const WATER_GAP = 10; // open water sits this far below the top of its tile
 
 // Tile kinds.
-const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11, DWARF = 14, LAVA = 15, ABYSS = 16, DEEP = 17, THUNDER = 18, KEEP = 30, ISLE = 31;
+const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11, DWARF = 14, LAVA = 15, ABYSS = 16, DEEP = 17, THUNDER = 18, KEEP = 30, ISLE = 31, AMBER = 32;
 const SOUL = 12, ROOF = 13, VEIL = 20; // VEIL + n: the veil of the soul palace's layer n (see levels/soul.js)
 const KIND = {
-  '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE, D: DWARF, L: LAVA, V: ABYSS, O: DEEP, T: THUNDER, K: KEEP, H: ISLE,
+  '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE, D: DWARF, L: LAVA, V: ABYSS, O: DEEP, T: THUNDER, K: KEEP, H: ISLE, X: AMBER,
   A: SOUL, 2: VEIL + 2, 3: VEIL + 3, 4: VEIL + 4,
 };
 let tiles = new Uint8Array(0);
 let surfaceOf = [];
+export let ambers = []; // the amber tiles that shut a guarded tunnel, by their middle: { x, y }
 let SKY = null; // the map's sky colours
 let TREES = [];
 let deepBackdrop = null; // draws what's far off in the dark water of the abyss (see setDeepBackdrop)
@@ -69,6 +70,8 @@ export function loadLevel(data) {
       tiles[r * COLS + c] = k;
     }
   });
+  ambers = [];
+  tiles.forEach((k, i) => { if (k === AMBER) ambers.push({ x: (i % COLS + 0.5) * TILE, y: (Math.floor(i / COLS) + 0.5) * TILE }); });
   buildWater();
   gradients.clear();
   TREES = (data.trees ?? []).map(([c, r, size, layer]) => ({ x: c * TILE, ground: r * TILE, size, backOnly: layer === 'back' }));
@@ -76,6 +79,12 @@ export function loadLevel(data) {
   ENEMY_SPAWNS = (data.enemies ?? []).map(([c, r, radius, kind]) => ({ x: c * TILE, y: r * TILE, r: radius, kind: kind ?? 'bat' }));
   GEM_SPAWNS = (data.gems ?? []).map(([c, r]) => ({ x: c * TILE, y: r * TILE }));
   PLAYER_START = { x: data.start[0] * TILE, y: data.start[1] * TILE };
+}
+
+// The guardian is beaten (see amberhide.js): the amber falls, and leaves open cave.
+export function breakAmber() {
+  tiles.forEach((k, i) => { if (k === AMBER) tiles[i] = CAVE; });
+  ambers = [];
 }
 
 // Outside the map: rock to the sides and below, sky above.
@@ -89,7 +98,7 @@ function tileAt(c, r) {
 export const BURROW_GAP = 12; // height of the tunnel inside a burrow tile
 const isVeil = (k) => k > VEIL && k < KEEP;
 const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE || k === PLATE || k === RUIN || k === NACRE || k === DWARF || k === ABYSS || k === DEEP ||
-  k === THUNDER || k === KEEP || k === ISLE ||
+  k === THUNDER || k === KEEP || k === ISLE || k === AMBER ||
   k === SOUL || k === ROOF || (isVeil(k) && k - VEIL > veilLayers);
 const isHidden = (k) => k === ROOF || isVeil(k); // solid (or not) but never drawn: the veils draw themselves (soul.js)
 const isWaterKind = (k) => k === WATER || k === CAVE_WATER;
@@ -188,7 +197,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
       const k = tileAt(c, r);
-      if (k === CAVE || k === CAVE_WATER || k === LAVA) {
+      if (k === CAVE || k === CAVE_WATER || k === LAVA || k === AMBER) {
         ctx.fillStyle = '#1e2433';
         ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
         if (isSolidKind(tileAt(c, r - 1))) { ctx.fillStyle = '#2b2230'; ctx.fillRect(c * TILE, r * TILE, TILE, 4); }
@@ -211,6 +220,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       if (k === DWARF) { drawDwarfStone(ctx, c, r, x, y); continue; }
       if (k === ABYSS) { drawAbyssRock(ctx, c, r, x, y); continue; }
       if (k === DEEP) { drawDeepStone(ctx, c, r, x, y); continue; }
+      if (k === AMBER) { drawAmber(ctx, c, r, x, y); continue; }
       if (k === THUNDER) continue; // drawClouds
       if (k === KEEP) { drawKeepStone(ctx, c, r, x, y); continue; }
       if (k === SOUL) { drawSoulStone(ctx, c, r, x, y); continue; }
@@ -752,6 +762,20 @@ function drawBurrow(ctx, x, y, openLeft, openRight) {
     ctx.fillStyle = '#4f7f45'; // a tuft of grass over it
     ctx.fillRect(ex - 8, y + TILE - 17, 4, 3); ctx.fillRect(ex + 3, y + TILE - 18, 5, 3);
   }
+}
+
+// The amber that shuts a guarded tunnel: great honey-coloured crystals grown across it, with light deep inside.
+function drawAmber(ctx, c, r, x, y) {
+  const h = hash(c, r), glow = 0.5 + 0.5 * Math.sin(performance.now() / 900 + r * 0.7);
+  ctx.fillStyle = '#7a3f10'; ctx.fillRect(x, y, TILE, TILE);
+  for (let i = 0; i < 3; i++) { // crystals leaning across each other
+    const bx = x + 2 + i * 10, lean = ((h >> (i * 3)) % 9) - 4, w = 11;
+    ctx.fillStyle = ['#c87818', '#e09a2c', '#b4640f'][(h + i) % 3];
+    ctx.beginPath(); ctx.moveTo(bx, y + TILE); ctx.lineTo(bx + lean, y + 6); ctx.lineTo(bx + lean + w / 2, y); ctx.lineTo(bx + lean + w, y + 7); ctx.lineTo(bx + w, y + TILE); ctx.fill();
+    ctx.fillStyle = 'rgba(255, 226, 150, 0.55)'; // the lit facet
+    ctx.beginPath(); ctx.moveTo(bx + 2, y + TILE); ctx.lineTo(bx + lean + 2, y + 7); ctx.lineTo(bx + lean + 5, y + 4); ctx.lineTo(bx + 5, y + TILE); ctx.fill();
+  }
+  ctx.fillStyle = `rgba(255, 190, 70, ${0.08 + 0.16 * glow})`; ctx.fillRect(x, y, TILE, TILE);
 }
 
 function mix(a, b, t) {

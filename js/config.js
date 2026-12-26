@@ -509,6 +509,35 @@ export const SENTINEL = {
   hitGuard: 0.3, respawn: 180,
 };
 
+// The amberhide (amberhide.js): the huge old cave bear that guards the wide tunnel into the burrows, in the amber den.
+// Beaten once, it's gone for good and the tunnel stays open. Below half its health it's enraged: faster in everything.
+export const AMBERHIDE = {
+  w: 92, h: 62, hp: 50, energy: 60,
+  huge: true,         // too big to freeze
+  bar: 110,           // its health bar's width
+  wakeRange: 300,     // it sleeps until you're this close, or hit it
+  roar: 1.1,          // waking up
+  leash: 590,         // it comes this far after you from where it sleeps...
+  loseTime: 2,        // ...and once you've been out of its reach or sight this long, it goes back to sleep, healed
+  walkSpeed: 105, returnSpeed: 170,
+  rest: [0.35, 0.8],  // it stalks you this long between attacks
+  near: 112,          // closer than this it swipes (or slams); further than `far` it charges
+  far: 180,
+  farthest: 240, patience: 1.5, // from further than this it only charges after walking after you this long
+  slamChance: 0.35,
+  rear: 0.55,         // it rises on its hind legs (the warning)...
+  swipeTime: 0.2,     // ...and swipes
+  reach: 88, reachHeight: 205, // how far in front of it, and how high: hovering over it is no use
+  lift: 0.65,         // both paws go up (the warning), then slam down: a shockwave each way, jump it
+  paw: 0.65,          // it paws the ground (the warning)...
+  chargeSpeed: 390, chargeTime: 1.9, // ...and charges: jump over it
+  stunned: 1.9,       // it ran into the rock: your moment
+  recover: 0.6,       // after any other attack
+  rage: 1.3,          // enraged, it moves this many times faster and warns you this much shorter
+  damage: 18, swipeDamage: 34, chargeDamage: 38,
+  hitGuard: 0.3, respawn: Infinity,
+};
+
 // Lava in the deep caves: touching it burns, and throws you back up out of it.
 export const LAVA = { damage: 30, throwUp: 560 };
 

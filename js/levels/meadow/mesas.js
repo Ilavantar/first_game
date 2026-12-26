@@ -1,15 +1,16 @@
-// The mesas, at the west edge of the world, past the deepwood: open grassland broken by tall
+// The mesas, near the west edge of the world, past the deepwood: open grassland broken by tall
 // mesas of rock, where thornbacks keep watch from the high ground and pelt anything that moves with
 // volleys of quills (see beasts.js). A gem sits on the middle mesa, right under a thornback's nose.
 // A burrow at the foot of the pillar, east of the middle mesa, leads down into the burrows (burrows.js);
-// only mouse form fits.
+// only mouse form fits. At the far west end, past all the thornbacks, a wide cave opens in the cliff: the amber den
+// (amberDen.js), the way in for everyone else, if they can beat what guards it.
 //
 // A region of the forest village map: see levels/meadow/index.js for how regions fit together, and
 // levels/world.js for the details. Positions are [column, row] counted from this region's own
 // top-left tile, so the numbers match what you count in `map` below.
 export default {
   id: 'mesas',
-  at: { col: 0 },
+  at: { eastOf: 'amberDen' },
   ground: 14, // the row of `map` at ground level: the regions of the ground chain line up on it
   map: [
     '............................................................',
@@ -22,10 +23,10 @@ export default {
     'BBB.........................................................',
     'BBBBB.......................................................',
     'BBBBB.........................BBBBBBB.......................',
-    'BBBBB......BBBBBB.............BBBBBBB................BBBB...',
-    'BBBBB......BBBBBB.............BBBBBBB.........BB.....BBBB...',
-    'BBBBB....BBBBBBBB...........BBBBBBBBBBB.......BB...BBBBBB...',
-    'BBBBB....BBBBBBBB.....BB....BBBBBBBBBBB.......BB...BBBBBB...',
+    ',,,,,......BBBBBB.............BBBBBBB................BBBB...',
+    ',,,,,......BBBBBB.............BBBBBBB.........BB.....BBBB...',
+    ',,,,,....BBBBBBBB...........BBBBBBBBBBB.......BB...BBBBBB...',
+    ',,,,,....BBBBBBBB.....BB....BBBBBBBBBBB.......BB...BBBBBB...',
     '############################################,,##############',
   ],
 

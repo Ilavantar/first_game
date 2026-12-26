@@ -11,15 +11,19 @@
 //              and lobs volleys of quills high through the air at where you're going (its quills rise and
 //              glow first). Up close it bristles and sprays quills all round. Your sword cuts quills.
 // The numbers are in CRAWLER, WOLF and THORNBACK in config.js.
-// The beasts of the deep caves (cave spiders, rockmaws, stone sentinels) are in deepBeasts.js: DEEP.
+// The beasts of the deep caves (cave spiders, rockmaws, stone sentinels) are in deepBeasts.js, and the guardian of
+// the amber den in amberhide.js. Each of those is a set of functions: DEEP.
 import { TILE, isSolid, waterAt } from './level.js';
 import { CRAWLER, WOLF, THORNBACK } from './config.js';
 import { GRAVITY, sign, pick, inSight, dropAhead, move, patrol, goHome } from './beastMoves.js';
-import { DEEP, updateShocks, clearShocks, drawShocks } from './deepBeasts.js';
+import { DEEP as DEEP_KINDS, updateShocks, clearShocks, drawShocks } from './deepBeasts.js';
+import { GUARDIAN } from './amberhide.js';
+import { progress } from './progress.js';
 import { burst } from './effects.js';
 import { onScreen } from './view.js';
 import { stamp } from './sprites.js';
 
+const DEEP = { ...DEEP_KINDS, amberhide: GUARDIAN };
 const KINDS = { crawler: CRAWLER, wolf: WOLF, thornback: THORNBACK, ...Object.fromEntries(Object.entries(DEEP).map(([k, d]) => [k, d.K])) };
 
 // Each map keeps its own beasts (and their wounds) while you're away.
@@ -44,6 +48,7 @@ export function setupBeasts(mapId, level) {
     }));
   }
   beasts = beastsByMap.get(mapId);
+  for (const b of beasts) if (progress.beaten[b.kind]) { b.alive = false; b.respawnT = Infinity; } // gone for good
   quills.length = 0;
   clearShocks();
 }
@@ -558,7 +563,7 @@ function drawQuill(ctx, q) {
 }
 
 function drawHealthBar(ctx, b) {
-  const w = 50, h = 5, x = b.x - w / 2, y = b.y - b.h - 34;
+  const w = b.K.bar ?? 50, h = 5, x = b.x - w / 2, y = b.y - b.h - 34;
   ctx.fillStyle = 'rgba(10, 10, 20, 0.75)';
   ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
   ctx.fillStyle = '#5a1414';
