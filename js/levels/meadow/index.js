@@ -41,7 +41,6 @@
 //   V  abyss rock: the black basalt of the deeps under the sea
 //   O  the deep folk's stone: dark marble with gold and light set into it (a bridge if only one row)
 //   D  dwarven masonry: the old road and the city of the dwarves (a chained bridge if only one row)
-//   X  the amber that shuts the tunnel in the amber den: solid until its guardian is beaten (amberhide.js)
 //   C  nacre stone: the terraces and paving of the sea people's city, deep under the sea
 // Anything outside the whole map is solid rock below and to the sides, and open sky above.
 //
