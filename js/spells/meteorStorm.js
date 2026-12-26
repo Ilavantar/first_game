@@ -1,4 +1,4 @@
-// Meteor storm (temple level 10, the highest): meteors rain on the ground ahead, one after another.
+// Meteor storm (temple level 10): meteors rain on the ground ahead, one after another.
 // Under a roof they start right below it, so it works in caves too.
 import { spawnFireball, launchLater } from '../projectiles.js';
 import { METEOR } from '../config.js';

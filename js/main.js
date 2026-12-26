@@ -3,7 +3,7 @@ import { initInput, pollInput } from './input.js';
 import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM, SENTINEL, LAVA, SWIM, MONSTERS, SKY_FOES } from './config.js';
 import { drawLevel, drawWater, drawLava, lavaAt, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
-import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf, isImmune } from './player.js';
+import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, swordPower, hurtPlayer, syncHealthBar, formOf, isImmune } from './player.js';
 import { FORMS } from './forms/index.js';
 import { boxOf, roomFor } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyTouch, enemyEnergy, isTouchable, enemyShots, clearEnemyShots } from './enemies.js';
@@ -312,7 +312,7 @@ function update(dt) {
   updateEffects(dt);
 
   const sb = swordBox(player);
-  const sp = formOf(player).attackPower ?? 1; // how hard the sword (or a form's own attack) hits
+  const sp = swordPower(player); // how hard the sword (or a magic blade, or a form's own attack) hits
   const body = boxOf(player);
   const immune = isImmune(player); // God mode, the paradise bird's Sun veil
   const shotProof = immune || !!formOf(player).shotProof; // the earth golem: shots fired at it bounce off

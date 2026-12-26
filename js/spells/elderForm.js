@@ -1,5 +1,4 @@
-// Elder dragon: the sky school's other greatest spell, at the most a school can reach (three
-// level-5 towers), beside the sky dragon. Where the sky dragon is a slender serpent, this one is
+// Elder dragon: the sky school's other greatest form (school level 15), beside the sky dragon. Where the sky dragon is a slender serpent, this one is
 // huge, heavy and winged, and hits far harder (see forms/elder.js).
 import { setForm, bodyInWater, roomForForm } from '../player.js';
 import { burst } from '../effects.js';
@@ -14,7 +13,7 @@ export default {
   cooldown: 0.5,
   form: 'elder',
   school: 'skies',
-  unlock: { school: 'skies', level: 15 }, // three sky towers at level 5
+  unlock: { school: 'skies', level: 15 },
   cast(p) {
     if (bodyInWater(p)) return "An elder dragon can't rise from water";
     if (!roomForForm(p, 'elder')) return 'No room for so huge a dragon here';

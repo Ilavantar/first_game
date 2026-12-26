@@ -76,7 +76,7 @@ export function drawShrine(ctx, cam, viewW, time) {
   if (shrine.level > 0) {
     const L = look(shrine.level), from = shrine.from && look(shrine.from);
     rising(ctx, shrine, center.x, SOUL.templeScale, shrineHalfW(L), shrineHeight(L), from ? shrineHeight(from) : 0,
-      () => drawShrineAt(ctx, 0, 0, L, time));
+      () => drawShrineAt(ctx, 0, 0, L, time, Math.max(0, shrine.level - 10)));
   } else drawSleepingDais(ctx, time);
 }
 
@@ -93,8 +93,8 @@ function drawSleepingDais(ctx, time) {
 // (the markings ride on it), and above it an ogee dome of pale translucent crystal; the bigger looks
 // add floating tiers with lit windows, a spire whose crystal hangs free in the air, halo rings
 // turning round it, shards of stone orbiting the dome and veils of light hanging between the pillars.
-// Nothing quite touches: a thin seam of light runs between the parts. It has 10 levels but 4 looks:
-// levels 1-2, 3-5, 6-9, and 10 (the great temple).
+// Nothing quite touches: a thin seam of light runs between the parts. It has 12 levels but 4 looks:
+// levels 1-2, 3-5, 6-9, and 10 up (the great temple; levels 11 and 12 each add a halo ring).
 const look = (level) => (level >= 10 ? 4 : level >= 6 ? 3 : level >= 3 ? 2 : 1);
 
 const shrineHalfW = (L) => 40 + 20 * (L - 1);
@@ -129,7 +129,7 @@ const seam = (ctx, x, y, half, pulse) => {
   ctx.fillStyle = `rgba(${SEAM}, ${0.45 + 0.3 * pulse})`; ctx.fillRect(x - half, y - 1, half * 2, 2);
 };
 
-function drawShrineAt(ctx, x, ground, L, time) {
+function drawShrineAt(ctx, x, ground, L, time, halos = 0) {
   const hw = shrineHalfW(L), pulse = 0.5 + 0.5 * Math.sin(time * 1.5);
   const bob = (k) => Math.sin(time * 1.2 + k) * 1.2; // the floating parts drift a little
   // A soft aura behind the whole temple
@@ -242,7 +242,7 @@ function drawShrineAt(ctx, x, ground, L, time) {
   ctx.beginPath(); ctx.moveTo(x, cy - 8 - L); ctx.lineTo(x + 4 + L * 0.5, cy); ctx.lineTo(x, cy + 6 + L); ctx.fill();
   if (L >= 2) {
     ctx.strokeStyle = `rgba(${SEAM}, 0.6)`; ctx.lineWidth = 1;
-    for (let k = 0; k < (L >= 4 ? 2 : 1); k++) {
+    for (let k = 0; k < (L >= 4 ? 2 + halos : 1); k++) {
       ctx.beginPath(); ctx.ellipse(x, cy, 14 + k * 7, 4 + k, Math.sin(time * 0.8 + k * 2) * 0.35, 0, Math.PI * 2); ctx.stroke();
     }
   }

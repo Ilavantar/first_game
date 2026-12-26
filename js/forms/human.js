@@ -4,16 +4,19 @@ import { waterAt } from '../level.js';
 import { HUMAN, SWIM, SWORD, LEVITATION } from '../config.js';
 import { approach } from '../physics.js';
 import { steerX, inputY, controlLocked } from './common.js';
+import { swingingBlade, bladeBox, drawBlade } from '../blades.js';
 
 // The sword's hit box while swinging, or null.
 export function swordBox(p) {
   if (p.swordT <= 0 || (p.form !== 'human' && p.form !== 'god')) return null; // God mode keeps the sword
+  if (swingingBlade(p)) return bladeBox(p);
   const x = p.facing > 0 ? p.x + p.w / 2 - 4 : p.x - p.w / 2 + 4 - SWORD.reach;
   return { x, y: p.y - p.h + 4, w: SWORD.reach, h: 26 };
 }
 
 function swingSword(p) {
   if (!input.pressed('sword') || p.swordCd > 0) return;
+  p.blade = null;
   p.swordT = SWORD.time;
   p.swordCd = SWORD.cooldown;
 }
@@ -116,7 +119,7 @@ export default {
       ctx.beginPath(); ctx.arc(p.x, top + 6, r - 3.5, -2.6, -1.8); ctx.stroke(); // a glint
     }
 
-    const sb = swordBox(p);
+    const sb = !swingingBlade(p) && swordBox(p); // a magic blade is drawn in drawLights
     if (sb) {
       const t = 1 - p.swordT / SWORD.time;
       ctx.save();
@@ -142,4 +145,6 @@ export default {
       ctx.fillRect(p.facing > 0 ? left - 2 : left + W - 2, top + 10, 4, 20);
     }
   },
+
+  drawLights: drawBlade,
 };

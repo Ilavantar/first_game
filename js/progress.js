@@ -11,7 +11,7 @@ export const progress = {
   // Obelisks the player has woken: the soul obelisk ('town', with energy, in the soul palace), and the
   // school ones by visiting.
   obelisks: { town: false, nature: false, water: false, skies: false },
-  shrine: 0,     // 0 until the soul obelisk wakes, then the soul palace temple's level (1-10)
+  shrine: 0,     // 0 until the soul obelisk wakes, then the soul palace temple's level (1-12)
   towers: [null, null, null, null, null, null], // each slot, left to right: null or { school, level }
   inventory: { pearl: 0, drakeEgg: 0 }, // what you carry, by item id (see inventory.js)
   chest: {},     // what's stored in the town's chest, by item id (see chestMenu.js)

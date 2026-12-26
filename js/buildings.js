@@ -7,15 +7,15 @@
 //   - Wake the town obelisk, in town (BUILD.activateCost energy): it opens your soul (the shrines
 //     lead into the soul palace) and a small temple (level 1) appears there. The soul obelisk at the
 //     palace's heart shares its awake flag, 'town' in progress.obelisks.
-//   - Upgrade the temple (levels 2-10): opens tower slots one at a time, from the middle out
+//   - Upgrade the temple (levels 2-12): opens tower slots one at a time, from the middle out
 //     (BUILD.slotAt), caps how high towers can go (BUILD.towerLevelAt), and teaches the
 //     spells that need that temple level. The slots lie in the layers of the soul (LAYERS), and
 //     opening a layer's first slot awakens that layer: the island you can walk on grows.
 //   - Build a tower in an open slot. Each school (nature, water, skies) needs its own obelisk
 //     woken first: the forest obelisk, the sunken obelisk, and the sky obelisk in the flying
 //     city. At most BUILD.towersPerSchool towers of each school.
-//   - Upgrade towers (levels 2-5, up to the shrine's cap). A school's level is the sum of its
-//     towers' levels (two level-2 towers = level 4; three level-5 towers = 15, the most), and
+//   - Upgrade towers (levels 2-7, up to the shrine's cap). A school's level is the sum of its
+//     towers' levels (two level-2 towers = level 4; three level-7 towers = 21, the most), and
 //     its spells unlock as that grows.
 import { BUILD } from './config.js';
 import { progress, spendEnergy } from './progress.js';
