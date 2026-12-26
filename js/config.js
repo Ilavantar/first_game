@@ -289,7 +289,8 @@ export const HUNTER = {
   recoverTime: 0.6,  // after a lunge (or bouncing off you) they drift this long before hovering again
   // Green hunters are tougher and craftier: shorter waits, a quicker warning, a faster lunge,
   // a second lunge straight back at you after the first, and they dodge your spells.
-  greenHp: 2,        // green hunters take this many hits
+  greenHp: 2,        // green hunters take this many hits...
+  greenEnergy: 6,    // ...and drop this much energy (the red ones: ENERGY.perEnemy, 3)
   greenStalkTime: [0.45, 1.0],
   greenWindup: 0.26,
   greenLungeSpeed: 380,
@@ -322,6 +323,56 @@ export const SPITTER = {
   shotLife: 2.2,     // seconds before a glob that hits nothing fades
   lead: 0.35,        // it aims where you'll be this many seconds later if you keep moving
   shotDamage: 12,
+};
+
+// The flyers of the high hunting grounds, over the hunting grounds (see highFlyers.js). energy: orbs each drops.
+export const HIGH_FLYERS = {
+  // Glimmerwings: golden moths full of energy. They never fight: one that sees you flees, a little faster than a
+  // bird flies (210), but it tires after a while. Catch it then, corner it, or shoot it down.
+  glimmer: {
+    radius: 12, hp: 1, energy: 10,
+    sight: 250,        // it takes fright when it sees you this close...
+    safe: 460,         // ...and calms down once you're this far away
+    speed: 285, burst: 2.4, // it flees this fast, for this long...
+    tiredSpeed: 125, tired: 1.5, // ...then flutters this slowly, this long, and flees again
+    leash: 800,        // it doesn't stray much further from home than this: it slips round you and doubles back
+  },
+  // Ironwings: armoured beetles. Blows from the front glance off. They line up with you, rear up (the warning) and
+  // charge straight ahead. Strike from behind while one brakes, or let it crash into an island: it's dazed then.
+  ironwing: {
+    radius: 18, hp: 5, energy: 12,
+    sight: 250, range: 190, speed: 160,
+    stalkTime: [0.8, 1.5],
+    line: 46,          // it charges once you're no further than this above or below it
+    windup: 0.65, chargeSpeed: 480, chargeTime: 0.85,
+    slope: 0.35,       // how steeply it can charge: get well above or below it
+    recover: 1.1,      // it brakes this long after a charge, its back to you
+    turn: 0.75,        // how long it takes to turn round
+    stun: 2.4,         // dazed this long after crashing into something: open from every side
+    breakPower: 4,     // a blow at least this mighty goes through the armour
+    hurtTime: 0.35,    // a hit from behind only shakes it this long
+    damage: 28, touch: 15,
+  },
+  // Shades: mist with eyes. Nothing touches one while it's mist, and it does no harm. It turns solid to strike:
+  // hit it while it winds up, as it comes, or before it fades again.
+  shade: {
+    radius: 15, hp: 3, energy: 14,
+    sight: 240, range: 118, speed: 235,
+    stalkTime: [1.0, 1.9],
+    windup: 0.5, lungeSpeed: 420, lungeTime: 0.42,
+    recover: 1.15,     // it stays solid this long after a strike
+    hurtTime: 0.4,     // ...but only this long after you hit it
+    damage: 24,
+  },
+  // Wardens: they don't fight, but their light shields every hunter near them from any blow. Beat the warden first.
+  // Hit one and its wards fail for a moment.
+  warden: {
+    radius: 15, hp: 3, energy: 16,
+    sight: 280, range: 210, height: 95, speed: 150,
+    ward: 420,         // it shields hunters this close
+    hurtTime: 1.6,     // a hit breaks its wards for this long
+    breakPower: 6,     // a blow at least this mighty goes through a ward
+  },
 };
 
 // Beasts that walk the ground (beasts.js), in the lands west of the hill. They pace their patch until

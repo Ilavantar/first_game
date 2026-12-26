@@ -1,6 +1,6 @@
-// The hunting grounds, west of the forest village, through the forest path. Plain data: one map,
-// not split into regions like levels/meadow/ (see meadow/index.js for the tile letters). Positions
-// are [column, row] in tiles, counted from the top-left corner of `map`.
+// The hunting grounds themselves, west of the forest village, through the forest path. A region of the
+// hunting map (see index.js here, and meadow/index.js for the tile letters). Positions are
+// [column, row] in tiles, counted from the top-left corner of this region's own `map`.
 //
 // You arrive at the west end, out of the forest path, and head east.
 // Layout, left to right:
@@ -29,12 +29,9 @@
 // a hunter that spots you sets off the rest of its pack (see enemies.js and HUNTER in config.js).
 
 export default {
-  name: 'Hunting grounds',
-  title: 'The hunting grounds',
-
-  // Dusk: [sky top, sky top when high up, sky bottom, far hills].
-  sky: ['#33203e', '#120b1e', '#a0584a', '#4a2c44'],
-
+  id: 'grounds',
+  at: { col: 0 },
+  ground: 20,
   map: [
     '............................................................................................................................................................................................................................................................................................................',
     '............................................................................................................................................................................................................................................................................................................',
@@ -69,8 +66,6 @@ export default {
     '############################################################################################################################################################################################################################################################################################################',
     '############################################################################################################################################################################################################################################################################################################',
   ],
-
-  horizon: 20,
 
   gems: [[146.5, 13.3], [131.5, 22.4], [179.5, 21.4], [297.5, 19.3]],
 

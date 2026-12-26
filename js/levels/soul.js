@@ -1,5 +1,5 @@
 // The soul palace: the map of the player's own soul, reached by meditating at a shrine (see soul.js).
-// A plain map like hunting.js (see meadow/index.js for the tile letters), with three of its own:
+// A plain map, not split into regions (see meadow/index.js for the tile letters), with three of its own:
 //   A        soul stone: the floating island everything stands on
 //   2 3 4    a veil of light: a wall that stays shut until that layer of the soul is awakened
 //            (soulLayers() in buildings.js); 2 lets you into the second layer, 3 the third, 4 the fourth

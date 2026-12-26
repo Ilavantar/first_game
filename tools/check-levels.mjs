@@ -12,17 +12,18 @@ import { RULES, placeRegions } from '../js/levels/world.js';
 const problems = [];
 const problem = (where, msg) => problems.push(`${where}: ${msg}`);
 
-let MAPS, REGIONS;
+let MAPS, REGIONS, HUNTING;
 try {
   ({ MAPS } = await import('../js/levels/index.js'));
   ({ REGIONS } = await import('../js/levels/meadow/index.js'));
+  ({ REGIONS: HUNTING } = await import('../js/levels/hunting/index.js'));
 } catch (e) {
   console.error(`The maps don't load: ${e.message}`);
   process.exit(1);
 }
 
-const TILES = '.,#B=~wmSPRCDLVOA234TK';
-const SOLID = new Set('#B=mSPRCDVOATK');
+const TILES = '.,#B=~wmSPRCDLVOA234TKH';
+const SOLID = new Set('#B=mSPRCDVOATKH');
 
 // Things that float (they must not be inside rock) and things that stand on something (the tile
 // at their row is what they stand on, so it must be solid or water, with room above it).
@@ -58,7 +59,7 @@ function eachValue(data, rules, fn, path = '') {
 const show = (v) => JSON.stringify(v);
 
 // 1. Every thing in a region sits inside that region.
-for (const g of REGIONS) {
+for (const g of [...REGIONS, ...HUNTING]) {
   const w = g.map[0].length, h = g.map.length;
   g.map.forEach((row, r) => {
     if (row.length !== w) problem(`region '${g.id}'`, `map row ${r} has ${row.length} tiles, expected ${w}`);
@@ -108,9 +109,10 @@ for (const [id, data] of Object.entries(MAPS)) {
   data.map.forEach((row, r) => {
     if (row.length !== data.map[0].length) problem(`map '${id}'`, `row ${r} has ${row.length} tiles, expected ${data.map[0].length}`);
   });
-  if (id === 'meadow') {
-    const { pos } = placeRegions(REGIONS);
-    for (const g of REGIONS) checkThings(`region '${g.id}'`, g, pos.get(g.id), data.map);
+  const regions = { meadow: REGIONS, hunting: HUNTING }[id];
+  if (regions) {
+    const { pos } = placeRegions(regions);
+    for (const g of regions) checkThings(`region '${g.id}'`, g, pos.get(g.id), data.map);
   } else {
     checkThings(`map '${id}'`, data, { c: 0, r: 0 }, data.map);
   }
@@ -266,8 +268,48 @@ for (const g of REGIONS) {
   }
 }
 
+// 8. The high hunting grounds are for flying only: nobody on foot can jump up to an island from the ground, or from one
+// island to another at about its height or higher. Counted for the best jumpers: High jump, the lion and the wolf.
+// Every kind of enemy there is known, and circles clear of the rock.
+{
+  const { HUMAN, HIGH_JUMP, LION, WOLF_FORM, HIGH_FLYERS, ENEMY, TILE } = await import('../js/config.js');
+  const map = MAPS.hunting.map, W = map[0].length, { pos } = placeRegions(HUNTING), o = pos.get('heights'), ground = pos.get('grounds').r;
+  const solid = (c, r) => c < 0 || c >= W || r >= map.length || (r >= 0 && SOLID.has(map[r][c]));
+  const tops = []; // everything you can stand on: { a, b (first and last column), r }
+  map.forEach((row, r) => {
+    for (let c = 0; c < W; c++) {
+      if (!solid(c, r) || solid(c, r - 1)) continue;
+      const a = c;
+      while (c + 1 < W && solid(c + 1, r) && !solid(c + 1, r - 1)) c++;
+      tops.push({ a, b: c, r });
+    }
+  });
+  const jumpers = [[HIGH_JUMP.speed, HUMAN.runSpeed, HUMAN.w], [LION.jumpSpeed, LION.runSpeed, LION.w], [WOLF_FORM.jumpSpeed, WOLF_FORM.runSpeed, WOLF_FORM.w]];
+  const G = HUMAN.gravity, DOWN = 8; // an island up to this many rows lower counts as about as high
+  for (const to of tops.filter((t) => t.r < ground)) {
+    for (const from of tops) {
+      const up = (from.r - to.r) * TILE, gap = Math.max(0, to.a - from.b - 1, from.a - to.b - 1) * TILE;
+      if (from === to || up < -DOWN * TILE) continue;
+      const reach = jumpers.some(([jump, run, w]) => {
+        const over = jump * jump / (2 * G) - up;
+        return over >= 0 && gap <= run * (jump / G + Math.sqrt(2 * over / G)) + w;
+      });
+      if (reach) problem(`region 'heights'`, `the island at columns ${to.a}-${to.b}, row ${to.r - o.r} can be reached by jumping from columns ${from.a}-${from.b}, row ${from.r - o.r}: only flying should get there`);
+    }
+  }
+  for (const [c, r, orbit, kind = 'bat'] of MAPS.hunting.enemies) {
+    if (!['bat', 'hunter', 'green', 'spitter'].includes(kind) && !HIGH_FLYERS[kind]) problem('enemies', `[${c}, ${r}] (map position): unknown kind '${kind}'`);
+    if (r >= ground) continue;
+    const reach = (orbit + (HIGH_FLYERS[kind]?.radius ?? ENEMY.radius)) / TILE;
+    for (let i = 0; i < 32; i++) {
+      const x = c + Math.cos(i * Math.PI / 16) * reach, y = r - o.r + Math.sin(i * Math.PI / 16) * reach;
+      if (solid(Math.floor(x), Math.floor(y + o.r))) { problem(`region 'heights'`, `the ${kind} at [${c}, ${r - o.r}] circles into rock`); break; }
+    }
+  }
+}
+
 if (problems.length) {
   console.error(`${problems.length} problem${problems.length > 1 ? 's' : ''} in the maps:\n` + problems.map((p) => '  ' + p).join('\n'));
   process.exit(1);
 }
-console.log(`Maps look fine: ${Object.keys(MAPS).join(', ')} (${REGIONS.length} regions).`);
+console.log(`Maps look fine: ${Object.keys(MAPS).join(', ')} (${REGIONS.length + HUNTING.length} regions).`);
