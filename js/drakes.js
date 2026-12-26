@@ -22,9 +22,9 @@
 // tiles], and `drakeSkies` holds the nests and the area that names itself. Numbers are in DRAKE
 // in config.js.
 import { TILE, isSolid, waterAt } from './level.js';
-import { DRAKE } from './config.js';
+import { DRAKE, REGROW } from './config.js';
 import { burst } from './effects.js';
-import { takenKey, isTaken, take } from './progress.js';
+import { takenKey, isTaken, take, regrow } from './progress.js';
 import { onScreen } from './view.js';
 
 // Each map keeps its own drakes (and their wounds) while you're away.
@@ -48,6 +48,7 @@ export function setupDrakes(mapId, level) {
   drakeFire.length = 0;
   const D = level.drakeSkies ?? {};
   nests = (D.nests ?? []).map(([c, r], i) => ({ x: c * TILE, y: r * TILE, seed: i, eggs: [0, 1, 2].map((e) => takenKey(mapId, `egg${e}`, c, r)) })); // eggs: what each is called in progress.taken
+  for (const n of nests) for (const egg of n.eggs) regrow(egg, REGROW.drakeEgg);
   ruins = (D.ruins ?? []).map(([c, r, kind, size], i) => ({ x: c * TILE, y: r * TILE, kind, size: size ?? 1, seed: i }));
   area = D.area && { x: D.area[0] * TILE, w: D.area[1] * TILE, bottom: (D.area[2] ?? 999) * TILE, top: (D.area[3] ?? -999) * TILE };
   inArea = false;
@@ -429,11 +430,13 @@ const MEMBRANE_LIT = '#4f7398', HORN = '#ece2c8';
 // Where egg i of a nest lies (its middle).
 const eggAt = (n, i) => ({ x: n.x - 12 + i * 12, y: n.y - 14 - (i % 2) * 3 });
 
-// Drake eggs: touch one to take it (it goes into your bag, see inventory.js). Each nest holds three.
+// Drake eggs: touch one to take it (it goes into your bag, see inventory.js). Each nest holds three,
+// and new ones are laid after a while (REGROW.drakeEgg).
 // box: the player's box. Returns how many eggs were taken this frame.
 export function takeDrakeEggs(box) {
   let got = 0;
   for (const n of nests) {
+    if (!onScreen(n.x, n.y, 60, 120)) for (const egg of n.eggs) regrow(egg, REGROW.drakeEgg);
     if (box.x > n.x + 40 || box.x + box.w < n.x - 40 || box.y > n.y + 10 || box.y + box.h < n.y - 40) continue;
     for (let i = 0; i < 3; i++) {
       if (isTaken(n.eggs[i])) continue;

@@ -2,7 +2,8 @@
 // the water school's counterpart to the earth golem and the blue phoenix. Water only. It swims mantle
 // first with its eight tentacles streaming behind, and hangs upright in the water when it stops,
 // tentacles curling. The sword button lashes with its two long arms, and its own spells are Water
-// lance and Maelstrom. Its runes and eyes glow in the dark of the deep (drawLights, over the water).
+// lance and Maelstrom. It sees in the dark (seesDark, see sight.js), and its runes and eyes glow there
+// (drawLights, over the water).
 import { input } from '../input.js';
 import { KRAKEN } from '../config.js';
 import { swimFreely, stayUnder, controlLocked } from './common.js';
@@ -29,6 +30,7 @@ export default {
   spells: ['waterLance', 'maelstrom'], // its own spell bar (plus turning back)
   damageTaken: KRAKEN.damageTaken,
   breathesWater: true,
+  seesDark: true,
   hurtKnockY: 0,
 
   update(p, dt) {

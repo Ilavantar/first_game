@@ -87,7 +87,7 @@ initSaveGame({
 });
 
 // Maps: only one is loaded at a time. Each map keeps its own enemies (and gems, in pickups.js),
-// so whatever you defeated or picked up stays that way when you come back.
+// so whatever you defeated or picked up stays that way for a while, also when you come back.
 let mapId = null;
 let enemies = [];
 const enemiesByMap = new Map();
@@ -202,10 +202,7 @@ function update(dt) {
     updateSight(player, dt);
     touchLava();
     updateSpells(player, dt);
-    if (updateGems(player)) {
-      const n = gems.filter((g) => g.taken).length;
-      toast(`${n === gems.length ? 'All gems found!' : `Gem ${n} of ${gems.length}`} · +${ENERGY.perGem} energy`);
-    }
+    if (updateGems(player)) toast(`Gem! +${ENERGY.perGem} energy`);
     // Pearls and drake eggs go into the bag.
     const pearls = updateClams(player, dt), eggs = takeDrakeEggs(boxOf(player));
     if (pearls) toast(`Pearl! ${bagNote('pearl', pearls)}`, 2000);
