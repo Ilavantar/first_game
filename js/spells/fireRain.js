@@ -1,4 +1,4 @@
-// Fire rain (sky school level 21, the most a school can reach): the sky all round you rains fire for a
+// Fire rain (sky school level 17): the sky all round you rains fire for a
 // few seconds. Where the Meteor storm strikes a stretch of ground ahead, this covers both sides, far out.
 // Under a roof the fire starts right below it, so it works in caves too.
 import { spawnFireball, launchLater } from '../projectiles.js';
@@ -14,7 +14,7 @@ export default {
   icon: '<svg viewBox="0 0 24 24"><path d="M6 9a4 4 0 0 1-.5-8A6 6 0 0 1 16.5 1.8 3.7 3.7 0 0 1 18 9z"/><path d="M6 11c.4 2 2.2 2.8 2.2 5a2.2 2.2 0 0 1-4.4 0C3.8 13.8 5.6 13 6 11zM18 11c.4 2 2.2 2.8 2.2 5a2.2 2.2 0 0 1-4.4 0c0-2.2 1.8-3 2.2-5zM12 14c.5 2.5 2.7 3.5 2.7 6a2.7 2.7 0 0 1-5.4 0c0-2.5 2.2-3.5 2.7-6z"/></svg>',
   cooldown: FIRE_RAIN.cooldown,
   school: 'skies',
-  unlock: { school: 'skies', level: 21 }, // three sky towers at level 7
+  unlock: { school: 'skies', level: 17 },
   cast(p) {
     if (p.headUnder) return 'Fire won\'t burn under water';
     const x0 = p.x, y0 = p.y - p.h / 2, dir = p.facing, part = (FIRE_RAIN.reach * 2) / FIRE_RAIN.count;

@@ -1,4 +1,4 @@
-// Elder dragon form (sky school level 15, see spells/elderForm.js): a huge, heavy four-legged
+// Elder dragon form (sky school level 21, see spells/elderForm.js): a huge, heavy four-legged
 // dragon with great bat wings, horns and a spiked tail, the opposite of the sky dragon's
 // slender serpent. Its whole body is solid (ELDER.w x ELDER.h): it bumps into things and can be
 // hit anywhere. It flies on slow, mighty wing beats as long as you like and hovers when you let

@@ -174,7 +174,7 @@ export const DRAGON = {
   damageTaken: 0.3,    // it takes this share of any hit: about 3 times the health of a human
 };
 
-// Elder dragon form (sky school level 15, see spells/elderForm.js): a huge four-legged dragon
+// Elder dragon form (sky school level 21, see spells/elderForm.js): a huge four-legged dragon
 // with great bat wings, the opposite of the sky dragon's serpent. Its whole body is solid (it
 // bumps into things and gets hit everywhere), it flies tirelessly on wing beats, walks on the
 // ground, shrugs off knockback and takes a tiny share of any hit. Its claws and spells hit
