@@ -1,4 +1,5 @@
-// The burrows: caves under the deepwood and the mesas, that only a mouse can get into. Three
+// The burrows: caves under the deepwood and the mesas. Only a mouse can get in, or whoever beats the guardian
+// of the wide tunnel at the west end of the mesas (amberDen.js), which comes out in the amber vault. Three
 // tiny tunnels lead down (the hill's tunnel, on under the deepwood's ridge; a burrow between the roots
 // at the deepwood's west edge; and one in the mesas), each stepping down into a cave:
 //   the root hollow     under the deepwood, where both deepwood tunnels come out, with a gem on a ledge
@@ -9,7 +10,7 @@
 // in the ember deep (wormGalleries.js under the crystal deep, spiderShafts.js under the east cave).
 // Inside, the caves are tall enough to turn back into a human and fight. Cave crawlers (see
 // beasts.js) patrol the floors, and lumps of cave amber lie about.
-// tools/check-levels.mjs checks that no way in is bigger than a mouse.
+// tools/check-levels.mjs checks that no other way in is bigger than a mouse.
 //
 // A region of the forest village map: see levels/meadow/index.js for how regions fit together, and
 // levels/world.js for the details. Positions are [column, row] counted from this region's own
@@ -24,10 +25,10 @@ export default {
     '############,,,,,,,,##################,m,##########################,m,###########,,,,,,,,,,,,,###########,m,################',
     '############,,,,,,,,################,m,##############################,m,#########,,,,,,,,,,,,,#########,m,##################',
     '############,,,,,,,,,,,,,,,#######,m,##################################,m,#######,,,,,,,,,,,,,#######,m,####################',
-    '########,,,,,,,,,,,,,,,,,,,#####,m,######################################,m,#####,,,,,,,,,,,,,#####,m,######################',
-    '########,,,,,,,,,,,,,,,,,,,###,m,##########################################,m,######,,,,,,,,,,###,m,########################',
-    '########,,,,,,,,,,,,,,,,,,,#,m,##############################################,m,#,,,,,,,,,,,,,#,m,##########################',
-    '########,,,,,,,,,,,,,,,,,,,m,##################################################,m,,,,,,,,,,,,,m,############################',
+    ',,,,,,,,,,,,,,,,,,,,,,,,,,,#####,m,######################################,m,#####,,,,,,,,,,,,,#####,m,######################',
+    ',,,,,,,,,,,,,,,,,,,,,,,,,,,###,m,##########################################,m,######,,,,,,,,,,###,m,########################',
+    ',,,,,,,,,,,,,,,,,,,,,,,,,,,#,m,##############################################,m,#,,,,,,,,,,,,,#,m,##########################',
+    ',,,,,,,,,,,,,,,,,,,,,,,,,,,m,##################################################,m,,,,,,,,,,,,,m,############################',
     '################,,,###################################################################,,,,,,################################',
     '#########,,,,,,,,,,###################################################################,,,,,,################################',
     '#########,,,,,,,,,,######################################################################,,,,,,#############################',

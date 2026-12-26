@@ -17,6 +17,7 @@ export const progress = {
   chest: {},     // what's stored in the town's chest, by item id (see chestMenu.js)
   infra: { lab: 0, chest: 0 }, // the town's buildings, by kind: 0 until the constructor builds it, then its level (see infra.js)
   taken: {},     // what's been picked up and isn't back yet (gems, pearls, eggs, finds), by takenKey: the playTime it was taken at
+  beaten: {},    // guardians beaten for good, by kind: true (see amberhide.js)
   playTime: 0,   // seconds played
   testMode: false, // started from the main menu's Test mode: test-only spells (God mode) are available
 };
