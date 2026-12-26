@@ -1,4 +1,4 @@
-// The celestial wind: a gale that blows down over the whole first map without a pause, from one end of the world to
+// The celestial wind: a gale that blows down over the whole first map (and the high hunting grounds) without a pause, from one end of the world to
 // the other, and shuts the way up to the celestial realm. It moves the air you're in, so it adds to however you're
 // flying: a little at its lower edge, and further in more than anything can fly against, so no flying form, jump, dash
 // or levitation gets through. The dragon kingdom lies right under it.

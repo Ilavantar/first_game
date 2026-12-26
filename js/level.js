@@ -17,10 +17,10 @@ export let ENEMY_SPAWNS = [], GEM_SPAWNS = [], PLAYER_START = { x: 0, y: 0 };
 const WATER_GAP = 10; // open water sits this far below the top of its tile
 
 // Tile kinds.
-const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11, DWARF = 14, LAVA = 15, ABYSS = 16, DEEP = 17, THUNDER = 18, KEEP = 30;
+const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11, DWARF = 14, LAVA = 15, ABYSS = 16, DEEP = 17, THUNDER = 18, KEEP = 30, ISLE = 31;
 const SOUL = 12, ROOF = 13, VEIL = 20; // VEIL + n: the veil of the soul palace's layer n (see levels/soul.js)
 const KIND = {
-  '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE, D: DWARF, L: LAVA, V: ABYSS, O: DEEP, T: THUNDER, K: KEEP,
+  '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE, D: DWARF, L: LAVA, V: ABYSS, O: DEEP, T: THUNDER, K: KEEP, H: ISLE,
   A: SOUL, 2: VEIL + 2, 3: VEIL + 3, 4: VEIL + 4,
 };
 let tiles = new Uint8Array(0);
@@ -89,7 +89,7 @@ function tileAt(c, r) {
 export const BURROW_GAP = 12; // height of the tunnel inside a burrow tile
 const isVeil = (k) => k > VEIL && k < KEEP;
 const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE || k === PLATE || k === RUIN || k === NACRE || k === DWARF || k === ABYSS || k === DEEP ||
-  k === THUNDER || k === KEEP ||
+  k === THUNDER || k === KEEP || k === ISLE ||
   k === SOUL || k === ROOF || (isVeil(k) && k - VEIL > veilLayers);
 const isHidden = (k) => k === ROOF || isVeil(k); // solid (or not) but never drawn: the veils draw themselves (soul.js)
 const isWaterKind = (k) => k === WATER || k === CAVE_WATER;
@@ -217,6 +217,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       if (k === BURROW) { drawBurrow(ctx, x, y, isOpenKind(tileAt(c - 1, r)), isOpenKind(tileAt(c + 1, r))); continue; }
       if (k === BLOCK) drawBlock(ctx, x, y);
       else drawEarth(ctx, c, r, x, y);
+      if (k === ISLE) drawIsleUnderside(ctx, c, r, x, y);
       if (above === AIR) { ctx.fillStyle = '#6fbf5a'; ctx.fillRect(x, y - 2, TILE, 6); } // grass
       else if (above === CAVE) { ctx.fillStyle = '#5a4c44'; ctx.fillRect(x, y, TILE, 5); } // bare rock floor of a cave
       else if (isWaterKind(above)) { ctx.fillStyle = '#3a2d22'; ctx.fillRect(x, y, TILE, 6); } // lake bed
@@ -713,6 +714,24 @@ function drawEarth(ctx, c, r, x, y) {
     ctx.fillStyle = '#6b4a30'; // a root poking out
     if (h % 5 === 1) ctx.fillRect(side < 0 ? x - 4 : x + TILE - 2, y + 10 + (h >> 11) % 14, 6, 2);
   }
+}
+
+// The islands over the hunting grounds are earth torn out of it: ragged underneath, with roots hanging down.
+function drawIsleUnderside(ctx, c, r, x, y) {
+  if (isSolidKind(tileAt(c, r + 1))) return;
+  const h = hash(c, r), left = isOpenKind(tileAt(c - 1, r)), right = isOpenKind(tileAt(c + 1, r));
+  const d = 9 + (h >> 3) % 10;
+  ctx.fillStyle = '#3a2d22';
+  ctx.beginPath(); ctx.moveTo(x, y + TILE - 5); ctx.lineTo(x + TILE, y + TILE - 5); ctx.lineTo(x + TILE - (right ? 7 : 0), y + TILE + 3);
+  ctx.lineTo(x + 20 + h % 5, y + TILE + d * 0.6); ctx.lineTo(x + 10 + (h >> 5) % 6, y + TILE + d); ctx.lineTo(x + (left ? 7 : 0), y + TILE + 3); ctx.fill();
+  ctx.fillStyle = '#5a4936'; ctx.fillRect(x + 7 + (h >> 7) % 14, y + TILE - 1, 5, 3);
+  ctx.strokeStyle = '#7a5636'; ctx.lineWidth = 1.6; // roots
+  ctx.beginPath();
+  for (let i = 0; i < 1 + h % 3; i++) {
+    const rx = x + 5 + ((h >> (i * 4)) % 23), len = 12 + (h >> (i * 3 + 2)) % 18, bend = ((h >> (i + 6)) % 11) - 5;
+    ctx.moveTo(rx, y + TILE - 2); ctx.quadraticCurveTo(rx + bend, y + TILE + len * 0.5, rx - bend * 0.6, y + TILE + len);
+  }
+  ctx.stroke();
 }
 
 // Earth with a tiny tunnel along its bottom, and a round hole where it opens to the air.

@@ -1,5 +1,5 @@
 // The woods between the hill and the village, with a path between the trees leading deeper
-// into the forest, to the hunting grounds (levels/hunting.js), and the tiny tunnel's mouth.
+// into the forest, to the hunting grounds (levels/hunting/), and the tiny tunnel's mouth.
 //
 // A region of the forest village map: see levels/meadow/index.js for how regions fit together, and
 // levels/world.js for the details. Positions are [column, row] counted from this region's own

@@ -82,6 +82,7 @@ export const RULES = {
   skyCity: { obelisk: point, area, buildings: list(point), lamps: list(point), clouds: list(point), folk: list(point) },
   drakeSkies: { area, ruins: list(point), nests: list(point) },
   wind: row,
+  heights: { area: box },
   highSkies: { areas: list(box) },
   dragonKingdom: { area: box, seal: point, buildings: list(point), braziers: list(point), dragons: list(point), flyers: list(point) },
   delve: { areas: list(box), props: list(point) },
@@ -136,7 +137,7 @@ export function placeRegions(regions) {
 
 const width = (g) => g.map[0]?.length ?? 0;
 
-// Turns { regions, ...anything else } into a plain map (see levels/hunting.js for that format).
+// Turns { regions, ...anything else } into a plain map (the format of levels/soul.js).
 export function buildWorld({ regions, ...rest }) {
   const { pos, ground } = placeRegions(regions);
   for (const g of regions) {

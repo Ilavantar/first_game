@@ -6,7 +6,7 @@ import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, hurtPlayer, syncHealthBar, formOf, isImmune } from './player.js';
 import { FORMS } from './forms/index.js';
 import { boxOf, roomFor } from './physics.js';
-import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyShots, clearEnemyShots } from './enemies.js';
+import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyTouch, enemyEnergy, isTouchable, enemyShots, clearEnemyShots } from './enemies.js';
 import { fireballs, updateFireballs, drawFireballs, drawWaterMagic, strike, shotOn, shotOnBox, shotOnParts, clearFireballs } from './projectiles.js';
 import { setFoes, thawed, thawAll, updateFrozen, drawFrozen, brittle, blow } from './foes.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
@@ -31,6 +31,7 @@ import { drawMonsters, drawMonsterLights } from './monsterArt.js';
 import { setupAbyss, drawAbyss, drawAbyssDark, drawAbyssLights, abyssNote, depthBelow } from './abyss.js';
 import { setupDeepCity, updateDeepCity, drawDeepCity, drawDeepCityLights, deepCityNote, inDeepCity } from './deepCity.js';
 import { setupSkyFoes, updateSkyFoes, updateSkyFoeRespawns, drawSkyFoes, skyFoes, bolts, boltBox, skyFoeBite, skyFoeHitPlayer, hitSkyFoe } from './skyFoes.js';
+import { setupHeights, heightsNote } from './heights.js';
 import { setupWind, windNote, drawWind } from './wind.js';
 import { setupDragonKingdom, updateDragonKingdom, drawDragonKingdom, dragonKingdomNote, inDragonKingdom } from './dragonKingdom.js';
 import { updateSight } from './sight.js';
@@ -109,6 +110,7 @@ function enterMap(id, entry, form = 'human') {
   setupDeepCity(data);
   setupAbyss(data);
   setupDragonKingdom(data);
+  setupHeights(data); // after the dragon kingdom: both paint the far sky, each on its own map
   setupWind(data);
   setupDelve(data);
   setupGiants(id, data);
@@ -210,7 +212,7 @@ function update(dt) {
     // So do the mushrooms, herbs and other finds (see forage.js).
     const found = updateForage(player);
     if (found) for (const [kind, n] of Object.entries(found)) toast(`${ITEMS[kind].name}! ${bagNote(kind, n)}`, 2000);
-    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? deepCityNote(player) ?? abyssNote(player) ?? dragonKingdomNote(player) ?? windNote(player) ?? drakeNote(player);
+    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? deepCityNote(player) ?? abyssNote(player) ?? dragonKingdomNote(player) ?? heightsNote(player) ?? windNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
     const ob = obeliskUsed();
     if (ob === 'menu' && player.form === 'human') openBuildMenu();
@@ -238,10 +240,11 @@ function update(dt) {
     }
   }
   // Only enemies near the player move and fight; the rest wait, however big the world is.
-  const near = enemies.filter((e) => Math.abs(e.cx - player.x) < viewW + WORLD.activeMargin &&
-                                     Math.abs(e.cy - player.y) < viewH + WORLD.activeMargin);
+  const isNear = (x, y) => Math.abs(x - player.x) < viewW + WORLD.activeMargin && Math.abs(y - player.y) < viewH + WORLD.activeMargin;
+  const near = enemies.filter((e) => isNear(e.cx, e.cy) || isNear(e.x, e.y));
   updateFrozen(dt); // enemies caught by Deep freeze don't move, and can't hurt you
-  updateEnemies(near.filter(thawed), dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs);
+  const enemyNote = updateEnemies(near.filter(thawed), dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs);
+  if (enemyNote) toast(enemyNote, 3600);
   // Defeated enemies come back only after a long wait, and only where you can't see them appear.
   // Enemies in the maps you're not in count down too, and can come back any time.
   for (const [id, list] of enemiesByMap) {
@@ -314,24 +317,27 @@ function update(dt) {
   const immune = isImmune(player); // God mode, the paradise bird's Sun veil
   const shotProof = immune || !!formOf(player).shotProof; // the earth golem: shots fired at it bounce off
   for (const e of near) {
-    if (!e.alive) continue;
+    if (!e.alive || !isTouchable(e)) continue;
     if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r, sb)) {
       const hit = hitEnemy(e, player.x, player.y - player.h / 2, brittle(e, sp));
-      if (hit === 'killed') { burst(e.x, e.y, '#c79bff'); dropEnergy(e.x, e.y); }
+      if (hit === 'killed') { burst(e.x, e.y, '#c79bff'); dropEnergy(e.x, e.y, enemyEnergy(e)); }
       else if (hit === 'hurt') burst(e.x, e.y, '#bff5a0', 8); // a tough one: cracked, not beaten
+      else if (hit === 'blocked') burst((e.x + player.x) / 2, e.y, '#d8f4ff', 6); // rings off its armour, or a ward
       continue;
     }
     const f = shotOn(e);
     if (f) {
       strike(f, e);
       const hit = hitEnemy(e, f.x, f.y, blow(e, f));
-      if (hit === 'killed') { burst(e.x, e.y, '#ffb060'); dropEnergy(e.x, e.y); }
+      if (hit === 'killed') { burst(e.x, e.y, '#ffb060'); dropEnergy(e.x, e.y, enemyEnergy(e)); }
       else if (hit === 'hurt') burst(e.x, e.y, '#bff5a0', 8);
+      else if (hit === 'blocked') burst(f.x, f.y, '#d8f4ff', 6);
       continue;
     }
-    if (deadT <= 0 && thawed(e) && circleHitsBox(e.x, e.y, e.r - 3, body)) {
+    const harm = enemyTouch(e);
+    if (deadT <= 0 && harm && thawed(e) && circleHitsBox(e.x, e.y, e.r - 3, body)) {
       if (player.hurtT <= 0) enemyHitPlayer(e);
-      hurtPlayer(player, e.x);
+      hurtPlayer(player, e.x, harm);
     }
   }
 

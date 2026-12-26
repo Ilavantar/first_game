@@ -22,8 +22,9 @@ export const progress = {
 };
 
 // Things that stay gone for a while once picked up (REGROW in config.js). The key names the thing's kind and its place in its region
-// (places.js), so it still fits when the map around it grows.
-export const takenKey = (mapId, kind, c, r) => `${mapId}/${kind}/${placeAt(mapId, c, r)}`;
+// (places.js), so it still fits when the map around it grows. The place is
+// rounded: 13.3 in a region 40 rows down would come out as 13.299999999999997.
+export const takenKey = (mapId, kind, c, r) => `${mapId}/${kind}/${placeAt(mapId, c, r, 1000)}`;
 export const isTaken = (key) => key in progress.taken;
 export const take = (key) => { progress.taken[key] = Math.max(1, Math.floor(progress.playTime)); }; // never 0: a save drops those
 // Puts a taken thing back once `wait` seconds of play have passed. Call it only while the thing is out of

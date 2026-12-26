@@ -14,20 +14,30 @@
 //   spitter: an amber one that flies with the hunters' packs but never lunges: it hangs back,
 //           above you and to one side, puffs up with a glowing mouth (the warning) and spits
 //           a glob of amber at where you're going. Your sword cuts the globs (see SPITTER in config.js).
+//   glimmer, ironwing, shade, warden: the flyers of the high hunting grounds, in highFlyers.js.
 // The kind is the 4th value of an enemy in the level data (bat if left out).
 import { ENEMY_SPAWNS, isSolid, waterAt } from './level.js';
-import { ENEMY, HUNTER, SPITTER } from './config.js';
+import { ENEMY, ENERGY, HUNTER, PLAYER, SPITTER } from './config.js';
+import { HIGH_KINDS, setWardens, warded, drawWards } from './highFlyers.js';
+import { circle, blocked, dist, fly, goHome, pick, slow, steer } from './flyerMoves.js';
 import { burst } from './effects.js';
 import { onScreen } from './view.js';
 
-// What each kind does: hunts = chases you like the red hunters, hp = hits it takes.
+// What each kind does: hunts = comes after you, and calls its pack, hp = hits it takes, energy = orbs it drops.
 const KINDS = {
-  bat: { hunts: false, hp: 1 },
-  hunter: { hunts: true, hp: 1 },
-  green: { hunts: true, hp: HUNTER.greenHp },
-  spitter: { hunts: true, hp: SPITTER.hp },
+  bat: { hunts: false, hp: 1, energy: ENERGY.perEnemy },
+  hunter: { hunts: true, hp: 1, energy: ENERGY.perEnemy },
+  green: { hunts: true, hp: HUNTER.greenHp, energy: HUNTER.greenEnergy },
+  spitter: { hunts: true, hp: SPITTER.hp, energy: ENERGY.perEnemy },
+  ...HIGH_KINDS,
 };
-const hunts = (e) => KINDS[e.kind]?.hunts;
+const kindOf = (e) => KINDS[e.kind] ?? KINDS.bat;
+const hunts = (e) => kindOf(e).hunts;
+export const enemyEnergy = (e) => kindOf(e).energy;
+// Can anything touch it right now? Not a shade while it's mist: blades and spells go right through.
+export const isTouchable = (e) => kindOf(e).touchable?.(e) ?? true;
+// The health it costs to bump into it now, 0 if it does no harm.
+export const enemyTouch = (e) => kindOf(e).touch?.(e) ?? PLAYER.hitDamage;
 
 const R = ENEMY.radius;
 
@@ -39,10 +49,11 @@ export function createEnemies() {
     cx: s.x, cy: s.y, orbit: s.r,
     angle: i * 1.7,
     speed: (i % 2 ? -1 : 1) * ENEMY.orbitSpeed, // radians per second, alternating direction
-    x: s.x, y: s.y, r: R,
+    x: s.x, y: s.y, r: KINDS[s.kind]?.r ?? R,
     vx: 0, vy: 0,
     state: 'circle', // hunters: circle -> notice -> stalk -> windup -> lunge -> recover -> stalk ... -> home -> circle
     side: 0, weaveT: 0, lunges: 0, aimX: 0, aimY: 0, dodgeT: 0,
+    facing: i % 2 ? 1 : -1, turnT: 0, // ironwings
     stateT: 0,
     hp: KINDS[s.kind]?.hp ?? 1,
     hitT: 0, // > 0 just after a hit that didn't kill it: one sword swing only counts once
@@ -59,7 +70,8 @@ export function updateRespawns(enemies, dt, isHidden) {
     if (e.respawnT <= 0 && isHidden(e)) {
       e.alive = true;
       e.state = 'circle';
-      e.hp = KINDS[e.kind]?.hp ?? 1;
+      e.vx = e.vy = 0;
+      e.hp = kindOf(e).hp;
       e.x = e.cx + Math.cos(e.angle) * e.orbit;
       e.y = e.cy + Math.sin(e.angle) * e.orbit;
     }
@@ -68,16 +80,22 @@ export function updateRespawns(enemies, dt, isHidden) {
 
 // target: { x, y, vx, vy } of the player's middle, or null when there is nothing to chase.
 // shots: the player's projectiles in flight (green hunters dodge them).
+// Returns a message the first time one of the high grounds' kinds notices you, otherwise null.
+const told = new Set();
 export function updateEnemies(enemies, dt, target, shots = []) {
   const spotted = [];
+  let note = null;
   for (const e of enemies) {
     if (!e.alive) continue;
     e.flashT -= dt;
     e.hitT -= dt;
     e.dodgeT -= dt;
-    if (!hunts(e)) { circle(e, dt); continue; }
-    const before = e.state;
-    if (e.kind === 'spitter') updateSpitter(e, dt, target);
+    const before = e.state, kind = kindOf(e);
+    if (kind.update) {
+      kind.update(e, dt, target);
+      if (e.state !== 'circle' && e.state !== 'home' && !told.has(e.kind)) { told.add(e.kind); note = kind.note; }
+    } else if (!kind.hunts) { circle(e, dt); continue; }
+    else if (e.kind === 'spitter') updateSpitter(e, dt, target);
     else updateHunter(e, dt, target);
     if (e.kind === 'green') dodge(e, shots);
     if (before === 'circle' && e.state === 'notice') spotted.push(e);
@@ -96,7 +114,9 @@ export function updateEnemies(enemies, dt, target, shots = []) {
     }
   }
   spreadOut(enemies, dt);
+  setWardens(enemies);
   updateShots(dt);
+  return note;
 }
 
 function updateShots(dt) {
@@ -113,14 +133,13 @@ export function clearEnemyShots() { enemyShots.length = 0; }
 
 // Hunters on the move push away from each other, so a pack comes at you from a few sides.
 function spreadOut(enemies, dt) {
-  const gap = R * 2 + HUNTER.spacing;
   for (let i = 0; i < enemies.length; i++) {
     const a = enemies[i];
     if (!a.alive || !hunts(a) || a.state === 'circle') continue;
     for (let j = i + 1; j < enemies.length; j++) {
       const b = enemies[j];
       if (!b.alive || !hunts(b) || b.state === 'circle') continue;
-      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), gap = a.r + b.r + HUNTER.spacing;
       if (d >= gap) continue;
       const nx = d > 0.01 ? dx / d : 1, ny = d > 0.01 ? dy / d : 0;
       const push = Math.min(gap - d, HUNTER.spreadSpeed * dt) / 2;
@@ -132,22 +151,13 @@ function spreadOut(enemies, dt) {
 
 // Move by (dx, dy) unless that would put it inside the ground or a wall.
 function nudge(e, dx, dy) {
-  const r = R - 2, x = e.x + dx, y = e.y + dy;
-  if (isSolid(x - r, y) || isSolid(x + r, y) || isSolid(x, y - r) || isSolid(x, y + r)) return;
+  const x = e.x + dx, y = e.y + dy;
+  if (blocked(e, x, y)) return;
   e.x = x; e.y = y;
 }
 
-function circle(e, dt) {
-  e.angle += e.speed * dt;
-  e.x = e.cx + Math.cos(e.angle) * e.orbit;
-  e.y = e.cy + Math.sin(e.angle) * e.orbit;
-}
-
-const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
-
 const ACTIVE = new Set(['stalk', 'windup', 'lunge', 'recover']); // hunting you, once it has noticed you
 const green = (e) => e.kind === 'green';
-const pick = ([lo, hi]) => lo + Math.random() * (hi - lo);
 
 function updateHunter(e, dt, t) {
   e.stateT -= dt;
@@ -199,11 +209,8 @@ function updateHunter(e, dt, t) {
     fly(e, dt); slow(e, dt, 3);
     if (e.stateT <= 0) startStalk(e, t);
   } else if (e.state === 'home') {
-    // Fly back to the spot on its orbit, then circle again.
-    const hx = e.cx + Math.cos(e.angle) * e.orbit, hy = e.cy + Math.sin(e.angle) * e.orbit;
-    if (dist(e.x, e.y, hx, hy) < 6) { e.state = 'circle'; e.vx = e.vy = 0; return; }
-    steer(e, hx, hy, HUNTER.returnSpeed, dt);
-    if (t && toPlayer < HUNTER.sightRange * 0.8 && dist(e.x, e.y, e.cx, e.cy) < HUNTER.leash * 0.5) {
+    goHome(e, dt);
+    if (e.state === 'home' && t && toPlayer < HUNTER.sightRange * 0.8 && dist(e.x, e.y, e.cx, e.cy) < HUNTER.leash * 0.5) {
       e.state = 'notice'; e.stateT = HUNTER.noticeTime * 0.5;
     }
   }
@@ -239,10 +246,8 @@ function updateSpitter(e, dt, t) {
     fly(e, dt); slow(e, dt, 3);
     if (e.stateT <= 0) startKeep(e, t, pick(SPITTER.firstShot));
   } else if (e.state === 'home') {
-    const hx = e.cx + Math.cos(e.angle) * e.orbit, hy = e.cy + Math.sin(e.angle) * e.orbit;
-    if (dist(e.x, e.y, hx, hy) < 6) { e.state = 'circle'; e.vx = e.vy = 0; return; }
-    steer(e, hx, hy, HUNTER.returnSpeed, dt);
-    if (t && toPlayer < SPITTER.sightRange * 0.8 && dist(e.x, e.y, e.cx, e.cy) < HUNTER.leash * 0.5) {
+    goHome(e, dt);
+    if (e.state === 'home' && t && toPlayer < SPITTER.sightRange * 0.8 && dist(e.x, e.y, e.cx, e.cy) < HUNTER.leash * 0.5) {
       e.state = 'notice'; e.stateT = HUNTER.noticeTime * 0.5;
     }
   }
@@ -295,28 +300,6 @@ function dodge(e, shots) {
   }
 }
 
-// Turn the velocity toward (tx, ty) at the given top speed, then move.
-function steer(e, tx, ty, speed, dt) {
-  const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy) || 1;
-  const k = Math.min(1, dt * HUNTER.turn);
-  e.vx += ((dx / d) * speed - e.vx) * k;
-  e.vy += ((dy / d) * speed - e.vy) * k;
-  fly(e, dt);
-}
-
-function slow(e, dt, rate = 3) {
-  const k = Math.max(0, 1 - dt * rate);
-  e.vx *= k; e.vy *= k;
-}
-
-// Move, sliding along walls and ground instead of flying through them.
-function fly(e, dt) {
-  const nx = e.x + e.vx * dt, ny = e.y + e.vy * dt, r = R - 2;
-  const blocked = (x, y) => isSolid(x - r, y) || isSolid(x + r, y) || isSolid(x, y - r) || isSolid(x, y + r);
-  if (!blocked(nx, e.y)) e.x = nx; else e.vx = 0;
-  if (!blocked(e.x, ny)) e.y = ny; else e.vy = 0;
-}
-
 // The enemy just hit the player: a hunter bounces off and backs away for a moment,
 // so it doesn't sit on top of you.
 export function enemyHitPlayer(e) {
@@ -330,19 +313,21 @@ export function enemyHitPlayer(e) {
 }
 
 // The player hit the enemy (sword or fireball), from point (fromX, fromY).
-// Returns 'killed', 'hurt', or null when it was just hit and can't be hit again yet. A green hunter survives its first hit: it is knocked
+// Returns 'killed', 'hurt', 'blocked' (off an ironwing's armour, or a warden's ward), or null when it was just hit and can't be hit again yet. A green hunter survives its first hit: it is knocked
 // back, flashes, and can't be hit again for a moment, so one sword swing counts only once.
 export function hitEnemy(e, fromX, fromY, power = 1) {
   if (e.hitT > 0) return null;
+  if (warded(e, power) || kindOf(e).blocks?.(e, fromX, power)) { e.hitT = HUNTER.hitGuard; return 'blocked'; }
   e.hp -= power; // power: how many ordinary hits this blow counts as (the elder dragon hits far harder)
   if (e.hp <= 0) { killEnemy(e); return 'killed'; }
   e.hitT = HUNTER.hitGuard;
   e.flashT = 0.25;
+  if (e.state === 'stunned') return 'hurt'; // an ironwing that crashed stays put, dazed
   const dx = e.x - fromX, dy = e.y - fromY, d = Math.hypot(dx, dy) || 1;
   e.vx = (dx / d) * HUNTER.knockback;
   e.vy = (dy / d) * HUNTER.knockback - 40;
   e.state = 'recover'; // now it's angry: it hunts you after this
-  e.stateT = HUNTER.recoverTime;
+  e.stateT = kindOf(e).hurtTime ?? HUNTER.recoverTime;
   e.lunges = 0;
   return 'hurt';
 }
@@ -363,6 +348,7 @@ export function drawEnemies(ctx, enemies, time) {
   for (const f of enemyShots) if (onScreen(f.x, f.y, 30, 30)) drawGlob(ctx, f, time);
   for (const e of enemies) {
     if (!e.alive || !onScreen(e.x, e.y, 80, 80)) continue;
+    if (kindOf(e).draw) { kindOf(e).draw(ctx, e, time); continue; }
     if (e.kind === 'spitter') { drawSpitter(ctx, e, time); continue; }
     const look = LOOK[e.kind] ?? LOOK.bat;
     const hunting = hunts(e) && (e.state === 'notice' || ACTIVE.has(e.state));
@@ -413,6 +399,7 @@ export function drawEnemies(ctx, enemies, time) {
       ctx.beginPath(); ctx.moveTo(ex - 6, ey - 8); ctx.lineTo(ex, ey - 4); ctx.lineTo(ex + 6, ey - 8); ctx.stroke();
     }
   }
+  drawWards(ctx, enemies, time);
 }
 
 // A spitter: a round amber body with dark bands, buzzing see-through wings, one big eye and a

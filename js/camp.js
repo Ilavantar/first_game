@@ -1,6 +1,6 @@
 // Scenery of the hunting grounds: the hunters' camp (hide tents, drying racks, a lookout,
 // a campfire), antlered skulls on posts, and tall grass. Nothing here is solid.
-// Laid out as data in levels/hunting.js (`camp`): [column, ground row, kind, size].
+// Laid out as data in levels/hunting/ (`camp`): [column, ground row, kind, size].
 import { TILE } from './level.js';
 import { onScreen } from './view.js';
 

@@ -10,10 +10,11 @@ import { MAPS } from './levels/index.js';
 const outside = (g, c, r) => Math.max(0, g.c - c, c - (g.c + g.w)) + Math.max(0, g.r - r, r - (g.r + g.h));
 
 // The name of the spot at [column, row] on a map. In the open sky or earth between regions, it's
-// counted from the nearest one.
-export function placeAt(mapId, c, r) {
+// counted from the nearest one. steps: round it to this many steps to a tile (0: don't).
+export function placeAt(mapId, c, r, steps = 0) {
+  const n = (v) => (steps ? Math.round(v * steps) / steps : v);
   const regions = MAPS[mapId].regions;
-  if (!regions) return `:${c},${r}`;
+  if (!regions) return `:${n(c)},${n(r)}`;
   let best = regions[0], d = Infinity;
   for (const g of regions) {
     // Tiles run from g.c up to (not including) g.c + g.w, so a spot on a shared border belongs to the region starting there.
@@ -21,7 +22,7 @@ export function placeAt(mapId, c, r) {
     const o = outside(g, c, r);
     if (o < d) { d = o; best = g; }
   }
-  return `${best.id}:${c - best.c},${r - best.r}`;
+  return `${best.id}:${n(c - best.c)},${n(r - best.r)}`;
 }
 
 // Where a named spot is on a map now, as [column, row], or null if there's no such place any more.
