@@ -667,6 +667,16 @@ export const DEATH_DROP = {
   scatter: 140,      // how hard they burst out
 };
 
+// Things you pick up come back after a while: seconds of play (progress.playTime, so not while the game is
+// closed or paused) until each does, and then only where you can't see it appear.
+export const REGROW = {
+  gem: 900,
+  pearl: 1200,
+  drakeEgg: 1800,
+  // What you gather (forage.js), by how rare it is (tier in inventory.js).
+  common: 600, uncommon: 900, rare: 1800, legendary: 2700,
+};
+
 export const SAVE = {
   every: 10,         // seconds between automatic saves (see saveGame.js)
 };

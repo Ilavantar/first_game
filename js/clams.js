@@ -1,17 +1,17 @@
 // Giant clams: they sit on rock ledges out in the sharks' waters, each with a pearl inside. A clam
 // opens and shuts slowly, on its own rhythm; while it gapes, swim into it to take the pearl, which
-// goes into your bag (see inventory.js). An empty clam keeps opening and shutting.
+// goes into your bag (see inventory.js). An empty clam keeps opening and shutting, and
+// has a new pearl after a while (REGROW.pearl).
 //
 // Laid out in the level data as `clams`: [column, row of the ledge it sits on]. Timing is in CLAM in
 // config.js.
 import { TILE } from './level.js';
-import { CLAM } from './config.js';
+import { CLAM, REGROW } from './config.js';
 import { boxOf } from './physics.js';
 import { burst } from './effects.js';
-import { takenKey, isTaken, take } from './progress.js';
+import { takenKey, isTaken, take, regrow } from './progress.js';
 import { onScreen } from './view.js';
 
-// A pearl you took stays taken (progress.taken).
 let clams = [];
 const clamsByMap = new Map();
 let time = 0;
@@ -24,6 +24,7 @@ export function setupClams(mapId, level) {
     }));
   }
   clams = clamsByMap.get(mapId);
+  for (const cl of clams) regrow(cl.key, REGROW.pearl);
 }
 
 // How far open a clam is, 0 (shut) to 1 (wide open): shut, then it eases open, gapes for a while,
@@ -45,6 +46,7 @@ export function updateClams(p, dt) {
   const b = boxOf(p);
   let got = 0;
   for (const cl of clams) {
+    if (!cl.pearl && !onScreen(cl.x, cl.y, 60, 80)) regrow(cl.key, REGROW.pearl);
     if (!cl.pearl || openness(cl) < CLAM.takeFrom) continue;
     const px = cl.x, py = cl.y - 12;
     if (px + 10 > b.x && px - 10 < b.x + b.w && py + 10 > b.y && py - 10 < b.y + b.h) {

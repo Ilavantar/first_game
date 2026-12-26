@@ -2,11 +2,12 @@
 import { GEM_SPAWNS, TILE } from './level.js';
 import { boxOf } from './physics.js';
 import { burst } from './effects.js';
-import { ENERGY } from './config.js';
-import { addEnergy, takenKey, isTaken, take } from './progress.js';
+import { ENERGY, REGROW } from './config.js';
+import { addEnergy, takenKey, isTaken, take, regrow } from './progress.js';
+import { onScreen } from './view.js';
 
 const R = 9;
-// The current map's gems. Gems you took stay taken (progress.taken).
+// The current map's gems. Gems you took come back after a while (REGROW.gem).
 export let gems = [];
 const gemsByMap = new Map();
 export function setupGems(mapId) {
@@ -15,6 +16,7 @@ export function setupGems(mapId) {
     return { ...g, key, get taken() { return isTaken(key); } };
   }));
   gems = gemsByMap.get(mapId);
+  for (const g of gems) regrow(g.key, REGROW.gem);
 }
 // Energy orbs left behind belong to the map you left: clear them when changing maps.
 export function clearEnergyOrbs() { orbs.length = 0; }
@@ -24,7 +26,10 @@ export function updateGems(p) {
   const b = boxOf(p);
   let got = false;
   for (const g of gems) {
-    if (g.taken) continue;
+    if (g.taken) {
+      if (!onScreen(g.x, g.y, 40, 40)) regrow(g.key, REGROW.gem);
+      continue;
+    }
     if (g.x + R > b.x && g.x - R < b.x + b.w && g.y + R > b.y && g.y - R < b.y + b.h) {
       take(g.key);
       got = true;

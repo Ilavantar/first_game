@@ -1,6 +1,6 @@
 // Things to gather: mushrooms, herbs, water plants, coral, feathers... scattered over the maps, for
-// crafting and trade later. Touch one to pick it; it goes into your bag (see inventory.js) and stays
-// gone when you leave the map and come back.
+// crafting and trade later. Touch one to pick it; it goes into your bag (see inventory.js) and
+// grows back after a while, the rarer the slower (REGROW in config.js).
 //
 // The rarer a kind, the harder the place it grows: redcaps and sage by the paths, water mint on the
 // lake floor (one breath is enough), glowcaps in caves and the mouse tunnel, cloudbells on sky
@@ -11,10 +11,11 @@
 // Laid out in the level data as `forage`: [column, row of the ground it grows on, kind, size].
 // Size is optional (1 is about 26 units tall); a small one fits in a tiny tunnel.
 import { TILE, waterAt } from './level.js';
+import { REGROW } from './config.js';
 import { ITEMS } from './inventory.js';
 import { boxOf } from './physics.js';
 import { burst } from './effects.js';
-import { takenKey, isTaken, take } from './progress.js';
+import { takenKey, isTaken, take, regrow } from './progress.js';
 import { onScreen } from './view.js';
 
 const SIZE = 26;
@@ -50,6 +51,8 @@ export function itemPicture(kind) {
 let finds = [];
 const findsByMap = new Map();
 
+const waitFor = (f) => REGROW[ITEMS[f.kind].tier];
+
 export function setupForage(mapId, level) {
   if (!findsByMap.has(mapId)) {
     findsByMap.set(mapId, (level.forage ?? []).map(([c, r, kind, size = 1], i) => {
@@ -59,6 +62,7 @@ export function setupForage(mapId, level) {
     }));
   }
   finds = findsByMap.get(mapId);
+  for (const f of finds) regrow(f.key, waitFor(f));
   for (const f of finds) f.wet = !!waterAt(f.x, f.y - 4);
   for (const f of finds) itemPicture(f.kind);
 }
@@ -69,7 +73,10 @@ export function updateForage(p) {
   const b = boxOf(p);
   let got = null;
   for (const f of finds) {
-    if (f.taken) continue;
+    if (f.taken) {
+      if (!onScreen(f.x, f.y, f.s + 40, f.s + 40)) regrow(f.key, waitFor(f));
+      continue;
+    }
     const r = f.s * 0.4, cy = f.y - f.s / 2;
     if (f.x + r > b.x && f.x - r < b.x + b.w && cy + r > b.y && cy - r < b.y + b.h) {
       take(f.key);

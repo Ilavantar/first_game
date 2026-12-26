@@ -6,7 +6,7 @@
 //   drawLights?(ctx, p, time) glowing parts, drawn over the water and the dark of the deep (the kraken)
 //   canSword?                can swing the sword
 //   breathesWater?           never runs out of oxygen
-//   seesDark?                sees in the dark, like the Night vision spell but without end (the lanternfish)
+//   seesDark?                sees in the dark, like the Night vision spell but without end (the lanternfish, the kraken)
 //   hurtKnockY?              upward knockback when hit (default PLAYER.knockbackY)
 //   flies?                   uses wing stamina (shows the stamina bar)
 //   tiny?                    fits through tiny tunnels, and giants don't notice it

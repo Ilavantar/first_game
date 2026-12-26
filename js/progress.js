@@ -16,16 +16,19 @@ export const progress = {
   inventory: { pearl: 0, drakeEgg: 0 }, // what you carry, by item id (see inventory.js)
   chest: {},     // what's stored in the town's chest, by item id (see chestMenu.js)
   infra: { lab: 0, chest: 0 }, // the town's buildings, by kind: 0 until the constructor builds it, then its level (see infra.js)
-  taken: {},     // what's been picked up for good (gems, pearls, eggs, finds), by takenKey: 1
+  taken: {},     // what's been picked up and isn't back yet (gems, pearls, eggs, finds), by takenKey: the playTime it was taken at
   playTime: 0,   // seconds played
   testMode: false, // started from the main menu's Test mode: test-only spells (God mode) are available
 };
 
-// Things that stay gone once picked up. The key names the thing's kind and its place in its region
+// Things that stay gone for a while once picked up (REGROW in config.js). The key names the thing's kind and its place in its region
 // (places.js), so it still fits when the map around it grows.
 export const takenKey = (mapId, kind, c, r) => `${mapId}/${kind}/${placeAt(mapId, c, r)}`;
 export const isTaken = (key) => key in progress.taken;
-export const take = (key) => { progress.taken[key] = 1; };
+export const take = (key) => { progress.taken[key] = Math.max(1, Math.floor(progress.playTime)); }; // never 0: a save drops those
+// Puts a taken thing back once `wait` seconds of play have passed. Call it only while the thing is out of
+// view. Old saves have 1 for everything taken: long ago.
+export const regrow = (key, wait) => { if (progress.playTime - progress.taken[key] >= wait) delete progress.taken[key]; };
 
 export function addEnergy(n) {
   progress.energy += n;

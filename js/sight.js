@@ -1,5 +1,5 @@
 // How well you see in the dark. The deep sea (seaCity.js), the deep caves (delve.js) and the abyss (abyss.js) each
-// have a dark of their own; they all draw it with drawDark, so the Light and Night vision spells, and the lanternfish's eyes (p.seesDark), help in all of them.
+// have a dark of their own; they all draw it with drawDark, so the Light and Night vision spells, and the eyes of the lanternfish and the kraken (p.seesDark), help in all of them.
 import { ABYSS, NIGHT_VISION } from './config.js';
 
 let light = 0, night = 0; // how far each kind of sight has taken hold, 0 to 1: your eyes need a moment
