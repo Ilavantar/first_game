@@ -21,7 +21,7 @@ import { drawTemple, drawTempleLights, templeNote, setupTemple } from './temple.
 import { setupGiants, updateGiants, updateGiantRespawns, drawGiants, giants, giantHitBoxes, hitGiant } from './giants.js';
 import { setupBeasts, updateBeasts, updateBeastRespawns, drawBeasts, drawBeastLights, beasts, quills, hitBeast, beastHitPlayer, beastDamage, beastReach } from './beasts.js';
 import { shocks, shockBox } from './deepBeasts.js';
-import { setupAmber, amberhideBeaten, amberNote } from './amberhide.js';
+import { amberhideBeaten, amberhideCatch } from './amberhide.js';
 import { setupDelve, drawDelve, drawDelveDark, drawDelveLights } from './delve.js';
 import { setupDwarfCity, updateDwarfCity, drawDwarfCity, drawDwarfCityLights, dwarfCityNote } from './dwarfCity.js';
 import { setupCamp, drawCamp, drawCampFront } from './camp.js';
@@ -116,7 +116,6 @@ function enterMap(id, entry, form = 'human') {
   setupDelve(data);
   setupGiants(id, data);
   setupBeasts(id, data);
-  setupAmber();
   setupDrakes(id, data);
   setupSharks(id, data);
   setupMonsters(id, data);
@@ -214,7 +213,7 @@ function update(dt) {
     // So do the mushrooms, herbs and other finds (see forage.js).
     const found = updateForage(player);
     if (found) for (const [kind, n] of Object.entries(found)) toast(`${ITEMS[kind].name}! ${bagNote(kind, n)}`, 2000);
-    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? deepCityNote(player) ?? abyssNote(player) ?? dragonKingdomNote(player) ?? heightsNote(player) ?? windNote(player) ?? amberNote(player) ?? drakeNote(player);
+    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? deepCityNote(player) ?? abyssNote(player) ?? dragonKingdomNote(player) ?? heightsNote(player) ?? windNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
     const ob = obeliskUsed();
     if (ob === 'menu' && player.form === 'human') openBuildMenu();
@@ -371,6 +370,7 @@ function update(dt) {
     if (hit === 'killed') { burst(b.x, b.y - b.h / 2, BEAST_BURST[b.kind] ?? '#ff7a5a', 22); dropEnergy(b.x, b.y - b.h / 2, b.K.energy); if (b.kind === 'amberhide') { toast(amberhideBeaten(), 4500); saveNow(); } continue; }
     if (hit === 'hurt') burst(hx, b.y - b.h * 0.6, '#d8d0c0', 8);
     if (hit === 'blocked') burst(b.x + b.facing * b.w * 0.6, b.y - b.h * 0.5, '#ffe0a0', 6); // rings off a sentinel's shield
+    if (b.kind === 'amberhide') { if (deadT <= 0) amberhideCatch(b, player, dt); continue; } // it lets nobody by
     if (deadT <= 0 && thawed(b) && player.hurtT <= 0 && (overlapsBox(bb, body) || (reach && overlapsBox(reach, body)))) {
       if (!immune) burst(player.x, player.y - player.h / 2, '#ff7a5a', 10);
       hurtPlayer(player, b.x, beastDamage(b));

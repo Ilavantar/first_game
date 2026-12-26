@@ -22,8 +22,8 @@ try {
   process.exit(1);
 }
 
-const TILES = '.,#B=~wmSPRCDLVOA234TKHX';
-const SOLID = new Set('#B=mSPRCDVOATKHX');
+const TILES = '.,#B=~wmSPRCDLVOA234TKH';
+const SOLID = new Set('#B=mSPRCDVOATKH');
 
 // Things that float (they must not be inside rock) and things that stand on something (the tile
 // at their row is what they stand on, so it must be solid or water, with room above it).
@@ -161,14 +161,15 @@ for (const g of REGIONS) {
   }
 }
 
-// 4. The burrows can only be entered by a mouse, or past the guardian of the amber den: every way in from the open air
-// passes a tiny tunnel ('m') or the amber ('X'). Checked on the built map: the cave tiles of the burrows that touch the open air (not counting
+// 4. The burrows can only be entered by a mouse, or past the guardian of the amber den (which counts as shut here):
+// every other way in from the open air passes a tiny tunnel ('m'). Checked on the built map: the cave tiles of the burrows that touch the open air (not counting
 // the tunnels) may only make up a small notch, the burrow's mouth that you hop in and out of.
 {
   const meadow = MAPS.meadow.map, { pos } = placeRegions(REGIONS);
   const g = REGIONS.find((x) => x.id === 'burrows'), o = pos.get('burrows');
   const H = meadow.length, W = meadow[0].length;
-  const at = (c, r) => (c < 0 || c >= W || r < 0 || r >= H ? '#' : meadow[r][c]);
+  const den = pos.get('mesas').c; // the columns west of here are the den's
+  const at = (c, r) => (c < den || c >= W || r < 0 || r >= H ? '#' : meadow[r][c]);
   const cave = (c, r) => ',w'.includes(at(c, r));
   const seen = new Set();
   for (let r = o.r; r < o.r + g.map.length; r++) {
@@ -186,18 +187,19 @@ for (const g of REGIONS) {
         }
       }
       if (open && part.length > 4) {
-        problem(`region 'burrows'`, `the caves open to the air without a tiny tunnel or the guardian's amber in the way, near column ${c - o.c}, row ${r - o.r}: only a mouse may get in`);
+        problem(`region 'burrows'`, `the caves open to the air without a tiny tunnel in the way, near column ${c - o.c}, row ${r - o.r}: only a mouse may get in`);
       }
     }
   }
 }
 
-// 4b. The wide tunnel: once the amber is gone, there's a way from the open mesas into the amber vault with room for a body
-// 3 tiles wide and 2 tall (an elder dragon), and exactly one guardian stands before it.
+// 4b. The wide tunnel: there's a way from the open mesas into the amber vault with room for a body
+// 3 tiles wide and 2 tall (an elder dragon). Exactly one guardian
+// stands in it, under a roof no more than 3 tiles up, and 4 wherever it can chase you: no room to sneak over it.
 {
   const map = MAPS.meadow.map, W = map[0].length, { pos } = placeRegions(REGIONS);
   const mesas = pos.get('mesas'), den = pos.get('amberDen'), burrows = pos.get('burrows');
-  const open = (c, r) => c >= 0 && c < W && r >= den.r && r < map.length && (map[r][c] === 'X' || !SOLID.has(map[r][c]));
+  const open = (c, r) => c >= 0 && c < W && r >= den.r && r < map.length && !SOLID.has(map[r][c]);
   const fits = (c, r) => [0, 1, 2].every((x) => open(c + x, r) && open(c + x, r + 1));
   const seen = new Set(), queue = [];
   const visit = (c, r) => { if (c < mesas.c + 9 && fits(c, r) && !seen.has(r * W + c)) { seen.add(r * W + c); queue.push([c, r]); } };
@@ -206,6 +208,12 @@ for (const g of REGIONS) {
   if (!queue.some(([c, r]) => c >= burrows.c && r >= burrows.r + 5)) problem(`region 'amberDen'`, 'there is no wide way through it from the mesas into the burrows');
   const guards = MAPS.meadow.beasts.filter((b) => b[2] === 'amberhide');
   if (guards.length !== 1) problem(`region 'amberDen'`, `there should be one amberhide guarding it, not ${guards.length}`);
+  for (const [c, r] of guards) {
+    for (let x = c - 7; x <= c + 15; x++) {
+      const most = Math.abs(x - c) < 2 ? 3 : 4;
+      if (open(Math.floor(x), r - most - 1)) problem(`region 'amberDen'`, `the roof is too high at map column ${Math.floor(x)}: you could sneak over the guardian`);
+    }
+  }
 }
 
 // 5. The city of the dwarves is safe: nothing that hunts you lives in it, or close enough to its gate to follow you in.
