@@ -1,4 +1,4 @@
-// Sky dragon: the sky school's greatest spell, at the most a school can reach (three level-5 towers).
+// Sky dragon: one of the sky school's two greatest forms (school level 15: three level-5 towers, say).
 import { setForm, bodyInWater, roomForForm } from '../player.js';
 import { burst } from '../effects.js';
 
@@ -11,7 +11,7 @@ export default {
   cooldown: 0.5,
   form: 'dragon',
   school: 'skies',
-  unlock: { school: 'skies', level: 15 }, // three sky towers at level 5
+  unlock: { school: 'skies', level: 15 },
   cast(p) {
     if (bodyInWater(p)) return "A sky dragon can't rise from water";
     if (!roomForForm(p, 'dragon')) return 'No room for a dragon here';

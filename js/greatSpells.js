@@ -1,14 +1,14 @@
 // The schools' great spells, two for each, cast as a human (numbers in config.js; the spells
 // themselves are in spells/). They live in the same list as every other projectile (projectiles.js),
 // so main.js checks their hits the same way. This file holds how they move and what they look like.
-//   comet, meteor:  fly like any shot, then explode where they end (`blast`)
+//   comet, meteor, fireRain: fly like any shot, then explode where they end (`blast`)
 //   bramble:        one clump of giant thorns, standing for a while
 //   seeker:         a thorn that hunts an enemy down
 //   tidal, tornado: roll along the ground, up and down its steps
 //   frost:          a growing ring that freezes what it reaches
 //   bolt:           a stroke of lightning
 import { TILE, isSolid, waterAt } from './level.js';
-import { COMET, METEOR, BRAMBLE, SWARM, TIDAL, FREEZE, THUNDER, TORNADO } from './config.js';
+import { COMET, METEOR, BRAMBLE, SWARM, TIDAL, FREEZE, THUNDER, TORNADO, FIRE_RAIN } from './config.js';
 import { spawnFireball } from './projectiles.js';
 import { inkShots } from './seaMonsters.js';
 import { foesNear, freeze, sweepUp } from './foes.js';
@@ -21,6 +21,7 @@ const ever = { pierce: Infinity, range: Infinity, speed: 0, great: true, patient
 export const GREAT_KINDS = {
   comet: { ...COMET, pierce: 0, inWater: false, patient: true },
   meteor: { ...METEOR, range: 1200, pierce: 0, inWater: false, patient: true },
+  fireRain: { ...FIRE_RAIN, range: 1200, pierce: 0, inWater: false, patient: true },
   explosion: { ...ever, radius: 20, life: 0.35 },
   bramble: { ...ever, ...BRAMBLE, radius: 18 },
   seeker: { ...SWARM, pierce: 0, great: true, patient: true },
@@ -154,6 +155,7 @@ function seek(f, dt) {
 export function explode(f) {
   const b = spawnFireball(f.x, f.y, f.dir, 'explosion');
   b.reach = f.blast; b.power = f.power; b.hits = new Set(f.hits);
+  if (f.kind === 'fireRain') { burst(f.x, f.y, '#ffb050', 5); return; } // so many of them: fewer sparks each
   burst(f.x, f.y, '#ff8a3a', 16);
   burst(f.x, f.y, '#ffe08a', 8);
 }
@@ -164,6 +166,7 @@ const disc = (ctx, x, y, r, color) => { ctx.fillStyle = color; ctx.beginPath(); 
 
 export function drawGreat(ctx, f) {
   if (f.kind === 'comet' || f.kind === 'meteor') drawComet(ctx, f);
+  else if (f.kind === 'fireRain') drawFireDrop(ctx, f);
   else if (f.kind === 'explosion') drawExplosion(ctx, f);
   else if (f.kind === 'bramble') drawBramble(ctx, f);
   else if (f.kind === 'seeker') drawSeeker(ctx, f);
@@ -198,6 +201,21 @@ function drawComet(ctx, f) {
     disc(ctx, r * 0.3, -r * 0.2, r * 0.3, '#ff8a2a');
     disc(ctx, -r * 0.3, r * 0.3, r * 0.2, '#ff8a2a');
   } else disc(ctx, r * 0.2, 0, r * 0.6, '#fff4c0');
+  ctx.restore();
+}
+
+// A drop of the fire rain: a long streak of flame with a white-hot head.
+function drawFireDrop(ctx, f) {
+  const r = f.r;
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  ctx.rotate(Math.atan2(f.uy, f.ux));
+  for (const [len, w, color] of [[8, 1.1, 'rgba(255, 70, 20, 0.4)'], [5, 0.75, 'rgba(255, 170, 60, 0.75)']]) {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(0, -r * w); ctx.lineTo(-r * len * (0.9 + 0.1 * Math.sin(f.t * 40)), 0); ctx.lineTo(0, r * w); ctx.fill();
+  }
+  disc(ctx, 0, 0, r, '#ff9a30');
+  disc(ctx, r * 0.15, 0, r * 0.55, '#fff4c0');
   ctx.restore();
 }
 

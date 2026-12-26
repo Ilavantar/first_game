@@ -109,7 +109,7 @@ function shrineDetail() {
   const L = progress.shrine, cost = shrineCost();
   const open = openSlots(), cap = towerCap();
   const layers = soulLayers();
-  let html = `<h3>${L >= SHRINE_MAX ? 'Great temple' : 'Temple'} <span class="lv">level ${L} of ${SHRINE_MAX}</span></h3>
+  let html = `<h3>${L >= 10 ? 'Great temple' : 'Temple'} <span class="lv">level ${L} of ${SHRINE_MAX}</span></h3>
     <p>${open} of ${SLOT_COUNT} tower slots open. Towers can reach level ${cap} of ${TOWER_MAX}.</p>
     <p>Layers of your soul awake: ${Object.keys(LAYERS).filter((l) => l <= layers).map((l) => LAYERS[l].name.toLowerCase()).join(', ')}.</p>`;
   if (cost == null) return html + '<p class="done">The temple complex is as grand as it gets.</p>';

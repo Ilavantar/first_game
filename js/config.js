@@ -56,6 +56,18 @@ export const HUMAN = {
 
 export const SWORD = { time: 0.2, cooldown: 0.3, reach: 38 };
 
+// The sky school's magic swords (sky levels 3 and 17, see blades.js): one cast is one broad swing. from, to:
+// the arc, as angles (0 straight ahead, -1.57 straight up). power: how many sword hits a blow counts as.
+const SWING = {
+  time: 0.24,          // shorter than an enemy's hit guard, so one swing = one hit
+  from: -2.3, to: 0.75, // from behind your head to the ground in front (the sword: -1.3 to 0.7)
+  trail: 0.5,          // it still strikes this far (radians) behind the blade, so slow phones miss nothing
+};
+export const BLADES = {
+  sky: { ...SWING, reach: 84, power: 2, cooldown: 0.6, glow: '120, 205, 255', edge: '245, 252, 255' },
+  storm: { ...SWING, reach: 200, power: 5, cooldown: 0.9, glow: '165, 145, 255', edge: '255, 250, 215' },
+};
+
 export const SWIM = {
   speed: 95,           // horizontal top speed in water
   accelFactor: 0.4,    // fraction of HUMAN.accel used in water
@@ -138,7 +150,7 @@ export const PARADISE = {
   veilWarn: 1,         // the veil flickers for this long before it ends
 };
 
-// Sky dragon form (sky school level 15, the most a school can reach): a huge wingless serpent
+// Sky dragon form (sky school level 15): a huge wingless serpent
 // dragon that rides the wind, so it never tires. Its long body trails behind its head (only the
 // head and neck can be hit or bump into things); when it settles on the ground it coils up.
 // The sword button bites, and its own spell is Lightning breath.
@@ -738,12 +750,12 @@ export const SPELL_SLOTS = 4; // quick slots on screen; the rest live in the spe
 // Costs are in energy.
 export const BUILD = {
   activateCost: 30,             // waking the town obelisk; it opens the soul palace, where a small temple appears
-  // Shrine levels 2-10 (level 1 comes with the obelisk). The shrine opens tower slots and
+  // Shrine levels 2-12 (level 1 comes with the obelisk). The shrine opens tower slots and
   // limits how far towers can be upgraded.
-  shrineCosts: [50, 80, 120, 170, 230, 300, 380, 470, 570],
+  shrineCosts: [50, 80, 120, 170, 230, 300, 380, 470, 570, 800, 1100],
   slotAt: [1, 2, 5, 7, 9, 10],    // shrine level that opens the 1st, 2nd ... 6th tower slot
-  towerCosts: [40, 70, 110, 160, 220], // building a tower (level 1), then levels 2-5
-  towerLevelAt: [1, 3, 5, 7, 9],  // shrine level that allows tower level 1, 2 ... 5
+  towerCosts: [40, 70, 110, 160, 220, 400, 600], // building a tower (level 1), then levels 2-7
+  towerLevelAt: [1, 3, 5, 7, 9, 11, 12], // shrine level that allows tower level 1, 2 ... 7
   towersPerSchool: 3,           // 6 slots, 3 schools: you can't max every school, so you choose
 };
 
@@ -761,7 +773,7 @@ export const MEND = { heal: 40 };  // health restored by the Mend spell
 export const HIGH_JUMP = { speed: 1000 };
 // Levitation (sky school level 5, see spells/levitation.js): a human floats, sword and spells at hand.
 export const LEVITATION = {
-  timePerLevel: 2,     // seconds it lasts for each level of the sky school (10 at level 5, 30 at level 15)
+  timePerLevel: 2,     // seconds it lasts for each level of the sky school (10 at level 5, 42 at level 21)
   speed: 165,          // slower than running (200) or a bird (210)...
   climb: 140,          // ...and than a bird going up (190)
   sink: 190,           // top speed going down
@@ -861,4 +873,10 @@ export const TORNADO = {
   power: 2, hitEvery: 0.45,
   pullRange: 200, pull: 260, // it sweeps up enemies this close, this fast
   cooldown: 12,
+};
+export const FIRE_RAIN = {
+  count: 60, every: 0.07,  // this many drops fall, one after another this often...
+  reach: 400,              // ...this far to either side of where you cast it
+  height: 400,             // they appear this far above you, or right under a cave's roof
+  speed: 560, radius: 8, power: 5, blast: 50, cooldown: 20,
 };

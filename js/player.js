@@ -6,12 +6,16 @@ import { PLAYER, SWIM, BIRD, WATER_BREATHING, NIGHT_VISION, PARADISE } from './c
 import { moveAndCollide, pushOut, roomFor } from './physics.js';
 import { FORMS } from './forms/index.js';
 import { swordBox as humanSwordBox } from './forms/human.js';
+import { swingingBlade } from './blades.js';
 
 // What strikes like a sword right now: the sword, or a form's own attack (the phoenix's charge).
 export function swordBox(p) {
   const f = FORMS[p.form];
   return f.attackBox ? f.attackBox(p) : humanSwordBox(p);
 }
+
+// How many ordinary hits it counts as.
+export const swordPower = (p) => swingingBlade(p)?.power ?? formOf(p).attackPower ?? 1;
 
 export function createPlayer() {
   const f = FORMS.human;
@@ -21,6 +25,7 @@ export function createPlayer() {
     form: 'human', tiny: false, seesDark: false,
     facing: 1, onGround: false, canCutJump: false,
     swordT: 0, swordCd: 0,
+    blade: null,     // the magic sword swinging instead of your own ('sky' or 'storm', see blades.js)
     hurtT: 0,
     inWater: false, headUnder: false,
     oxygen: SWIM.maxOxygen,
@@ -64,6 +69,7 @@ export function setForm(p, id) {
   // Standing on the ground, the feet stay there; otherwise the body changes size around its middle.
   p.y = p.onGround ? p.y : cy + p.h / 2;
   p.swordT = 0;
+  p.blade = null;
   p.charging = false;
   p.levitate = 0; // only a human levitates
   p.nightVision = 0; // or keeps the Night vision spell
