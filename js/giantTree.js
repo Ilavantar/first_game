@@ -379,10 +379,10 @@ function shafts(ctx, a, time) {
 // Leaves always falling somewhere, and fireflies between them: laid out over the screen, but they move with the world.
 const mod = (v, n) => ((v % n) + n) % n;
 function drift(ctx, time) {
-  const top = areas.reduce((m, a) => Math.min(m, a.y), Infinity), W = view.w + 80, H = view.h + 80;
+  const top = areas.reduce((m, a) => Math.min(m, a.y), Infinity), floor = Math.max(...areas.map((a) => a.y + a.h)), W = view.w + 80, H = view.h + 80;
   for (let i = 0; i < 16; i++) {
     const x = view.x - 40 + mod(i * 137.3 + Math.sin(time * 0.8 + i) * 22 - time * 9 - view.x, W), y = view.y - 40 + mod(i * 91.7 + time * (20 + (i % 4) * 7) - view.y, H);
-    if (x > areas[0].x + areas[0].w - 60 || y < top + 40 * TILE) continue; // none up in the court: its air is still
+    if (x > areas[0].x + areas[0].w - 60 || y < top + 40 * TILE || y > floor) continue; // none up in the court: its air is still. None in the caves
     leafAt(ctx, ['#86c874', '#c8b850', '#4a9a5c', '#d8904a'][i % 4], x, y, 4.5, time * 1.3 + i);
   }
   for (const a of havens) for (let i = 0; i < 14; i++) {

@@ -4,7 +4,7 @@
 //   - something placed outside its own region, or off the map
 //   - something buried in rock (a gem, an enemy, a drake...), or something that should stand on the
 //     ground (a tree, a building, a lamp post...) floating in the air or sunk into the ground
-//   - a spell nobody teaches, or a teacher who isn't anywhere (lessons.js)
+//   - a spell or a language nobody teaches, or a teacher who isn't anywhere (lessons.js)
 //
 // Run it with: node tools/check-levels.mjs   (CI runs it too). It prints every problem it finds and
 // exits with an error if there are any.
@@ -40,7 +40,7 @@ const STANDS = new Set([
   'steamCity.buildings', 'steamCity.lamps', 'steamCity.folk',
   'dwarfCity.buildings', 'dwarfCity.lamps', 'dwarfCity.folk', 'delve.props',
   'dragonKingdom.buildings', 'dragonKingdom.braziers', 'dragonKingdom.dragons',
-  'giantTree.buildings', 'giantTree.folk', 'giantTree.birds',
+  'giantTree.buildings', 'giantTree.folk', 'giantTree.birds', 'wolfLands.props',
   'abyss.props', 'deepCity.buildings', 'deepCity.lamps', 'deepCity.coral',
   'seaCity.buildings', 'seaCity.lamps', 'seaCity.coral', 'seaCity.kelp', 'seaCity.vents',
 ]);
@@ -164,8 +164,8 @@ for (const g of REGIONS) {
   }
 }
 
-// 4. The burrows can only be entered by a mouse, or past the guardian of the amber den (which counts as shut here):
-// every other way in from the open air passes a tiny tunnel ('m'). Checked on the built map: the cave tiles of the burrows that touch the open air (not counting
+// 4. The burrows can only be entered by a mouse, or past the guardian of the amber den, or by the wolf road (check 10; both count
+// as shut here): every other way in from the open air passes a tiny tunnel ('m'). Checked on the built map: the cave tiles of the burrows that touch the open air (not counting
 // the tunnels) may only make up a small notch, the burrow's mouth that you hop in and out of.
 {
   const meadow = MAPS.meadow.map, { pos } = placeRegions(REGIONS);
@@ -401,10 +401,34 @@ for (const g of REGIONS) {
   }
 }
 
+// 10. The wolf road: from the wolfwood into the worm galleries there's room for a body 3 tiles wide and 2 tall (an elder dragon),
+// and the only way to it is through the throat of the den, where the pack leader lies. The pack lives inside its own land,
+// and its one guard stands just outside, where you can talk to them in peace.
+{
+  const meadow = MAPS.meadow, map = meadow.map, W = map[0].length, { pos } = placeRegions(REGIONS);
+  const wood = pos.get('wolfwood'), road = pos.get('rootways'), caves = pos.get('wormGalleries'), [left, wide, top, bottom] = meadow.wolfLands.area;
+  const leaders = meadow.beasts.filter((b) => b[2] === 'packLeader'), guards = meadow.traders.filter((t) => t[2] === 'wolfGuard');
+  const open = (c, r) => c >= 0 && c < W && r >= wood.r - 20 && r < map.length && !SOLID.has(map[r][c]);
+  // Does a body w x h tiles big, coming from the border, get to where `there` says?
+  const reach = (w, h, there, shut = -1) => {
+    const fits = (c, r) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (c + x === shut || !open(c + x, r + y)) return false; return true; };
+    const seen = new Set(), queue = [];
+    const visit = (c, r) => { if (c < caves.c + 20 && !seen.has(r * W + c) && fits(c, r)) { seen.add(r * W + c); queue.push([c, r]); } };
+    visit(left + wide + 1, wood.r + 17);
+    for (const [c, r] of queue) { if (there(c, r)) return true; visit(c + 1, r); visit(c - 1, r); visit(c, r + 1); visit(c, r - 1); }
+    return false;
+  };
+  if (leaders.length !== 1) problem(`region 'wolfwood'`, `there should be one packLeader, not ${leaders.length}`);
+  if (!reach(3, 2, (c, r) => c >= caves.c + 4 && r >= caves.r)) problem(`region 'rootways'`, 'there is no wide way from the wolfwood into the worm galleries');
+  for (const [c] of leaders) if (reach(1, 1, (x, r) => x < road.c + 60 && r >= road.r, Math.floor(c))) problem(`region 'wolfwood'`, 'there is a way to the wolf road round the pack leader');
+  for (const [c, r, kind] of meadow.beasts) if (['giantWolf', 'packLeader'].includes(kind) && !(c > left && c < left + wide && r > top && r <= bottom)) problem(`region 'wolfwood'`, `${kind} [${c}, ${r}] (map position) lives outside the wolves' land`);
+  if (guards.length !== 1 || guards[0][0] <= left + wide || guards[0][0] > left + wide + 8) problem(`region 'wolfwood'`, 'there should be one wolfGuard, just outside the border');
+}
+
 // Every spell that must be earned has one teacher and a price (lessons.js), and every teacher stands somewhere.
 // Spell files need a browser to load, so their ids are read from the source.
 {
-  const { LESSONS, LESSON_PRICES } = await import('../js/lessons.js');
+  const { LESSONS, LESSON_PRICES, LANGUAGES } = await import('../js/lessons.js');
   const dir = new URL('../js/spells/', import.meta.url);
   const earned = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), 'utf8')).filter((s) => /^  unlock: \{/m.test(s)).map((s) => /^  id: '(\w+)'/m.exec(s)[1]);
   const taught = Object.values(LESSONS).flatMap((t) => t.spells);
@@ -416,6 +440,10 @@ for (const g of REGIONS) {
   for (const id of taught) if (!earned.includes(id)) problem('lessons.js', `'${id}' isn't a spell that can be learned`);
   const placed = Object.values(MAPS).flatMap((m) => (m.traders ?? []).map(([, , kind]) => kind));
   for (const kind of Object.keys(LESSONS)) if (!placed.includes(kind)) problem('lessons.js', `the teacher '${kind}' isn't placed in any map`);
+  for (const [id, l] of Object.entries(LANGUAGES)) {
+    if (!placed.includes(l.teacher)) problem('lessons.js', `'${l.teacher}', who teaches the language '${id}', isn't placed in any map`);
+    if (!(l.price > 0)) problem('lessons.js', `the language '${id}' has no price`);
+  }
 }
 
 if (problems.length) {

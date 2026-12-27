@@ -23,6 +23,8 @@ import { burst } from './effects.js';
 
 const UNTAMED = {
   amberhide: 'The amberhide bows to nobody',
+  giantWolf: 'A giant wolf obeys nobody but the pack',
+  packLeader: 'The leader of the giant wolves obeys nobody',
   spider: 'A cave spider won\'t leave its thread',
   worm: 'A rockmaw won\'t leave the rock',
   snapjaw: 'A snapjaw is rooted to its spot',

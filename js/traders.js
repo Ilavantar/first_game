@@ -3,7 +3,7 @@
 // where you can talk with them or trade. There's one in the forest people's village, one in the brass
 // harbour, one in the city of the dwarves, one in the city of the deep folk, two in the dragon kingdom, one in the city of the bough folk and one, the simurgh herself, at the top of the great tree. They're placed in `traders` in the level data: [column, ground row, kind], and each
 // kind (below) has its own look and words (and `near`, if you must come closer than usual or needn't come so close, and `tall`, how high the sign hangs over a big one). What they pay is in TRADE in config.js.
-// Teachers, who teach spells instead of trading, are kinds too: see teachers.js. One with `meets` comes to you by themselves.
+// Teachers, who teach spells instead of trading, are kinds too: see teachers.js. So is the guard of the giant wolves: see wolfFolk.js. One with `meets` comes to you by themselves.
 // A kind with `testOnly` is only there in Test mode (the obelisk keeper in town, whose window wakes
 // the obelisks instead of trading: its `menu` names that page in tradeMenu.js).
 import { TILE, TRADE } from './config.js';
@@ -18,9 +18,11 @@ import { drawDeepFolk } from './deepCity.js';
 import { drawKing, drawKingsHoard, drawHoardStall, drawHoardKeeper } from './dragonKingdom.js';
 import { drawBoughFolk, drawBoughStall, drawSimurgh, drawSimurghNest } from './giantTree.js';
 import { TEACHER_KINDS } from './teachers.js';
+import { WOLF_KINDS } from './wolfFolk.js';
 
 export const TRADER_KINDS = {
   ...TEACHER_KINDS,
+  ...WOLF_KINDS,
   forest: {
     name: 'Forest trader',
     greeting: 'Welcome, traveller. Something to sell?',
@@ -197,6 +199,7 @@ export function updateTraders(p, dt) {
     if (!present(t)) continue;
     if (t.meets && comeToMeet(t, p, dt)) used = t;
     t.near = Math.abs(p.x - t.x) < (t.reach ?? TRADE.near) * TILE && b.y < t.y && b.y + b.h > t.y - 3 * TILE;
+    t.closeBy = Math.abs(p.x - t.x) < 11 * TILE && Math.abs(p.y - t.y) < 6 * TILE;
     if (t.near) t.dir = p.x < t.x ? -1 : 1;
     t.sign = Math.max(0, Math.min(1, t.sign + (t.near ? dt * 4 : -dt * 3)));
     if (t.near && input.pressed('enter')) used = t;
@@ -205,11 +208,15 @@ export function updateTraders(p, dt) {
 }
 
 // The spirit guide glides up to a player they haven't met yet (faster than you can run), and back to their
-// place afterwards. Returns true once they're beside you, to start the conversation.
+// place afterwards. One with `meetFrom` (the giant wolves' guard) only goes to somebody that near their post. Returns true once they're beside you, to start the conversation.
 function comeToMeet(t, p, dt) {
-  const meet = t.meets(), goal = meet ? p.x + (t.x < p.x ? -1 : 1) * TRADE.meetAt * TILE : t.home;
+  const F = t.meetFrom, off = (p.x - t.home) / TILE;
+  const meet = t.meets() && (!F || (off > F[0] && off < F[1] && Math.abs(p.y - t.y) < 4 * TILE));
+  const goal = meet ? p.x + (t.x < p.x ? -1 : 1) * (t.meetAt ?? TRADE.meetAt) * TILE : t.home;
   const way = goal - t.x, step = (meet ? TRADE.meetSpeed : TRADE.meetSpeed / 4) * dt;
   t.x += Math.max(-step, Math.min(step, way));
+  t.moving = Math.abs(way) > step;
+  if (t.moving) t.dir = Math.sign(way);
   return meet && p.onGround && Math.abs(way) <= step;
 }
 

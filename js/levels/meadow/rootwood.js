@@ -1,4 +1,5 @@
-// The rootwood: the forest at the far west edge of the world, round the foot of the great tree. You get here from the
+// The rootwood: the forest round the foot of the great tree, in the far west. Past it only the giant wolves' land is left
+// (wolfwood.js). You get here from the
 // mesas over the top of the amber den's cliff (a High jump, the mountain lion or wings), or flying; steps of rock lead down
 // this side and back up. Bark stalkers hunt between the trees. The great tree's lowest bough hangs eight blocks over the
 // ground, so climbing it takes High jump, or wings.
@@ -11,7 +12,7 @@
 // top-left tile, so the numbers match what you count in `map` below.
 export default {
   id: 'rootwood',
-  at: { col: 0 },
+  at: { eastOf: 'wolfwood' },
   ground: 14, // the row of `map` at ground level: the regions of the ground chain line up on it
   map: [
     '......................................................................................................................................................',

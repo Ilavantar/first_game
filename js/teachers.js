@@ -15,6 +15,7 @@ import { drawDwarf } from './dwarfCity.js';
 import { drawDeepFolk } from './deepCity.js';
 import { drawBoughFolk } from './giantTree.js';
 import { drawFlameKeeper } from './dragonKingdom.js';
+import { drawGiantWolf } from './wolfArt.js';
 
 const TAU = Math.PI * 2;
 const NATURE = '150, 220, 110', WATER = '110, 190, 255', SKIES = '240, 210, 130', SOUL = '200, 180, 255';
@@ -205,6 +206,25 @@ export const TEACHER_KINDS = {
     person: (ctx, t, time) => drawShaman(ctx, t, time),
     color: NATURE,
   },
+  // Teaches no spell but a language (languages.js): the giant wolves', who guard the wolfwood (wolfFolk.js).
+  greymuzzle: {
+    name: 'Greymuzzle, the old wolf',
+    menu: 'learn',
+    near: 3,
+    tall: 116,
+    greeting: 'Don\'t run. I\'m too old to chase you, and the stairs up here are murder on my knees. Sit.',
+    talk: [
+      'I was born in the wolfwood, west of this tree. I kept the border there for twenty winters. Then my teeth went, and the bough folk make very good soup.',
+      'My pack guards a den, and behind the den an old road into the caves. Don\'t try to fight your way in. Don\'t try to run, or fly. Better than you have tried, and I buried what was left.',
+      'They aren\'t cruel. They just can\'t understand a word you say. All they hear is squeaking, and what squeaks is supper.',
+      'I can teach you our tongue. It takes no towers and no temple, only patience, and something for the soup.',
+      'When you speak it, go to the guard at the standing stones first, and let them talk to you. Walk past a guard without a word and no language in the world will help you.',
+    ],
+    stall: (ctx, t) => drawWolfRug(ctx, t),
+    light: book('170, 215, 255', -50, 64),
+    person: (ctx, t, time) => drawGiantWolf(ctx, { x: t.x, y: t.y, dir: t.dir, look: 'old', pose: 'sit', step: 0 }, time),
+    color: '170, 215, 255',
+  },
   elder: {
     name: 'Keeper of the first flame',
     menu: 'learn',
@@ -318,6 +338,16 @@ function drawDrum(ctx, t, time) {
   ctx.fillStyle = '#58b03c'; ctx.beginPath(); ctx.ellipse(x, y - 29, 7, 4.4, -0.25, 0, TAU); ctx.fill();
   ctx.fillStyle = '#e0602a'; ctx.beginPath(); ctx.arc(x + 4, y - 33, 2.2, 0, TAU); ctx.fill();
   ctx.fillStyle = '#1a1210'; ctx.fillRect(x + 3.6, y - 34, 1, 2.4);
+}
+
+// The old wolf's place: a woven rug, and a big bowl of soup, steaming.
+function drawWolfRug(ctx, t) {
+  const x = t.x, y = t.y;
+  ctx.fillStyle = '#8c4038'; ctx.fillRect(x - 58, y - 3, 116, 4);
+  ctx.fillStyle = '#e8c070'; for (let i = 0; i < 12; i++) ctx.fillRect(x - 54 + i * 9.6, y - 3, 4, 4);
+  ctx.fillStyle = '#6a4630'; ctx.beginPath(); ctx.moveTo(x + 62, y - 13); ctx.lineTo(x + 90, y - 13); ctx.quadraticCurveTo(x + 88, y, x + 82, y); ctx.lineTo(x + 70, y); ctx.quadraticCurveTo(x + 64, y, x + 62, y - 13); ctx.fill();
+  ctx.fillStyle = '#d8963c'; ctx.beginPath(); ctx.ellipse(x + 76, y - 13, 13, 2.6, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#6fae58'; ctx.fillRect(x + 71, y - 14, 3, 1.5); ctx.fillRect(x + 79, y - 13.5, 3, 1.5);
 }
 
 // One of the bough folk in moss green, with antlers of twigs and a staff hung with leaves and a glowing seed.
