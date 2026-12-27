@@ -1,6 +1,6 @@
-// Lanternfish form (water school level 5, see spells/lanternfishForm.js): a small, harmless fish of the deep,
+// Lanternfish form (water school level 9, see spells/lanternfishForm.js): a small, harmless fish of the deep,
 // faster than anything that hunts there, with huge golden eyes that see in the dark (seesDark, see sight.js).
-// It can't attack and has no spells of its own: it gets away from trouble instead. Water only. The row of
+// It can't attack: it gets away from trouble instead, and its own spell, Vanish, makes it invisible. Water only. The row of
 // little lights along its belly, and its eyes, glow in the dark.
 import { LANTERNFISH } from '../config.js';
 import { swimFreely, stayUnder } from './common.js';
@@ -21,6 +21,7 @@ function place(ctx, p) {
 export default {
   id: 'lanternfish',
   w: LANTERNFISH.w, h: LANTERNFISH.h,
+  spells: ['vanish'], // its own spell bar (plus turning back)
   breathesWater: true,
   seesDark: true,
   hurtKnockY: 0,

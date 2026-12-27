@@ -2,7 +2,7 @@
 // This file holds what every form shares: state, form switching, hits, breath and stamina.
 import { inWind } from './wind.js';
 import { PLAYER_START, waterAt } from './level.js';
-import { PLAYER, SWIM, BIRD, WATER_BREATHING, NIGHT_VISION, PARADISE } from './config.js';
+import { PLAYER, SWIM, BIRD, WATER_BREATHING, NIGHT_VISION, PARADISE, VANISH } from './config.js';
 import { moveAndCollide, pushOut, roomFor } from './physics.js';
 import { FORMS } from './forms/index.js';
 import { swordBox as humanSwordBox } from './forms/human.js';
@@ -36,6 +36,7 @@ export function createPlayer() {
     levitateMax: 0,  // ...of this many
     levitated: false, // true from casting it until you next touch the ground or water
     dash: 0, tailwind: 0, veil: 0, // seconds left of the paradise bird's spells (forms/paradise.js)
+    vanish: 0,       // seconds of the lanternfish's Vanish left: nothing notices you (main.js)
     stamina: BIRD.maxStamina,
     hp: PLAYER.maxHp,
     hitFlash: 0,     // > 0 shortly after losing health (red tint)
@@ -74,6 +75,7 @@ export function setForm(p, id) {
   p.levitate = 0; // only a human levitates
   p.nightVision = 0; // or keeps the Night vision spell
   p.dash = p.tailwind = p.veil = 0; // and only the paradise bird keeps its spells
+  p.vanish = 0; // and only the lanternfish stays unseen
   p.canCutJump = false;
   pushOut(p); // e.g. turning human under a low platform: nudge out of the block
 }
@@ -130,6 +132,7 @@ export function updatePlayer(p, dt) {
   // Breath: drains while the head is under water, refills in air. The Water breathing spell keeps it full.
   p.waterBreath = Math.max(0, p.waterBreath - dt);
   p.nightVision = Math.max(0, p.nightVision - dt);
+  p.vanish = Math.max(0, p.vanish - dt);
   if (f.breathesWater || p.waterBreath > 0) p.oxygen = SWIM.maxOxygen;
   else if (p.headUnder) {
     p.oxygen = Math.max(0, p.oxygen - dt);
@@ -151,9 +154,15 @@ export function hurtPlayer(p, fromX, amount = PLAYER.hitDamage) {
   p.onGround = false;
 }
 
+// How much of you there is to see: a faint outline while vanished, flickering back near the end.
+const visible = (p) => (!(p.vanish > 0) ? 1 : p.vanish < VANISH.warn && Math.sin(p.vanish * 14) > 0.3 ? 0.65 : 0.22);
+
 export function drawPlayer(ctx, p, time) {
   if (p.hurtT > 0 && Math.floor(p.hurtT * 20) % 2) return; // blink while invulnerable
+  ctx.save();
+  ctx.globalAlpha *= visible(p);
   formOf(p).draw(ctx, p, time);
+  ctx.restore();
   if (p.hitFlash > 0) { // red flash when losing health
     ctx.fillStyle = `rgba(255, 60, 60, ${Math.min(0.6, p.hitFlash * 3)})`;
     ctx.fillRect(p.x - p.w / 2 - 2, p.y - p.h - 2, p.w + 4, p.h + 4);
@@ -164,7 +173,10 @@ export function drawPlayer(ctx, p, time) {
 export function drawPlayerLights(ctx, p, time) {
   if (p.light) drawGlobe(ctx, p, time);
   if (p.hurtT > 0 && Math.floor(p.hurtT * 20) % 2) return;
+  ctx.save();
+  ctx.globalAlpha *= visible(p);
   formOf(p).drawLights?.(ctx, p, time);
+  ctx.restore();
   if (p.nightVision > 0) { // cat's eyes
     ctx.fillStyle = 'rgba(150, 255, 160, 0.95)';
     ctx.fillRect(p.facing > 0 ? p.x + p.w / 2 - 9 : p.x - p.w / 2 + 6, p.y - p.h + 4, 3, 3);
@@ -194,7 +206,7 @@ export function syncHealthBar(p) {
   el.setAttribute('aria-label', `Health ${hp} of ${PLAYER.maxHp}`);
 }
 
-// Small bars above the player's head: breath (in water, or the Water breathing spell's time left), Night vision's and Levitation's time left, wing stamina (as a bird), and the time left of the paradise bird's spells.
+// Small bars above the player's head: breath (in water, or the Water breathing spell's time left), Night vision's, Vanish's and Levitation's time left, wing stamina (as a bird), and the time left of the paradise bird's spells.
 export function drawMeters(ctx, p) {
   const bars = [];
   if (p.form === 'human' && p.waterBreath > 0) { // the spell's time left, instead of breath
@@ -203,6 +215,7 @@ export function drawMeters(ctx, p) {
     bars.push({ f: p.oxygen / SWIM.maxOxygen, color: '#7fd8ff', icon: drawBubble });
   }
   if (p.nightVision > 0) bars.push({ f: p.nightVision / NIGHT_VISION.time, color: '#8ef29a', icon: drawEye });
+  if (p.vanish > 0) bars.push({ f: p.vanish / VANISH.time, color: '#c4b8ff', icon: drawEye });
   if (p.levitate > 0) bars.push({ f: p.levitate / p.levitateMax, color: '#cdb9ff', icon: drawLift });
   if (formOf(p).flies || p.stamina < BIRD.maxStamina) {
     bars.push({ f: p.stamina / BIRD.maxStamina, color: '#ffd76a', icon: drawFeather });

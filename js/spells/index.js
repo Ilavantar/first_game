@@ -44,11 +44,12 @@ import golemForm from './golemForm.js';
 import earthquake from './earthquake.js';
 import boulder from './boulder.js';
 import waterBreathing from './waterBreathing.js';
-import krakenForm from './krakenForm.js';
+import squidForm from './squidForm.js';
 import light from './light.js';
 import nightVision from './nightVision.js';
 import waterLance from './waterLance.js';
-import maelstrom from './maelstrom.js';
+import inkCloud from './inkCloud.js';
+import vanish from './vanish.js';
 import levitation from './levitation.js';
 // Each school's great spells (greatSpells.js)
 import comet from './comet.js';
@@ -57,16 +58,17 @@ import brambleWall from './brambleWall.js';
 import thornSwarm from './thornSwarm.js';
 import tidalWave from './tidalWave.js';
 import deepFreeze from './deepFreeze.js';
+import maelstrom from './maelstrom.js';
 import thunderbolt from './thunderbolt.js';
 import tornado from './tornado.js';
 import skyBlade from './skyBlade.js';
 import stormBlade from './stormBlade.js';
 import fireRain from './fireRain.js';
 
-export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, phoenixForm, paradiseForm, dragonForm, elderForm, mouseForm, wolfForm, lionForm, golemForm, mend, highJump, thornDart, waterBolt, waterBreathing, light, lanternfishForm, nightVision, krakenForm, magicWave, levitation,
-  comet, meteorStorm, brambleWall, thornSwarm, tidalWave, deepFreeze, thunderbolt, tornado,
+export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, phoenixForm, paradiseForm, dragonForm, elderForm, mouseForm, wolfForm, lionForm, golemForm, mend, highJump, thornDart, waterBolt, waterBreathing, light, lanternfishForm, nightVision, squidForm, magicWave, levitation,
+  comet, meteorStorm, brambleWall, thornSwarm, tidalWave, deepFreeze, maelstrom, thunderbolt, tornado,
   skyBlade, stormBlade, fireRain];
-export const FORM_SPELLS = [phoenixFlame, rainbowDash, tailwind, sunVeil, lightning, dragonFire, inferno, dragonRoar, earthquake, boulder, waterLance, maelstrom]; // God mode first: top of the book in Test mode, hidden otherwise
+export const FORM_SPELLS = [phoenixFlame, rainbowDash, tailwind, sunVeil, lightning, dragonFire, inferno, dragonRoar, earthquake, boulder, waterLance, inkCloud, vanish]; // God mode first: top of the book in Test mode, hidden otherwise
 export const SPELL_BY_ID = Object.fromEntries([...SPELLS, ...FORM_SPELLS].map((s) => [s.id, s]));
 
 // Shown on the cast button while transformed: casting turns you back.

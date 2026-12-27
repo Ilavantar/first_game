@@ -1,11 +1,11 @@
-// Kraken form (water school level 7, see spells/krakenForm.js): a young kraken, a sorcerer of the deep,
+// Squid form (water school level 7, see spells/squidForm.js): a young squid, a sorcerer of the deep,
 // the water school's counterpart to the earth golem and the blue phoenix. Water only. It swims mantle
 // first with its eight tentacles streaming behind, and hangs upright in the water when it stops,
 // tentacles curling. The sword button lashes with its two long arms, and its own spells are Water
-// lance and Maelstrom. It sees in the dark (seesDark, see sight.js), and its runes and eyes glow there
+// lance and Ink cloud. It sees in the dark (seesDark, see sight.js), and its runes and eyes glow there
 // (drawLights, over the water).
 import { input } from '../input.js';
-import { KRAKEN } from '../config.js';
+import { SQUID } from '../config.js';
 import { swimFreely, stayUnder, controlLocked } from './common.js';
 
 const C = {
@@ -17,41 +17,41 @@ const UP = -Math.PI / 2;
 const ARMS = [[-9, -0.95, 40], [9, 0.95, 40], [-4, -0.3, 46], [4, 0.3, 46], [-12, -0.7, 44], [12, 0.7, 44], [-6, -0.45, 50], [6, 0.45, 50]];
 const JOINTS = 9;
 
-// The kraken's own state, kept on the player while it's this form.
+// The squid's own state, kept on the player while it's this form.
 const init = () => ({ aim: UP, stream: 0, phase: 0, castT: 0, dt: 0 });
 
 export default {
-  id: 'kraken',
-  w: KRAKEN.w, h: KRAKEN.h,
+  id: 'squid',
+  w: SQUID.w, h: SQUID.h,
   canSword: true,                      // the sword button lashes its tentacles (attackBox below)
   attackName: 'Tentacle lash',
   attackIcon: '<svg viewBox="0 0 24 24"><path d="M3 21C4 12 9 9 14 9c4 0 6-3 4-5-1.5-1.5-4 0-3 2" fill="none" stroke="#f4efe6" stroke-width="3.5" stroke-linecap="round"/><circle cx="8" cy="16.5" r="1.2"/><circle cx="12" cy="13.5" r="1.2"/><circle cx="16.5" cy="12.5" r="1.2"/></svg>',
-  attackPower: KRAKEN.lashPower,
-  spells: ['waterLance', 'maelstrom'], // its own spell bar (plus turning back)
-  damageTaken: KRAKEN.damageTaken,
+  attackPower: SQUID.lashPower,
+  spells: ['waterLance', 'inkCloud'], // its own spell bar (plus turning back)
+  damageTaken: SQUID.damageTaken,
   breathesWater: true,
   seesDark: true,
   hurtKnockY: 0,
 
   update(p, dt) {
-    const k = p.kraken ??= init();
+    const k = p.squid ??= init();
     k.dt = dt;
-    const next = swimFreely(p, dt, KRAKEN);
+    const next = swimFreely(p, dt, SQUID);
     if (next) return next;
     if (input.pressed('sword') && p.swordCd <= 0 && !controlLocked(p)) {
-      p.swordT = KRAKEN.lashTime;
-      p.swordCd = KRAKEN.lashCooldown;
+      p.swordT = SQUID.lashTime;
+      p.swordCd = SQUID.lashCooldown;
     }
   },
 
   afterMove(p) {
     stayUnder(p);
-    const k = p.kraken, dt = k.dt, v = Math.hypot(p.vx, p.vy);
+    const k = p.squid, dt = k.dt, v = Math.hypot(p.vx, p.vy);
     // Turn the mantle the way it swims; hanging still, back upright.
     const want = v > 40 ? Math.atan2(p.vy, p.vx) : UP;
     const diff = Math.atan2(Math.sin(want - k.aim), Math.cos(want - k.aim));
     k.aim += diff * Math.min(1, dt * 7);
-    k.stream += (Math.min(1, v / KRAKEN.speed) - k.stream) * Math.min(1, dt * 6);
+    k.stream += (Math.min(1, v / SQUID.speed) - k.stream) * Math.min(1, dt * 6);
     k.phase += dt * (2.4 + v / 45);
     k.castT -= dt;
   },
@@ -59,13 +59,13 @@ export default {
   // The long arms: a big sweep in front of it, from above its head to below its body.
   attackBox(p) {
     if (p.swordT <= 0) return null;
-    const K = KRAKEN;
+    const K = SQUID;
     const x = p.facing > 0 ? p.x : p.x - K.lashReach;
     return { x, y: p.y - p.h / 2 - K.lashHeight / 2, w: K.lashReach, h: K.lashHeight };
   },
 
   draw(ctx, p, time) {
-    const k = p.kraken ??= init();
+    const k = p.squid ??= init();
     const cx = p.x, cy = p.y - p.h / 2, cast = Math.max(0, Math.min(1, k.castT * 4));
     ctx.save();
     ctx.lineCap = 'round';
@@ -82,7 +82,7 @@ export default {
   },
 
   drawLights(ctx, p, time) {
-    const k = p.kraken;
+    const k = p.squid;
     if (!k) return;
     const cast = Math.max(0, Math.min(1, k.castT * 4)), pulse = 0.6 + 0.2 * Math.sin(time * 2.5) + 0.3 * cast;
     ctx.save();
@@ -191,8 +191,8 @@ function runes(ctx) {
 
 // The two long arms whipping round in front of it, from overhead down (one a little behind the other).
 function drawLash(ctx, p, late) {
-  const t = Math.min(1, (1 - p.swordT / KRAKEN.lashTime) * late);
-  const a = -1.25 + t * 2.3, L = KRAKEN.lashReach * (0.65 + 0.35 * Math.sin(Math.PI * t));
+  const t = Math.min(1, (1 - p.swordT / SQUID.lashTime) * late);
+  const a = -1.25 + t * 2.3, L = SQUID.lashReach * (0.65 + 0.35 * Math.sin(Math.PI * t));
   ctx.save();
   ctx.scale(p.facing, 1);
   const tip = { x: Math.cos(a) * L, y: Math.sin(a) * L };

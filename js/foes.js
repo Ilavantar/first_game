@@ -1,7 +1,7 @@
 // Every kind of enemy in one list, for spells that seek them out (Thunderbolt, Thorn swarm, Tornado),
-// and what those spells do to them: freezing (Deep freeze) and sweeping up (Tornado).
+// and what spells do to them: freezing (Deep freeze), stunning (the squid's Ink cloud) and sweeping up (Tornado).
 import { isSolid } from './level.js';
-import { FREEZE } from './config.js';
+import { FREEZE, INK } from './config.js';
 import { beasts } from './beasts.js';
 import { drakes } from './drakes.js';
 import { sharks } from './sharks.js';
@@ -47,7 +47,8 @@ function clear(ax, ay, bx, by) {
 // ---- Deep freeze: a frozen enemy hangs still in a block of ice and can't hurt you (main.js skips it) ----
 
 const frozen = new Map(); // enemy -> its entry from foesNear (for its size)
-export const thawed = (e) => !(e.frozenT > 0);
+const isFrozen = (e) => e.frozenT > 0;
+export const thawed = (e) => !isFrozen(e) && !(e.stunT > 0); // free to move and to hurt you: neither frozen nor stunned
 
 export function freeze(o) {
   if (o.kind === 'giant' || o.e.K?.huge) return; // too big
@@ -58,19 +59,66 @@ export function freeze(o) {
 export function thawAll() {
   for (const e of frozen.keys()) e.frozenT = 0;
   frozen.clear();
+  for (const e of stunned.keys()) e.stunT = 0;
+  stunned.clear();
 }
 
 export function updateFrozen(dt) {
+  for (const e of new Set([...frozen.keys(), ...stunned.keys()])) { e.hitT -= dt; e.flashT -= dt; } // its own update, which counts these down, is skipped
   for (const e of frozen.keys()) {
     e.frozenT -= dt;
-    e.hitT -= dt; e.flashT -= dt; // its own update, which counts these down, is skipped
     if (!e.alive) e.frozenT = 0;
     if (e.frozenT <= 0) frozen.delete(e);
+  }
+  for (const e of stunned.keys()) {
+    e.stunT -= dt;
+    if (!e.alive) e.stunT = 0;
+    if (e.stunT <= 0) stunned.delete(e);
+  }
+}
+
+// ---- Ink cloud: a stunned enemy hangs dazed in the water and can't hurt you, but it isn't brittle ----
+
+const stunned = new Map(); // enemy -> its entry from foesNear
+
+export function stun(o) {
+  const { e, kind } = o;
+  if (kind === 'giant') return; // too big
+  e.stunT = e.K?.huge ? INK.stunHuge : INK.stun;
+  stunned.set(e, o);
+  e.vx = e.vy = 0;
+  // Whatever it was about to do, it starts over afterwards.
+  if (kind === 'shark') { e.state = 'circle'; e.stateT = 0.6; }
+  else if (kind === 'monster') { e.state = 'recover'; e.stateT = 0.4; e.arms = []; e.shockT = 0; }
+}
+
+// Ink clings to a stunned enemy, and little stars circle over it.
+export function drawStunned(ctx, time) {
+  for (const [e, o] of stunned) {
+    if (!e.alive || !onScreen(e.x, e.y, 120, 120)) continue;
+    const r = Math.min(o.r, 60), y = e.h ? e.y - e.h / 2 : e.y, k = Math.min(1, e.stunT * 3);
+    ctx.save();
+    ctx.translate(e.x, y);
+    ctx.fillStyle = `rgba(38, 14, 66, ${0.7 * k})`;
+    for (const [bx, by, s] of [[-0.35, -0.2, 0.42], [0.3, 0.15, 0.5], [0.05, -0.45, 0.3], [-0.2, 0.4, 0.28]]) {
+      ctx.beginPath(); ctx.ellipse(bx * r, by * r, s * r, s * r * 0.75, bx, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = `rgba(255, 232, 130, ${k})`;
+    for (let i = 0; i < 3; i++) {
+      const a = time * 4 + (i * Math.PI * 2) / 3, sx = Math.cos(a) * r * 0.8, sy = -r - 9 + Math.sin(a) * 5;
+      ctx.beginPath();
+      for (let j = 0; j < 8; j++) {
+        const q = (j * Math.PI) / 4, l = j % 2 ? 1.8 : 5;
+        ctx[j ? 'lineTo' : 'moveTo'](sx + Math.cos(q) * l, sy + Math.sin(q) * l);
+      }
+      ctx.fill();
+    }
+    ctx.restore();
   }
 }
 
 // How hard a blow lands: frozen enemies are brittle (but the cold itself doesn't shatter them).
-export const brittle = (e, power) => (thawed(e) ? power : power * FREEZE.brittle);
+export const brittle = (e, power) => (isFrozen(e) ? power * FREEZE.brittle : power);
 export const blow = (e, f) => (f.kind === 'frost' ? f.power : brittle(e, f.power));
 
 export function drawFrozen(ctx, time) {

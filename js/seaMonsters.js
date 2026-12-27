@@ -342,7 +342,7 @@ export function hitMonster(m, fromX, fromY, power = 1) {
   return 'hurt';
 }
 
-// The kraken form's maelstrom drags the smaller ones in, too dizzy to strike.
+// The Maelstrom spell drags the smaller ones in, too dizzy to strike.
 export function pullMonsters(x, y, range, speed) {
   for (const m of monsters) {
     if (!m.alive || m.K.huge) continue;

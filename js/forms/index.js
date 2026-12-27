@@ -3,10 +3,10 @@
 //   update(p, dt)            steering, gravity, form rules; return another form id to switch to it
 //   afterMove?(p)            fix-ups after collision (e.g. keep a fish under the surface)
 //   draw(ctx, p, time)
-//   drawLights?(ctx, p, time) glowing parts, drawn over the water and the dark of the deep (the kraken)
+//   drawLights?(ctx, p, time) glowing parts, drawn over the water and the dark of the deep (the squid)
 //   canSword?                can swing the sword
 //   breathesWater?           never runs out of oxygen
-//   seesDark?                sees in the dark, like the Night vision spell but without end (the lanternfish, the kraken)
+//   seesDark?                sees in the dark, like the Night vision spell but without end (the lanternfish, the squid)
 //   hurtKnockY?              upward knockback when hit (default PLAYER.knockbackY)
 //   flies?                   uses wing stamina (shows the stamina bar)
 //   tiny?                    fits through tiny tunnels, and giants don't notice it
@@ -35,6 +35,6 @@ import paradise from './paradise.js';
 import dragon from './dragon.js';
 import elder from './elder.js';
 import golem from './golem.js';
-import kraken from './kraken.js';
+import squid from './squid.js';
 
-export const FORMS = Object.fromEntries([human, fish, lanternfish, bird, mouse, raven, phoenix, paradise, dragon, elder, golem, kraken, wolf, lion, god].map((f) => [f.id, f]));
+export const FORMS = Object.fromEntries([human, fish, lanternfish, bird, mouse, raven, phoenix, paradise, dragon, elder, golem, squid, wolf, lion, god].map((f) => [f.id, f]));

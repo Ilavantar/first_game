@@ -1,6 +1,6 @@
-// The kraken's first spell: a needle of water under enormous pressure, shot where the joystick points.
+// The squid's first spell: a needle of water under enormous pressure, shot where the joystick points.
 // It flies on out of the water too. Not in the spellbook: it's on the spell bar only while you're a
-// kraken (see `spells` in forms/kraken.js).
+// squid (see `spells` in forms/squid.js).
 import { spawnFireball } from '../projectiles.js';
 import { WATER_LANCE } from '../config.js';
 import { aimDir } from '../forms/common.js';
@@ -17,6 +17,6 @@ export default {
     const a = aimDir(p); // where the joystick points (straight ahead if it's centred)
     const cx = p.x, cy = p.y - p.h / 2;
     spawnFireball(cx + a.x * (p.w / 2 + 4), cy + a.y * (p.h / 2 + 4), p.facing, 'lance', a);
-    if (p.kraken) p.kraken.castT = 0.35;
+    if (p.squid) p.squid.castT = 0.35;
   },
 };
