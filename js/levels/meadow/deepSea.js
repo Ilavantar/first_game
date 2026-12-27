@@ -142,7 +142,7 @@ export default {
   shrines: [[146.5, 62]],
 
   // Who teaches spells here (see teachers.js): [column, row they stand on, kind].
-  traders: [[118.2, 60, 'tidesinger']],
+  traders: [[118.2, 60, 'tidesinger'], [153.6, 62, 'sea'], [75.2, 63, 'alchSea']],
 
   // See seaCity.js. Positions are [column, row of the floor they stand on] unless noted. area: for
   // the welcome message: [first column, width, top row]. dark: [row the dark begins, row it's darkest].

@@ -9,7 +9,7 @@
 //   - a save from a newer version than this code (a phone still running an old copy) is left alone.
 // tools/check-saves.mjs (run by CI) checks that old saves still load.
 export const SLOTS = 5;
-export const VERSION = 5;
+export const VERSION = 6;
 // The temple or school level that taught each spell by itself up to version 4. Old saves depend on it: never change it.
 const V4_UNLOCKS = {
   shrine: { fireball: 2, mend: 4, highJump: 5, comet: 7, meteorStorm: 10 },
@@ -17,6 +17,11 @@ const V4_UNLOCKS = {
   water: { waterBolt: 1, fish: 2, waterBreathing: 3, light: 4, nightVision: 6, invisibility: 6, squidForm: 7, lanternfish: 9, tidalWave: 10, deepFreeze: 12, maelstrom: 15 },
   skies: { wave: 1, raven: 2, skyBlade: 3, levitation: 5, phoenix: 7, thunderbolt: 8, paradise: 10, tornado: 12, dragon: 15, stormBlade: 17, fireRain: 17, elderDragon: 21 },
 };
+// What each level of the laboratory taught by itself up to version 5, apart from the three recipes it still comes with. Never change it.
+const V5_RECIPES = [
+  'cloudDraught grapeCordial coralBalm stormPerfume truffleBroth amberElixir silkBandage opalLantern moonsilverBell runeCharm lanternOil ghostPerfume nightBrooch scaleAegis skyLens sunfireTonic starCompass sapSyrup skyberryWine heartwoodFlute featherCloak thunderTotem',
+  'emberDraught tideElixir stormPhial coralCharm giantsBrew sunPearl mountainHeart heartOfTheSea celestialCrown worldSeed simurghElixir',
+].map((s) => s.split(' '));
 // MIGRATIONS[n] turns a version n save into a version n + 1 one (it may change the save it's given).
 const MIGRATIONS = {
   // For a renamed item: (save) => { save.progress.inventory.newName = save.progress.inventory.oldName; return save; }
@@ -47,6 +52,11 @@ const MIGRATIONS = {
     for (const t of Array.isArray(p.towers) ? p.towers : []) if (t && t.school in level) level[t.school] += t.level || 0;
     p.learned = {};
     for (const [school, spells] of Object.entries(V4_UNLOCKS)) for (const [id, at] of Object.entries(spells)) if (level[school] >= at) p.learned[id] = true;
+    return save;
+  },
+  5: (save) => { // recipes are sold by alchemists now: whoever's laboratory already taught one keeps it
+    const p = save.progress;
+    p.recipes = Object.fromEntries(V5_RECIPES.slice(0, p.infra?.lab || 0).flat().map((id) => [id, true]));
     return save;
   },
 };

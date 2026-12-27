@@ -12,7 +12,7 @@ The game opens on a main menu (the world waits behind it):
 - **New game**: starts a new playthrough in the first empty slot. When all five are full, you pick a save to replace.
 - **Load game**: lists your saves, to play, back up or delete one, or to load a backup code (see Saves below).
 - **Test mode**: the same game, but you start with 10,000 energy (`ENERGY.testModeStart` in `js/config.js`) to try out building. A TEST tag shows next to the energy counter, and you have the **God mode** spell from the start (see Spells).
-  An **obelisk keeper** (a robed figure with a crystal staff) also stands at the west end of town, a few steps left of where you start. Push up beside them to open their window: **Obelisks** lists the four obelisks (town, forest, sunken and sky), each asleep or awake, with a **Wake** button for each and **Wake all**, free of charge. Waking the town one opens your soul palace and raises its temple, just like paying to wake it. **Learn spells** teaches you every spell your temple and towers are ready for, without going to its teacher. **Fill my bag** puts 10 of everything you can gather (plants, pearls, drake eggs...) in your bag, to try out the alchemist laboratory. The keeper isn't there in the normal game. Test mode isn't saved.
+  An **obelisk keeper** (a robed figure with a crystal staff) also stands at the west end of town, a few steps left of where you start. Push up beside them to open their window: **Obelisks** lists the four obelisks (town, forest, sunken and sky), each asleep or awake, with a **Wake** button for each and **Wake all**, free of charge. Waking the town one opens your soul palace and raises its temple, just like paying to wake it. **Learn spells** teaches you every spell your temple and towers are ready for, without going to its teacher. **Learn recipes** gives you every recipe. **Fill my bag** puts 10 of everything you can gather (plants, pearls, drake eggs...) in your bag, to try out the alchemist laboratory. The keeper isn't there in the normal game. Test mode isn't saved.
 
 The menu lives in `js/mainMenu.js`. While playing, the menu button in the top-left corner (or P) pauses the game and takes you back here (`js/pauseMenu.js`).
 
@@ -323,6 +323,10 @@ Your bag holds what you pick up that isn't energy: **pearls** from the giant cla
 
 When you die, your bag spills, like in Minecraft: everything in it bursts out where you fell, one glowing, slowly spinning stack for each kind (a second copy shows behind it when there's more than one), and the bag is empty when you respawn. Go back and touch the stacks (they slide to you when you're close) to put everything back in your bag. They fall and rest on the ground, hover where they are in water, and wait 5 minutes, counted only while you're on that map, blinking for the last 15 seconds before they're gone for good. Die again on the way and the first spill stays where it is. Your energy isn't spilled. The numbers are in `DEATH_DROP` in `js/config.js`; it lives in `js/deathDrops.js`.
 
+### Weight
+
+Your bag holds 30 kg. Trade goods (see Trading below) weigh 1.5 to 15 kg each; what you gather weighs next to nothing (0.02 kg) and what you brew hardly more (0.2 kg). A full bag only keeps out more trade goods, so a mushroom or a potion always fits. The bar at the top of the bag shows how full it is. **Magic bags** let you carry more, for good: each city's merchant sells one, once, from the fern satchel in the forest village (+10 kg, 60 energy) to the pocket hoard in the dragon kingdom (+75 kg, 2,400 energy). With all eight you carry 300 kg. You never lose them, not even when you die. The numbers are in `CARRY` in `js/config.js` and `BAGS` in `js/goods.js`.
+
 ## Coming back
 
 Everything you pick up in the world comes back in the same place, but slowly, and only while that place is out of view. The wait is counted in time played, so it stands still while the game is paused or closed, and it's saved (`progress.taken` holds the play time each thing was taken at):
@@ -379,9 +383,9 @@ They're placed in `forage` in the level data ([column, row of the ground it grow
 
 East of where you start in town, an engineer from the brass harbour, the **constructor**, stands at a workbench with a little brass crane, next to a roped-off building site. Push up beside them: besides **Talk**, their window has **Build**, the town's infrastructure. There are two things to build: the **storage chest** (see The storage chest below) and the **alchemist laboratory**. Build the laboratory for 60 energy, then upgrade it to level 2 for 240. The upgrade adds a copper still, a glass greenhouse, and a brass tower with a second chimney and a floating crystal.
 
-Push up beside the built laboratory to brew (the game pauses). Every recipe is listed with what it needs and how many of each you have; **Make 1** or **All** turns them into a potion or item in your bag. Recipes the laboratory doesn't know yet are dimmed with the level that teaches them. Level 1 uses everything you can gather, common or rare; level 2 adds the stronger recipes, which need pearls or drake eggs:
+Push up beside the built laboratory to brew (the game pauses). Every recipe is listed with what it needs and how many of each you have; **Make 1** or **All** turns them into a potion or item in your bag. Most recipes have to be bought first (see Recipes below). Level 1 uses everything you can gather, common or rare; level 2 adds the stronger recipes, which need pearls or drake eggs:
 
-| Level | Makes | From |
+| Laboratory level | Makes | From |
 |---|---|---|
 | 1 | Healing tonic | 2 redcaps, 1 wild sage |
 | 1 | Mint salve | 2 water mint, 1 sea lettuce |
@@ -424,20 +428,37 @@ The forest and harbour traders buy everything the laboratory makes, each worth m
 
 Recipes are `RECIPES` in `js/alchemy.js` (add the product to `ITEMS` in `js/inventory.js` with `tier: 'crafted'`, and its price to `TRADE.prices`). Building costs are `INFRA` in `js/config.js`. The buildings and their plots are `js/infra.js` (`infra` in the level data: [column, ground row, kind]); the laboratory's window is `js/labMenu.js`.
 
+### Recipes
+
+The laboratory comes with three recipes: healing tonic, mint salve and glow lamp. The others are sold by the **alchemists**: each of the eight cities has an alchemist's shop, a stall under a floating flask of light, which sells the recipes for what's found around there (their window's **Recipes** page). A level 2 recipe also needs the level 2 laboratory. In the laboratory, the recipes you don't have yet are dimmed, with the city that sells each. Who sells what, and for how much, is `shop` and `price` in `RECIPES` in `js/alchemy.js`; the alchemists' looks and words are in `js/shopkeepers.js`. What you've bought is in `progress.recipes`. Saves from before there were alchemists keep every recipe their laboratory had taught them.
+
 ## The storage chest
 
-The constructor also builds a **storage chest** for 40 energy, on the small plot just east of the laboratory. Push up beside it to open it (the game pauses): one tab lists what's in your bag, to store, and the other what's in the chest, to take out, with buttons for one, a whole stack, or everything. What's in the chest is safe when you die, while your bag spills. Any amount fits. Traders and the laboratory only use what's in your bag, so take things out first. Like your energy, it lasts for the session.
+The constructor also builds a **storage chest** for 40 energy, on the small plot just east of the laboratory. Push up beside it to open it (the game pauses): one tab lists what's in your bag, to store, and the other what's in the chest, to take out, with buttons for one, a whole stack, or everything (trade goods too heavy for your bag stay in the chest). What's in the chest is safe when you die, while your bag spills. Any amount fits. Traders and the laboratory only use what's in your bag, so take things out first. Like your energy, it lasts for the session.
 
 The counts are in `progress.chest`, the cost is `INFRA.chest` in `js/config.js`, the window is `js/chestMenu.js`, and the chest itself is drawn in `js/infra.js`.
 
 ## Traders
 
-Eight traders buy what's in your bag for energy: the **forest trader** at a leaf-roofed stall in the forest people's village, the **harbour trader** at a striped kiosk in the brass harbour, the **dwarven trader** in the market of the city of the dwarves, the **trader of the deep** under a giant clam's shell in the city of the deep folk, and in the dragon kingdom the **keeper of the hoard** by the treasury and the **usurper king** himself, and in the great tree the **trader of the bough folk** in their city and the **simurgh** at the top. Walk up to one and a small "Push up to talk" sign shows over their head. Push up to open their window (the game pauses): they greet you, and you choose:
+Ten traders buy what's in your bag for energy: the **forest trader** at a leaf-roofed stall in the forest people's village, the **harbour trader** at a striped kiosk in the brass harbour, the **dwarven trader** in the market of the city of the dwarves, the **trader of the deep** under a giant clam's shell in the city of the deep folk, and in the dragon kingdom the **keeper of the hoard** by the treasury and the **usurper king** himself, the **merchant of the sky city** and the **merchant of the pearl city** (the sea people's), and in the great tree the **trader of the bough folk** in their city and the **simurgh** at the top. Walk up to one and a small "Push up to talk" sign shows over their head. Push up to open their window (the game pauses): they greet you, and you choose:
 
 - **Talk**: hear what they have to say. The forest trader remembers when the merchants of the sky city came down to trade and brought drake eggs; the sky people stopped coming to the forest, and drake eggs have become a rare delicacy there. The harbour trader tells you to dive into the ocean for the giant clams' pearls.
 - **Sell**: lists only the things you have that they buy, each with what they pay and how many you have, and **Sell 1** and **All** (with nothing in your bag the list is empty). The forest and harbour traders buy **drake eggs**, **pearls** and everything made in the alchemist laboratory, but not plants as they are. The dwarven trader buys raw finds from the deep caves, what's made from them, and a few strong brews and lamps. The trader of the deep buys the finds of the dark depths as they are, what's made from them, pearls and fire opals, and a few things from the sea and the mountains. The keeper of the hoard buys the finds of the high skies as they are and whatever glitters; the usurper king wants only star shards, star compasses and the celestial crown, and pays more for them than anyone. The bough folk buy the finds of the great tree as they are, what's made from them, and a few things from the caves and the sky; the simurgh takes heartwood flutes, sun pearls, star compasses, world seeds and simurgh elixirs, and pays best for the last two. The forest trader pays most for drake eggs and herbal potions, the harbour trader for pearls and things from the sea.
 
 A kind marked `testOnly` (the obelisk keeper, see Main menu) is only there in Test mode, and its `menu: 'obelisks'` swaps Sell for the Obelisks page. The constructor's `menu: 'build'` swaps it for the Build page (see Crafting). Prices are in `TRADE` in `js/config.js`. Traders are placed in `traders` in the level data ([column, ground row, kind]); each kind's look and words (`greeting`, `talk`) are in `js/traders.js`, and the window is `js/tradeMenu.js`.
+
+## Trading
+
+The merchant of each of the eight cities (forest village, brass harbour, sky city, pearl city, city of the dwarves, city of the deep folk, bough city, dragon kingdom) sells four **trade goods** that only that city makes, under **Buy** in their window, and buys everybody else's under **Sell**. Buy cheap, carry it somewhere else, and sell it for more:
+
+- **Distance pays**: the further apart the two cities, the better the price (up and down counts double).
+- **Not everything is wanted**: each city wants about a quarter of the goods from elsewhere (1.5 to 3 times the price at home, by distance), takes others (0.8 to 1.7 times) and finds a third of them junk (next to nothing). The Sell page names what's wanted there now, but the prices you only see for what you're carrying.
+- **Every playthrough is different**: who wants what is random, and each city changes its mind about each good every 45 minutes of play or so. All prices also drift slowly up and down by 15%.
+- **Selling a lot lowers the price**: 7% for each one sold (2% for potions and finds, which follow the same rules), and buying a lot raises it by 5% each. Half of that is forgotten after 8 minutes of play.
+
+The prices you've seen are kept in your **trade notes**, a tab in the bag, with how long ago you saw each.
+
+The goods are `GOODS` in `js/goods.js`, the rules are in `js/market.js` and the numbers in `MARKET` in `js/config.js`. Everything is worked out from a random seed and the time played, so `progress.market` only holds the seed, what you've lately sold and bought, and the notes.
 
 ## Teachers
 
@@ -499,6 +520,7 @@ The game is built so new content is added, not rewritten:
 - `js/inventory.js`: the bag: its button, its panel and `addItem(id, n)`.
 - `js/deathDrops.js`: what spills out of the bag when you die, and picking it back up.
 - `js/traders.js`: the traders, their stalls and words (`traders` in the level data). `js/tradeMenu.js`: a trader's window, to talk or sell (or build, for the constructor, or learn, for a teacher).
+- `js/goods.js`: the trade goods, the markets and the magic bags. `js/market.js`: the economy, every price. `js/shopkeepers.js`: the alchemists and the merchants of the sky city and the pearl city.
 - `js/infra.js`: the town's buildings that the constructor builds (`infra` in the level data), drawn as a building site until built. `js/alchemy.js`: the recipes. `js/labMenu.js`: the alchemist laboratory's window. `js/chestMenu.js`: the storage chest's window, and moving things in and out.
 - `js/sharks.js`: the sharks that guard the sea city: patrol, hunting (circle, lunge), and the check-levels helper that says where each shark of a school lives (`sharks` in the level data).
 - `js/drakes.js`: the drakes: patrol, hunting AI (stalk, dive, fire breath, dodging), their fire bolts, and the ruins and nests they live in, with the eggs you can take (`drakes` and `drakeSkies` in the level data).

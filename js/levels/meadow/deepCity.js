@@ -115,7 +115,7 @@ export default {
   },
 
   // The deep folk trade too (see traders.js): [column, ground row, kind].
-  traders: [[182, 50, 'deep'], [111, 42, 'seer']],
+  traders: [[182, 50, 'deep'], [111, 42, 'seer'], [196.9, 50, 'alchDeep']],
 
   // A meditation shrine: [column, ground row] (see soul.js).
   shrines: [[56, 50]],

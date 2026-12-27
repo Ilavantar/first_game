@@ -2,9 +2,9 @@
 // (see infra.js); the game pauses while it's open. Two tabs: what's in your bag, to store, and what's
 // in the chest, to take out, each one at a time, a whole stack, or everything at once.
 // What's in the chest stays there when you die (only the bag spills, see deathDrops.js), and there's
-// no limit to how much fits. Counts live in progress.chest.
+// no limit to how much fits. (There is one to what you can carry: trade goods too heavy for your bag stay in the chest.) Counts live in progress.chest.
 import { progress } from './progress.js';
-import { ITEMS, addItem } from './inventory.js';
+import { ITEMS, addItem, fits, loadText } from './inventory.js';
 import { INFRA_KINDS } from './infra.js';
 import { toast } from './spellUI.js';
 
@@ -26,7 +26,7 @@ export function store(id, n = Infinity) {
   return n;
 }
 export function takeOut(id, n = Infinity) {
-  n = Math.min(n, inChest(id));
+  n = Math.min(n, inChest(id), fits(id)); // trade goods are heavy
   if (n <= 0) return 0;
   progress.chest[id] -= n;
   addItem(id, n);
@@ -63,8 +63,8 @@ function init() {
     const n = act === 'everything' ? Object.keys(ITEMS).reduce((sum, id) => sum + move(id), 0) : move(item, act === 'one' ? 1 : Infinity);
     if (n) {
       const what = act === 'everything' ? (n === 1 ? 'thing' : 'things') : ITEMS[item][n === 1 ? 'name' : 'plural'].toLowerCase();
-      toast(`${n} ${what} ${tab === 'bag' ? 'stored in the chest' : 'back in your bag'}`, 1500);
-    }
+      toast(`${n} ${what} ${tab === 'bag' ? 'stored in the chest' : 'back in your bag'}${tab === 'chest' && act !== 'one' && Object.keys(ITEMS).some((id) => inChest(id) && !fits(id)) ? ' · the rest is too heavy' : ''}`, 1500);
+    } else if (tab === 'chest') toast('Too heavy: your bag is full', 1800);
     // Keep the list where it was scrolled to.
     const scroll = el.querySelector('.grid').scrollTop;
     render();
@@ -92,7 +92,7 @@ function render() {
   const tabBtn = (id, label, n) => `<button class="tab ${tab === id ? 'selected' : ''}" data-act="tab" data-tab="${id}" aria-pressed="${tab === id}">${label} <b>${n}</b></button>`;
   const empty = storing ? 'Your bag is empty.' : 'The chest is empty. What you store here is safe, even when you die.';
   el.innerHTML = `<div class="panel" role="dialog" aria-label="${chest.name}" style="--trader:${chest.color}">
-    <header><h2>${chest.name}</h2><button class="close" data-act="close" aria-label="Close">✕</button></header>
+    <header><h2>${chest.name}</h2>${loadText()}<button class="close" data-act="close" aria-label="Close">✕</button></header>
     <div class="tabs">${tabBtn('bag', 'In your bag', total(inBag))}${tabBtn('chest', 'In the chest', total(inChest))}</div>
     <div class="grid">${rows || `<p class="empty">${empty}</p>`}</div>
     <div class="choices"><button class="choice" data-act="everything" ${rows ? '' : 'disabled'}>${storing ? 'Store everything' : 'Take everything'}</button></div></div>`;

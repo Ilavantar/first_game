@@ -20,6 +20,11 @@ export const progress = {
   learned: {},   // the spells you've been taught, by spell id: true (see buildings.js and lessons.js)
   languages: {}, // the languages you speak besides your own, by id: true (see languages.js)
   friends: {},   // who has let you into their land, by name: true ('wolves', see wolfFolk.js)
+  recipes: {},   // the recipes you've bought from the alchemists, by what they make: true (see alchemy.js)
+  bags: {},      // the magic bags you own, by id: true (see goods.js)
+  // The economy (market.js). seed: what this playthrough's prices are made from (0 until they're first needed). glut and rush: what
+  // you've lately sold and bought, [how many, when]. notes: the prices you've seen, [price, when].
+  market: { seed: 0, glut: {}, rush: {}, notes: {} },
   metGuide: false, // whether the spirit guide in the soul palace has introduced themselves (see teachers.js)
   beaten: {},    // guardians beaten for good, by kind: true (see amberhide.js)
   playTime: 0,   // seconds played

@@ -2,8 +2,8 @@
 // small "Push up to talk" sign shows over their head; push up to open their window (tradeMenu.js),
 // where you can talk with them or trade. There's one in the forest people's village, one in the brass
 // harbour, one in the city of the dwarves, one in the city of the deep folk, two in the dragon kingdom, one in the city of the bough folk and one, the simurgh herself, at the top of the great tree. They're placed in `traders` in the level data: [column, ground row, kind], and each
-// kind (below) has its own look and words (and `near`, if you must come closer than usual or needn't come so close, and `tall`, how high the sign hangs over a big one). What they pay is in TRADE in config.js.
-// Teachers, who teach spells instead of trading, are kinds too: see teachers.js. So is the guard of the giant wolves: see wolfFolk.js. One with `meets` comes to you by themselves.
+// kind (below) has its own look and words (and `near`, if you must come closer than usual or needn't come so close, and `tall`, how high the sign hangs over a big one). What they pay, and what the merchants among them sell, is worked out in market.js.
+// Teachers, who teach spells instead of trading, are kinds too: see teachers.js. So are the guard of the giant wolves (wolfFolk.js), and two more merchants and the alchemists who sell recipes (shopkeepers.js). One with `meets` comes to you by themselves.
 // A kind with `testOnly` is only there in Test mode (the obelisk keeper in town, whose window wakes
 // the obelisks instead of trading: its `menu` names that page in tradeMenu.js).
 import { TILE, TRADE } from './config.js';
@@ -19,10 +19,12 @@ import { drawKing, drawKingsHoard, drawHoardStall, drawHoardKeeper } from './dra
 import { drawBoughFolk, drawBoughStall, drawSimurgh, drawSimurghNest } from './giantTree.js';
 import { TEACHER_KINDS } from './teachers.js';
 import { WOLF_KINDS } from './wolfFolk.js';
+import { SHOP_KINDS } from './shopkeepers.js';
 
 export const TRADER_KINDS = {
   ...TEACHER_KINDS,
   ...WOLF_KINDS,
+  ...SHOP_KINDS,
   forest: {
     name: 'Forest trader',
     greeting: 'Welcome, traveller. Something to sell?',
@@ -153,7 +155,8 @@ export const TRADER_KINDS = {
       'Up in the harbour we build everything out of brass and steam. Down here you\'ve got nothing but grass and an old stone!',
       'Give me the energy and I\'ll put up whatever this town needs. I\'m starting with an alchemist laboratory, right on that plot next to me.',
       'In a laboratory you can brew the mushrooms and herbs you find into potions, and make charms and lamps. The traders will pay good energy for those.',
-      'Pearls and drake eggs make the strongest brews, but only a bigger laboratory knows those recipes. Come back and I\'ll upgrade it.',
+      'It comes with three recipes. The rest you buy from the alchemists: there\'s one in every city, under a flask of light.',
+      'Pearls and drake eggs make the strongest brews, but only a bigger laboratory can handle those. Come back and I\'ll upgrade it.',
       'Carrying a full bag around? Fall out there and it spills. Let me build you a good solid chest, and what you put in it stays put.',
     ],
     stall: (ctx, t, time) => drawWorkbench(ctx, t, time),
@@ -185,7 +188,7 @@ export let traders = [];
 // Called whenever a map is loaded (most maps have none).
 export function setupTraders(level) {
   traders = (level.traders ?? []).map(([c, r, kind]) => ({
-    x: c * TILE, y: r * TILE, home: c * TILE, kind, ...TRADER_KINDS[kind], prices: TRADE.prices[kind] ?? {},
+    x: c * TILE, y: r * TILE, home: c * TILE, kind, ...TRADER_KINDS[kind],
     reach: TRADER_KINDS[kind].near, dir: -1, near: false, sign: 0, // sign: how far the "Push up to talk" sign has faded in (0-1)
   }));
 }
