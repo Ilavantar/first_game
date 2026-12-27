@@ -638,6 +638,39 @@ export const AMBERHIDE = {
   hitGuard: 0.3, respawn: Infinity,
 };
 
+// The giant wolves of the wolfwood (giantWolves.js), who guard the way down to the wolf road. Fighting your way
+// through them is meant to be next to hopeless, for any form: learn their language instead.
+export const GIANT_WOLF = {
+  w: 88, h: 60, hp: 80, energy: 40,
+  scale: 1.1,          // drawn this big
+  huge: true,          // too big to freeze or sweep up
+  bar: 70,
+  walkSpeed: 42,
+  howl: 0.6,           // the warning, once you've set foot in their land
+  runSpeed: 335,       // you run at 200, the wolf form at 340
+  leash: 2600,         // those that roam come this far from home after you
+  leapRange: 340, leapHeight: 330, // closer than this (up to about 10 blocks over them) they leap at you
+  crouch: 0.28,        // your cue
+  leapSpeed: 760, leapMax: 900, leapUp: 1060, lead: 0.3,
+  biteRange: 96, snarl: 0.24, biteTime: 0.18, biteRush: 380, reach: 86, reachHeight: 74, reachUp: 150,
+  recover: [0.25, 0.5], rest: [0.05, 0.4],
+  jumpSpeed: 640,      // over rocks up to 4 blocks high
+  anger: 8,            // hit one from outside their land and they come out after you for this long
+  greetRange: 150,     // a friend this close: it sits down
+  // Those in the den: they wake when an intruder comes this close, stay within this far of their bed, throw you out
+  // at this speed, and catch whoever got past them at this one. Nobody gets by less than this far over their backs.
+  wakeRange: 470, stay: 150, throwSpeed: 540, catchSpeed: 660, over: 70,
+  damage: 24, biteDamage: 36, leapDamage: 42,
+  hitGuard: 0.3, respawn: 240,
+};
+// Their leader, in the throat of the den.
+export const PACK_LEADER = {
+  ...GIANT_WOLF, leader: true,
+  w: 108, h: 72, hp: 260, energy: 120, scale: 1.35, bar: 120,
+  biteRange: 116, reach: 108, reachHeight: 92, reachUp: 128, stay: 90,
+  damage: 30, biteDamage: 50, leapDamage: 50, respawn: 420,
+};
+
 // Lava in the deep caves: touching it burns, and throws you back up out of it.
 export const LAVA = { damage: 30, throwUp: 560 };
 

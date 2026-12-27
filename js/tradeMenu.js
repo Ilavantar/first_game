@@ -11,7 +11,8 @@
 // (infra.js), each with its level, what the next level brings, and a button to build or upgrade it.
 // A trader with `menu: 'learn'` (the teachers, see teachers.js) has a Learn page: the spells they teach (lessons.js),
 // each with the level it needs or a button to pay for the lesson. The spirit guide starts with an introduction (`intro`)
-// the first time, one page after another.
+// the first time, one page after another. A teacher can teach languages too (languages.js).
+// A trader with `menu: 'none'` only talks; one with `signs()` true speaks a language you don't: you only see signs (wolfFolk.js).
 import { progress, addEnergy } from './progress.js';
 import { SCHOOLS, wakeForTest, isLearned, isReady, needsText, lessonPrice, learnSpell, learnForTest } from './buildings.js';
 import { SPELL_BY_ID } from './spells/index.js';
@@ -19,6 +20,7 @@ import { LESSONS } from './lessons.js';
 import { ITEMS } from './inventory.js';
 import { toast, notifyLearned } from './spellUI.js';
 import { INFRA_KINDS, infraLevel, infraMax, infraCost, buildInfra } from './infra.js';
+import { languagesOf, learnLanguage, knows, signLines } from './languages.js';
 import { recipesAt } from './alchemy.js';
 import { addItem } from './inventory.js';
 
@@ -33,7 +35,7 @@ export const isTradeOpen = () => open;
 export function openTradeMenu(t) {
   if (!el) init();
   trader = t;
-  page = t.meets?.() ? 'intro' : 'hello';
+  page = t.signs?.() ? 'signs' : t.meets?.() ? 'intro' : 'hello';
   line = 0;
   open = true;
   openedAt = performance.now();
@@ -42,7 +44,8 @@ export function openTradeMenu(t) {
 }
 
 function close() {
-  trader.met?.();
+  const note = trader.met?.();
+  if (note) toast(note, 4500);
   open = false;
   el.classList.remove('open');
 }
@@ -62,6 +65,7 @@ function init() {
     if (b.dataset.act === 'build') { build(b.dataset.item); return; }
     if (b.dataset.act === 'next') { line++; render(); return; }
     if (b.dataset.act === 'learn') { learn(SPELL_BY_ID[b.dataset.item]); return; }
+    if (b.dataset.act === 'speak') { speak(b.dataset.item); return; }
     if (b.dataset.act === 'learn-all') { learnAll(); return; }
     if (b.dataset.act === 'fill') { fillBag(); return; }
     sell(b.dataset.item, b.dataset.act === 'all' ? Infinity : 1);
@@ -109,9 +113,15 @@ function learn(s) {
   render();
 }
 
+function speak(id) {
+  const fail = learnLanguage(id);
+  toast(fail ?? languagesOf(trader.kind).find((l) => l.id === id).learned, fail ? 1800 : 4500);
+  render();
+}
+
 // What this teacher teaches, the easiest first.
 function learnPage() {
-  const rows = LESSONS[trader.kind].spells.map((id) => {
+  const rows = (LESSONS[trader.kind]?.spells ?? []).map((id) => {
     const s = SPELL_BY_ID[id], price = lessonPrice(s), known = isLearned(s), ready = isReady(s);
     return `<div class="card lesson ${known || ready ? '' : 'locked'}" style="--item:${s.color}">
       <span class="icon spell-icon">${s.icon}</span>
@@ -119,7 +129,12 @@ function learnPage() {
       <span class="sell">${known || ready ? '' : `<small class="next">Needs ${needsText(s)}</small>`}${known ? '<button disabled>Learned</button>'
         : `<button data-act="learn" data-item="${id}" ${ready && progress.energy >= price ? '' : 'disabled'}>Learn <span class="cost">${ENERGY}${price}</span></button>`}</span></div>`;
   }).join('');
-  return `<div class="grid">${rows}</div><div class="choices">${choice('hello', 'Back')}</div>`;
+  const tongues = languagesOf(trader.kind).map((l) => `<div class="card lesson" style="--item:${l.color}">
+      <span class="icon spell-icon">${l.icon}</span>
+      <span class="text"><b>${l.name}</b><small>${l.about}</small></span>
+      <span class="sell">${knows(l.id) ? '<button disabled>Learned</button>'
+        : `<button data-act="speak" data-item="${l.id}" ${progress.energy >= l.price ? '' : 'disabled'}>Learn <span class="cost">${ENERGY}${l.price}</span></button>`}</span></div>`).join('');
+  return `<div class="grid">${rows}${tongues}</div><div class="choices">${choice('hello', 'Back')}</div>`;
 }
 
 // Test mode: a handful of everything that can be gathered (not what's made in the laboratory).
@@ -180,12 +195,13 @@ const choice = (to, label) => `<button class="choice" data-act="page" data-page=
 function render() {
   const head = `<header><h2>${trader.name}</h2><span class="have">${ENERGY}${progress.energy}</span>
     <button class="close" data-act="close" aria-label="Close">✕</button></header>`;
-  const second = trader.menu === 'obelisks' ? choice('obelisks', 'Obelisks') : trader.menu === 'build' ? choice('build', 'Build') : trader.menu === 'learn' ? choice('learn', 'Learn') : choice('sell', 'Sell');
+  const second = trader.menu === 'none' ? '' : trader.menu === 'obelisks' ? choice('obelisks', 'Obelisks') : trader.menu === 'build' ? choice('build', 'Build') : trader.menu === 'learn' ? choice('learn', 'Learn') : choice('sell', 'Sell');
   let body;
   if (page === 'intro') {
     const last = line >= trader.intro.length - 1;
     body = say([trader.intro[line]]) + `<div class="choices">${last ? second + '<button class="choice" data-act="close">Thank you</button>' : '<button class="choice" data-act="next">Next</button>'}</div>`;
-  } else if (page === 'learn') body = learnPage();
+  } else if (page === 'signs') body = say([...signLines(), `<small>${trader.signsNote}</small>`]) + '<div class="choices"><button class="choice" data-act="close">Back away</button></div>';
+  else if (page === 'learn') body = learnPage();
   else if (page === 'obelisks') body = obelisksPage();
   else if (page === 'build') body = buildPage();
   else if (page === 'sell') body = sellPage() + `<div class="choices">${choice('hello', 'Back')}</div>`;

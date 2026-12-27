@@ -18,6 +18,8 @@ export const progress = {
   infra: { lab: 0, chest: 0 }, // the town's buildings, by kind: 0 until the constructor builds it, then its level (see infra.js)
   taken: {},     // what's been picked up and isn't back yet (gems, pearls, eggs, finds), by takenKey: the playTime it was taken at
   learned: {},   // the spells you've been taught, by spell id: true (see buildings.js and lessons.js)
+  languages: {}, // the languages you speak besides your own, by id: true (see languages.js)
+  friends: {},   // who has let you into their land, by name: true ('wolves', see wolfFolk.js)
   metGuide: false, // whether the spirit guide in the soul palace has introduced themselves (see teachers.js)
   beaten: {},    // guardians beaten for good, by kind: true (see amberhide.js)
   playTime: 0,   // seconds played

@@ -37,5 +37,10 @@ export const LESSON_PRICES = {
   dragon: 400, stormBlade: 420, fireRain: 450, elderDragon: 800,
 };
 
+// Languages (languages.js): who teaches each, where, and what it costs. They need no temple or towers.
+export const LANGUAGES = {
+  wolf: { name: 'The wolves\' tongue', teacher: 'greymuzzle', place: 'the city of the bough folk', price: 200 },
+};
+
 const PLACE = Object.fromEntries(Object.values(LESSONS).flatMap((t) => t.spells.map((id) => [id, t.place])));
 export const taughtIn = (id) => PLACE[id];

@@ -2,7 +2,6 @@
 // that also has a home, a range to pace either way of it, a facing, and its kind's numbers in K.
 import { TILE, isSolid, waterAt } from './level.js';
 import { moveAndCollide } from './physics.js';
-import { WOLF } from './config.js';
 
 export const GRAVITY = 1500;
 
@@ -53,6 +52,6 @@ export function goHome(b, dt, speed) {
   const d = b.home - b.x;
   if (Math.abs(d) < 8) return true;
   b.facing = sign(d);
-  if (move(b, dt, speed, 3) && b.onGround) b.vy = -(b.kind === 'wolf' ? WOLF.jumpSpeed : 420); // hop up a step on the way
+  if (move(b, dt, speed, 3) && b.onGround) b.vy = -(b.kind === 'wolf' || b.K.huge ? b.K.jumpSpeed ?? 420 : 420); // hop up a step on the way
   return false;
 }

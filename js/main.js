@@ -10,7 +10,7 @@ import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, en
 import { fireballs, updateFireballs, drawFireballs, drawWaterMagic, strike, shotOn, shotOnBox, shotOnParts, clearFireballs } from './projectiles.js';
 import { setFoes, thawed, thawAll, updateFrozen, drawFrozen, drawStunned, brittle, blow } from './foes.js';
 import { updateTaming, drawTamed, letGo } from './taming.js';
-import { isTamed } from './tamed.js';
+import { isTamed, atPeace } from './tamed.js';
 import { updatePoison } from './poison.js';
 import { updateInk, drawInk, clearInk } from './ink.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
@@ -26,6 +26,9 @@ import { setupGiants, updateGiants, updateGiantRespawns, drawGiants, giants, gia
 import { setupBeasts, updateBeasts, updateBeastRespawns, drawBeasts, drawBeastLights, beasts, quills, hitBeast, beastHitPlayer, beastDamage, beastReach, beastBody } from './beasts.js';
 import { shocks, shockBox } from './deepBeasts.js';
 import { amberhideBeaten, amberhideCatch } from './amberhide.js';
+import { giantWolfCatch } from './giantWolves.js';
+import { setupWolfLands, drawWolfLands, wolfLandsNote } from './wolfLands.js';
+import { updateWolfGuard } from './wolfFolk.js';
 import { setupDelve, drawDelve, drawDelveDark, drawDelveLights } from './delve.js';
 import { setupDwarfCity, updateDwarfCity, drawDwarfCity, drawDwarfCityLights, dwarfCityNote } from './dwarfCity.js';
 import { setupCamp, drawCamp, drawCampFront } from './camp.js';
@@ -121,6 +124,7 @@ function enterMap(id, entry, form = 'human') {
   setupGiantTree(data);
   setupWind(data);
   setupDelve(data);
+  setupWolfLands(data);
   setupGiants(id, data);
   setupBeasts(id, data);
   setupDrakes(id, data);
@@ -221,7 +225,7 @@ function update(dt) {
     // So do the mushrooms, herbs and other finds (see forage.js).
     const found = updateForage(player);
     if (found) for (const [kind, n] of Object.entries(found)) toast(`${ITEMS[kind].name}! ${bagNote(kind, n)}`, 2000);
-    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? deepCityNote(player) ?? abyssNote(player) ?? dragonKingdomNote(player) ?? heightsNote(player) ?? giantTreeNote(player) ?? windNote(player) ?? drakeNote(player);
+    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? deepCityNote(player) ?? abyssNote(player) ?? dragonKingdomNote(player) ?? heightsNote(player) ?? wolfLandsNote(player) ?? giantTreeNote(player) ?? windNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
     const ob = obeliskUsed();
     if (ob === 'menu' && player.form === 'human') openBuildMenu();
@@ -230,6 +234,7 @@ function update(dt) {
     const soul = updateSoul(player, mapId);
     if (soul?.note) toast(soul.note, 2600);
     if (soul?.go) { travel = { t: 0, to: soul.go, form: soul.form, switched: false, fade: 0.8 }; return; } // a slow, dreamy fade
+    updateWolfGuard(player);
     const trader = updateTraders(player, dt);
     if (trader) openTradeMenu(trader);
     // The town's buildings (infra.js): push up beside the alchemist laboratory to brew, or the chest to store things.
@@ -376,7 +381,7 @@ function update(dt) {
 
   // Beasts: a sword or any spell hurts them; touching one hurts you (a wolf's pounce most of all).
   for (const b of beasts) {
-    if (!b.alive || b.buried || isTamed(b)) continue; // a rockmaw under the floor
+    if (!b.alive || b.buried || isTamed(b) || atPeace(b)) continue; // a rockmaw under the floor
     const bb = beastBody(b), reach = beastReach(b);
     let hit = null, hx = player.x;
     if (deadT <= 0 && sb && overlapsBox(sb, bb)) hit = hitBeast(b, player.x, brittle(b, sp));
@@ -386,6 +391,7 @@ function update(dt) {
     if (hit === 'hurt') burst(hx, b.y - b.h * 0.6, '#d8d0c0', 8);
     if (hit === 'blocked') burst(b.x + b.facing * b.w * 0.6, b.y - b.h * 0.5, '#ffe0a0', 6); // rings off a sentinel's shield
     if (b.kind === 'amberhide') { if (deadT <= 0) amberhideCatch(b, player, dt); continue; } // it lets nobody by
+    if (deadT <= 0 && b.K.throwSpeed) giantWolfCatch(b, player, dt);
     if (deadT <= 0 && thawed(b) && player.hurtT <= 0 && beastDamage(b) > 0 && (overlapsBox(boxOf(b), body) || (reach && overlapsBox(reach, body)))) {
       if (!immune) burst(player.x, player.y - player.h / 2, '#ff7a5a', 10);
       hurtPlayer(player, b.x, beastDamage(b));
@@ -524,7 +530,7 @@ function update(dt) {
 }
 
 const SKY_BURST = { gargoyle: '#aaa4b8', eagle: '#d8b47a', thunderEagle: '#ffe27a', hornet: '#e8a82a' };
-const BEAST_BURST = { stalker: '#a8845c', snapjaw: '#7ac05a', crawler: '#9ff0ff', spider: '#c8a8e8', worm: '#c89a78', sentinel: '#8ad8ff', amberhide: '#ffb43c' }; // the rest: red
+const BEAST_BURST = { stalker: '#a8845c', snapjaw: '#7ac05a', crawler: '#9ff0ff', spider: '#c8a8e8', worm: '#c89a78', sentinel: '#8ad8ff', amberhide: '#ffb43c', giantWolf: '#c8ccd8', packLeader: '#8a8ca0' }; // the rest: red
 
 // Lava burns, and throws you back up, the way you came. It catches a body by either foot.
 function touchLava() {
@@ -588,6 +594,7 @@ function draw() {
   drawDrakeNests(ctx, cam, viewW);
   drawDragonKingdom(ctx, time);
   drawGiantTree(ctx, time);
+  drawWolfLands(ctx, time);
   drawSoulScenery(ctx, time);
   drawShrine(ctx, cam, viewW, time);
   drawMeditationShrines(ctx, time);

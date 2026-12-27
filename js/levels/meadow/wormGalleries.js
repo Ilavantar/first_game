@@ -3,6 +3,7 @@
 // Rockmaws (`worm`) swim through their floors and burst up under your feet, so keep moving; they only
 // hunt on their own stretch of soft floor. The bottom tunnel runs east into the meeting of the ways
 // (emberDeep.js); at its west end a tiny tunnel hides a little hoard that only a mouse can reach.
+// The wolf road (rootways.js) comes out at the west end of the highest tunnel.
 //
 // A region of the forest village map: see levels/meadow/index.js for how regions fit together, and
 // levels/world.js for the details. Positions are [column, row] counted from this region's own
@@ -18,10 +19,10 @@ export default {
     '############################,,,,,,,,###########################',
     '###,##,##,#,#,###,#,#####,#####,,,,,###########################',
     '###,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,###########################',
-    '###,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,###########################',
-    '###,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,##############################',
-    '###,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,###########################',
-    '###,,,,,,,,,,,,,,,####,,,,,,,,,,,,,,###########################',
+    ',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,###########################',
+    ',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,##############################',
+    ',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,###########################',
+    ',,,,,,,,,,,,,,,,,,####,,,,,,,,,,,,,,###########################',
     '###,,,,,#######################################################',
     '###,,,,,#######################################################',
     '###,,,,,#######################################################',
