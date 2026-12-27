@@ -2,9 +2,10 @@
 // where you fell, and lies there for 5 minutes (DEATH_DROP.despawn, counted only while you're on that
 // map) waiting for you to come back and touch it. Stacks fall and rest on the ground, hover in water, ride on lava,
 // spin slowly and glow so you can find them in the dark, and blink before they vanish.
+// Trade goods that are too heavy for your bag by now stay where they are.
 // Each map keeps its own stacks, so they're still there when you respawn or travel away and back.
 import { DEATH_DROP, WORLD } from './config.js';
-import { ITEMS, addItem } from './inventory.js';
+import { ITEMS, addItem, fits } from './inventory.js';
 import { progress } from './progress.js';
 import { itemPicture } from './forage.js';
 import { boxOf, moveAndCollide } from './physics.js';
@@ -62,7 +63,8 @@ export function updateDeathDrops(p, dt, canCollect) {
     d.life -= dt;
     const cy = d.y - d.h / 2;
     const dx = px - d.x, dy = py - cy, dist = Math.hypot(dx, dy) || 1;
-    const ready = canCollect && d.age > DEATH_DROP.pickupDelay;
+    const room = canCollect && d.age > DEATH_DROP.pickupDelay ? Math.min(d.n, fits(d.kind)) : 0; // trade goods may be too heavy
+    const ready = room > 0;
     if (ready && dist < DEATH_DROP.magnetRange + b.h / 2) { // slide to the player
       d.vx += ((dx / dist) * 260 - d.vx) * Math.min(1, dt * 8);
       d.vy += ((dy / dist) * 260 - d.vy) * Math.min(1, dt * 8);
@@ -79,9 +81,10 @@ export function updateDeathDrops(p, dt, canCollect) {
     moveAndCollide(d, dt);
     if (d.y > LEVEL_HEIGHT + WORLD.activeMargin) d.life = 0; // fell out of the world
     if (ready && d.x + d.w / 2 > b.x && d.x - d.w / 2 < b.x + b.w && d.y > b.y && d.y - d.h < b.y + b.h) {
-      d.life = 0;
-      addItem(d.kind, d.n);
-      (got ??= {})[d.kind] = (got[d.kind] ?? 0) + d.n;
+      d.n -= room;
+      if (!d.n) d.life = 0;
+      addItem(d.kind, room);
+      (got ??= {})[d.kind] = (got[d.kind] ?? 0) + room;
       burst(d.x, cy, `rgb(${ITEMS[d.kind].color})`, 10);
     }
   }

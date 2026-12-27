@@ -446,6 +446,24 @@ for (const g of REGIONS) {
   }
 }
 
+// Every market has goods, a magic bag and a place in the world, every recipe can be found somewhere, and what an alchemist
+// or a trader is said to deal in exists.
+{
+  const { MARKETS, GOODS, BAGS } = await import('../js/goods.js');
+  const { SHOPS, RECIPES } = await import('../js/alchemy.js');
+  const { ITEMS } = await import('../js/inventory.js');
+  const { TRADE } = await import('../js/config.js');
+  const placed = MAPS.meadow.traders.map(([, , kind]) => kind);
+  for (const kind of [...Object.keys(MARKETS), ...Object.keys(SHOPS)]) if (placed.filter((k) => k === kind).length !== 1) problem('markets', `'${kind}' should stand in the first map, once`);
+  for (const kind of Object.keys(MARKETS)) {
+    if (!Object.values(GOODS).some((g) => g.from === kind)) problem('goods.js', `the market '${kind}' sells nothing`);
+    if (!Object.values(BAGS).some((b) => b.at === kind)) problem('goods.js', `the market '${kind}' has no magic bag`);
+  }
+  for (const [id, g] of Object.entries(GOODS)) if (!MARKETS[g.from] || !(g.price > 0) || !(g.kg > 0)) problem('goods.js', `'${id}' needs a market, a price and a weight`);
+  for (const kind of Object.keys(SHOPS)) if (!RECIPES.some((r) => r.shop === kind)) problem('alchemy.js', `the alchemist '${kind}' sells no recipe`);
+  for (const [kind, prices] of Object.entries(TRADE.prices)) for (const id of Object.keys(prices)) if (!ITEMS[id]) problem('config.js', `the trader '${kind}' buys '${id}', which doesn't exist`);
+}
+
 if (problems.length) {
   console.error(`${problems.length} problem${problems.length > 1 ? 's' : ''} in the maps:\n` + problems.map((p) => '  ' + p).join('\n'));
   process.exit(1);

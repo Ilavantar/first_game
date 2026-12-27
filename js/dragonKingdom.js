@@ -456,6 +456,11 @@ const FLAME_KEEPER = { ...LOOKS[2], back: '#2e2a30', body: '#5e5660', light: '#a
 export const drawFlameKeeper = (ctx, t, time) =>
   drawDragon(ctx, t.x, t.y + 1, { facing: t.dir, scale: 0.78, jaw: t.near ? 0.2 + 0.2 * Math.max(0, Math.sin(time * 3)) : 0 }, FLAME_KEEPER, time);
 
+// The alchemist of the kingdom (shopkeepers.js): slate blue, with a taste for gold.
+const BREWER = { ...LOOKS[4], belly: '#ffd89a', plate: '#d8a848', eye: '#ffb03a', ember: '255, 220, 130' };
+export const drawBrewDragon = (ctx, t, time) =>
+  drawDragon(ctx, t.x + 6, t.y + 1, { facing: t.dir, scale: 0.55, jaw: t.near ? 0.2 + 0.2 * Math.max(0, Math.sin(time * 3.4)) : 0 }, BREWER, time);
+
 export function drawHoardKeeper(ctx, t, time) {
   const s = 0.62, x = t.x + 8, f = t.dir;
   drawDragon(ctx, x, t.y + 1, { facing: f, scale: s, jaw: t.near ? 0.25 + 0.25 * Math.max(0, Math.sin(time * 4)) : 0 }, KEEPER, time);

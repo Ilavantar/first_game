@@ -388,6 +388,28 @@ body:not(.test-mode) #book .card.test-only { display: none; }
 #bag .tier.crafted { background: rgba(120, 230, 170, .25); color: #c8ffd8; }
 #bag .empty { margin: 4px 0; text-align: center; font-size: 13px; opacity: .7; }
 
+#bag header { gap: 10px; }
+#bag h2 { flex: 1; }
+.load { font-size: 14px; font-weight: 600; opacity: .85; white-space: nowrap; }
+.load.full { color: #ffb08a; opacity: 1; }
+#bag .bar { flex: none; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+#bag .bar i { display: block; height: 100%; border-radius: 3px; background: #d8a86a; }
+#bag .bags { flex: none; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+#bag .bags:empty, #bag .tabs[hidden], #bag .grid[hidden] { display: none; }
+#bag .bags span { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 12px; font-size: 12px; background: rgba(var(--item), .15); border: 1px solid rgba(var(--item), .4); }
+#bag .bags svg { width: 18px; height: 18px; }
+#bag .tabs { flex: none; display: flex; gap: 8px; }
+#bag .tab { flex: 1; min-height: 40px; font: inherit; color: inherit; border-radius: 12px; opacity: .75; background: rgba(200, 160, 110, .08); border: 2px solid rgba(200, 160, 110, .25); }
+#bag .tab.selected { background: rgba(200, 160, 110, .3); border-color: rgb(200, 160, 110); opacity: 1; font-weight: 600; }
+#bag .tier.goods { background: rgba(255, 170, 90, .25); color: #ffd8a8; }
+#bag .card .kg { flex: none; font-size: 12px; opacity: .75; }
+#bag .notes .card { align-items: flex-start; }
+#bag .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+#bag .chips > span { padding: 2px 8px; border-radius: 10px; font-size: 13px; background: rgba(255, 255, 255, .08); }
+#bag .chips .up b { color: #b8f5c4; }
+#bag .chips .down b { color: #ff9a8a; }
+#bag .orb { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 3px; background: radial-gradient(circle at 35% 35%, #fff6c8 0 22%, #ffc93a 45%, #e09a10); }
+
 /* A trader's stall (and the alchemist laboratory and the storage chest, which look the same): same look as the bag, in the trader's colour. */
 body:has(#trade.open, #lab.open, #chest.open) #toast { top: auto; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%); }
 :is(#trade, #lab, #chest) {
@@ -466,6 +488,19 @@ body:has(#trade.open, #lab.open, #chest.open) #toast { top: auto; bottom: calc(e
 #trade .signs svg { width: 21px; height: 21px; }
 #trade .say small { opacity: .85; font-size: 14px; line-height: 1.4; }
 #trade .card small.next { color: #ffe08a; opacity: .9; }
+
+/* Trade goods, bags and recipes: the buttons get a line of their own, so three fit. */
+#trade .ware .text { flex-basis: calc(100% - 54px); }
+#trade .ware .sell { flex-basis: 100%; align-items: center; justify-content: flex-end; }
+#trade .ware .sell { flex-wrap: wrap; }
+#trade .ware .sell button { white-space: nowrap; padding: 6px 9px; }
+#trade .ware .next { flex: 1; }
+#trade .mood { font-style: normal; font-size: 11px; font-weight: 600; padding: 1px 7px; margin-left: 6px; border-radius: 8px; vertical-align: 1px; white-space: nowrap; }
+#trade .mood.wanted { background: rgba(120, 230, 170, .25); color: #c8ffd8; }
+#trade .mood.junk { background: rgba(255, 255, 255, .12); opacity: .8; }
+#trade .card small.notes { color: #cfe0ff; }
+#trade .news { flex: none; margin: 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; line-height: 1.4; background: rgba(var(--trader), .12); }
+#lab .locked-at { text-align: right; }
 
 /* The storage chest (chestMenu.js): a tab for the bag and one for the chest, above the list. */
 #chest .tabs { display: flex; gap: 8px; flex: none; }

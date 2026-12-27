@@ -1,8 +1,12 @@
 // The bag: everything you've picked up that isn't energy (pearls from the giant clams, drake eggs
 // from the nests, and the plants and other finds of forage.js). Its button sits on the spell bar
 // next to the spellbook; tap it (or press I) to see what you carry.
-// The game pauses while it's open. Counts live in progress.inventory.
+// The game pauses while it's open. Counts live in progress.inventory. The bar under its name shows how full it is, and
+// under that are your magic bags. A second tab, Trade notes, has the prices you've seen for trade goods (market.js).
 import { progress } from './progress.js';
+import { CARRY } from './config.js';
+import { GOODS, BAGS, MARKETS } from './goods.js';
+import { notesOn, agoText } from './market.js';
 
 const PEARL_ICON = `<svg viewBox="0 0 24 24"><defs><radialGradient id="pearlG" cx=".38" cy=".35" r=".7">
   <stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ece4f4"/><stop offset="1" stop-color="#a99cc6"/></radialGradient></defs>
@@ -230,6 +234,7 @@ const SIMURGH_ELIXIR_ICON = potion('#d8683a', '#ffe9a0', '<path d="M10 20c0-3 1-
 // to reach, 'rare' ones grow by the most dangerous places, 'crafted' ones are made in the alchemist
 // laboratory: see RECIPES in alchemy.js), and 'legendary' ones lie in the hardest places of all: where only a small bird fits, high in the shattered sky, or in the court of the simurgh.
 export const ITEMS = {
+  ...GOODS, // what the merchants sell, to trade between the cities
   pearl: { name: 'Pearl', plural: 'Pearls', icon: PEARL_ICON, color: '230, 220, 245',
     description: 'From the giant clams in the sharks\' waters. Take one while the clam is open.' },
   drakeEgg: { name: 'Drake egg', plural: 'Drake eggs', icon: EGG_ICON, color: '200, 216, 232',
@@ -366,7 +371,18 @@ export const ITEMS = {
   sunPearl: { name: 'Sun pearl', plural: 'Sun pearls', icon: STONE_ICON, color: '255, 216, 106', tier: 'crafted',
     description: 'The alchemist\'s masterpiece: pearls and drake eggs fused into a little sun.' },
 };
-const TIER_NAMES = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', legendary: 'Legendary', crafted: 'Crafted' };
+const TIER_NAMES = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', legendary: 'Legendary', crafted: 'Crafted', goods: 'Goods' };
+
+// ---- Weight. Trade goods are heavy; what you gather and brew hardly counts. A full bag only keeps out more trade
+// goods: a mushroom or a potion always fits.
+export const weightOf = (id) => ITEMS[id].kg ?? (ITEMS[id].tier === 'crafted' ? CARRY.crafted : CARRY.find);
+export const carried = () => Object.keys(ITEMS).reduce((sum, id) => sum + (progress.inventory[id] ?? 0) * weightOf(id), 0);
+export const capacity = () => Object.entries(BAGS).reduce((sum, [id, b]) => sum + (progress.bags[id] ? b.kg : 0), CARRY.base);
+// How many more of something fit in the bag.
+export const fits = (id) => ITEMS[id].kg ? Math.max(0, Math.floor((capacity() - carried()) / ITEMS[id].kg + 1e-6)) : Infinity;
+export const kgText = (kg) => `${kg < 100 ? Math.round(kg * 10) / 10 : Math.round(kg)} kg`;
+// "12.4 / 30 kg" for a window's header, red when there's hardly room.
+export const loadText = () => `<span class="load ${carried() > capacity() * 0.9 ? 'full' : ''}">${kgText(carried()).replace(' kg', '')} / ${kgText(capacity())}</span>`;
 
 let ui = null;
 let open = false;
@@ -385,8 +401,12 @@ export function initInventory() {
   const bag = document.getElementById('bag');
   bag.innerHTML = `
     <div class="panel" role="dialog" aria-label="Bag">
-      <header><h2>Bag</h2><button class="close" aria-label="Close">✕</button></header>
-      <div class="grid"></div>
+      <header><h2>Bag</h2><span class="weight"></span><button class="close" aria-label="Close">✕</button></header>
+      <div class="bar"><i></i></div>
+      <div class="bags"></div>
+      <div class="tabs"><button class="tab" data-tab="things">Carrying</button><button class="tab" data-tab="notes">Trade notes</button></div>
+      <div class="grid things"></div>
+      <div class="grid notes"></div>
       <p class="empty">Nothing here yet. Mushrooms and herbs grow all over the land, pearls hide in the giant clams under the sea, and drakes keep eggs in their nests.</p>
     </div>`;
   const grid = bag.querySelector('.grid');
@@ -395,11 +415,12 @@ export function initInventory() {
     el.className = 'card';
     el.style.setProperty('--item', it.color);
     const tier = it.tier ? ` <em class="tier ${it.tier}">${TIER_NAMES[it.tier]}</em>` : '';
-    el.innerHTML = `<span class="icon">${it.icon}</span><span class="text"><b>${it.plural}${tier}</b><small>${it.description}</small></span><span class="count"></span>`;
+    el.innerHTML = `<span class="icon">${it.icon}</span><span class="text"><b>${it.plural}${tier}</b><small>${it.description}</small></span><span class="kg"></span><span class="count"></span>`;
     grid.appendChild(el);
     return { id, el };
   });
   const fresh = () => performance.now() - openedAt < 400; // ignore the tap that opened it
+  bag.querySelector('.tabs').addEventListener('click', (e) => { const t = e.target.closest('[data-tab]'); if (t) showTab(t.dataset.tab); });
   bag.querySelector('.close').addEventListener('click', () => { if (!fresh()) closeBag(); });
   bag.addEventListener('click', (e) => { if (e.target === bag && !fresh()) closeBag(); });
   addEventListener('keydown', (e) => {
@@ -414,14 +435,39 @@ function openBag() {
   open = true;
   ui.btn.classList.remove('attention');
   ui.bag.classList.add('open');
-  let any = false;
+  const has = carried(), can = capacity();
+  ui.bag.querySelector('.weight').innerHTML = loadText();
+  ui.bag.querySelector('.bar i').style.width = `${Math.min(100, (has / can) * 100)}%`;
+  const bags = Object.entries(BAGS).filter(([id]) => progress.bags[id]);
+  ui.bag.querySelector('.bags').innerHTML = bags.map(([, b]) => `<span style="--item:${b.color}" title="${b.name}">${b.icon}<b>+${b.kg} kg</b></span>`).join('');
   for (const { id, el } of ui.cards) {
     const n = progress.inventory[id] ?? 0;
     el.hidden = n === 0;
     el.querySelector('.count').textContent = `×${n}`;
-    any ||= n > 0;
+    el.querySelector('.kg').textContent = ITEMS[id].kg ? kgText(n * ITEMS[id].kg) : '';
   }
-  ui.empty.hidden = any;
+  ui.bag.querySelector('.grid.notes').innerHTML = notesPage();
+  ui.bag.querySelector('.tabs').hidden = !Object.keys(progress.market.notes).length; // nothing to tell until you've been to a market
+  showTab('things');
+}
+
+function showTab(tab) {
+  for (const t of ui.bag.querySelectorAll('.tab')) t.classList.toggle('selected', t.dataset.tab === tab);
+  for (const g of ui.bag.querySelectorAll('.grid')) g.hidden = !g.classList.contains(tab);
+  ui.empty.hidden = tab !== 'things' || ui.cards.some(({ el }) => !el.hidden);
+}
+
+// Every trade good you've seen a price for: what it cost at home, and what each city paid when you last looked.
+function notesPage() {
+  const orb = '<i class="orb"></i>';
+  return Object.entries(GOODS).map(([id, g]) => {
+    const { asks, paid } = notesOn(id);
+    if (!asks && !paid.length) return '';
+    const chips = paid.map((p) => `<span class="${asks ? (p.price > asks.price ? 'up' : 'down') : ''}">${p.city} ${orb}<b>${p.price}</b> <small>${agoText(p.ago)}</small></span>`).join('');
+    return `<div class="card" style="--item:${g.color}"><span class="icon">${g.icon}</span><span class="text"><b>${g.name}</b>
+      <small>${MARKETS[g.from].city}${asks ? ` asks ${orb}${asks.price} (${agoText(asks.ago)})` : ''} · ${kgText(g.kg)}</small>
+      <span class="chips">${chips || '<small>Not offered anywhere else yet</small>'}</span></span></div>`;
+  }).join('');
 }
 
 function closeBag() {

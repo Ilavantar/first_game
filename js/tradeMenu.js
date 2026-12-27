@@ -2,8 +2,10 @@
 // it's open. It starts with their greeting and two choices:
 //   Talk   hear what they have to say (their `talk` lines),
 //   Sell   sell what's in your bag for energy: only the things you have (and they buy), with how
-//          many you have and what they pay for one (TRADE in config.js).
-// (A Buy choice can go next to Sell later.)
+//          many you have and what they pay for the next one (prices move: see market.js),
+//   Buy    a city's merchant sells trade goods of their own (goods.js), and a magic bag.
+// Opening a merchant's pages writes the prices there into your trade notes (shown here, and in the bag).
+// A trader with `menu: 'recipes'` (the alchemists, see shopkeepers.js) sells recipes for the laboratory (alchemy.js) instead.
 // A trader with `menu: 'obelisks'` (Test mode's obelisk keeper) has an Obelisks page instead of
 // Sell: every obelisk with whether it's awake, a Wake button for each, and Wake all, and Fill my bag
 // (a handful of everything you can gather, to try out the alchemist laboratory).
@@ -13,20 +15,21 @@
 // each with the level it needs or a button to pay for the lesson. The spirit guide starts with an introduction (`intro`)
 // the first time, one page after another. A teacher can teach languages too (languages.js).
 // A trader with `menu: 'none'` only talks; one with `signs()` true speaks a language you don't: you only see signs (wolfFolk.js).
-import { progress, addEnergy } from './progress.js';
+import { progress } from './progress.js';
 import { SCHOOLS, wakeForTest, isLearned, isReady, needsText, lessonPrice, learnSpell, learnForTest } from './buildings.js';
 import { SPELL_BY_ID } from './spells/index.js';
 import { LESSONS } from './lessons.js';
-import { ITEMS } from './inventory.js';
+import { ITEMS, addItem, fits, loadText, kgText } from './inventory.js';
+import { MARKETS, GOODS } from './goods.js';
+import * as market from './market.js';
 import { toast, notifyLearned } from './spellUI.js';
 import { INFRA_KINDS, infraLevel, infraMax, infraCost, buildInfra } from './infra.js';
 import { languagesOf, learnLanguage, knows, signLines } from './languages.js';
-import { recipesAt } from './alchemy.js';
-import { addItem } from './inventory.js';
+import { RECIPES, recipesAt, recipesOf, hasRecipe, buyRecipe, labLevel } from './alchemy.js';
 
 const ENERGY = '<i class="orb"></i>';
 let el = null, open = false, openedAt = 0, trader = null;
-let page = 'hello'; // 'intro', 'hello', 'talk', 'sell', 'obelisks', 'build' or 'learn'
+let page = 'hello'; // 'intro', 'hello', 'talk', 'sell', 'buy', 'recipes', 'obelisks', 'build' or 'learn'
 let shown = '';     // the page drawn last
 let line = 0;       // how far the introduction has got
 
@@ -68,19 +71,46 @@ function init() {
     if (b.dataset.act === 'speak') { speak(b.dataset.item); return; }
     if (b.dataset.act === 'learn-all') { learnAll(); return; }
     if (b.dataset.act === 'fill') { fillBag(); return; }
+    if (b.dataset.act === 'buy') { buy(b.dataset.item, Number(b.dataset.n)); return; }
+    if (b.dataset.act === 'bag') { buyBag(b.dataset.item); return; }
+    if (b.dataset.act === 'recipe') { recipe(b.dataset.item); return; }
+    if (b.dataset.act === 'recipes-all') { allRecipes(); return; }
     sell(b.dataset.item, b.dataset.act === 'all' ? Infinity : 1);
   });
   addEventListener('keydown', (e) => { if (open && e.code === 'Escape') close(); });
 }
 
+const named = (id, n) => `${n} ${(n === 1 ? ITEMS[id].name : ITEMS[id].plural).toLowerCase()}`;
+
 function sell(id, n) {
-  const have = progress.inventory[id] ?? 0, price = trader.prices[id];
-  n = Math.min(n, have);
-  if (!n || !price) return;
-  progress.inventory[id] = have - n;
-  addEnergy(n * price);
-  toast(`Sold ${n} ${n === 1 ? ITEMS[id].name.toLowerCase() : ITEMS[id].plural.toLowerCase()} · +${n * price} energy`, 1800);
+  const sold = market.sell(trader.kind, id, n);
+  if (!sold) return;
+  toast(`Sold ${named(id, sold.n)} · +${sold.energy} energy`, 1800);
   render();
+}
+
+function buy(id, n) {
+  const got = market.buy(id, n);
+  toast(got ? `Bought ${named(id, got.n)} for ${got.energy} energy` : fits(id) ? 'Not enough energy' : 'Too heavy: your bag is full', 1800);
+  render();
+}
+
+function buyBag(id) {
+  const fail = market.buyBag(id), b = market.bagsAt(trader.kind).find((b) => b.id === id);
+  toast(fail ?? `${b.name}: you can carry ${b.kg} kg more from now on`, fail ? 1800 : 3000);
+  render();
+}
+
+function recipe(id) {
+  const r = RECIPES.find((r) => r.id === id), fail = buyRecipe(r);
+  toast(fail ?? `You can make ${ITEMS[id].plural.toLowerCase()} now, ${labLevel() >= r.level ? 'in your laboratory' : `once your laboratory is level ${r.level}`}`, fail ? 1800 : 3400);
+  render();
+}
+
+// Test mode: every recipe, without travelling to its alchemist.
+function allRecipes() {
+  for (const r of RECIPES) if (r.shop) progress.recipes[r.id] = true;
+  toast('You have every recipe now', 1800);
 }
 
 // The obelisks the keeper can wake, in the order you meet them.
@@ -137,20 +167,20 @@ function learnPage() {
   return `<div class="grid">${rows}${tongues}</div><div class="choices">${choice('hello', 'Back')}</div>`;
 }
 
-// Test mode: a handful of everything that can be gathered (not what's made in the laboratory).
+// Test mode: a handful of everything that can be gathered (not what's made in the laboratory, or trade goods).
 function fillBag() {
-  for (const [id, it] of Object.entries(ITEMS)) if (it.tier !== 'crafted') addItem(id, 10);
+  for (const [id, it] of Object.entries(ITEMS)) if (!['crafted', 'goods'].includes(it.tier)) addItem(id, 10);
   toast('10 of everything you can gather are in your bag', 1800);
 }
 
-// What the laboratory's next level teaches (the other buildings teach nothing).
-const newRecipes = (id, level) => id === 'lab' ? recipesAt(level) : [];
+// The recipes you have that the laboratory's next level is the first to be up to (the other buildings have none).
+const newRecipes = (id, level) => id === 'lab' ? recipesAt(level).filter(hasRecipe) : [];
 
 function build(id) {
   const was = infraLevel(id), fail = buildInfra(id);
   if (fail) { toast(fail, 1800); render(); return; }
   const k = INFRA_KINDS[id], fresh = newRecipes(id, was + 1).length;
-  toast(`${was ? `The ${k.name.toLowerCase()} is now level ${was + 1}` : `The ${k.name.toLowerCase()} is built: push up beside it to use it`}${fresh ? ` · ${fresh} new recipes` : ''}`, 3600);
+  toast(`${was ? `The ${k.name.toLowerCase()} is now level ${was + 1}` : `The ${k.name.toLowerCase()} is built: push up beside it to use it`}${fresh ? ` · ${fresh} ${fresh === 1 ? 'recipe' : 'recipes'} to make there` : ''}`, 3600);
   render();
 }
 
@@ -160,7 +190,8 @@ function buildPage() {
     const recipes = cost == null ? [] : newRecipes(id, L + 1);
     const next = recipes.length > 6 ? `${recipes.length} recipes` : recipes.map((r) => ITEMS[r.id].name).join(', '); // a long list would push the other buildings off a phone's screen
     const state = !L ? 'Not built yet' : max > 1 ? `Level ${L} of ${max}` : 'Built';
-    const what = cost == null ? (max > 1 ? 'As grand as it gets.' : 'Push up beside it to use it.') : `${L ? `Level ${L + 1}` : 'Build it'}${next ? `: learn ${next}` : ''}.`;
+    const strong = id === 'lab' && L + 1 === 2 ? ': for the strongest recipes, with pearls and drake eggs' : '';
+    const what = cost == null ? (max > 1 ? 'As grand as it gets.' : 'Push up beside it to use it.') : `${L ? `Level ${L + 1}` : 'Build it'}${strong || (next ? `: make ${next}` : '')}.`;
     return `<div class="card" style="--item:${k.color}">
       <span class="icon build-icon">${k.icon}</span>
       <span class="text"><b>${k.name}</b><small>${state} · ${k.about}</small><small class="next">${what}</small></span>
@@ -181,6 +212,7 @@ function obelisksPage() {
   const allAwake = Object.keys(OBELISKS).every((id) => progress.obelisks[id]);
   return `<div class="grid">${rows}</div><div class="choices">
     <button class="choice" data-act="learn-all">Learn spells</button>
+    <button class="choice" data-act="recipes-all">Learn recipes</button>
     <button class="choice" data-act="fill">Fill my bag</button>
     <button class="choice" data-act="wake" ${allAwake ? 'disabled' : ''}>Wake all</button>${choice('hello', 'Back')}</div>`;
 }
@@ -193,9 +225,10 @@ const say = (lines) => `<div class="say">${lines.map((l) => `<p>${l}</p>`).join(
 const choice = (to, label) => `<button class="choice" data-act="page" data-page="${to}">${label}</button>`;
 
 function render() {
-  const head = `<header><h2>${trader.name}</h2><span class="have">${ENERGY}${progress.energy}</span>
+  const head = `<header><h2>${trader.name}</h2>${page === 'sell' || page === 'buy' ? loadText() : ''}<span class="have">${ENERGY}${progress.energy}</span>
     <button class="close" data-act="close" aria-label="Close">✕</button></header>`;
-  const second = trader.menu === 'none' ? '' : trader.menu === 'obelisks' ? choice('obelisks', 'Obelisks') : trader.menu === 'build' ? choice('build', 'Build') : trader.menu === 'learn' ? choice('learn', 'Learn') : choice('sell', 'Sell');
+  const second = trader.menu === 'none' ? '' : trader.menu === 'obelisks' ? choice('obelisks', 'Obelisks') : trader.menu === 'build' ? choice('build', 'Build') : trader.menu === 'learn' ? choice('learn', 'Learn') : trader.menu === 'recipes' ? choice('recipes', 'Recipes')
+    : choice('sell', 'Sell') + (MARKETS[trader.kind] ? choice('buy', 'Buy') : '');
   let body;
   if (page === 'intro') {
     const last = line >= trader.intro.length - 1;
@@ -204,7 +237,9 @@ function render() {
   else if (page === 'learn') body = learnPage();
   else if (page === 'obelisks') body = obelisksPage();
   else if (page === 'build') body = buildPage();
-  else if (page === 'sell') body = sellPage() + `<div class="choices">${choice('hello', 'Back')}</div>`;
+  else if (page === 'recipes') body = recipesPage() + `<div class="choices">${choice('hello', 'Back')}</div>`;
+  else if (page === 'sell') body = sellPage() + `<div class="choices">${MARKETS[trader.kind] ? choice('buy', 'Buy') : ''}${choice('hello', 'Back')}</div>`;
+  else if (page === 'buy') body = buyPage() + `<div class="choices">${choice('sell', 'Sell')}${choice('hello', 'Back')}</div>`;
   else if (page === 'talk') body = say(trader.talk) + `<div class="choices">${second}${choice('hello', 'Back')}</div>`;
   else body = say([trader.greeting]) + `<div class="choices">${choice('talk', 'Talk')}${second}</div>`;
   const scroll = el.querySelector('.grid')?.scrollTop ?? 0, same = page === shown;
@@ -213,17 +248,67 @@ function render() {
   if (same && scroll) el.querySelector('.grid').scrollTop = scroll; // stay where you were in a long list
 }
 
+// What you know of a good's prices elsewhere: the best two you've seen.
+function knownPrices(id, except) {
+  const { asks, paid } = market.notesOn(id);
+  const lines = paid.filter((p) => p.kind !== except).slice(0, 2).map((p) => `${p.city} pays ${ENERGY}${p.price} (${market.agoText(p.ago)})`);
+  if (asks && asks.kind !== except) lines.push(`${asks.city} asks ${ENERGY}${asks.price}`);
+  return lines.length ? `<small class="notes">${lines.join('<br>')}</small>` : '';
+}
+
+const MOODS = { wanted: '<em class="mood wanted">Wanted here</em>', fair: '', junk: '<em class="mood junk">Junk here</em>' };
+
 function sellPage() {
+  const isMarket = !!MARKETS[trader.kind];
+  if (isMarket) market.notePrices(trader.kind);
   // Only what you have, what they pay most for first.
-  const rows = Object.entries(trader.prices).filter(([id]) => progress.inventory[id] > 0).sort((a, b) => b[1] - a[1]).map(([id, price]) => {
-    const it = ITEMS[id], have = progress.inventory[id] ?? 0;
-    return `<div class="card" style="--item:${it.color}">
+  const rows = Object.keys(ITEMS).filter((id) => progress.inventory[id] > 0).map((id) => [id, market.sellPrice(trader.kind, id)])
+    .filter(([, price]) => price).sort((a, b) => b[1] - a[1]).map(([id, price]) => {
+    const it = ITEMS[id], g = GOODS[id], have = progress.inventory[id];
+    const mood = !g ? '' : g.from === trader.kind ? '<em class="mood junk">Made here</em>' : MOODS[market.mood(trader.kind, id)];
+    return `<div class="card ${g ? 'ware' : ''}" style="--item:${it.color}">
       <span class="icon">${ownIds(it.icon)}</span>
-      <span class="text"><b>${it.plural}</b><small>${ENERGY}${price} each · you have ${have}</small></span>
+      <span class="text"><b>${it.plural}${mood}</b><small>${ENERGY}${price} for the next · you have ${have}</small>${g ? knownPrices(id, trader.kind) : ''}</span>
       <span class="sell">
         <button data-act="one" data-item="${id}">Sell 1</button>
-        <button data-act="all" data-item="${id}" ${have > 1 ? '' : 'disabled'}>All${have > 1 ? ` <span class="cost">${ENERGY}${have * price}</span>` : ''}</button>
+        <button data-act="all" data-item="${id}" ${have > 1 ? '' : 'disabled'}>All${have > 1 ? ` <span class="cost">${ENERGY}${market.sellTotal(trader.kind, id, have)}</span>` : ''}</button>
       </span></div>`;
   }).join('');
-  return `<div class="grid">${rows}</div>${rows ? '' : '<p class="empty">Nothing to sell.</p>'}`;
+  const wanted = isMarket ? market.wantedIn(trader.kind).map((id) => GOODS[id].plural.toLowerCase()) : [];
+  const news = wanted.length ? `<p class="news"><b>Wanted here now:</b> ${wanted.join(', ')}.</p>` : '';
+  return `<div class="grid">${news}${rows}${rows ? '' : '<p class="empty">Nothing in your bag that they buy.</p>'}</div>`;
+}
+
+function buyPage() {
+  market.notePrices(trader.kind);
+  const rows = market.goodsOf(trader.kind).map((id) => {
+    const it = ITEMS[id], n = market.canBuy(id), have = progress.inventory[id] ?? 0;
+    const why = n ? '' : fits(id) ? 'Not enough energy' : 'Too heavy for your bag';
+    const many = n > 5 ? 5 : n;
+    const button = (k, label) => `<button data-act="buy" data-item="${id}" data-n="${k}">${label} <span class="cost">${ENERGY}${market.buyTotal(id, k)}</span></button>`;
+    return `<div class="card ware" style="--item:${it.color}">
+      <span class="icon">${ownIds(it.icon)}</span>
+      <span class="text"><b>${it.name}</b><small>${ENERGY}${market.buyPrice(id)} · ${kgText(it.kg)}${have ? ` · you have ${have}` : ''}</small><small>${it.description}</small>${knownPrices(id, trader.kind)}</span>
+      <span class="sell">${n ? button(1, 'Buy 1') + (many > 1 ? button(many, `Buy ${many}`) : '') + (n > 5 ? button(n, `Buy ${n}`) : '') : `<small class="next">${why}</small><button disabled>Buy 1</button>`}</span></div>`;
+  }).join('');
+  const bags = market.bagsAt(trader.kind).map((b) => `<div class="card ware" style="--item:${b.color}">
+      <span class="icon">${b.icon}</span>
+      <span class="text"><b>${b.name}<em class="mood wanted">Magic bag</em></b><small>Carry ${b.kg} kg more, for good</small><small>${b.about}</small></span>
+      <span class="sell">${progress.bags[b.id] ? '<button disabled>Yours</button>'
+        : `<button data-act="bag" data-item="${b.id}" ${progress.energy >= b.price ? '' : 'disabled'}>Buy <span class="cost">${ENERGY}${b.price}</span></button>`}</span></div>`).join('');
+  return `<div class="grid">${rows}${bags}</div>`;
+}
+
+// An alchemist's recipes, the cheapest first, each with what goes into it.
+function recipesPage() {
+  const rows = recipesOf(trader.kind).sort((a, b) => a.price - b.price).map((r) => {
+    const it = ITEMS[r.id], mine = hasRecipe(r);
+    const needs = Object.entries(r.needs).map(([k, n]) => `${n} ${(n === 1 ? ITEMS[k].name : ITEMS[k].plural).toLowerCase()}`).join(', ');
+    return `<div class="card ware" style="--item:${it.color}">
+      <span class="icon">${ownIds(it.icon)}</span>
+      <span class="text"><b>${it.name}</b><small>From ${needs}</small>${labLevel() >= r.level ? '' : `<small class="next">Needs ${labLevel() || r.level > 1 ? `a level ${r.level} laboratory` : 'a laboratory'}</small>`}</span>
+      <span class="sell">${mine ? '<button disabled>Yours</button>'
+        : `<button data-act="recipe" data-item="${r.id}" ${progress.energy >= r.price ? '' : 'disabled'}>Buy recipe <span class="cost">${ENERGY}${r.price}</span></button>`}</span></div>`;
+  }).join('');
+  return `<div class="grid">${rows}</div>`;
 }

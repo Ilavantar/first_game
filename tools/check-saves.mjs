@@ -14,6 +14,8 @@ import { VERSION, upgrade, toCode, fromCode } from '../js/saves.js';
 import { MAPS } from '../js/levels/index.js';
 import { findPlace } from '../js/places.js';
 import { ITEMS } from '../js/inventory.js';
+import { RECIPES } from '../js/alchemy.js';
+import { BAGS, MARKETS } from '../js/goods.js';
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), 'saves');
 // Spell and form files need a browser to load, so their ids are read from the source.
@@ -37,6 +39,12 @@ for (let v = 1; v <= VERSION; v++) {
   for (const id of save.spells) if (id && !SPELL_IDS.has(id)) problem(`no such spell: ${id}`);
   for (const id of Object.keys(p.learned)) if (!SPELL_IDS.has(id)) problem(`no such spell: ${id}`);
   for (const id of [...Object.keys(p.inventory), ...Object.keys(p.chest), ...save.drops.map((d) => d.kind)]) if (!Object.hasOwn(ITEMS, id)) problem(`no such item: ${id}`);
+  for (const id of Object.keys(p.recipes)) if (!RECIPES.some((r) => r.id === id)) problem(`no such recipe: ${id}`);
+  for (const id of Object.keys(p.bags ?? {})) if (!Object.hasOwn(BAGS, id)) problem(`no such magic bag: ${id}`);
+  for (const key of Object.keys(p.market?.notes ?? {})) {
+    const [city, id] = key.split('/');
+    if (!Object.hasOwn(MARKETS, city) || !Object.hasOwn(ITEMS, id)) problem(`no such market or item: ${key}`);
+  }
   for (const key of Object.keys(p.taken)) {
     const [map, kind, place] = key.split('/');
     if (!Object.hasOwn(MAPS, map) || !findPlace(map, place)) problem(`no such place: ${key}`);

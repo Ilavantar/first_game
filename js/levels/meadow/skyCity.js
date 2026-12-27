@@ -57,7 +57,7 @@ export default {
   shrines: [[51, 17]],
 
   // Who teaches spells here (see teachers.js): [column, row they stand on, kind].
-  traders: [[27.5, 17, 'windsage'], [58, 19, 'gardener']],
+  traders: [[27.5, 17, 'windsage'], [58, 19, 'gardener'], [21, 18, 'sky'], [68.7, 19, 'alchSky']],
 
   // See skyCity.js. Positions are [column, row of the deck they stand on]. area: where the city is,
   // for the welcome message: [first column, width, lowest row, highest row]. Buildings: [column, deck row, kind, size].

@@ -68,7 +68,7 @@ export default {
   shrines: [[57.8, 21]],
 
   // A trader who buys what's in your bag (see traders.js): [column, deck row, kind].
-  traders: [[86.5, 20, 'steam'], [126.2, 19, 'engineer']],
+  traders: [[86.5, 20, 'steam'], [126.2, 19, 'engineer'], [118.4, 19, 'alchHarbour']],
 
   // See steamCity.js. Positions are [column, row of the deck they stand on]. area: for the welcome
   // message: [first column, width, lowest row, highest row]. Buildings: [column, deck row, kind, size]. Kinds:

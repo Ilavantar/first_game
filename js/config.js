@@ -992,6 +992,16 @@ export const TRADE = {
       lanternOil: 38, ghostPerfume: 70, nightBrooch: 135, scaleAegis: 125, heartOfTheSea: 370,
       silkBandage: 20, opalLantern: 66, moonsilverBell: 80, runeCharm: 110, mountainHeart: 310,
       sapSyrup: 30, skyberryWine: 44, heartwoodFlute: 58, featherCloak: 76, thunderTotem: 128, worldSeed: 120, simurghElixir: 420 },
+    // The sky people take flowers and glass from up high, and remember what drake eggs taste like.
+    sky: { drakeEgg: 24, pearl: 22, cloudbell: 5, cloudglass: 7, stormOrchid: 12, gullFeather: 4,
+      healingTonic: 10, glowLamp: 22, cloudDraught: 30, stormPerfume: 66, skyLens: 62, sunfireTonic: 70, stormPhial: 110, emberDraught: 52,
+      silkBandage: 24, moonsilverBell: 98, starCompass: 205, coralCharm: 85, sunPearl: 240, celestialCrown: 500,
+      skyberryWine: 48, featherCloak: 90, thunderTotem: 122, worldSeed: 130, simurghElixir: 430 },
+    // The sea people take what grows round their city, and whatever comes from dry land.
+    sea: { pearl: 18, seaGrapes: 4, starCoral: 10, lanternKelp: 7, redcap: 3, cloudbell: 6,
+      mintSalve: 13, glowLamp: 30, grapeCordial: 26, coralBalm: 60, tideElixir: 74, coralCharm: 105, truffleBroth: 88, amberElixir: 92,
+      lanternOil: 46, ghostPerfume: 76, nightBrooch: 140, scaleAegis: 135, heartOfTheSea: 400, opalLantern: 80,
+      sunfireTonic: 78, starCompass: 175, celestialCrown: 490, heartwoodFlute: 84, featherCloak: 70 },
     // The dwarves buy ore and stones just as they are, and pay best for what's made of them (and for strong drink).
     dwarf: { caveSilk: 6, caveAmber: 14, fireOpal: 16, moonsilver: 20, runeStone: 30,
       glowLamp: 26, truffleBroth: 85, emberDraught: 58, amberElixir: 95, giantsBrew: 175,
@@ -1023,6 +1033,28 @@ export const TRADE = {
 
 // The constructor from the brass harbour builds the town's infrastructure (see infra.js).
 // costs: energy to build it (level 1), then to upgrade it to level 2, 3 ...
+// The economy (market.js): trade goods, and how prices move. Times are in seconds played.
+export const MARKET = {
+  farthest: 900,      // cities this many tiles apart (up and down counts double) are as far apart as it gets
+  // What a city pays for a good from elsewhere, in times its price at home: [next door, at the far end of the world].
+  pays: { wanted: [1.5, 3], fair: [0.8, 1.7], junk: [0.12, 0.12] },
+  wanted: 0.27, junk: 0.33, // how many of the goods from elsewhere a city wants, and finds to be junk
+  moodTime: 2700,     // a city changes its mind about a good about this often
+  atHome: 0.5,        // selling something back in the city it comes from
+  drift: 0.15,        // prices wander this far up and down...
+  driftTime: 1100,    // ...about this often
+  drop: 0.07,         // each one you sell brings the price down this much (trade goods)...
+  dropFinds: 0.02,    // ...and this much for potions and finds
+  floor: 0.25,        // but never below this part of it
+  rise: 0.05,         // each one you buy makes the next this much dearer...
+  ceiling: 3,         // ...up to this many times the price
+  recover: 480,       // half of what you did to a price is gone after this long
+};
+// How much you can carry. The weight of trade goods and what the magic bags add are in goods.js.
+export const CARRY = {
+  base: 30,           // kg, without any magic bag
+  find: 0.02, crafted: 0.2, // what one thing you gathered, or made in the laboratory, weighs
+};
 export const INFRA = {
   near: 3,          // how close (in tiles, side to side) you must stand to use a building
   lab: { costs: [60, 240] }, // the alchemist laboratory: level 2 unlocks the pearl and drake egg recipes (alchemy.js)

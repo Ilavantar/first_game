@@ -80,7 +80,7 @@ export default {
   delve: { areas: [[0, 103, 0, 42]] },
 
   // The people here trade too (see traders.js): [column, ground row, kind].
-  traders: [[37.5, 30, 'dwarf'], [82.8, 30, 'runesmith']],
+  traders: [[37.5, 30, 'dwarf'], [82.8, 30, 'runesmith'], [26.2, 30, 'alchDwarf']],
 
   // A meditation shrine: [column, ground row] (see soul.js).
   shrines: [[15, 32]],
