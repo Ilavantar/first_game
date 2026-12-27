@@ -464,6 +464,27 @@ export const THORNBACK = {
   hitGuard: 0.3, respawn: 150,
 };
 
+// The beasts of the great tree (treeBeasts.js). Bark stalkers look like a dead branch until you're close; then they unfold,
+// raise their scythes (the warning) and slash.
+export const STALKER = {
+  w: 34, h: 34, hp: 5, energy: 8,
+  walkSpeed: 22, runSpeed: 185, jumpSpeed: 560,
+  senseRange: 130, senseHeight: 90, loseRange: 520, leash: 420,
+  still: [2.5, 6],    // seconds between the few steps it takes when nobody is near
+  unfold: 0.6, strikeRange: 78, raise: 0.42, slash: 0.2, dash: 330, reach: 46, recover: [0.8, 1.2],
+  damage: 10, slashDamage: 24,
+  hitGuard: 0.3, respawn: 130,
+};
+// Snapjaws: plants, rooted to their spot. The head draws back (the warning) and shoots out on its long neck.
+export const SNAPJAW = {
+  w: 30, h: 40, hp: 4, energy: 7,
+  senseRange: 165,
+  draw: 0.6, lock: 0.18, // it takes aim until this long before it snaps
+  snapSpeed: 760, neck: 150, hold: 0.7, pullSpeed: 210, rest: 0.7,
+  damage: 22, touch: 8,
+  hitGuard: 0.3, respawn: 130,
+};
+
 // The beasts of the deep caves (deepBeasts.js), under the burrows.
 // Cave spiders hang from the roof on a thread. One that feels you pass under it shakes and its eyes flare
 // (the warning), then it drops, dangles snapping for a moment (your chance to hit it), and climbs back up.
@@ -661,6 +682,25 @@ export const SKY_FOES = {
   wisp: { radius: 9, hp: 2, energy: 4, respawn: 120, patrol: 34,
     calm: 2.2, swell: 0.8, shock: 0.32, // calm this long, then it swells (your warning), then the shock
     reach: 62, damage: 15 },
+  // The flyers of the great tree (treeFlyers.js). Giant eagles round the gate of the city: they hang over you, then dive.
+  eagle: { radius: 20, hp: 6, energy: 9, respawn: 150, sight: 330, lose: 620, leash: 640,
+    wake: 0.7, patrol: 90, speed: 215,
+    dist: 105, height: 120, strike: 290, aim: 0.6, lunge: 470, lungeTime: 0.62, recover: 1, gap: [0.5, 1.3],
+    damage: 18, touch: 8 },
+  // Thunder eagles, the guards of the simurgh's court. Always several at once.
+  thunderEagle: { radius: 30, hp: 18, energy: 28, respawn: 240, sight: 520, lose: 900, leash: 1500,
+    steady: true,        // blows don't break its aim
+    wake: 0.7, patrol: 110, speed: 245,
+    dist: 215, height: 95, gap: [1.4, 2.4], rage: 0.5,
+    aim: 0.55, volley: [3, 5], beat: 0.24, spread: 78, // bolts in a row (more once it's enraged), this many seconds and units apart
+    mark: 0.75, strike: 0.24, width: 28, reach: 360,   // each bolt: see wyvern
+    gather: 0.85, charge: 680, chargeTime: 0.75, recover: 1.1,
+    clapRange: 105, swell: 0.6, clap: 0.35, clapReach: 128, clapRest: 3.5, clapDamage: 24,
+    damage: 34, touch: 16 },
+  // Leaf hornets: small, quick, never alone.
+  hornet: { radius: 11, hp: 2, energy: 3, respawn: 110, sight: 260, lose: 520, leash: 480,
+    wake: 0.35, patrol: 70, speed: 205, dist: 78, strike: 170, aim: 0.42, lunge: 390, lungeTime: 0.42, recover: 0.8, gap: [0.8, 1.8],
+    damage: 9, touch: 0 },
 };
 
 // The wind at the top of the world (see wind.js).
@@ -847,28 +887,40 @@ export const TRADE = {
       tideElixir: 45, emberDraught: 48, coralCharm: 70, amberElixir: 90, stormPhial: 95, giantsBrew: 150, sunPearl: 210,
       skyLens: 42, sunfireTonic: 74, starCompass: 150, celestialCrown: 480,
       lanternOil: 34, ghostPerfume: 62, nightBrooch: 95, scaleAegis: 110, heartOfTheSea: 330,
-      silkBandage: 26, opalLantern: 52, moonsilverBell: 88, runeCharm: 125, mountainHeart: 290 },
+      silkBandage: 26, opalLantern: 52, moonsilverBell: 88, runeCharm: 125, mountainHeart: 290,
+      goldenSap: 6, skyberry: 7,
+      sapSyrup: 32, skyberryWine: 38, heartwoodFlute: 72, featherCloak: 64, thunderTotem: 110, worldSeed: 135, simurghElixir: 400 },
     steam: { pearl: 40, drakeEgg: 8,
       healingTonic: 9, mintSalve: 12, glowLamp: 24, cloudDraught: 20, grapeCordial: 28, coralBalm: 55, stormPerfume: 46, truffleBroth: 62,
       tideElixir: 70, emberDraught: 34, coralCharm: 100, amberElixir: 75, stormPhial: 80, giantsBrew: 115, sunPearl: 250,
       skyLens: 48, sunfireTonic: 56, starCompass: 190, celestialCrown: 480,
       lanternOil: 38, ghostPerfume: 70, nightBrooch: 135, scaleAegis: 125, heartOfTheSea: 370,
-      silkBandage: 20, opalLantern: 66, moonsilverBell: 80, runeCharm: 110, mountainHeart: 310 },
+      silkBandage: 20, opalLantern: 66, moonsilverBell: 80, runeCharm: 110, mountainHeart: 310,
+      sapSyrup: 30, skyberryWine: 44, heartwoodFlute: 58, featherCloak: 76, thunderTotem: 128, worldSeed: 120, simurghElixir: 420 },
     // The dwarves buy ore and stones just as they are, and pay best for what's made of them (and for strong drink).
     dwarf: { caveSilk: 6, caveAmber: 14, fireOpal: 16, moonsilver: 20, runeStone: 30,
       glowLamp: 26, truffleBroth: 85, emberDraught: 58, amberElixir: 95, giantsBrew: 175,
       sunfireTonic: 66, starCompass: 165, celestialCrown: 520,
-      silkBandage: 24, opalLantern: 74, moonsilverBell: 100, runeCharm: 150, mountainHeart: 360 },
+      silkBandage: 24, opalLantern: 74, moonsilverBell: 100, runeCharm: 150, mountainHeart: 360,
+      heartwood: 16, sapSyrup: 36, skyberryWine: 56, heartwoodFlute: 80, thunderTotem: 130 },
     // The deep folk take the finds of the dark just as they are, and pay best for what's made of them.
     // Fire and stone from the mountains are wonders to them.
     deep: { pearl: 30, lanternKelp: 8, ghostLily: 18, blackPearl: 32, leviathanScale: 36, fireOpal: 26,
       grapeCordial: 24, coralBalm: 48, tideElixir: 64, coralCharm: 95, opalLantern: 90,
       sunfireTonic: 84, starCompass: 170, celestialCrown: 540,
-      lanternOil: 42, ghostPerfume: 82, nightBrooch: 165, scaleAegis: 160, heartOfTheSea: 450, mountainHeart: 380 },
+      lanternOil: 42, ghostPerfume: 82, nightBrooch: 165, scaleAegis: 160, heartOfTheSea: 450, mountainHeart: 380,
+      featherCloak: 84, thunderTotem: 120, worldSeed: 150, simurghElixir: 460 },
     // The dragons' hoard keeper buys finds of the high skies as they are, and anything that glitters. No drake eggs, mind.
     hoard: { cloudglass: 9, sunfireLily: 22, stormOrchid: 14, starShard: 60, pearl: 26, fireOpal: 22, moonsilver: 24, blackPearl: 34,
       stormPerfume: 62, skyLens: 56, sunfireTonic: 90, coralCharm: 90, opalLantern: 70, moonsilverBell: 105, runeCharm: 120, nightBrooch: 145,
-      scaleAegis: 130, sunPearl: 270, starCompass: 200, mountainHeart: 370, heartOfTheSea: 390, celestialCrown: 600 },
+      scaleAegis: 130, sunPearl: 270, starCompass: 200, mountainHeart: 370, heartOfTheSea: 390, celestialCrown: 600,
+      thunderPlume: 28, featherCloak: 80, thunderTotem: 150, simurghElixir: 520 },
+    // The bough folk buy what grows and falls in the great tree, and pay best for what's made of it.
+    bough: { goldenSap: 9, skyberry: 10, eaglePlume: 20, heartwood: 20, thunderPlume: 34, cloudbell: 7, caveAmber: 18,
+      healingTonic: 14, glowLamp: 28, cloudDraught: 28, silkBandage: 30, stormPerfume: 58, amberElixir: 100, skyLens: 60, moonsilverBell: 96,
+      sapSyrup: 42, skyberryWine: 54, heartwoodFlute: 96, featherCloak: 98, thunderTotem: 165, worldSeed: 190, simurghElixir: 480 },
+    // The simurgh takes what a tree needs, and what was hers.
+    simurgh: { heartwoodFlute: 105, sunPearl: 290, starCompass: 230, worldSeed: 280, simurghElixir: 680 },
     // The usurper king wants only what fell from the celestial realm, and pays like a king.
     king: { starShard: 100, starCompass: 260, celestialCrown: 900 },
   },

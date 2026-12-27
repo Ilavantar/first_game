@@ -1,7 +1,7 @@
 // Traders: people at a market stall who buy what's in your bag for energy. Walk up to one and a
 // small "Push up to talk" sign shows over their head; push up to open their window (tradeMenu.js),
 // where you can talk with them or trade. There's one in the forest people's village, one in the brass
-// harbour, one in the city of the dwarves, one in the city of the deep folk and two in the dragon kingdom. They're placed in `traders` in the level data: [column, ground row, kind], and each
+// harbour, one in the city of the dwarves, one in the city of the deep folk, two in the dragon kingdom, one in the city of the bough folk and one, the simurgh herself, at the top of the great tree. They're placed in `traders` in the level data: [column, ground row, kind], and each
 // kind (below) has its own look and words (and `near`, if you must come closer than usual or needn't come so close, and `tall`, how high the sign hangs over a big one). What they pay is in TRADE in config.js.
 // Teachers, who teach spells instead of trading, are kinds too: see teachers.js. One with `meets` comes to you by themselves.
 // A kind with `testOnly` is only there in Test mode (the obelisk keeper in town, whose window wakes
@@ -16,6 +16,7 @@ import { drawFolk } from './steamCity.js';
 import { drawDwarf } from './dwarfCity.js';
 import { drawDeepFolk } from './deepCity.js';
 import { drawKing, drawKingsHoard, drawHoardStall, drawHoardKeeper } from './dragonKingdom.js';
+import { drawBoughFolk, drawBoughStall, drawSimurgh, drawSimurghNest } from './giantTree.js';
 import { TEACHER_KINDS } from './teachers.js';
 
 export const TRADER_KINDS = {
@@ -107,6 +108,38 @@ export const TRADER_KINDS = {
     stall: (ctx, t) => drawKingsHoard(ctx, t),
     person: (ctx, t, time) => drawKing(ctx, t, time),
     color: '190, 200, 255',
+  },
+  bough: {
+    name: 'Trader of the bough folk',
+    greeting: 'You came up from below? On the outside? Sit down, sit down. What did you find on the way?',
+    talk: [
+      'Nobody climbs the tree from the ground any more. The boughs are far apart, and half of the dead branches out there aren\'t branches.',
+      'I buy whatever the tree gives: golden sap, skyberries, eagle plumes, heartwood out of the hollow. And whatever your alchemists make of it.',
+      'The eagles at our gate aren\'t wicked. They nest there, that\'s all, and you walked right through the nursery. When one draws in its wings, get out of the way.',
+      'Go up by the hole in our roof, in the east, and you come to the high boughs. Over those is the storm hollow. Our young ones dare each other to put their heads in.',
+      'The simurgh? She was here before the tree. She sits in her court at the very top, over the thunder eagles. No bough goes there. You\'d need wings, and steady nerves.',
+      'If you\'ve had enough of climbing, step into the falling leaves by the west wall. They set you down as softly as a feather.',
+    ],
+    stall: (ctx, t, time) => drawBoughStall(ctx, t, time),
+    person: (ctx, t, time) => drawBoughFolk(ctx, { x: t.x, y: t.y, dir: t.dir, home: t.home, pause: 1, step: 0, size: 1.1, robe: '#8a3f3a', sash: '#ffd86a', crest: '#6fd8cc', skin: '#a87450' }, time),
+    color: '170, 230, 140',
+  },
+  simurgh: {
+    name: 'The simurgh',
+    near: 4, // you talk to her from the foot of her nest
+    tall: 226,
+    greeting: 'Little one. My eagles let few through, and you came through anyway. Rest. Nobody hunts here.',
+    talk: [
+      'I have seen the world end three times. Each time a seed was left over, and I carried it here in my beak. You\'re standing in the third.',
+      'All birds come to this court sooner or later, to ask me who their king is. They cross seven valleys for it. Then I show them the pool over there, and they see.',
+      'The thunder eagles are my grandchildren\'s grandchildren. They\'re proud, they\'re loud, and they\'ve never let a dragon through. I\'m pleased you met them and lived.',
+      'My old feathers lie about on the high perches. Take what you find. A physician once healed a prince with one. Two of them, with a storm in the cup, will heal nearly anything.',
+      'The one who sits on the dragons\' throne sent me a messenger, asking for my wings. He thinks that\'s what the wind over us minds: wings. It minds what you want up there.',
+      'If your alchemists can make a world seed, bring it to me. I\'m old, and there ought to be a fourth.',
+    ],
+    stall: (ctx, t) => drawSimurghNest(ctx, t),
+    person: (ctx, t, time) => drawSimurgh(ctx, t, time),
+    color: '255, 214, 120',
   },
   // An engineer from the brass harbour who builds the town's infrastructure (infra.js): their window
   // has a Build page instead of Sell (tradeMenu.js).

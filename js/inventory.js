@@ -112,6 +112,25 @@ const STAR_SHARD_ICON = `<svg viewBox="0 0 24 24"><defs><radialGradient id="star
   <circle cx="12" cy="12" r="11" fill="#fff0b0" opacity=".25"/><path d="M12 1l3 7.4 8 .6-6 5.2 1.6 4L15 23l-3-5-5.5 4 1.7-7.4L1 9l8-.6z" fill="url(#starShardG)" stroke="#a86a10" stroke-width=".8"/>
   <path d="M12 1v17M1 9l11 3 11-3M15 23l-3-11-5.5 10" stroke="#fffbe0" stroke-width=".8" fill="none" opacity=".85"/><path d="M16.6 18.2 15 23l-1.2-2z" fill="#8a5a10"/></svg>`;
 
+// What grows and falls in the great tree.
+const SAP_ICON = `<svg viewBox="0 0 24 24"><defs><radialGradient id="sapG" cx=".4" cy=".3" r=".8">
+  <stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffc23a"/><stop offset="1" stop-color="#c8740e"/></radialGradient></defs>
+  <path d="M4 24c0-4 1-9 3-11l10-1c3 3 3 8 3 12z" fill="#5f4532"/><path d="M7 14c2 1 3 0 4 1s3 0 5-2" stroke="#8a664a" stroke-width="1.2" fill="none"/>
+  <path d="M12 2c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z" fill="url(#sapG)"/><path d="M8.5 21c0-1.5 2-1.5 2 0v3h-2z" fill="#ffc23a"/><path d="M9 12c.2-2 1-3.2 2-4.5" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".85"/></svg>`;
+const SKYBERRY_ICON = `<svg viewBox="0 0 24 24"><path d="M12 24c-1-6 0-10 1-15M12.5 14c-3-1-5-3-6-6M12.5 12c3-1 4-3 5-6" stroke="#4f7a4a" stroke-width="1.5" fill="none"/>
+  <path d="M12 21c-4 0-7-1.5-8-4 4-.5 7 1 8 4zM12.5 19c2-3 5-4 8-3.5-1 2.5-4 4-8 3.500z" fill="#6fae58"/>
+  <g fill="#5a68e0" stroke="#343c9c" stroke-width=".7"><circle cx="6" cy="8" r="3.3"/><circle cx="17.5" cy="6" r="3.3"/><circle cx="12.5" cy="5" r="3.5"/><circle cx="10" cy="11.5" r="3"/><circle cx="15.5" cy="11.5" r="3"/></g>
+  <g fill="#d8e0ff"><circle cx="5" cy="7" r=".9"/><circle cx="16.5" cy="5" r=".9"/><circle cx="11.5" cy="4" r="1"/><circle cx="9.2" cy="10.6" r=".8"/><circle cx="14.7" cy="10.6" r=".8"/></g></svg>`;
+const plume = (a, b, tip, quill, extra = '') => `<svg viewBox="0 0 24 24"><path d="M5 24C6 15 10 6 20 1c2 7-1 15-10 20z" fill="${a}"/><path d="M12 9c2-4 5-6.5 8-8 1.5 4.5.8 8.5-2 12.500z" fill="${b}"/>
+  <path d="M16.5 4.500C18 3 19 1.8 20 1c.8 2.5.9 4.8.3 7z" fill="${tip}"/><path d="M5 24C8 15 13 8 19 2.5" stroke="${quill}" stroke-width="1.2" fill="none"/><path d="M9 14l1 3.500M12 10l1.5 3.500M15 7l1.8 3" stroke="${quill}" stroke-width=".8" fill="none" opacity=".7"/>${extra}</svg>`;
+const EAGLE_PLUME_ICON = plume('#8a5a34', '#b9854c', '#f4ead2', '#4e3020');
+const THUNDER_PLUME_ICON = plume('#3a4a86', '#6a86d0', '#ffe27a', '#e8f0ff', '<path d="M5.5 3 2.5 9h2.500L3.5 14 9 7H6.300L8 3z" fill="#ffe25a"/>');
+const SIMURGH_FEATHER_ICON = `<svg viewBox="0 0 24 24"><circle cx="13" cy="8" r="10.5" fill="#ffe08c" opacity=".25"/><path d="M4 24C6 18 9 14 12 11" stroke="#d8a03c" stroke-width="1.6" fill="none"/>
+  <path d="M8 18c-3 0-5-1-6-3 3-.6 5.5.5 6 3zM8.5 17.500c0-3 .5-5 2.5-6.5 1 2.5 0 5-2.5 6.500zM10 15.500c3 1 5 .6 7-1-2-1.7-5-1.3-7 1z" fill="#c8583a"/>
+  <path d="M10 14C6 8 9 1 16 1c6 1 7 9 2 12-3 1.8-6 1.5-8 1z" fill="#c8583a"/><path d="M11 12.500C8.5 8 11 3 16 3c4.5 1 5 6.5 1.5 8.8-2 1.3-4.5 1.2-6.5.7z" fill="#ffd05a"/><ellipse cx="15" cy="7.8" rx="4" ry="3.3" fill="#2f9c98" transform="rotate(-30 15 7.8)"/><circle cx="15.3" cy="7.6" r="1.8" fill="#2c4a8c"/><circle cx="14.7" cy="7" r=".6" fill="#fff"/></svg>`;
+const HEARTWOOD_ICON = `<svg viewBox="0 0 24 24"><path d="M3 23 5 8l6-5 9 3 1 13-7 4z" fill="#6e4634"/><path d="M5 8l6-5 9 3-7 5z" fill="#a06a48"/><path d="M13 11l7-5 1 13-7 4z" fill="#54342a"/>
+  <path d="M8 7.500l3.5-2.5 4 1.3-3.5 2.700z" fill="#ff9a4a"/><path d="M6 12l.5 8M9 11l.5 11M16 11.500l.5 9" stroke="#ff9a4a" stroke-width="1.2" fill="none" opacity=".9"/><path d="M7.5 14v4" stroke="#ffe0a0" stroke-width=".8"/></svg>`;
+
 // Things brewed and made in the alchemist laboratory (see alchemy.js). A potion is a round flask
 // with a cork, in the colour of what's inside.
 const potion = (liquid, glow, extra = '') => `<svg viewBox="0 0 24 24">
@@ -191,10 +210,25 @@ const SEA_HEART_ICON = `<svg viewBox="0 0 24 24"><defs><radialGradient id="seaHe
   <circle cx="12" cy="12" r="11" fill="#6af0e0" opacity=".22"/><path d="M12 21C6 16.5 3.5 13 3.5 9.5a4.5 4.5 0 0 1 8.5-2 4.5 4.5 0 0 1 8.5 2C20.5 13 18 16.5 12 21z" fill="url(#seaHeartG)"/>
   <ellipse cx="12" cy="12" rx="11" ry="3.4" fill="none" stroke="#e0b050" stroke-width="1.3" transform="rotate(-20 12 12)"/><path d="M6.5 9c.2-1.3 1-2 2.2-2.2" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>`;
 
+const SYRUP_ICON = `<svg viewBox="0 0 24 24"><path d="M8 2h8v4c2.5 1.5 3.5 4 3.5 7v7c0 1.7-1 3-3 3h-9c-2 0-3-1.3-3-3v-7c0-3 1-5.5 3.5-7z" fill="#dfeaf2" opacity=".4"/><path d="M6 11h12c.4 3 .3 6 .3 8.7 0 1.2-.8 2-2 2H7.700c-1.2 0-2-.8-2-2C5.7 17 5.6 14 6 11z" fill="#f2a828"/>
+  <path d="M7.5 1.500h9v3.500h-9z" fill="#a87a4a"/><circle cx="12" cy="16.5" r="3" fill="#fff0b8"/><path d="M12 14.200c1.4 1.6 1.4 3 0 4.5-1.4-1.5-1.4-2.9 0-4.500z" fill="#e08a1a"/><path d="M8 13v5" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></svg>`;
+const WINE_ICON = `<svg viewBox="0 0 24 24"><path d="M10 1h4v6c3 1.5 4 3.5 4 6v8c0 1.2-.8 2-2 2H8c-1.2 0-2-.8-2-2v-8c0-2.5 1-4.5 4-6z" fill="#3a448c"/><path d="M9.5 1h5v3h-5z" fill="#c8a050"/><path d="M6 13h12v6.500H6z" fill="#f4ead2"/>
+  <g fill="#5a68e0"><circle cx="10.5" cy="15.5" r="1.5"/><circle cx="13.5" cy="15.5" r="1.5"/><circle cx="12" cy="17.7" r="1.5"/></g><path d="M8 11c.3-1.2 1-2 2-2.7" stroke="#c8d0ff" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>`;
+const FLUTE_ICON = `<svg viewBox="0 0 24 24"><path d="M2.5 19 18 3.500l3 3L5.5 22z" fill="#8a563a"/><path d="M2.5 19 18 3.500l1 1L3.5 20z" fill="#c08258"/><g fill="#2c1a14"><circle cx="8" cy="16.5" r="1.1"/><circle cx="10.7" cy="13.8" r="1.1"/><circle cx="13.4" cy="11.1" r="1.1"/><circle cx="17" cy="7.5" r="1.3"/></g>
+  <path d="M5 17l3 3M15.3 6.200l3 3" stroke="#ffc23a" stroke-width="1.5"/><path d="M19 13c2 1.5 2.5 4 1 6-.5-1.5-1.5-2.2-3-2.5 1.2-1 1.9-2 2-3.500z" fill="#6fae58"/></svg>`;
+const CLOAK_ICON = `<svg viewBox="0 0 24 24"><path d="M9 2h6l6 18c-3 2.5-15 2.5-18 0z" fill="#7a4e2e"/><g fill="#b9854c"><path d="M4 18c0 3 3 4 3.5.5C8 22 11.5 22 12 19c.5 3 4 3 4.5-.5.5 3.5 3.5 2.5 3.5-.5l-1-3H5z"/><path d="M6 13c0 3 3 3 3 .5 0 3 3 3 3 0 0 3 3 3 3 0 0 2.5 3 2.5 3-.5l-1-3H7z" fill="#d8b47a"/></g>
+  <path d="M8 8c0 2.5 2 2.5 2.5.5.5 2 2.5 2 3 0 .5 2 2.5 2 2.5-.5l-1-3H9z" fill="#f4ead2"/><path d="M9 2h6v2.500H9z" fill="#efeef8"/><circle cx="12" cy="4.5" r="1.5" fill="#ffc23a"/></svg>`;
+const TOTEM_ICON = `<svg viewBox="0 0 24 24"><path d="M12 3 1 0l3.5 5L1.5 6l6 4zM12 3l11-3-3.5 5 3 1-6 4z" fill="#6a86d0"/><path d="M8 5h8v18H8z" fill="#8a563a"/><path d="M8 13h8v1.500H8zM8 21h8v2H8z" fill="#54342a"/><circle cx="10" cy="8.5" r="1.5" fill="#ffe27a"/><circle cx="14" cy="8.5" r="1.5" fill="#ffe27a"/><path d="M10.5 10.500h3L12 13z" fill="#ffc83a"/>
+  <path d="M13 15l-3 3.500h1.800L11 21l3-3.500h-1.800L13.5 15z" fill="#ffe25a"/></svg>`;
+const WORLD_SEED_ICON = `<svg viewBox="0 0 24 24"><defs><radialGradient id="seedG" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#eaffc8"/><stop offset=".5" stop-color="#8ac850"/><stop offset="1" stop-color="#2f6e3e"/></radialGradient></defs>
+  <circle cx="12" cy="14" r="10" fill="#a8f08a" opacity=".22"/><path d="M12 22c-5 0-7.5-3.5-7.5-7 0-4 4-6.5 7.5-8 3.5 1.5 7.5 4 7.5 8 0 3.5-2.5 7-7.5 7z" fill="url(#seedG)"/><path d="M12 21c0-5-1-7-3.5-9M12 18c1-3 2-4 4-5" stroke="#fffbe0" stroke-width="1.1" fill="none" opacity=".9"/>
+  <path d="M12 7V3" stroke="#6a4a2e" stroke-width="1.6"/><path d="M12 4C9 4 7 2.5 6.5.5 9.5.3 11.5 1.5 12 4zM12 4.500c1-2.5 3-3.5 6-3.2-.8 2.2-3 3.4-6 3.200z" fill="#6fae58"/></svg>`;
+const SIMURGH_ELIXIR_ICON = potion('#d8683a', '#ffe9a0', '<path d="M10 20c0-3 1-5.5 4-7.5 1.5 3 0 5.5-3 6.500z" fill="#ffd05a"/><circle cx="13" cy="15.5" r="1.3" fill="#2f9c98"/><path d="M8 7C5 7 3 5 3 2.5 6 2.5 8 4 8 7zM16 7c3 0 5-2 5-4.5-3 0-5 1.5-5 4.500z" fill="#c8583a"/>');
+
 // Every kind of thing the bag can hold, in the order they're shown. tier: how rare it is, shown in
 // the bag ('common' things grow where anyone can walk or dive, 'uncommon' ones need a spell or a form
 // to reach, 'rare' ones grow by the most dangerous places, 'crafted' ones are made in the alchemist
-// laboratory: see RECIPES in alchemy.js), and 'legendary' ones lie where only a small bird fits, high in the shattered sky.
+// laboratory: see RECIPES in alchemy.js), and 'legendary' ones lie in the hardest places of all: where only a small bird fits, high in the shattered sky, or in the court of the simurgh.
 export const ITEMS = {
   pearl: { name: 'Pearl', plural: 'Pearls', icon: PEARL_ICON, color: '230, 220, 245',
     description: 'From the giant clams in the sharks\' waters. Take one while the clam is open.' },
@@ -246,6 +280,18 @@ export const ITEMS = {
     description: 'A flower that opens like a flame, high in the shattered sky and in the gardens of the dragon kingdom. Dragons are fond of the smell.' },
   starShard: { name: 'Star shard', plural: 'Star shards', icon: STAR_SHARD_ICON, color: '255, 232, 150', tier: 'legendary',
     description: 'A piece of the celestial realm, broken off when the dragon king was thrown out of it. They came to rest deep among the ruins, where only a small bird can go.' },
+  goldenSap: { name: 'Golden sap', plural: 'Golden sap', icon: SAP_ICON, color: '255, 194, 58', tier: 'uncommon',
+    description: 'The great tree\'s own blood, slow and warm. It wells up where the bark is cracked.' },
+  skyberry: { name: 'Skyberry', plural: 'Skyberries', icon: SKYBERRY_ICON, color: '110, 124, 240', tier: 'uncommon',
+    description: 'Grows on the great tree\'s boughs and nowhere else. It tastes of rain. The hornets know that too.' },
+  eaglePlume: { name: 'Eagle plume', plural: 'Eagle plumes', icon: EAGLE_PLUME_ICON, color: '185, 133, 76', tier: 'rare',
+    description: 'As long as your arm. From the nests of the giant eagles, who would rather you left it there.' },
+  heartwood: { name: 'Heartwood', plural: 'Heartwood', icon: HEARTWOOD_ICON, color: '255, 154, 74', tier: 'rare',
+    description: 'A piece from the inside of the great tree, still glowing. It\'s as old as the forest and as hard as iron.' },
+  thunderPlume: { name: 'Thunder plume', plural: 'Thunder plumes', icon: THUNDER_PLUME_ICON, color: '130, 160, 240', tier: 'rare',
+    description: 'Shed by a thunder eagle over the storm hollow. Hold it by the quill. Only by the quill.' },
+  simurghFeather: { name: 'Simurgh feather', plural: 'Simurgh feathers', icon: SIMURGH_FEATHER_ICON, color: '255, 208, 90', tier: 'legendary',
+    description: 'One of hers, from the high perches of her court. They say that if you burn it, she comes. Better not to try that indoors.' },
   // Made in the alchemist laboratory (alchemy.js), to sell to the traders.
   healingTonic: { name: 'Healing tonic', plural: 'Healing tonics', icon: TONIC_ICON, color: '230, 90, 80', tier: 'crafted',
     description: 'A red tonic of redcaps and sage. Every village healer wants a few.' },
@@ -297,6 +343,20 @@ export const ITEMS = {
     description: 'A star shard for a needle, in moonsilver, under cloudglass. It doesn\'t point north. It points up.' },
   celestialCrown: { name: 'Celestial crown', plural: 'Celestial crowns', icon: CROWN_ICON, color: '255, 214, 100', tier: 'crafted',
     description: 'Star shards set in sunfire and cloudglass, like the crowns they wear beyond the sealed gate. Somebody up there would give half a hoard for it.' },
+  sapSyrup: { name: 'Sap syrup', plural: 'Jars of sap syrup', icon: SYRUP_ICON, color: '242, 168, 40', tier: 'crafted',
+    description: 'Golden sap boiled down with skyberries. A spoonful keeps you climbing all day.' },
+  skyberryWine: { name: 'Skyberry wine', plural: 'Bottles of skyberry wine', icon: WINE_ICON, color: '110, 124, 240', tier: 'crafted',
+    description: 'Skyberries and cloudbells. The bough folk drink it sitting down, a long way from the edge.' },
+  heartwoodFlute: { name: 'Heartwood flute', plural: 'Heartwood flutes', icon: FLUTE_ICON, color: '200, 130, 88', tier: 'crafted',
+    description: 'Carved from heartwood and sealed with sap. When you play it, birds come to listen.' },
+  featherCloak: { name: 'Feather cloak', plural: 'Feather cloaks', icon: CLOAK_ICON, color: '185, 133, 76', tier: 'crafted',
+    description: 'Eagle plumes sewn with cave silk. It won\'t make you fly, but you\'ll fall in style.' },
+  thunderTotem: { name: 'Thunder totem', plural: 'Thunder totems', icon: TOTEM_ICON, color: '130, 160, 240', tier: 'crafted',
+    description: 'Heartwood with a thunder eagle\'s wings. Put it on your roof and lightning goes next door.' },
+  worldSeed: { name: 'World seed', plural: 'World seeds', icon: WORLD_SEED_ICON, color: '150, 220, 110', tier: 'crafted',
+    description: 'Heartwood, sap and skyberries closed up in a pearl. In a thousand years it will reach the sky.' },
+  simurghElixir: { name: 'Simurgh elixir', plural: 'Simurgh elixirs', icon: SIMURGH_ELIXIR_ICON, color: '240, 130, 70', tier: 'crafted',
+    description: 'The simurgh\'s feathers over a drake egg\'s fire. It heals what nothing else heals, and it hums a little.' },
   heartOfTheSea: { name: 'Heart of the sea', plural: 'Hearts of the sea', icon: SEA_HEART_ICON, color: '120, 240, 230', tier: 'crafted',
     description: 'A small sister of the great Heart in the city of the deep folk: every treasure of the deep around a drake egg\'s fire. Hold it to your ear.' },
   mountainHeart: { name: 'Mountain heart', plural: 'Mountain hearts', icon: HEART_ICON, color: '255, 110, 70', tier: 'crafted',
