@@ -8,7 +8,8 @@ import { FORMS } from './forms/index.js';
 import { boxOf, roomFor } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyTouch, enemyEnergy, isTouchable, enemyShots, clearEnemyShots } from './enemies.js';
 import { fireballs, updateFireballs, drawFireballs, drawWaterMagic, strike, shotOn, shotOnBox, shotOnParts, clearFireballs } from './projectiles.js';
-import { setFoes, thawed, thawAll, updateFrozen, drawFrozen, brittle, blow } from './foes.js';
+import { setFoes, thawed, thawAll, updateFrozen, drawFrozen, drawStunned, brittle, blow } from './foes.js';
+import { updateInk, drawInk, clearInk } from './ink.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
 import { updateGems, drawGems, gems, setupGems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs, clearEnergyOrbs } from './pickups.js';
 import { progress, syncEnergyCount } from './progress.js';
@@ -129,6 +130,7 @@ function enterMap(id, entry, form = 'human') {
   clearEnergyOrbs();
   clearFireballs();
   thawAll();
+  clearInk();
   clearEnemyShots();
   if (!enemiesByMap.has(id)) enemiesByMap.set(id, createEnemies());
   enemies = enemiesByMap.get(id);
@@ -243,8 +245,10 @@ function update(dt) {
   // Only enemies near the player move and fight; the rest wait, however big the world is.
   const isNear = (x, y) => Math.abs(x - player.x) < viewW + WORLD.activeMargin && Math.abs(y - player.y) < viewH + WORLD.activeMargin;
   const near = enemies.filter((e) => isNear(e.cx, e.cy) || isNear(e.x, e.y));
-  updateFrozen(dt); // enemies caught by Deep freeze don't move, and can't hurt you
-  const enemyNote = updateEnemies(near.filter(thawed), dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs);
+  const noticed = deadT <= 0 && !(player.vanish > 0); // nothing sees a vanished lanternfish
+  updateInk(dt); // the squid's ink stuns what it touches
+  updateFrozen(dt); // enemies frozen by Deep freeze or stunned by ink don't move, and can't hurt you
+  const enemyNote = updateEnemies(near.filter(thawed), dt, noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs);
   if (enemyNote) toast(enemyNote, 3600);
   // Defeated enemies come back only after a long wait, and only where you can't see them appear.
   // Enemies in the maps you're not in count down too, and can come back any time.
@@ -255,10 +259,10 @@ function update(dt) {
       return e.cx + m < cam.x || e.cx - m > cam.x + viewW || e.cy + m < cam.y || e.cy - m > cam.y + viewH;
     });
   }
-  updateGiants(dt, deadT <= 0 && !player.tiny ? boxOf(player) : null); // a mouse is beneath their notice
+  updateGiants(dt, noticed && !player.tiny ? boxOf(player) : null); // a mouse is beneath their notice
   updateGiantRespawns(dt, mapId, (g) => g.x + 120 < cam.x || g.x - 120 > cam.x + viewW);
   // Beasts walk the lands west of the hill and the caves under them; only the ones near you move.
-  updateBeasts(dt, deadT <= 0 ? { x: player.x, y: player.y, w: player.w, h: player.h, vx: player.vx, vy: player.vy } : null,
+  updateBeasts(dt, noticed ? { x: player.x, y: player.y, w: player.w, h: player.h, vx: player.vx, vy: player.vy } : null,
     (b) => thawed(b) && Math.abs(b.x - player.x) < viewW + WORLD.activeMargin && Math.abs(b.y - player.y) < viewH + WORLD.activeMargin);
   updateBeastRespawns(dt, mapId, (b) => {
     const away = (x, y) => x + 120 < cam.x || x - 120 > cam.x + viewW || y + 120 < cam.y || y - 120 > cam.y + viewH;
@@ -266,14 +270,14 @@ function update(dt) {
   });
   // Drakes hunt you (in any form) and dodge your spells; only the ones near you move. Nothing hunts you in the dragon kingdom.
   const hunted = deadT <= 0 && !inDragonKingdom(player);
-  updateDrakes(dt, hunted ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs,
+  updateDrakes(dt, hunted && noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs,
     (d) => thawed(d) && Math.abs(d.x - player.x) < viewW + WORLD.activeMargin && Math.abs(d.y - player.y) < viewH + WORLD.activeMargin);
   updateDrakeRespawns(dt, mapId, (d) => {
     const mx = d.rx + 80, my = d.ry + 80;
     return d.hx + mx < cam.x || d.hx - mx > cam.x + viewW || d.hy + my < cam.y || d.hy - my > cam.y + viewH;
   });
   // The other beasts of the high skies: gargoyles, storm wyverns and wisps.
-  const skyNote = updateSkyFoes(dt, hunted ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null,
+  const skyNote = updateSkyFoes(dt, hunted && noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null,
     (e) => thawed(e) && Math.abs(e.x - player.x) < viewW + WORLD.activeMargin && Math.abs(e.y - player.y) < viewH + WORLD.activeMargin);
   if (skyNote) toast(skyNote, 3200);
   updateSkyFoeRespawns(dt, mapId, (e) => {
@@ -281,8 +285,8 @@ function update(dt) {
     return e.hx + m < cam.x || e.hx - m > cam.x + viewW || e.hy + 80 < cam.y || e.hy - 80 > cam.y + viewH;
   });
   // Sharks guard the deep sea; they only hunt you while you're in the water.
-  for (const f of fireballs) if (f.kind === 'maelstrom') { pullSharks(f.x, f.y, MAELSTROM.pullRange, MAELSTROM.pull); pullMonsters(f.x, f.y, MAELSTROM.pullRange, MAELSTROM.pull); } // the kraken's whirlpool
-  const sharkNote = updateSharks(dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, inWater: !!player.inWater, lit: player.light } : null,
+  for (const f of fireballs) if (f.kind === 'maelstrom') { pullSharks(f.x, f.y, MAELSTROM.pullRange, MAELSTROM.pull); pullMonsters(f.x, f.y, MAELSTROM.pullRange, MAELSTROM.pull); } // the Maelstrom spell's whirlpool
+  const sharkNote = updateSharks(dt, noticed ? { x: player.x, y: player.y - player.h / 2, inWater: !!player.inWater, lit: player.light } : null,
     (s) => thawed(s) && Math.abs(s.x - player.x) < viewW + WORLD.activeMargin && Math.abs(s.y - player.y) < viewH + WORLD.activeMargin);
   if (sharkNote) toast(sharkNote, 3200);
   updateSharkRespawns(dt, mapId, (s) => {
@@ -290,7 +294,7 @@ function update(dt) {
     return s.hx + m < cam.x || s.hx - m > cam.x + viewW || s.hy + m < cam.y || s.hy - m > cam.y + viewH;
   });
   // The monsters of the abyss: a light draws them, a human without one they hardly notice.
-  const monsterNote = updateMonsters(dt, deadT <= 0 ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy,
+  const monsterNote = updateMonsters(dt, noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy,
     inWater: !!player.inWater, lit: player.light, quiet: player.form === 'human' } : null,
     (m) => thawed(m) && Math.abs(m.x - player.x) < viewW + WORLD.activeMargin && Math.abs(m.y - player.y) < viewH + WORLD.activeMargin);
   if (monsterNote) toast(monsterNote, 3200);
@@ -606,10 +610,12 @@ function draw() {
   drawAbyssLights(ctx, time);
   drawDeepCityLights(ctx, time);
   if (deadT <= 0) drawPlayerLights(ctx, player, time);
+  drawInk(ctx);
   drawWaterMagic(ctx);
   drawSharkLights(ctx, time);
   drawMonsterLights(ctx, time);
   drawFrozen(ctx, time);
+  drawStunned(ctx, time);
   drawClamLights(ctx, time);
   drawForageLights(ctx, time);
   drawEffects(ctx);

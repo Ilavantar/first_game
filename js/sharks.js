@@ -179,7 +179,7 @@ function swim(s, dt) {
   return free;
 }
 
-// The kraken's maelstrom at (x, y) drags every shark in range toward its eye, whirling round it.
+// The Maelstrom spell at (x, y) drags every shark in range toward its eye, whirling round it.
 // They're too dizzy to line up or finish a lunge. Call before updateSharks.
 export function pullSharks(x, y, range, speed) {
   for (const s of sharks) {

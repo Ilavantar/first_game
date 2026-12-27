@@ -18,8 +18,8 @@ const KINDS = {
   roar: { ...ROAR, inWater: false },                  // the elder dragon's roar: a ring blasting out all round
   quake: { ...QUAKE, inWater: false, grounded: true }, // the earth golem's shockwaves: roll along the ground, stop at a drop
   boulder: { ...BOULDER, inWater: false },            // the earth golem's boulder: thrown in an arc (gravity)
-  lance: { ...WATER_LANCE, inWater: true },           // the kraken's jet of water
-  maelstrom: { ...MAELSTROM, inWater: true, pierce: Infinity, range: Infinity }, // the kraken's whirlpool: drifts, then stays (updateMaelstrom)
+  lance: { ...WATER_LANCE, inWater: true },           // the squid's jet of water
+  maelstrom: { ...MAELSTROM, inWater: true, pierce: Infinity, range: Infinity }, // the Maelstrom spell's whirlpool: drifts, then stays (updateMaelstrom)
 };
 
 export const fireballs = []; // every projectile in flight, whatever its kind
@@ -96,7 +96,7 @@ export function updateFireballs(dt) {
   for (const f of spent) if (f.blast) explode(f); // comets and meteors
 }
 
-// The kraken's whirlpool drifts to its place and turns there, striking what's inside again and again.
+// The Maelstrom spell's whirlpool drifts to its place and turns there, striking what's inside again and again.
 // It can't leave the water or go through rock: it stops there.
 function updateMaelstrom(f, dt) {
   f.t += dt;
@@ -127,7 +127,7 @@ export function drawFireballs(ctx) {
   }
 }
 
-// The kraken's spells and the water school's great ones glow, so they're drawn over the water and the dark of the deep.
+// The squid's lance, the maelstrom and the water school's great ones glow, so they're drawn over the water and the dark of the deep.
 export function drawWaterMagic(ctx) {
   for (const f of fireballs) {
     if (f.kind === 'lance') drawLance(ctx, f);
@@ -374,7 +374,7 @@ function drawBoulder(ctx, f) {
   ctx.restore();
 }
 
-// The kraken's lance: a long, bright needle of water with rings of pressure and bubbles behind it.
+// The squid's lance: a long, bright needle of water with rings of pressure and bubbles behind it.
 function drawLance(ctx, f) {
   ctx.save();
   ctx.translate(f.x, f.y);

@@ -9,7 +9,7 @@
 //   - a save from a newer version than this code (a phone still running an old copy) is left alone.
 // tools/check-saves.mjs (run by CI) checks that old saves still load.
 export const SLOTS = 5;
-export const VERSION = 3;
+export const VERSION = 4;
 // MIGRATIONS[n] turns a version n save into a version n + 1 one (it may change the save it's given).
 const MIGRATIONS = {
   // For a renamed item: (save) => { save.progress.inventory.newName = save.progress.inventory.oldName; return save; }
@@ -28,6 +28,11 @@ const MIGRATIONS = {
       const [map, kind, place = ''] = key.split('/');
       return [`${map}/${kind}/${(map === 'hunting' ? moved(place) : place).replace(/-?\d+\.\d{4,}(e-?\d+)?/g, (n) => `${Math.round(n * 1000) / 1000}`)}`, t];
     }));
+    return save;
+  },
+  3: (save) => { // the kraken form became the squid
+    if (Array.isArray(save.spells)) save.spells = save.spells.map((id) => (id === 'krakenForm' ? 'squidForm' : id));
+    for (const s of [save.at, save.wake]) if (s?.form === 'kraken') s.form = 'squid';
     return save;
   },
 };

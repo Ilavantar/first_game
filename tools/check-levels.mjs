@@ -229,7 +229,7 @@ for (const g of REGIONS) {
   }
 }
 
-// 6. The way down to the city of the deep folk: a kraken (the biggest form that swims) can get there from the open sea,
+// 6. The way down to the city of the deep folk: a squid (the biggest form that swims) can get there from the open sea,
 // every monster of the abyss has room for its body where it lives, and none lives in the city, which is safe.
 {
   const { MONSTERS } = await import('../js/config.js');
@@ -246,7 +246,7 @@ for (const g of REGIONS) {
     arrived = r > city[2] + 10 && c > city[0] && c < city[0] + city[1];
     for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) visit(c + dc, r + dr);
   }
-  if (!arrived) problem(`region 'deepCity'`, 'there is no way down to it from the sea wide enough for a kraken');
+  if (!arrived) problem(`region 'deepCity'`, 'there is no way down to it from the sea wide enough for a squid');
   for (const v of MAPS.meadow.monsters) {
     const [c, r, kind] = v, K = MONSTERS[kind];
     if (!K?.radius) { problem('monsters', `${show(v)} (map position): unknown kind`); continue; }

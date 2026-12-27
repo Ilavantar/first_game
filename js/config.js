@@ -81,16 +81,18 @@ export const SWIM = {
 
 export const FISH = { w: 28, h: 14, speed: 200, accel: 900 };
 
-// Lanternfish form (water school level 5): faster than anything that chases you in the sea (a circling shark:
+// Lanternfish form (water school level 9): faster than anything that chases you in the sea (a circling shark:
 // 235, the megalodon: 205), but not than their lunges. As small as the fish, so it fits wherever that does.
 export const LANTERNFISH = { w: 28, h: 14, speed: 330, accel: 1300 };
+// Its own spell (spells/vanish.js): invisible for `time` seconds; it flickers for the last `warn`.
+export const VANISH = { time: 10, warn: 2, cooldown: 20 };
 
 // Water breathing (water school level 3): a human doesn't use up breath for this long.
 export const WATER_BREATHING = { time: 60 };
 
-// Kraken form (water school level 7, see spells/krakenForm.js): the water school's spell-casting
+// Squid form (water school level 7, see spells/squidForm.js): the water school's spell-casting
 // creature, like the golem and the phoenix. Water only.
-export const KRAKEN = {
+export const SQUID = {
   w: 38, h: 40,        // its mantle and head: the tentacles can't be hit
   speed: 215,          // top speed in any direction (the fish: 200, a circling shark: 235)
   accel: 900,
@@ -258,15 +260,23 @@ export const ROAR = { shots: 32, speed: 380, range: 280, radius: 18, pierce: 99,
 // The earth golem's own spells (spells/earthquake.js, spells/boulder.js). power: hits each counts as.
 export const QUAKE = { speed: 330, range: 300, radius: 20, pierce: 99, power: 4 };   // shockwaves rolling along the ground both ways
 export const BOULDER = { speed: 520, range: 900, radius: 16, pierce: 2, power: 6, gravity: 650 }; // thrown in an arc
-// The kraken's own spells (spells/waterLance.js, spells/maelstrom.js). power: hits each counts as.
+// The squid's own spells (spells/waterLance.js, spells/inkCloud.js). power: hits each counts as.
 export const WATER_LANCE = { speed: 620, range: 620, radius: 9, pierce: 2, power: 2 }; // flies on out of the water too
+export const INK = {
+  range: 190, spread: 0.35, // the cloud billows out this far all round, taking this long...
+  life: 1.8,                // ...and hangs in the water this many seconds in all
+  stun: 2.5,                // what it touches is stunned this long, once per cloud...
+  stunHuge: 1.2,            // ...the greatest sea monsters less
+  cooldown: 7,
+};
+// Maelstrom (water school level 15, spells/maelstrom.js): a human's whirlpool, only under water.
 export const MAELSTROM = {
   speed: 260, travel: 150, // it drifts off this far (or until it meets rock), then stays there...
   life: 4,                 // ...lasting this many seconds in all
   radius: 48, power: 1,    // it batters whatever is inside...
   hitEvery: 0.5,           // ...this often
   pullRange: 210, pull: 190, // sharks this close are dragged in, this fast
-  cooldown: 6,
+  cooldown: 12,
 };
 export const LIGHTNING = { speed: 760, range: 760, radius: 12, pierce: 2 }; // the sky dragon's breath: fastest and widest, through 2 enemies
 export const PHOENIX_FLAME = { speed: 540, range: 700, radius: 10, pierce: 1 }; // the phoenix's own spell: far, fast, through 1 enemy
@@ -659,7 +669,7 @@ export const WIND = {
 
 // Sharks in the deep sea (see sharks.js). Schools of them patrol a ring round the city of the sea
 // people, so whichever way you swim down to it you cross one. They out-swim a fish (200) and fish
-// form can't fight back: crossing them takes stronger magic under water (Water breathing, the kraken).
+// form can't fight back: crossing them takes stronger magic under water (Water breathing, the squid).
 export const SHARK = {
   radius: 18,          // body size for hits
   hp: 3,               // hits to defeat one (sword or water bolt: 1 each)
