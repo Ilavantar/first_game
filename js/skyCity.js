@@ -307,6 +307,7 @@ function drawLamp(ctx, l, time) {
 
 // The sky people: robed, with golden beaked masks and small wings that flutter now and then.
 // They hover a hand's breadth above the ground.
+export { drawFolk as drawSkyFolk };
 function drawFolk(ctx, f, time) {
   const hover = 3 + Math.sin(time * 2 + f.phase) * 1.5;
   const x = f.x, y = f.y - hover, d = f.dir;

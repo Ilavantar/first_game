@@ -3,6 +3,7 @@
 // where you can talk with them or trade. There's one in the forest people's village, one in the brass
 // harbour, one in the city of the dwarves, one in the city of the deep folk and two in the dragon kingdom. They're placed in `traders` in the level data: [column, ground row, kind], and each
 // kind (below) has its own look and words (and `near`, if you must come closer than usual or needn't come so close, and `tall`, how high the sign hangs over a big one). What they pay is in TRADE in config.js.
+// Teachers, who teach spells instead of trading, are kinds too: see teachers.js. One with `meets` comes to you by themselves.
 // A kind with `testOnly` is only there in Test mode (the obelisk keeper in town, whose window wakes
 // the obelisks instead of trading: its `menu` names that page in tradeMenu.js).
 import { TILE, TRADE } from './config.js';
@@ -15,8 +16,10 @@ import { drawFolk } from './steamCity.js';
 import { drawDwarf } from './dwarfCity.js';
 import { drawDeepFolk } from './deepCity.js';
 import { drawKing, drawKingsHoard, drawHoardStall, drawHoardKeeper } from './dragonKingdom.js';
+import { TEACHER_KINDS } from './teachers.js';
 
 export const TRADER_KINDS = {
+  ...TEACHER_KINDS,
   forest: {
     name: 'Forest trader',
     greeting: 'Welcome, traveller. Something to sell?',
@@ -147,7 +150,7 @@ export let traders = [];
 // Called whenever a map is loaded (most maps have none).
 export function setupTraders(level) {
   traders = (level.traders ?? []).map(([c, r, kind]) => ({
-    x: c * TILE, y: r * TILE, kind, ...TRADER_KINDS[kind], prices: TRADE.prices[kind] ?? {},
+    x: c * TILE, y: r * TILE, home: c * TILE, kind, ...TRADER_KINDS[kind], prices: TRADE.prices[kind] ?? {},
     reach: TRADER_KINDS[kind].near, dir: -1, near: false, sign: 0, // sign: how far the "Push up to talk" sign has faded in (0-1)
   }));
 }
@@ -159,6 +162,7 @@ export function updateTraders(p, dt) {
   let used = null;
   for (const t of traders) {
     if (!present(t)) continue;
+    if (t.meets && comeToMeet(t, p, dt)) used = t;
     t.near = Math.abs(p.x - t.x) < (t.reach ?? TRADE.near) * TILE && b.y < t.y && b.y + b.h > t.y - 3 * TILE;
     if (t.near) t.dir = p.x < t.x ? -1 : 1;
     t.sign = Math.max(0, Math.min(1, t.sign + (t.near ? dt * 4 : -dt * 3)));
@@ -167,13 +171,27 @@ export function updateTraders(p, dt) {
   return used;
 }
 
+// The spirit guide glides up to a player they haven't met yet (faster than you can run), and back to their
+// place afterwards. Returns true once they're beside you, to start the conversation.
+function comeToMeet(t, p, dt) {
+  const meet = t.meets(), goal = meet ? p.x + (t.x < p.x ? -1 : 1) * TRADE.meetAt * TILE : t.home;
+  const way = goal - t.x, step = (meet ? TRADE.meetSpeed : TRADE.meetSpeed / 4) * dt;
+  t.x += Math.max(-step, Math.min(step, way));
+  return meet && p.onGround && Math.abs(way) <= step;
+}
+
 // Drawn behind the player, in world coordinates.
 export function drawTraders(ctx, time) {
   for (const t of traders) {
     if (!present(t) || !onScreen(t.x, t.y, t.tall ? 330 : 80, t.tall ? 330 : 120)) continue;
-    t.stall(ctx, t, time);
+    t.stall?.(ctx, t, time);
     t.person(ctx, t, time);
   }
+}
+
+// What glows beside them (the teachers' books), drawn over the dark of the caves and the sea.
+export function drawTraderLights(ctx, time) {
+  for (const t of traders) if (t.light && present(t) && onScreen(t.x, t.y, 100, 120)) t.light(ctx, t, time);
 }
 
 // The "Push up to talk" signs, drawn over everything else in the world (after the player).

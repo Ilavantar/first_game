@@ -455,7 +455,12 @@ body:has(#trade.open, #lab.open, #chest.open) #toast { top: auto; bottom: calc(e
 #lab .need.ok b { color: #b8f5c4; }
 #lab .need.short b { color: #ff9a8a; }
 #lab .locked-at { margin-left: auto; font-size: 12px; font-weight: 600; color: #ffe08a; }
-#trade .card .build-icon svg { fill: rgb(var(--item)); }
+#trade .card :is(.build-icon, .spell-icon) svg { fill: rgb(var(--item)); }
+#trade .card.locked :is(.icon, b) { opacity: .55; }
+#trade .lesson .text { flex-basis: calc(100% - 54px); }
+#trade .lesson .sell { flex-basis: 100%; align-items: center; justify-content: flex-end; }
+#trade .lesson .next { flex: 1; }
+#trade .choices { flex-wrap: wrap; }
 #trade .card small.next { color: #ffe08a; opacity: .9; }
 
 /* The storage chest (chestMenu.js): a tab for the bag and one for the chest, above the list. */

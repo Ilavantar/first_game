@@ -836,6 +836,8 @@ export const LEVITATION = {
 // them to speak to you.
 export const TRADE = {
   near: 3.5,
+  // The spirit guide comes to meet you the first time: how close (tiles), and how fast.
+  meetAt: 1.5, meetSpeed: 260,
   // What each trader pays for one of a kind (anything not listed, they don't buy: plants and other
   // finds are only worth something once brewed into potions in the alchemist laboratory).
   // The forest trader pays more for herbal things, the harbour trader for things from the sea.

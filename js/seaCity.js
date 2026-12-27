@@ -436,7 +436,7 @@ function drawSchool(ctx, s, time) {
 
 // One of the sea people: a fish tail that sways as they swim, a long-haired upper body,
 // a shell crown, and sometimes a spear.
-function drawMerfolk(ctx, f) {
+export function drawMerfolk(ctx, f) {
   const d = f.dir, swim = f.pause > 0 ? 1.5 : 5, t = f.t * swim;
   const x = f.x, y = f.y + Math.sin(f.t * 1.3) * 4;
   ctx.save(); ctx.translate(x, y); ctx.scale(d, 1);

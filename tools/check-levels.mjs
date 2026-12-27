@@ -4,9 +4,11 @@
 //   - something placed outside its own region, or off the map
 //   - something buried in rock (a gem, an enemy, a drake...), or something that should stand on the
 //     ground (a tree, a building, a lamp post...) floating in the air or sunk into the ground
+//   - a spell nobody teaches, or a teacher who isn't anywhere (lessons.js)
 //
 // Run it with: node tools/check-levels.mjs   (CI runs it too). It prints every problem it finds and
 // exits with an error if there are any.
+import { readFileSync, readdirSync } from 'node:fs';
 import { RULES, placeRegions } from '../js/levels/world.js';
 
 const problems = [];
@@ -330,6 +332,23 @@ for (const g of REGIONS) {
       if (solid(Math.floor(x), Math.floor(y + o.r))) { problem(`region 'heights'`, `the ${kind} at [${c}, ${r - o.r}] circles into rock`); break; }
     }
   }
+}
+
+// Every spell that must be earned has one teacher and a price (lessons.js), and every teacher stands somewhere.
+// Spell files need a browser to load, so their ids are read from the source.
+{
+  const { LESSONS, LESSON_PRICES } = await import('../js/lessons.js');
+  const dir = new URL('../js/spells/', import.meta.url);
+  const earned = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), 'utf8')).filter((s) => /^  unlock: \{/m.test(s)).map((s) => /^  id: '(\w+)'/m.exec(s)[1]);
+  const taught = Object.values(LESSONS).flatMap((t) => t.spells);
+  for (const id of earned) {
+    const n = taught.filter((t) => t === id).length;
+    if (n !== 1) problem('lessons.js', `${n ? 'more than one teacher' : 'nobody'} teaches '${id}'`);
+    if (!(LESSON_PRICES[id] > 0)) problem('lessons.js', `'${id}' has no price`);
+  }
+  for (const id of taught) if (!earned.includes(id)) problem('lessons.js', `'${id}' isn't a spell that can be learned`);
+  const placed = Object.values(MAPS).flatMap((m) => (m.traders ?? []).map(([, , kind]) => kind));
+  for (const kind of Object.keys(LESSONS)) if (!placed.includes(kind)) problem('lessons.js', `the teacher '${kind}' isn't placed in any map`);
 }
 
 if (problems.length) {

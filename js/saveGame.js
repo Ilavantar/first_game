@@ -110,7 +110,7 @@ function restore(save) {
   Object.assign(progress.chest, counts(from.chest));
   for (const id of Object.keys(INFRA_KINDS)) progress.infra[id] = whole(from.infra?.[id], infraMax(id));
   progress.taken = counts(from.taken);
-  progress.beaten = Object.fromEntries(Object.entries(isObject(from.beaten) ? from.beaten : {}).filter(([, b]) => b === true));
+  for (const key of ['beaten', 'learned']) progress[key] = Object.fromEntries(Object.entries(isObject(from[key]) ? from[key] : {}).filter(([, b]) => b === true));
 
   setSpellSlots(save.spells); // after `progress`: only learned spells fit in the slots
   const wake = spot(save.wake);

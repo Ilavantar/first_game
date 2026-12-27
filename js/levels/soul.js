@@ -51,6 +51,8 @@ export default {
   // The obelisk at the heart of the soul: push up at it to wake it, then to build (see buildMenu.js).
   // The temple rises behind it, the towers around it. [column, ground row].
   obelisk: [C, G],
+  // The spirit guide, between the lotus and the obelisk (see teachers.js): [column, ground row, kind].
+  traders: [[C - 5.5, G, 'guide']],
   // The six tower slots, left to right, two in each layer (heart, spirit, outer soul: see SLOT_LAYER
   // in buildings.js). The column each tower stands on.
   towerSlots: [C - 22.5, C - 15, C - 8.5, C + 8.5, C + 15, C + 22.5],

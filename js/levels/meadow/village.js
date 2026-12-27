@@ -32,8 +32,8 @@ export default {
   // A meditation shrine, to enter your soul palace (see soul.js): [column, ground row].
   shrines: [[26, 14]],
 
-  // A trader who buys what's in your bag (see traders.js): [column, ground row, kind].
-  traders: [[35.5, 14, 'forest']],
+  // A trader who buys what's in your bag, and two teachers of spells (see traders.js and teachers.js): [column, ground row, kind].
+  traders: [[35.5, 14, 'forest'], [14.8, 14, 'sage'], [41.6, 14, 'fisher']],
 
   // See village.js. Huts: [column of the centre, ground row, style] ('round', 'stilt', 'tree').
   // Obelisk, fire: [column, ground row]. Lanterns: [from column, to column, row they hang from].

@@ -9,9 +9,13 @@
 // (a handful of everything you can gather, to try out the alchemist laboratory).
 // A trader with `menu: 'build'` (the constructor) has a Build page instead: the town's buildings
 // (infra.js), each with its level, what the next level brings, and a button to build or upgrade it.
+// A trader with `menu: 'learn'` (the teachers, see teachers.js) has a Learn page: the spells they teach (lessons.js),
+// each with the level it needs or a button to pay for the lesson. The spirit guide starts with an introduction (`intro`)
+// the first time, one page after another.
 import { progress, addEnergy } from './progress.js';
-import { SCHOOLS, wakeForTest, isUnlocked } from './buildings.js';
-import { SPELLS } from './spells/index.js';
+import { SCHOOLS, wakeForTest, isLearned, isReady, needsText, lessonPrice, learnSpell, learnForTest } from './buildings.js';
+import { SPELL_BY_ID } from './spells/index.js';
+import { LESSONS } from './lessons.js';
 import { ITEMS } from './inventory.js';
 import { toast, notifyLearned } from './spellUI.js';
 import { INFRA_KINDS, infraLevel, infraMax, infraCost, buildInfra } from './infra.js';
@@ -20,14 +24,17 @@ import { addItem } from './inventory.js';
 
 const ENERGY = '<i class="orb"></i>';
 let el = null, open = false, openedAt = 0, trader = null;
-let page = 'hello'; // 'hello', 'talk', 'sell', 'obelisks' or 'build'
+let page = 'hello'; // 'intro', 'hello', 'talk', 'sell', 'obelisks', 'build' or 'learn'
+let shown = '';     // the page drawn last
+let line = 0;       // how far the introduction has got
 
 export const isTradeOpen = () => open;
 
 export function openTradeMenu(t) {
   if (!el) init();
   trader = t;
-  page = 'hello';
+  page = t.meets?.() ? 'intro' : 'hello';
+  line = 0;
   open = true;
   openedAt = performance.now();
   el.classList.add('open');
@@ -35,6 +42,7 @@ export function openTradeMenu(t) {
 }
 
 function close() {
+  trader.met?.();
   open = false;
   el.classList.remove('open');
 }
@@ -45,13 +53,16 @@ function init() {
   el = document.getElementById('trade');
   el.addEventListener('click', (e) => {
     if (fresh()) return;
-    if (e.target === el) { close(); return; } // tap outside the panel
+    if (e.target === el) { if (page !== 'intro') close(); return; } // tap outside the panel (a stray one doesn't end the introduction)
     const b = e.target.closest('[data-act]');
     if (!b || b.disabled) return;
     if (b.dataset.act === 'close') { close(); return; }
     if (b.dataset.act === 'page') { page = b.dataset.page; render(); return; }
     if (b.dataset.act === 'wake') { wake(b.dataset.item ? [b.dataset.item] : Object.keys(OBELISKS)); return; }
     if (b.dataset.act === 'build') { build(b.dataset.item); return; }
+    if (b.dataset.act === 'next') { line++; render(); return; }
+    if (b.dataset.act === 'learn') { learn(SPELL_BY_ID[b.dataset.item]); return; }
+    if (b.dataset.act === 'learn-all') { learnAll(); return; }
     if (b.dataset.act === 'fill') { fillBag(); return; }
     sell(b.dataset.item, b.dataset.act === 'all' ? Infinity : 1);
   });
@@ -79,14 +90,36 @@ const OBELISKS = {
 function schoolLook(S) { return { color: S.color, icon: S.icon }; }
 
 function wake(ids) {
-  const before = new Set(SPELLS.filter(isUnlocked));
   const woken = ids.filter(wakeForTest);
-  if (woken.length) {
-    toast(woken.length === 1 ? `The ${OBELISKS[woken[0]].name.toLowerCase()} wakes` : `${woken.length} obelisks wake`, 1800);
-    const learned = SPELLS.filter((s) => isUnlocked(s) && !before.has(s));
-    if (learned.length) notifyLearned(learned);
-  }
+  if (woken.length) toast(woken.length === 1 ? `The ${OBELISKS[woken[0]].name.toLowerCase()} wakes` : `${woken.length} obelisks wake`, 1800);
   render();
+}
+
+// Test mode: every spell you're ready for, without travelling to its teacher.
+function learnAll() {
+  const fresh = learnForTest();
+  if (fresh.length) notifyLearned(fresh);
+  else toast('Nothing new: raise the temple and towers in your soul palace first', 2200);
+}
+
+function learn(s) {
+  const fail = learnSpell(s);
+  if (fail) toast(fail, 1800);
+  else notifyLearned([s]);
+  render();
+}
+
+// What this teacher teaches, the easiest first.
+function learnPage() {
+  const rows = LESSONS[trader.kind].spells.map((id) => {
+    const s = SPELL_BY_ID[id], price = lessonPrice(s), known = isLearned(s), ready = isReady(s);
+    return `<div class="card lesson ${known || ready ? '' : 'locked'}" style="--item:${s.color}">
+      <span class="icon spell-icon">${s.icon}</span>
+      <span class="text"><b>${s.name}</b><small>${s.description}</small></span>
+      <span class="sell">${known || ready ? '' : `<small class="next">Needs ${needsText(s)}</small>`}${known ? '<button disabled>Learned</button>'
+        : `<button data-act="learn" data-item="${id}" ${ready && progress.energy >= price ? '' : 'disabled'}>Learn <span class="cost">${ENERGY}${price}</span></button>`}</span></div>`;
+  }).join('');
+  return `<div class="grid">${rows}</div><div class="choices">${choice('hello', 'Back')}</div>`;
 }
 
 // Test mode: a handful of everything that can be gathered (not what's made in the laboratory).
@@ -132,6 +165,7 @@ function obelisksPage() {
   }).join('');
   const allAwake = Object.keys(OBELISKS).every((id) => progress.obelisks[id]);
   return `<div class="grid">${rows}</div><div class="choices">
+    <button class="choice" data-act="learn-all">Learn spells</button>
     <button class="choice" data-act="fill">Fill my bag</button>
     <button class="choice" data-act="wake" ${allAwake ? 'disabled' : ''}>Wake all</button>${choice('hello', 'Back')}</div>`;
 }
@@ -146,14 +180,21 @@ const choice = (to, label) => `<button class="choice" data-act="page" data-page=
 function render() {
   const head = `<header><h2>${trader.name}</h2><span class="have">${ENERGY}${progress.energy}</span>
     <button class="close" data-act="close" aria-label="Close">✕</button></header>`;
-  const second = trader.menu === 'obelisks' ? choice('obelisks', 'Obelisks') : trader.menu === 'build' ? choice('build', 'Build') : choice('sell', 'Sell');
+  const second = trader.menu === 'obelisks' ? choice('obelisks', 'Obelisks') : trader.menu === 'build' ? choice('build', 'Build') : trader.menu === 'learn' ? choice('learn', 'Learn') : choice('sell', 'Sell');
   let body;
-  if (page === 'obelisks') body = obelisksPage();
+  if (page === 'intro') {
+    const last = line >= trader.intro.length - 1;
+    body = say([trader.intro[line]]) + `<div class="choices">${last ? second + '<button class="choice" data-act="close">Thank you</button>' : '<button class="choice" data-act="next">Next</button>'}</div>`;
+  } else if (page === 'learn') body = learnPage();
+  else if (page === 'obelisks') body = obelisksPage();
   else if (page === 'build') body = buildPage();
   else if (page === 'sell') body = sellPage() + `<div class="choices">${choice('hello', 'Back')}</div>`;
   else if (page === 'talk') body = say(trader.talk) + `<div class="choices">${second}${choice('hello', 'Back')}</div>`;
   else body = say([trader.greeting]) + `<div class="choices">${choice('talk', 'Talk')}${second}</div>`;
+  const scroll = el.querySelector('.grid')?.scrollTop ?? 0, same = page === shown;
+  shown = page;
   el.innerHTML = `<div class="panel" role="dialog" aria-label="${trader.name}" style="--trader:${trader.color}">${head}${body}</div>`;
+  if (same && scroll) el.querySelector('.grid').scrollTop = scroll; // stay where you were in a long list
 }
 
 function sellPage() {
