@@ -46,7 +46,7 @@ import { initSaveGame, startSlot, claimSlot, saveNow, updateSaveGame } from './s
 import { setView } from './view.js';
 import { initSpells, updateSpells, resetSpells, isPaused, toast } from './spellUI.js';
 import { initInventory, isInventoryOpen, addItem, ITEMS } from './inventory.js';
-import { setupTraders, updateTraders, drawTraders, drawTraderSigns } from './traders.js';
+import { setupTraders, updateTraders, drawTraders, drawTraderLights, drawTraderSigns } from './traders.js';
 import { openTradeMenu, isTradeOpen } from './tradeMenu.js';
 import { setupInfra, updateInfra, drawInfra, drawInfraSigns } from './infra.js';
 import { openLabMenu, isLabOpen } from './labMenu.js';
@@ -609,6 +609,7 @@ function draw() {
   drawSeaLights(ctx, cam, viewW, time);
   drawAbyssLights(ctx, time);
   drawDeepCityLights(ctx, time);
+  drawTraderLights(ctx, time);
   if (deadT <= 0) drawPlayerLights(ctx, player, time);
   drawInk(ctx);
   drawWaterMagic(ctx);

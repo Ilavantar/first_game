@@ -69,7 +69,7 @@ export default {
   shrines: [[124, 35]],
 
   // Who you can talk to (see traders.js): [column, deck row, kind].
-  traders: [[108, 35, 'hoard'], [233, 25, 'king']],
+  traders: [[108, 35, 'hoard'], [233, 25, 'king'], [196.5, 31, 'elder']],
 
   // The king's wind: push up in it to be carried down to the sky city. It only blows down.
   // area: [first column, width, top row, bottom row].

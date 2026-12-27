@@ -35,6 +35,7 @@ for (let v = 1; v <= VERSION; v++) {
   for (const s of [save.at, save.wake, ...save.drops]) if (!findPlace(s.map, s.place)) problem(`no such place: ${s.map} ${s.place}`);
   for (const s of [save.at, save.wake]) if (!FORM_IDS.has(s.form)) problem(`no such form: ${s.form}`);
   for (const id of save.spells) if (id && !SPELL_IDS.has(id)) problem(`no such spell: ${id}`);
+  for (const id of Object.keys(p.learned)) if (!SPELL_IDS.has(id)) problem(`no such spell: ${id}`);
   for (const id of [...Object.keys(p.inventory), ...Object.keys(p.chest), ...save.drops.map((d) => d.kind)]) if (!Object.hasOwn(ITEMS, id)) problem(`no such item: ${id}`);
   for (const key of Object.keys(p.taken)) {
     const [map, kind, place] = key.split('/');

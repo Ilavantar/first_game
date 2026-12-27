@@ -9,7 +9,14 @@
 //   - a save from a newer version than this code (a phone still running an old copy) is left alone.
 // tools/check-saves.mjs (run by CI) checks that old saves still load.
 export const SLOTS = 5;
-export const VERSION = 4;
+export const VERSION = 5;
+// The temple or school level that taught each spell by itself up to version 4. Old saves depend on it: never change it.
+const V4_UNLOCKS = {
+  shrine: { fireball: 2, mend: 4, highJump: 5, comet: 7, meteorStorm: 10 },
+  nature: { thorn: 1, mouse: 2, wolfForm: 3, bird: 5, lionForm: 6, golemForm: 7, brambleWall: 10, thornSwarm: 12 },
+  water: { waterBolt: 1, fish: 2, waterBreathing: 3, light: 4, nightVision: 6, invisibility: 6, squidForm: 7, lanternfish: 9, tidalWave: 10, deepFreeze: 12, maelstrom: 15 },
+  skies: { wave: 1, raven: 2, skyBlade: 3, levitation: 5, phoenix: 7, thunderbolt: 8, paradise: 10, tornado: 12, dragon: 15, stormBlade: 17, fireRain: 17, elderDragon: 21 },
+};
 // MIGRATIONS[n] turns a version n save into a version n + 1 one (it may change the save it's given).
 const MIGRATIONS = {
   // For a renamed item: (save) => { save.progress.inventory.newName = save.progress.inventory.oldName; return save; }
@@ -33,6 +40,13 @@ const MIGRATIONS = {
   3: (save) => { // the kraken form became the squid
     if (Array.isArray(save.spells)) save.spells = save.spells.map((id) => (id === 'krakenForm' ? 'squidForm' : id));
     for (const s of [save.at, save.wake]) if (s?.form === 'kraken') s.form = 'squid';
+    return save;
+  },
+  4: (save) => { // spells are taught by teachers now: whoever already had one keeps it
+    const p = save.progress, level = { shrine: p.shrine || 0, nature: 0, water: 0, skies: 0 };
+    for (const t of Array.isArray(p.towers) ? p.towers : []) if (t && t.school in level) level[t.school] += t.level || 0;
+    p.learned = {};
+    for (const [school, spells] of Object.entries(V4_UNLOCKS)) for (const [id, at] of Object.entries(spells)) if (level[school] >= at) p.learned[id] = true;
     return save;
   },
 };

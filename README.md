@@ -12,7 +12,7 @@ The game opens on a main menu (the world waits behind it):
 - **New game**: starts a new playthrough in the first empty slot. When all five are full, you pick a save to replace.
 - **Load game**: lists your saves, to play, back up or delete one, or to load a backup code (see Saves below).
 - **Test mode**: the same game, but you start with 10,000 energy (`ENERGY.testModeStart` in `js/config.js`) to try out building. A TEST tag shows next to the energy counter, and you have the **God mode** spell from the start (see Spells).
-  An **obelisk keeper** (a robed figure with a crystal staff) also stands at the west end of town, a few steps left of where you start. Push up beside them to open their window: **Obelisks** lists the four obelisks (town, forest, sunken and sky), each asleep or awake, with a **Wake** button for each and **Wake all**, free of charge. Waking the town one opens your soul palace and raises its temple, just like paying to wake it. **Fill my bag** puts 10 of everything you can gather (plants, pearls, drake eggs...) in your bag, to try out the alchemist laboratory. The keeper isn't there in the normal game. Test mode isn't saved.
+  An **obelisk keeper** (a robed figure with a crystal staff) also stands at the west end of town, a few steps left of where you start. Push up beside them to open their window: **Obelisks** lists the four obelisks (town, forest, sunken and sky), each asleep or awake, with a **Wake** button for each and **Wake all**, free of charge. Waking the town one opens your soul palace and raises its temple, just like paying to wake it. **Learn spells** teaches you every spell your temple and towers are ready for, without going to its teacher. **Fill my bag** puts 10 of everything you can gather (plants, pearls, drake eggs...) in your bag, to try out the alchemist laboratory. The keeper isn't there in the normal game. Test mode isn't saved.
 
 The menu lives in `js/mainMenu.js`. While playing, the menu button in the top-left corner (or P) pauses the game and takes you back here (`js/pauseMenu.js`).
 
@@ -41,9 +41,9 @@ How saves survive upgrades:
 
 ## Spells
 
-You start with no spells: every spell is learned at the temple complex in your soul palace (see The soul palace).
+You start with no spells. Each one takes two things: your soul must be ready for it (the temple or the school's towers in your soul palace at the level below, see The soul palace), and then a teacher teaches it to you for energy (see Teachers).
 
-| Spell | Learned at |
+| Spell | Needs |
 |---|---|
 | Fireball: shoots forward | temple level 2 |
 | Mend: heals 40 | temple level 4 |
@@ -379,6 +379,27 @@ Six traders buy what's in your bag for energy: the **forest trader** at a leaf-r
 
 A kind marked `testOnly` (the obelisk keeper, see Main menu) is only there in Test mode, and its `menu: 'obelisks'` swaps Sell for the Obelisks page. The constructor's `menu: 'build'` swaps it for the Build page (see Crafting). Prices are in `TRADE` in `js/config.js`. Traders are placed in `traders` in the level data ([column, ground row, kind]); each kind's look and words (`greeting`, `talk`) are in `js/traders.js`, and the window is `js/tradeMenu.js`.
 
+## Teachers
+
+Growing the temple and the towers only makes you ready for a spell. To learn it, find its teacher and pay. They stand in the cities of the world, each with an open book of light hovering beside them. Push up to talk to them: **Learn** lists what they teach, with the price, or the level you still need.
+
+| Teacher | Where | Teaches (price in energy) |
+|---|---|---|
+| Spirit guide | the soul palace | Fireball (20), Mend (40), High jump (60), Comet (150), Meteor storm (320) |
+| Forest sage | the forest village, by the campfire | Thorn dart (20), Mouse form (30), Wolf (45), Bird form (70), Mountain lion (90) |
+| Old lake fisher | the forest village, east end | Water bolt (20), Fish form (30) |
+| Sage of the winds | the sky city, by the great hall | Magic wave (20), White raven (40), Sky blade (50), Levitation (70), Blue phoenix (130), Paradise bird (200) |
+| Gardener of thorns | the sky city, by the windmill | Bramble wall (180), Thorn swarm (240) |
+| Storm engineer | the brass harbour, by the gasometer | Water breathing (45), Light (50), Invisibility (90), Thunderbolt (150), Tornado (240) |
+| Tide singer | the city of the sea people, by the palace | Night vision (80), Squid (130), Lanternfish (120), Tidal wave (180) |
+| Runesmith | the city of the dwarves, by the forge | Earth golem (140), Storm blade (420) |
+| Seer of the still water | the city of the deep folk, by the throne | Deep freeze (240), Maelstrom (320) |
+| Keeper of the first flame | the dragon kingdom, below the king's hall | Sky dragon (400), Fire rain (450), Elder dragon (800) |
+
+The first time you enter the soul palace, the **spirit guide** glides up to you and explains all this. The spells you know are in `progress.learned`. Saves from before there were teachers keep every spell they had.
+
+Who teaches what, where, and the prices are in `js/lessons.js`; the teachers' looks and words are in `js/teachers.js`. They're kinds of trader, placed in `traders` in the level data. When you move a spell to another teacher, make sure that what you need to get to a city is taught before it. `node tools/check-levels.mjs` checks that every spell has one teacher and a price, and that every teacher stands somewhere.
+
 ## Code layout
 
 The game is built so new content is added, not rewritten:
@@ -390,7 +411,7 @@ The game is built so new content is added, not rewritten:
 - `js/levels/hunting/`: the hunting grounds, in two regions: `grounds`, and `heights` high above it (its islands are `H` tiles). Enemies take a 4th value, `'hunter'` for the red ones (`'green'`, `'spitter'`, and in the heights `'glimmer'`, `'ironwing'`, `'shade'`, `'warden'` for the others). A map can set its own `sky` colours.
 - `js/level.js`: builds the tile grid of the loaded map (`loadLevel`) and draws it. Collision, water checks and drawing only look at the tiles near the player or on screen, and enemies away from the screen pause, so the world can grow without slowing the game down.
 - `js/landmarks.js`: the town obelisk (push up to wake it) and the soul obelisk in the soul palace (push up to open the building menu) and the exits to other maps (drawn, and named when you touch them).
-- `js/buildings.js`: the rules of the temple complex: waking the obelisk, temple (`shrine` in the code) and tower levels, which slots are open, the layers of the soul (`LAYERS`, `SLOT_LAYER`, `soulLayers()`), which spells are unlocked. Costs are in `BUILD` in `js/config.js`.
+- `js/buildings.js`: the rules of the temple complex: waking the obelisk, temple (`shrine` in the code) and tower levels, which slots are open, the layers of the soul (`LAYERS`, `SLOT_LAYER`, `soulLayers()`), which spells you're ready for (`isReady`) and know (`isLearned`), and learning them. Costs are in `BUILD` in `js/config.js`.
 - `js/buildMenu.js`: the obelisk's menu. `js/shrine.js`: draws the temple, its obelisk markings and the towers in the soul palace, bigger than life (`SOUL` in `js/config.js`; tower slot columns are `towerSlots` in the level data).
 - `js/soul.js`: meditation shrines (`shrines` in the level data: [column, ground row]), travelling into the soul palace and back, and the palace's scenery: its sky, the lotus, the veils and the mist over sleeping layers.
 - `js/levels/soul.js`: the soul palace map, built from a few numbers (centre, ground row, how far each layer's veil stands). Its own tiles: `A` soul stone, and `2` `3` `4` veils that stay solid until that layer of the soul is awake (`setVeilLayers` in `js/level.js`); `roof: true` closes the top of the map.
@@ -410,7 +431,7 @@ The game is built so new content is added, not rewritten:
 - `js/clams.js`: the giant clams and their pearls (`clams` in the level data: [column, row of the ledge]).
 - `js/inventory.js`: the bag: its button, its panel and `addItem(id, n)`.
 - `js/deathDrops.js`: what spills out of the bag when you die, and picking it back up.
-- `js/traders.js`: the traders, their stalls and words (`traders` in the level data). `js/tradeMenu.js`: a trader's window, to talk or sell (or build, for the constructor).
+- `js/traders.js`: the traders, their stalls and words (`traders` in the level data). `js/tradeMenu.js`: a trader's window, to talk or sell (or build, for the constructor, or learn, for a teacher).
 - `js/infra.js`: the town's buildings that the constructor builds (`infra` in the level data), drawn as a building site until built. `js/alchemy.js`: the recipes. `js/labMenu.js`: the alchemist laboratory's window. `js/chestMenu.js`: the storage chest's window, and moving things in and out.
 - `js/sharks.js`: the sharks that guard the sea city: patrol, hunting (circle, lunge), and the check-levels helper that says where each shark of a school lives (`sharks` in the level data).
 - `js/drakes.js`: the drakes: patrol, hunting AI (stalk, dive, fire breath, dodging), their fire bolts, and the ruins and nests they live in, with the eggs you can take (`drakes` and `drakeSkies` in the level data).
@@ -420,7 +441,7 @@ The game is built so new content is added, not rewritten:
 - `js/heights.js`: the far sky of the high hunting grounds (`heights` in the level data).
 - `js/camp.js`: the hunting grounds' scenery (tents, fire, racks, lookouts, skulls, tall grass), listed in `camp` in the level data.
 - `js/village.js`: the forest people's village. Its huts, obelisk, campfire, lanterns and villagers are listed in `village` in the level data.
-- `js/spells/`: one file per spell, listed in `spells/index.js`. A spell is `{ id, name, description, color, icon, cooldown, cast(player) }`. Add a file and one line to the list; the spellbook and slots pick it up. The spellbook files a spell under the school in its `unlock` (shrine spells under Shrine).
+- `js/spells/`: one file per spell, listed in `spells/index.js`. A spell is `{ id, name, description, color, icon, cooldown, cast(player) }`. Add a file, one line to the list, and a teacher and price in `js/lessons.js`; the spellbook and slots pick it up. The spellbook files a spell under the school in its `unlock` (shrine spells under Shrine).
 - `js/forms/`: one file per player form (human, fish, lanternfish, squid, bird, mouse, wolf, mountain lion, white raven, blue phoenix...), listed in `forms/index.js`. A form is `{ id, w, h, update, draw, ... }`. A shape-shift spell just calls `setForm(player, 'id')`. A form can have spells of its own (`spells: [...]`, listed in `FORM_SPELLS` in `js/spells/index.js`), which replace the quick slots while in that form.
 - `js/physics.js`: shared body physics. Any body `{ x, y, w, h, vx, vy }` can move and collide with the level.
 - `js/spellUI.js`: quick slots, spellbook, casting.
@@ -447,11 +468,11 @@ Push up at the **town obelisk** in town to wake it for 30 energy. It opens your 
 The temple carries the **markings of the woken obelisks** on the beam above its columns: four sigils, one for each obelisk (the forest's green leaf, the town obelisk's gold eye, the sunken obelisk's blue drop and the sky obelisk's wind). A sleeping obelisk's sigil is only faintly carved; a woken one glows in its colour, with a line of energy flowing down the column below it, and the lit sigils are joined by a thread of light.
 
 All costs and limits are in `BUILD` in `js/config.js`, to tune freely.
-- **Upgrade the temple** (levels 2 to 12). It opens the **tower slots** one at a time, from the middle outward (layer by layer): the 1st at temple level 1, then at levels 2, 5, 7, 9 and 10. It also caps tower levels: towers can reach level 2 at temple level 3, then level 3 at 5, level 4 at 7, level 5 at 9, level 6 at 11 and level 7 at 12. Level 2 teaches **Fireball**, level 4 **Mend**. The temple changes look at levels 3, 6 and 10 (the great temple), and levels 11 and 12 each add a halo ring over it.
+- **Upgrade the temple** (levels 2 to 12). It opens the **tower slots** one at a time, from the middle outward (layer by layer): the 1st at temple level 1, then at levels 2, 5, 7, 9 and 10. It also caps tower levels: towers can reach level 2 at temple level 3, then level 3 at 5, level 4 at 7, level 5 at 9, level 6 at 11 and level 7 at 12. Each level may also make you ready for one of the temple's spells (Fireball at 2, Mend at 4), which the spirit guide teaches. The temple changes look at levels 3, 6 and 10 (the great temple), and levels 11 and 12 each add a halo ring over it.
 - **Build towers** in open slots (40 energy), three on each side of the temple. There are three schools, each needing its own obelisk woken first: **nature** (the forest obelisk in the village), **water** (the sunken obelisk in the lake) and **skies** (the sky obelisk in the flying city). Up to three towers of one school; with six slots you can't max every school, so you choose which to develop.
-- **Upgrade towers** (levels 2 to 7, up to the temple's cap); they grow taller. A school's **level** is the levels of all its towers added up: two level-2 towers count the same as one level-4 tower, and three level-7 towers make 21, the most, which will unlock every spell of the school. Spells unlock as the school level grows (see Spells).
+- **Upgrade towers** (levels 2 to 7, up to the temple's cap); they grow taller. A school's **level** is the levels of all its towers added up: two level-2 towers count the same as one level-4 tower, and three level-7 towers make 21, the most, which makes you ready for every spell of the school (see Spells and Teachers).
 
-When a spell is learned, a message tells you to check the spellbook, and the spellbook button glows until you open it; new spells are marked "New!" there. Spells not learned yet show in the spellbook as locked, with the temple level or school level they need (and the school level you have now). What you build lasts for the session, like your energy.
+When a new level makes you ready for a spell, a message says in which city it's taught. When a spell is learned, a message tells you to check the spellbook, and the spellbook button glows until you open it; new spells are marked "New!" there. Spells not learned yet show in the spellbook as locked, with the temple level or school level they need (and the school level you have now), or their price once you're ready, and the city where they're taught. What you build lasts for the session, like your energy.
 
 ## Enemies and energy
 

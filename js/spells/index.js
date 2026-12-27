@@ -4,7 +4,8 @@
 // saying why the spell can't be cast right now.
 // Every spell shows up in the spellbook; players put the ones they want on quick slots.
 //
-// A spell with `unlock` has to be earned at the town obelisk first (see buildings.js); the
+// A spell with `unlock` has to be earned first: the temple or towers in the soul palace must reach a level
+// (see buildings.js), and then a teacher teaches it for energy: give it one, and a price, in lessons.js. The
 // player starts with no spells:
 //   unlock: { shrine: 2 }                   the shrine at level 2
 //   unlock: { school: 'nature', level: 5 }  nature towers whose levels add up to 5 ('nature', 'water', 'skies')

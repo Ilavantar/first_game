@@ -3,18 +3,19 @@
 // pauses while it's open.
 //
 // Layout: a plan of the temple complex as it stands in the soul palace (three tower slots, the
-// temple, three more slots). Tap one to see it below, with what it costs, what it teaches, and which
+// temple, three more slots). Tap one to see it below, with what it costs, which spells it makes you ready for, and which
 // layer of the soul it lies in.
 import { BUILD } from './config.js';
 import { progress } from './progress.js';
 import { SPELLS } from './spells/index.js';
 import {
   SCHOOLS, SCHOOL_MAX, SLOT_COUNT, SHRINE_MAX, TOWER_MAX, isSlotOpen, slotOpensAt, openSlots, towerCap, towerCapped, wakeObelisk, shrineCost, upgradeShrine,
-  cantBuild, buildTower, towerCost, upgradeTower, schoolLevel, isUnlocked, spellsForShrine, spellsForSchool,
+  cantBuild, buildTower, towerCost, upgradeTower, schoolLevel, isLearned, isReady, canBeTaught, spellsForShrine, spellsForSchool,
   LAYERS, SLOT_LAYER, soulLayers,
 } from './buildings.js';
-import { notifyLearned, toast } from './spellUI.js';
+import { toast } from './spellUI.js';
 import { obelisk } from './landmarks.js';
+import { taughtIn } from './lessons.js';
 
 const LOCK_ICON = '<svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z" fill-rule="evenodd"/></svg>';
 const PLUS_ICON = '<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>';
@@ -53,11 +54,11 @@ function init() {
   addEventListener('keydown', (e) => { if (open && e.code === 'Escape') close(); });
 }
 
-// Do an action; any spell it teaches goes onto an empty quick slot.
+// Do an action. It may make you ready for a spell: then say where it's taught.
 function act(what, arg) {
   if (what === 'close') { close(); return; }
   if (what === 'pick') { pick = arg === 'shrine' ? 'shrine' : +arg; render(); return; }
-  const before = new Set(SPELLS.filter(isUnlocked));
+  const before = new Set(SPELLS.filter(isReady));
   let fail = null;
   if (what === 'wake') { fail = wakeObelisk(); pick = 'shrine'; }
   else if (what === 'shrine') fail = upgradeShrine();
@@ -70,15 +71,16 @@ function act(what, arg) {
     toast('The town obelisk wakes and your soul opens: meditate at a shrine to enter your soul palace and build', 3600);
     return;
   }
-  const learned = SPELLS.filter((s) => isUnlocked(s) && !before.has(s));
-  if (learned.length) notifyLearned(learned);
+  const ready = SPELLS.filter((s) => canBeTaught(s) && !before.has(s));
+  if (ready.length) toast(`You're ready to learn ${ready.map((s) => `${s.name} in ${taughtIn(s.id)}`).join(', and ')}`, 4200);
   render();
 }
 
 const costBtn = (act, arg, label, cost) =>
   `<button data-act="${act}" ${arg ? `data-arg="${arg}"` : ''} ${progress.energy < cost ? 'disabled' : ''}>${label}<span class="cost">${ENERGY}${cost}</span></button>`;
-const teaches = (list) => list.length
-  ? `<p class="teach">Teaches: ${list.map((s) => `<b style="--spell:${s.color}">${s.icon}${s.name}</b>`).join(' ')}</p>` : '';
+// The spells a level makes you ready for (not the ones you know already: old saves may).
+const opens = (list) => list.some((s) => !isLearned(s))
+  ? `<p class="teach">Ready to learn: ${list.filter((s) => !isLearned(s)).map((s) => `<b style="--spell:${s.color}">${s.icon}${s.name}</b>`).join(' ')}</p>` : '';
 const pips = (n, max) => `<span class="pips">${'●'.repeat(n)}${'○'.repeat(max - n)}</span>`;
 
 function render() {
@@ -118,7 +120,7 @@ function shrineDetail() {
   if (openSlots(L + 1) > open) gains.push('opens a tower slot');
   if (towerCap(L + 1) > cap) gains.push(`towers can reach level ${towerCap(L + 1)}`);
   html += `<p class="next">Level ${L + 1}: ${gains.length ? gains.join('; ') : 'a grander temple'}.</p>`;
-  html += teaches(spellsForShrine(L + 1));
+  html += opens(spellsForShrine(L + 1));
   return html + `<div class="actions">${costBtn('shrine', '', 'Upgrade the temple', cost)}</div>`;
 }
 
@@ -133,21 +135,23 @@ function slotDetail(i) {
       const why = cantBuild(i, id);
       return `<div class="school" style="--c:${S.color}">
         <button data-act="build" data-arg="${id}" ${why ? 'disabled' : ''}>${S.icon}${S.name} tower<span class="cost">${ENERGY}${BUILD.towerCosts[0]}</span></button>
-        ${why ? `<small>${why}</small>` : ''}${teaches(spellsForSchool(id, schoolLevel(id) + 1))}</div>`;
+        ${why ? `<small>${why}</small>` : ''}${opens(spellsForSchool(id, schoolLevel(id) + 1))}</div>`;
     }).join('');
     return `<h3>Empty slot</h3>${where}<p>Choose a tower to build. Each school needs its obelisk woken.</p><div class="schools">${rows}</div>`;
   }
   const S = SCHOOLS[t.school], cost = towerCost(i);
   let html = `<h3 style="--c:${S.color}">${S.name} tower ${pips(t.level, TOWER_MAX)}</h3>${where}`;
-  const known = SPELLS.filter((s) => s.unlock?.school === t.school && isUnlocked(s));
+  const known = SPELLS.filter((s) => s.unlock?.school === t.school && isLearned(s));
+  const ready = SPELLS.filter((s) => s.unlock?.school === t.school && canBeTaught(s));
   html += `<p>${S.name} level (all its towers added up): ${schoolLevel(t.school)} of ${SCHOOL_MAX}.</p>`;
-  html += `<p>${known.length ? `Spells learned: ${known.map((s) => s.name).join(', ')}.` : `Teaches ${S.name.toLowerCase()} spells as it grows.`}</p>`;
-  const coming = SPELLS.filter((s) => s.unlock?.school === t.school && !isUnlocked(s)).sort((x, y) => x.unlock.level - y.unlock.level)[0];
+  html += `<p>${known.length ? `Spells learned: ${known.map((s) => s.name).join(', ')}.` : `As it grows, you become ready for ${S.name.toLowerCase()} spells. Teachers in the cities of the world teach them.`}</p>`;
+  if (ready.length) html += `<p class="next">Find a teacher for: ${ready.map((s) => `${s.name} (${taughtIn(s.id)})`).join(', ')}.</p>`;
+  const coming = SPELLS.filter((s) => s.unlock?.school === t.school && !isLearned(s) && !isReady(s)).sort((x, y) => x.unlock.level - y.unlock.level)[0];
   if (coming) html += `<p class="next">Next spell: ${coming.name}, at ${S.name.toLowerCase()} level ${coming.unlock.level}.</p>`;
   if (cost == null) return html + '<p class="done">This tower is complete.</p>';
   const capped = towerCapped(i);
   if (capped) return html + `<p class="next">Level ${t.level + 1}: ${capped.toLowerCase()} first.</p>`;
   const fresh = spellsForSchool(t.school, schoolLevel(t.school) + 1);
-  html += fresh.length ? teaches(fresh) : `<p class="next">Level ${t.level + 1}: a taller tower, ${S.name.toLowerCase()} level ${schoolLevel(t.school) + 1}.</p>`;
+  html += fresh.some((s) => !isLearned(s)) ? opens(fresh) : `<p class="next">Level ${t.level + 1}: a taller tower, ${S.name.toLowerCase()} level ${schoolLevel(t.school) + 1}.</p>`;
   return html + `<div class="actions">${costBtn('tower', '', 'Upgrade the tower', cost)}</div>`;
 }

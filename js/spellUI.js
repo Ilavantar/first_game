@@ -5,7 +5,7 @@
 // book (or an empty slot) to open the spellbook: it lists every spell; tap a slot at
 // the top, then a spell, to put that spell there. The game pauses while it's open.
 // The chosen spells are part of each playthrough's save (saveGame.js). Spells not learned yet (see buildings.js)
-// show in the book as locked, with what unlocks them.
+// show in the book as locked, with the level they need and the city where they're taught.
 // The book is split into sections, one per magic school (see SECTIONS): tabs above the list
 // pick which school's spells show, cheapest (lowest level needed) first. A tab with a newly learned spell is marked.
 //
@@ -21,7 +21,7 @@ import { burst } from './effects.js';
 import { SPELL_SLOTS } from './config.js';
 import { FORMS } from './forms/index.js';
 import { SPELLS, SPELL_BY_ID, RETURN_ICON, RETURN_COLOR } from './spells/index.js';
-import { isUnlocked, unlockText, SCHOOLS } from './buildings.js';
+import { isLearned, unlockText, SCHOOLS } from './buildings.js';
 
 const FOLDED_KEY = 'spellBarFolded';
 const BUILD = document.querySelector('meta[name=build]')?.content || 'dev';
@@ -63,7 +63,7 @@ export function setSpellSlots(saved) {
   const out = [];
   for (let i = 0; i < SPELL_SLOTS; i++) {
     const s = Array.isArray(saved) && SPELLS.find((s) => s.id === saved[i]);
-    out.push(s && isUnlocked(s) && !out.includes(s.id) ? s.id : null);
+    out.push(s && isLearned(s) && !out.includes(s.id) ? s.id : null);
   }
   slots = out;
   selected = Math.max(0, slots.findIndex(Boolean));
@@ -148,7 +148,7 @@ export function initSpells() {
     el.className = s.testOnly ? 'card test-only' : 'card';
     el.style.setProperty('--spell', s.color);
     el.innerHTML = `<span class="icon">${s.icon}</span><span class="text"><b>${s.name}</b><small>${s.description}</small><small class="needs"></small><small class="note"></small></span><span class="badge"></span>`;
-    el.addEventListener('click', () => { if (!fresh() && isUnlocked(s)) equip(s.id); });
+    el.addEventListener('click', () => { if (!fresh() && isLearned(s)) equip(s.id); });
     return el;
   });
   // Within a section, cheapest first: the shrine or tower level a spell needs, lowest at the top.
@@ -240,12 +240,12 @@ function renderBook() {
   });
   ui.cards.forEach((el, n) => {
     el.hidden = sectionOf(SPELLS[n]) !== section;
-    const s = SPELLS[n], at = slots.indexOf(s.id), locked = !isUnlocked(s);
+    const s = SPELLS[n], at = slots.indexOf(s.id), locked = !isLearned(s);
     el.classList.toggle('equipped', at >= 0);
     el.classList.toggle('locked', locked);
     el.classList.toggle('new', newSpells.has(s.id));
     el.querySelector('.badge').textContent = locked ? '' : at >= 0 ? `Slot ${at + 1}` : newSpells.has(s.id) ? 'New!' : '';
-    el.querySelector('.needs').textContent = locked ? `🔒 Needs: ${unlockText(s)}` : '';
+    el.querySelector('.needs').textContent = locked ? `🔒 ${unlockText(s)}` : '';
     el.querySelector('.note').textContent = !locked && s.note ? s.note() : '';
   });
 }
@@ -270,7 +270,7 @@ function turnBack(p) {
 
 // Cast a spell, unless it's still recharging or can't be cast right now (a short message says why).
 function castSpell(p, s) {
-  const fail = !s ? 'Empty slot: open the spellbook' : !isUnlocked(s) ? 'Not learned yet'
+  const fail = !s ? 'Empty slot: open the spellbook' : !isLearned(s) ? 'Not learned yet'
     : recharge[s.id] ? `${s.name} is recharging (${Math.ceil(recharge[s.id])}s)` : s.cast(p);
   if (fail) { toast(fail); burst(p.x, p.y - p.h / 2, '#888', 6); cooldown = 0.15; }
   else {
@@ -279,7 +279,7 @@ function castSpell(p, s) {
   }
 }
 
-// Spells were just learned (at the soul obelisk): say so, and make the spellbook button glow
+// Spells were just learned (from a teacher): say so, and make the spellbook button glow
 // until it's opened. The new spells are marked "New" in the book.
 const newSpells = new Set();
 export function notifyLearned(spells) {

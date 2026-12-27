@@ -56,6 +56,9 @@ export default {
   // A meditation shrine, to enter your soul palace (see soul.js): [column, deck row].
   shrines: [[51, 17]],
 
+  // Who teaches spells here (see teachers.js): [column, row they stand on, kind].
+  traders: [[27.5, 17, 'windsage'], [58, 19, 'gardener']],
+
   // See skyCity.js. Positions are [column, row of the deck they stand on]. area: where the city is,
   // for the welcome message: [first column, width, lowest row, highest row]. Buildings: [column, deck row, kind, size].
   // Kinds: 'gate', 'house', 'tower' (size: height in tiles), 'temple' (the great hall), 'windmill',

@@ -451,6 +451,11 @@ export function drawHoardStall(ctx, t) {
     c.fillStyle = GOLD; c.beginPath(); c.arc(-53, -40, 6, 0, Math.PI); c.fill(); c.beginPath(); c.arc(-22, -36, 6, 0, Math.PI); c.fill(); disc(c, '#4ac0e0', -53, -41, 3);
   });
 }
+// The oldest of the dragons, who teaches the skies' last spells (teachers.js): ash grey, with embers still in it.
+const FLAME_KEEPER = { ...LOOKS[2], back: '#2e2a30', body: '#5e5660', light: '#a89ea4', belly: '#ffb05a', plate: '#c8743a', wing: '#8a4a3a', wingFar: '#4a2a2a', bone: '#1c181c', eye: '#ffc04a', ember: '255, 140, 60' };
+export const drawFlameKeeper = (ctx, t, time) =>
+  drawDragon(ctx, t.x, t.y + 1, { facing: t.dir, scale: 0.78, jaw: t.near ? 0.2 + 0.2 * Math.max(0, Math.sin(time * 3)) : 0 }, FLAME_KEEPER, time);
+
 export function drawHoardKeeper(ctx, t, time) {
   const s = 0.62, x = t.x + 8, f = t.dir;
   drawDragon(ctx, x, t.y + 1, { facing: f, scale: s, jaw: t.near ? 0.25 + 0.25 * Math.max(0, Math.sin(time * 4)) : 0 }, KEEPER, time);

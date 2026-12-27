@@ -8,7 +8,7 @@
 //     lead into the soul palace) and a small temple (level 1) appears there. The soul obelisk at the
 //     palace's heart shares its awake flag, 'town' in progress.obelisks.
 //   - Upgrade the temple (levels 2-12): opens tower slots one at a time, from the middle out
-//     (BUILD.slotAt), caps how high towers can go (BUILD.towerLevelAt), and teaches the
+//     (BUILD.slotAt), caps how high towers can go (BUILD.towerLevelAt), and makes you ready for the
 //     spells that need that temple level. The slots lie in the layers of the soul (LAYERS), and
 //     opening a layer's first slot awakens that layer: the island you can walk on grows.
 //   - Build a tower in an open slot. Each school (nature, water, skies) needs its own obelisk
@@ -16,10 +16,12 @@
 //     city. At most BUILD.towersPerSchool towers of each school.
 //   - Upgrade towers (levels 2-7, up to the shrine's cap). A school's level is the sum of its
 //     towers' levels (two level-2 towers = level 4; three level-7 towers = 21, the most), and
-//     its spells unlock as that grows.
+//     you become ready for its spells as that grows.
+//   - Being ready isn't knowing: each spell is then taught by a teacher, for energy (lessons.js).
 import { BUILD } from './config.js';
 import { progress, spendEnergy } from './progress.js';
 import { SPELLS } from './spells/index.js';
+import { LESSON_PRICES, taughtIn } from './lessons.js';
 
 export const SCHOOLS = {
   nature: {
@@ -146,23 +148,46 @@ export function wakeForTest(id) {
   return true;
 }
 
-// Spells with `unlock` must be earned (see spells/index.js).
-export function isUnlocked(spell) {
+// Spells with `unlock` must be earned (see spells/index.js): first the temple or the school's towers must
+// be great enough (isReady), then a teacher teaches it, for energy (learnSpell). After that it's yours (isLearned).
+export function isLearned(spell) {
   if (spell.testOnly) return progress.testMode; // only in Test mode, and there from the start
+  return !spell.unlock || progress.learned[spell.id] === true;
+}
+export function isReady(spell) {
   const u = spell.unlock;
   if (!u) return true;
-  if (u.shrine) return progress.shrine >= u.shrine;
-  return schoolLevel(u.school) >= u.level;
+  return u.shrine ? progress.shrine >= u.shrine : schoolLevel(u.school) >= u.level;
+}
+// Ready, but not taught yet.
+export const canBeTaught = (spell) => !isLearned(spell) && isReady(spell);
+
+export const lessonPrice = (spell) => LESSON_PRICES[spell.id];
+export function learnSpell(spell) {
+  if (isLearned(spell)) return 'You know this spell already';
+  if (!isReady(spell)) return `Needs ${needsText(spell)}`;
+  if (!spendEnergy(lessonPrice(spell))) return short(lessonPrice(spell));
+  progress.learned[spell.id] = true;
+  return null;
+}
+// Test mode's obelisk keeper teaches everything you're ready for, for free. Returns what's new.
+export function learnForTest() {
+  const fresh = SPELLS.filter(canBeTaught);
+  for (const s of fresh) progress.learned[s.id] = true;
+  return fresh;
 }
 
-export function unlockText(spell) {
+// The level a spell needs, and what's still missing to learn it (for the spellbook).
+export function needsText(spell) {
   const u = spell.unlock;
   if (!u) return '';
-  if (u.shrine) return `Temple level ${u.shrine}`;
-  return `${SCHOOLS[u.school].name} towers: levels adding up to ${u.level} (now ${schoolLevel(u.school)})`;
+  if (u.shrine) return `temple level ${u.shrine}`;
+  return `${u.school === 'skies' ? 'sky' : u.school} towers adding up to level ${u.level} (now ${schoolLevel(u.school)})`;
 }
+export const unlockText = (spell) =>
+  `${isReady(spell) ? `Ready to learn for ${lessonPrice(spell)} energy` : `Needs ${needsText(spell)}`}. Taught in ${taughtIn(spell.id)}`;
 
-// Spells that a temple level, or a school reaching a level, would teach.
+// Spells that a temple level, or a school reaching a level, would make you ready for.
 export const spellsForShrine = (level) => SPELLS.filter((s) => s.unlock?.shrine === level);
 export const spellsForSchool = (school, level) =>
   SPELLS.filter((s) => s.unlock?.school === school && s.unlock.level === level);
