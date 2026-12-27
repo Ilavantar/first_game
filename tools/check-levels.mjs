@@ -296,10 +296,10 @@ for (const g of REGIONS) {
 }
 
 // 8. The high hunting grounds are for flying only: nobody on foot can jump up to an island from the ground, or from one
-// island to another at about its height or higher. Counted for the best jumpers: High jump, the lion and the wolf.
+// island to another at about its height or higher. Counted for the best jumpers: High jump, the lion, the wolf and the frog.
 // Every kind of enemy there is known, and circles clear of the rock.
 {
-  const { HUMAN, HIGH_JUMP, LION, WOLF_FORM, HIGH_FLYERS, ENEMY, TILE } = await import('../js/config.js');
+  const { HUMAN, HIGH_JUMP, FEATHER_LEAP, LION, WOLF_FORM, FROG, HIGH_FLYERS, ENEMY, TILE } = await import('../js/config.js');
   const map = MAPS.hunting.map, W = map[0].length, { pos } = placeRegions(HUNTING), o = pos.get('heights'), ground = pos.get('grounds').r;
   const solid = (c, r) => c < 0 || c >= W || r >= map.length || (r >= 0 && SOLID.has(map[r][c]));
   const tops = []; // everything you can stand on: { a, b (first and last column), r }
@@ -311,7 +311,7 @@ for (const g of REGIONS) {
       tops.push({ a, b: c, r });
     }
   });
-  const jumpers = [[HIGH_JUMP.speed, HUMAN.runSpeed, HUMAN.w], [LION.jumpSpeed, LION.runSpeed, LION.w], [WOLF_FORM.jumpSpeed, WOLF_FORM.runSpeed, WOLF_FORM.w]];
+  const jumpers = [[Math.max(HIGH_JUMP.speed, FEATHER_LEAP.speed), HUMAN.runSpeed, HUMAN.w], [LION.jumpSpeed, LION.runSpeed, LION.w], [WOLF_FORM.jumpSpeed, WOLF_FORM.runSpeed, WOLF_FORM.w], [FROG.jumpSpeed, FROG.runSpeed, FROG.w]];
   const G = HUMAN.gravity, DOWN = 8; // an island up to this many rows lower counts as about as high
   for (const to of tops.filter((t) => t.r < ground)) {
     for (const from of tops) {
@@ -339,7 +339,7 @@ for (const g of REGIONS) {
 // jumps don't even get onto it. No jump gets from there to the court of the simurgh; an elder dragon (the biggest form that flies) can fly all the way.
 // The gate in the city's floor is the only way into the crown, and nothing hunts in the city or the court.
 {
-  const { HUMAN, HIGH_JUMP, LION, WOLF_FORM, TILE } = await import('../js/config.js');
+  const { HUMAN, HIGH_JUMP, FEATHER_LEAP, LION, WOLF_FORM, FROG, TILE } = await import('../js/config.js');
   const meadow = MAPS.meadow, map = meadow.map, { pos } = placeRegions(REGIONS), east = pos.get('amberDen').c;
   const city = meadow.giantTree.havens.find((h) => h[4] === 'city'), court = meadow.giantTree.havens.find((h) => h[4] === 'court');
   const ground = pos.get('rootwood').r + 14, bough = pos.get('highBoughs').r + 25; // the last bough, under the storm hollow
@@ -377,12 +377,12 @@ for (const g of REGIONS) {
   };
   const human = { jump: HUMAN.jumpSpeed, run: HUMAN.runSpeed, w: HUMAN.w, h: HUMAN.h };
   const inside = ([x, r], a) => x / TILE > a[0] && x / TILE < a[0] + a[1] && r > a[2] && r <= a[3];
-  const high = climb({ ...human, jump: HIGH_JUMP.speed });
+  const high = climb({ ...human, jump: Math.max(HIGH_JUMP.speed, FEATHER_LEAP.speed) });
   if (!high.some((s) => inside(s, city))) problem('the great tree', `High jump doesn't get you up to the city: only to map row ${Math.min(...high.map((s) => s[1]))}`);
   else if (!high.some((s) => s[1] === bough)) problem('the great tree', `High jump doesn't get you up to the last bough: only to map row ${Math.min(...high.map((s) => s[1]))}`);
   if (high.some((s) => inside(s, court) || s[1] < bough)) problem('the great tree', 'High jump gets you past the last bough: only flying should');
   if (climb(human).some((s) => inside(s, city))) problem('the great tree', 'plain jumps get you up to the city: it should take High jump, a form or flying');
-  for (const K of [LION, WOLF_FORM]) if (climb({ jump: K.jumpSpeed, run: K.runSpeed, w: K.w, h: K.h }).some((s) => s[1] < bough)) problem('the great tree', 'an animal form jumps past the last bough: only flying should');
+  for (const K of [LION, WOLF_FORM, FROG]) if (climb({ jump: K.jumpSpeed, run: K.runSpeed, w: K.w, h: K.h }).some((s) => s[1] < bough)) problem('the great tree', 'an animal form jumps past the last bough: only flying should');
   // Flying: every tile a body w x h tiles big can be in, coming from the open sky.
   const reach = (w, h, shut = () => false) => {
     const W = east, fits = (c, r) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (r + y < 0 || solid(c + x, r + y) || shut(c + x, r + y)) return false; return true; };

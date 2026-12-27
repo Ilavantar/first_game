@@ -7,7 +7,8 @@
 //
 // Mind the road when you move a spell: what you need to reach a city must be taught before it. High jump
 // (the guide) or Bird form (the village) lead to the sky city and the harbour, Fish form (the village) or
-// Water breathing (the harbour) to the sea people, Mouse form (the village) to the deep caves.
+// Water breathing (the harbour) to the sea people, Mouse form (the village) to the deep caves,
+// High jump or wings to the bough folk.
 export const LESSONS = {
   guide: { place: 'your soul palace', spells: ['fireball', 'mend', 'highJump', 'comet', 'meteorStorm'] },
   sage: { place: 'the forest village', spells: ['thorn', 'mouse', 'wolfForm', 'bird', 'lionForm'] },
@@ -18,6 +19,7 @@ export const LESSONS = {
   tidesinger: { place: 'the city of the sea people', spells: ['nightVision', 'squidForm', 'lanternfish', 'tidalWave'] },
   runesmith: { place: 'the city of the dwarves', spells: ['golemForm', 'stormBlade'] },
   seer: { place: 'the city of the deep folk', spells: ['deepFreeze', 'maelstrom'] },
+  shaman: { place: 'the city of the bough folk', spells: ['featherLeap', 'tame', 'frogForm'] },
   elder: { place: 'the dragon kingdom', spells: ['dragon', 'fireRain', 'elderDragon'] },
 };
 
@@ -26,7 +28,7 @@ export const LESSON_PRICES = {
   // The temple's own
   fireball: 20, mend: 40, highJump: 60, comet: 150, meteorStorm: 320,
   // Nature
-  thorn: 20, mouse: 30, wolfForm: 45, bird: 70, lionForm: 90, golemForm: 140, brambleWall: 180, thornSwarm: 240,
+  thorn: 20, mouse: 30, wolfForm: 45, featherLeap: 60, tame: 80, bird: 70, lionForm: 90, frogForm: 110, golemForm: 140, brambleWall: 180, thornSwarm: 240,
   // Water
   waterBolt: 20, fish: 30, waterBreathing: 45, light: 50, nightVision: 80, invisibility: 90, squidForm: 130, lanternfish: 120,
   tidalWave: 180, deepFreeze: 240, maelstrom: 320,

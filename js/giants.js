@@ -11,6 +11,7 @@ import { moveAndCollide, boxOf } from './physics.js';
 import { GIANT } from './config.js';
 import { burst } from './effects.js';
 import { onScreen } from './view.js';
+import { isTamed } from './tamed.js';
 
 // Each map keeps its own giants (and their wounds) while you're away.
 export let giants = [];
@@ -19,7 +20,7 @@ const giantsByMap = new Map();
 export function setupGiants(mapId, level) {
   if (!giantsByMap.has(mapId)) {
     giantsByMap.set(mapId, (level.giants ?? []).map(([c, r, patrol], i) => ({
-      home: c * TILE, range: patrol * TILE,
+      home: c * TILE, homeY: r * TILE, range: patrol * TILE,
       x: c * TILE, y: r * TILE, w: GIANT.w, h: GIANT.h, vx: 0, vy: 0, onGround: false,
       facing: i % 2 ? 1 : -1,
       hp: GIANT.hp, alive: true, respawnT: 0,
@@ -51,7 +52,7 @@ let target = null;
 export function updateGiants(dt, tgt) {
   target = tgt;
   for (const g of giants) {
-    if (!g.alive) continue;
+    if (!g.alive || isTamed(g)) continue; // taming.js moves a tamed one
     g.hitT -= dt; g.flashT -= dt; g.stateT -= dt; g.calmT -= dt;
     if (g.state === 'return') g.hp = Math.min(GIANT.hp, g.hp + GIANT.returnHeal * dt);
     else if (g.calmT <= 0) g.hp = Math.min(GIANT.hp, g.hp + GIANT.regen * dt); // heals when left alone

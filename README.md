@@ -64,9 +64,12 @@ You start with no spells. Each one takes two things: your soul must be ready for
 | Thorn dart: a fast thorn that flies through 2 enemies | nature level 1 |
 | Mouse form: tiny, fits through tiny tunnels, and giants don't notice it (no swimming: water turns you back) | nature level 2 |
 | Wolf: runs much faster than a human and bites | nature level 3 |
+| Feather leap: High jump's leap, and landing never hurts, however far you fall | nature level 4 |
 | Bird form | nature level 5 |
+| Taming charm: tames the creature it hits, which then fights for you for 45 seconds; higher nature levels tame stronger creatures | nature level 5 |
 | Mountain lion: fast, jumps higher than a human and hits harder than the wolf | nature level 6 |
 | Earth golem: a hulking golem of mossy stone, slow and earthbound but hard to hurt and immune to shots, with its own stone fist and two spells | nature level 7 |
+| Frog: jumps nearly as high as High jump, survives long falls, strikes with its tongue and hurts what touches it | nature level 8 |
 | Bramble wall: a thicket of giant thorns ahead of you that hurts enemies and stops shots | nature level 10 |
 | Thorn swarm: twelve thorns that seek out enemies by themselves | nature level 12 |
 | Magic wave: a tall wave of sky magic, much bigger (easier to hit with) than a fireball | skies level 1 |
@@ -102,6 +105,27 @@ A school's level is the levels of all its towers added up (see below).
 - Elder dragon: the sky school's last and mightiest spell, and the sky dragon's opposite: not a serpent but a huge, heavy western dragon (dark crimson with a golden plated belly, great bat wings, swept-back horns, a spiked tail with a spade tip and a fire glowing in its chest). Its whole body counts (84 x 60, nearly 3 blocks wide and 2 tall, `ELDER` in `js/config.js`), so it needs room to change and can't squeeze through gaps. It flies on slow wing beats for as long as you like (no stamina bar) and hovers when you let go; on the ground it stalks on all fours with its wings folded along its back (they unfold as it takes off). It takes only 12% of any hit's damage (about 8 times a human's health; a giant's blow still fells it) and is never knocked back. Everything it does hits far harder: the sword button (now claws) rakes a huge sweep in front of it that counts as 8 sword hits, enough to fell a drake in one blow. Its spell bar holds **Inferno**, a cone of 11 huge fire bolts aimed with the joystick, each flying on through 2 enemies and hitting 4 times as hard as a fireball (`INFERNO`); **Dragon roar**, a ring of fiery force that blasts out all round it (reaching about 9 blocks), hits everything it reaches 4 times as hard and burns spitters' globs and drakes' fire out of the air (`ROAR`, 3 second recharge); and turning back into a human. Touching water turns it back. It lives in `js/forms/elder.js`. Hits from any attack or spell can count as more than one (`power` on projectiles, `attackPower` on forms): enemies, giants, drakes and sharks all lose that many hits of health.
 - Wolf: a silver wolf (the enemy shadow wolves are near-black). It runs at 340 (a human: 200), jumps as high as a human but much further, and bounds up ledges one block high without slowing down. The sword button (now jaws) **bites** for 2 sword hits. It has no spells: the spell button turns you back. Falls don't hurt it, and it can wade through shallow water, but deeper water turns it back. Its numbers are in `WOLF_FORM` in `js/config.js`.
 - Mountain lion: a tawny cougar. It runs at 300 and bounds up ledges like the wolf, jumps about 6 blocks high (a human: 3.7; let go of jump early for a shorter one), and the sword button (now claws) **swipes** for 4 sword hits. It has no spells either, and falls and water work as for the wolf. Its numbers are in `LION` in `js/config.js`. How both move is in `js/forms/runner.js`; how each looks is in `js/forms/wolf.js` and `js/forms/lion.js`.
+- Feather leap: the same leap as High jump (`FEATHER_LEAP` in `js/config.js`), hold for height, let go to stop rising. From casting it until you next touch the ground or water, no fall hurts you, however deep.
+- Frog: a giant tree frog, made for climbing the great tree (`FROG` in `js/config.js`). It jumps about 9 blocks high, again and again, runs as fast as a human and swims faster than one (with a human's breath). Only falls of more than 30 blocks hurt it (a human: 5). The sword button flicks out its **tongue** where the joystick points, up to about 4 blocks away and as hard as 3 sword hits; walls stop it, and it catches shots like a sword does. Its **poison skin** hits whatever touches it for 2 sword hits, over and over (`js/poison.js`), but being touched still hurts you too. It takes 80% of the damage a human takes, and has no spells.
+- Taming charm: throw it where you aim; it bends a little toward a creature it would just miss. The creature it hits **follows you and fights for you** for 45 seconds: a green ring and a bar over its head show that it's tame and how long. It can't hurt you, and nothing hurts it. One at a time: taming another lets the first go. It goes for enemies near you, but it won't pick a fight with a giant or a huge sea monster that isn't after you. Left behind, it appears at your side; when its time is up, or you leave the map, it's back at its home. It recharges in 6 seconds. Which creatures it works on depends on your **nature level** (`TAME.kinds` in `js/config.js`; the spellbook shows where you are):
+
+  | Nature level | Creatures you can tame from there |
+  |---|---|
+  | 5 | bat, glimmer, red hunter, cave crawler, leaf hornet |
+  | 6 | shadow wolf, stinging jelly |
+  | 7 | spitter, storm wisp |
+  | 8 | green hunter, shark |
+  | 9 | bark stalker, giant eagle, lantern squid |
+  | 10 | gargoyle, shade, gulper eel |
+  | 11 | ironwing |
+  | 12 | thornback, warden, anglerfish |
+  | 13 | drake |
+  | 15 | storm wyvern |
+  | 16 | stone sentinel |
+  | 19 | thunder eagle |
+  | 21 | giant |
+
+  The amberhide, cave spiders, rockmaws, snapjaws and the huge monsters of the deep can't be tamed.
 - Earth golem: the nature school's greatest form, a hulking golem of mossy stone with glowing green runes on its chest and a little yellow flower growing out of the moss on its back. It's big (44 x 66, about 1.5 blocks wide and 2 tall, `GOLEM` in `js/config.js`), so it needs room to change. It plods along at about half a human's speed and **can't jump**: the jump button does nothing, though it heaves itself up a ledge one block high as it walks into it (no higher). It takes only 15% of any hit's damage (almost 7 times a human's health; a giant's blow still fells it), is never knocked back, and **shots bounce off its stone**: thornback quills, spitter globs and drake fire do it no harm. Everything it does hits hard: the sword button (now a stone fist) slams a punch in front of it that counts as 6 sword hits. Its spell bar holds **Earthquake**, which pounds the ground and sends a shockwave rolling away along it each way (about 9 blocks, stopping at a wall or a drop), hitting everything on its way 4 times as hard as a fireball (`QUAKE`, needs ground underfoot); **Boulder**, a boulder hurled where the joystick points that flies in an arc, crashes on through 2 enemies and hits 6 times as hard as a fireball (`BOULDER`); and turning back into a human. Touching water turns it back. It lives in `js/forms/golem.js`.
 
 ### Great spells
@@ -130,12 +154,12 @@ From left to right:
 - **The rootwood**: deep forest at the west edge of the world, all round the foot of the **great tree**. **Bark stalkers** pass for fallen branches here, and **snapjaws** grow between the roots (see Beasts below). In the east, steps of earth lead over the cliff to the amber den and the mesas.
 - **The great tree**: a tree so big that it's a land of its own, from the forest floor up to just under the celestial wind. You can see it from far off. You can't get onto it with ordinary jumps: it takes **High jump**, a form that jumps far, or wings. From the ground up:
   - **The great trunk**: from bough to bough up the outside, in through a knothole, up the ledges of the hollow heart of the tree, and out again onto the windy boughs, with stalkers, snapjaws and **leaf hornets** in the way. A miss costs you: falls hurt, and it's a long way back. Side boughs hold gems, heartwood and eagle plumes. At the top, a gap in the leaves is the **gate** of the city, and **giant eagles** nest round it.
-  - **The city of the bough folk**: decks and round leaf-roofed houses on the boughs, rope lanterns, a font of golden sap, the hall of the elders cut into the trunk itself, a meditation shrine and a **trader**. Nothing hunts you here. The gate is the only way into the crown, for flyers too. The way on is a hole in the roof, in the east.
+  - **The city of the bough folk**: decks and round leaf-roofed houses on the boughs, rope lanterns, a font of golden sap, the hall of the elders cut into the trunk itself, a meditation shrine, a **trader** and, by the totem near the gate, the **shaman**, who teaches spells for getting around the tree. Nothing hunts you here. The gate is the only way into the crown, for flyers too. The way on is a hole in the roof, in the east.
   - **The high boughs**: harder leaps over the city's roof, and a last bough where the climb ends. Over it is the **storm hollow**, where the **thunder eagles** keep watch.
   - **The court of the simurgh**: up through a hole in the leaves in the west of the storm hollow. **Only flying gets you there**, past all the thunder eagles at once: a bird has barely the breath for it, a raven or a dragon has more to spare. Inside: a hall of turquoise and gold, a mirror pool, singing birds, a meditation shrine, and the **simurgh** herself on her nest. She talks, and she buys a few very special things. Her feathers lie on the high perches. Nothing hunts you here either.
   - **Falling leaves** in the city and in the court carry you gently down to the foot of the tree: push up in them.
 
-  `node tools/check-levels.mjs` climbs the tree with simulated jumps: High jump has to reach the city and the last bough, plain jumps mustn't get to the city, no jump at all may reach the court, and an elder dragon must fit all the way up.
+  `node tools/check-levels.mjs` climbs the tree with simulated jumps: High jump has to reach the city and the last bough, plain jumps mustn't get to the city, no jump at all (the frog's included) may reach the court, and an elder dragon must fit all the way up.
 - **The amber den**: a wide cave in the cliff between the rootwood and the mesas, past all the thornbacks if you come from the east. It's the way into the burrows for those without mouse form. Where it narrows sleeps the **amberhide**, a huge old cave bear (see Beasts below), under a roof too low to sneak over it. Beat it and it's gone for good (it's saved). Past it, a shaft with ledges leads down, and a tunnel runs back east into the amber vault. You can walk it both ways, in any form.
 - **The mesas**: forest broken by tall mesas of rock, with the great tree behind it in the distance. **Thornbacks** keep watch from the high ground and pelt you with quills (see Beasts below). A gem sits on the middle mesa, right under one's nose. A **burrow** at the foot of the rock pillar leads down into the burrows (mouse form only).
 - **The deepwood**: an old, dark forest where two packs of **shadow wolves** hunt (see Beasts below), with a gem over a mossy mound. A **burrow** opens between the roots at its west edge (mouse form only). You can't walk here from the village: get over the hill with **High jump** or a flying form, or run through the hill's tiny tunnel as a **mouse**. Going back is easier: on the deepwood's east side a ridge steps up to the top of the hill (mind the drop on the other side).
@@ -424,6 +448,7 @@ Growing the temple and the towers only makes you ready for a spell. To learn it,
 | Tide singer | the city of the sea people, by the palace | Night vision (80), Squid (130), Lanternfish (120), Tidal wave (180) |
 | Runesmith | the city of the dwarves, by the forge | Earth golem (140), Storm blade (420) |
 | Seer of the still water | the city of the deep folk, by the throne | Deep freeze (240), Maelstrom (320) |
+| Shaman of the bough folk | the city of the bough folk, by the totem near the gate | Feather leap (60), Taming charm (80), Frog (110) |
 | Keeper of the first flame | the dragon kingdom, below the king's hall | Sky dragon (400), Fire rain (450), Elder dragon (800) |
 
 The first time you enter the soul palace, the **spirit guide** glides up to you and explains all this. The spells you know are in `progress.learned`. Saves from before there were teachers keep every spell they had.
@@ -474,9 +499,10 @@ The game is built so new content is added, not rewritten:
 - `js/camp.js`: the hunting grounds' scenery (tents, fire, racks, lookouts, skulls, tall grass), listed in `camp` in the level data.
 - `js/village.js`: the forest people's village. Its huts, obelisk, campfire, lanterns and villagers are listed in `village` in the level data.
 - `js/spells/`: one file per spell, listed in `spells/index.js`. A spell is `{ id, name, description, color, icon, cooldown, cast(player) }`. Add a file, one line to the list, and a teacher and price in `js/lessons.js`; the spellbook and slots pick it up. The spellbook files a spell under the school in its `unlock` (shrine spells under Shrine).
-- `js/forms/`: one file per player form (human, fish, lanternfish, squid, bird, mouse, wolf, mountain lion, white raven, blue phoenix...), listed in `forms/index.js`. A form is `{ id, w, h, update, draw, ... }`. A shape-shift spell just calls `setForm(player, 'id')`. A form can have spells of its own (`spells: [...]`, listed in `FORM_SPELLS` in `js/spells/index.js`), which replace the quick slots while in that form.
+- `js/forms/`: one file per player form (human, fish, lanternfish, squid, bird, mouse, wolf, mountain lion, frog, white raven, blue phoenix...), listed in `forms/index.js`. A form is `{ id, w, h, update, draw, ... }`. A shape-shift spell just calls `setForm(player, 'id')`. A form can have spells of its own (`spells: [...]`, listed in `FORM_SPELLS` in `js/spells/index.js`), which replace the quick slots while in that form.
 - `js/physics.js`: shared body physics. Any body `{ x, y, w, h, vx, vy }` can move and collide with the level.
 - `js/spellUI.js`: quick slots, spellbook, casting.
+- `js/taming.js`: the Taming charm: what it works on, and how a tamed creature follows you and fights. A new kind of enemy needs a line in `TAME.kinds` in `js/config.js` (and its drawing states in `POSES`), or one in `UNTAMED`. `js/tamed.js`: is this creature tame? `js/poison.js`: the frog's skin.
 - `js/player.js`: player state, form switching, hits, breath and wing stamina bars.
 - `js/main.js`: canvas, game loop, collisions, camera. It also watches the frame rate: on a phone too slow to keep up, it draws the game a little less sharp (fewer pixels to fill each frame), step by step, until it runs smoothly (`RENDER` in `js/config.js`). Once it runs smoothly again for a while (say after a fight), it tries one step sharper; if that's too slow again it waits longer before the next try. Fast phones never notice. `game.sharpness` in the browser console shows the level in use.
 - `js/sprites.js`: `stamp()` draws something that looks the same every frame (a tree, a wolf in one pose) once into a small picture and then stamps it, which is much cheaper on a phone than filling all its shapes each frame. Use it for scenery or creatures that appear many times on screen.
@@ -517,7 +543,7 @@ A defeated enemy stays gone for 2 minutes, and then only comes back while its sp
 The red bar in the top-left corner is your health (100). You lose it:
 
 - 20 when an enemy hits you,
-- from long falls as a human: falls of up to 5 blocks are safe, then it's 10 per extra block (water, and bird or fish form, break a fall),
+- from long falls as a human: falls of up to 5 blocks are safe, then it's 10 per extra block (water, the other forms and Feather leap break a fall; a frog is hurt only by falls of more than 30 blocks),
 - 15 per second while drowning, once the oxygen bar is empty.
 
 At 0 you respawn at the start with full health, and your bag spills where you fell (see The bag). The amounts are in `PLAYER` in `js/config.js`.
