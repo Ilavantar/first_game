@@ -9,6 +9,9 @@ import { boxOf, roomFor } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyTouch, enemyEnergy, isTouchable, enemyShots, clearEnemyShots } from './enemies.js';
 import { fireballs, updateFireballs, drawFireballs, drawWaterMagic, strike, shotOn, shotOnBox, shotOnParts, clearFireballs } from './projectiles.js';
 import { setFoes, thawed, thawAll, updateFrozen, drawFrozen, drawStunned, brittle, blow } from './foes.js';
+import { updateTaming, drawTamed, letGo } from './taming.js';
+import { isTamed } from './tamed.js';
+import { updatePoison } from './poison.js';
 import { updateInk, drawInk, clearInk } from './ink.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
 import { updateGems, drawGems, gems, setupGems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs, clearEnergyOrbs } from './pickups.js';
@@ -97,6 +100,7 @@ let enemies = [];
 const enemiesByMap = new Map();
 function enterMap(id, entry, form = 'human') {
   const data = MAPS[id];
+  letGo(); // a tamed creature stays in its own map
   mapId = id;
   loadLevel(data);
   setupLandmarks(data);
@@ -250,7 +254,8 @@ function update(dt) {
   const noticed = deadT <= 0 && !(player.vanish > 0); // nothing sees you while invisible
   updateInk(dt); // the squid's ink stuns what it touches
   updateFrozen(dt); // enemies frozen by Deep freeze or stunned by ink don't move, and can't hurt you
-  const enemyNote = updateEnemies(near.filter(thawed), dt, noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs);
+  const shots = fireballs.filter((f) => !f.still && f.kind !== 'tame'); // what the clever ones dodge
+  const enemyNote = updateEnemies(near.filter(thawed), dt, noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, shots);
   if (enemyNote) toast(enemyNote, 3600);
   // Defeated enemies come back only after a long wait, and only where you can't see them appear.
   // Enemies in the maps you're not in count down too, and can come back any time.
@@ -272,7 +277,7 @@ function update(dt) {
   });
   // Drakes hunt you (in any form) and dodge your spells; only the ones near you move. Nothing hunts you in the dragon kingdom, or in the great tree's city and court.
   const hunted = deadT <= 0 && !inDragonKingdom(player) && !inTreeHaven(player);
-  updateDrakes(dt, hunted && noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs,
+  updateDrakes(dt, hunted && noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, shots,
     (d) => thawed(d) && Math.abs(d.x - player.x) < viewW + WORLD.activeMargin && Math.abs(d.y - player.y) < viewH + WORLD.activeMargin);
   updateDrakeRespawns(dt, mapId, (d) => {
     const mx = d.rx + 80, my = d.ry + 80;
@@ -317,6 +322,9 @@ function update(dt) {
   const regained = updateDeathDrops(player, dt, deadT <= 0);
   if (regained) toast(Object.entries(regained).map(([k, n]) => `${n} ${n === 1 ? ITEMS[k].name : ITEMS[k].plural}`).join(', ') + ' back in your bag', 2200);
   updateFireballs(dt);
+  updatePoison(deadT <= 0 ? player : null);
+  const tameNote = updateTaming(dt, deadT <= 0 ? player : null);
+  if (tameNote) toast(tameNote, 3200);
   updateEffects(dt);
 
   const sb = swordBox(player);
@@ -325,7 +333,7 @@ function update(dt) {
   const immune = isImmune(player); // God mode, the paradise bird's Sun veil
   const shotProof = immune || !!formOf(player).shotProof; // the earth golem: shots fired at it bounce off
   for (const e of near) {
-    if (!e.alive || !isTouchable(e)) continue;
+    if (!e.alive || isTamed(e) || !isTouchable(e)) continue;
     if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r, sb)) {
       const hit = hitEnemy(e, player.x, player.y - player.h / 2, brittle(e, sp));
       if (hit === 'killed') { burst(e.x, e.y, '#c79bff'); dropEnergy(e.x, e.y, enemyEnergy(e)); }
@@ -351,7 +359,7 @@ function update(dt) {
 
   // Giants: a sword or fireball chips at their huge health; any touch of theirs is deadly.
   for (const g of giants) {
-    if (!g.alive) continue;
+    if (!g.alive || isTamed(g)) continue;
     const gb = boxOf(g);
     let hit = null;
     if (deadT <= 0 && sb && overlapsBox(sb, gb)) hit = hitGiant(g, brittle(g, sp));
@@ -368,7 +376,7 @@ function update(dt) {
 
   // Beasts: a sword or any spell hurts them; touching one hurts you (a wolf's pounce most of all).
   for (const b of beasts) {
-    if (!b.alive || b.buried) continue; // a rockmaw under the floor
+    if (!b.alive || b.buried || isTamed(b)) continue; // a rockmaw under the floor
     const bb = beastBody(b), reach = beastReach(b);
     let hit = null, hx = player.x;
     if (deadT <= 0 && sb && overlapsBox(sb, bb)) hit = hitBeast(b, player.x, brittle(b, sp));
@@ -405,7 +413,7 @@ function update(dt) {
 
   // Drakes: the sword reaches a little further (their wings); any spell hits them, if it doesn't miss.
   for (const d of drakes) {
-    if (!d.alive) continue;
+    if (!d.alive || isTamed(d)) continue;
     let hit = null, fx = player.x, fy = player.y - player.h / 2;
     if (deadT <= 0 && sb && circleHitsBox(d.x, d.y, d.r + 6, sb)) hit = hitDrake(d, fx, fy, true, brittle(d, sp));
     const f = shotOn(d);
@@ -418,7 +426,7 @@ function update(dt) {
   }
   // Sharks: a sword or a water bolt hurts them; only their lunge bites.
   for (const s of sharks) {
-    if (!s.alive) continue;
+    if (!s.alive || isTamed(s)) continue;
     let hit = null;
     if (deadT <= 0 && sb && circleHitsBox(s.x, s.y, s.r + 6, sb)) hit = hitShark(s, player.x, player.y - player.h / 2, brittle(s, sp));
     const f = shotOn(s);
@@ -434,7 +442,7 @@ function update(dt) {
   }
   // The monsters of the abyss: the big ones have many parts to hit, and more than one way to hurt you.
   for (const m of monsters) {
-    if (!m.alive || Math.abs(m.x - player.x) > viewW + WORLD.activeMargin || Math.abs(m.y - player.y) > viewH + WORLD.activeMargin) continue;
+    if (!m.alive || isTamed(m) || Math.abs(m.x - player.x) > viewW + WORLD.activeMargin || Math.abs(m.y - player.y) > viewH + WORLD.activeMargin) continue;
     const parts = monsterParts(m), mid = player.y - player.h / 2;
     let hit = null, at = m;
     const cut = deadT <= 0 && sb && parts.find((q) => circleHitsBox(q.x, q.y, q.r + 5, sb));
@@ -457,7 +465,7 @@ function update(dt) {
   }
   // Gargoyles, storm wyverns and wisps.
   for (const e of skyFoes) {
-    if (!e.alive || Math.abs(e.x - player.x) > viewW + WORLD.activeMargin || Math.abs(e.y - player.y) > viewH + WORLD.activeMargin) continue;
+    if (!e.alive || isTamed(e) || Math.abs(e.x - player.x) > viewW + WORLD.activeMargin || Math.abs(e.y - player.y) > viewH + WORLD.activeMargin) continue;
     const mid = player.y - player.h / 2;
     let hit = null;
     if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r + 5, sb)) hit = hitSkyFoe(e, player.x, mid, brittle(e, sp));
@@ -622,6 +630,7 @@ function draw() {
   drawMonsterLights(ctx, time);
   drawFrozen(ctx, time);
   drawStunned(ctx, time);
+  drawTamed(ctx, time);
   drawClamLights(ctx, time);
   drawForageLights(ctx, time);
   drawEffects(ctx);

@@ -27,6 +27,9 @@ import highJump from './highJump.js';
 import mouseForm from './mouseForm.js';
 import wolfForm from './wolfForm.js';
 import lionForm from './lionForm.js';
+import featherLeap from './featherLeap.js';
+import frogForm from './frogForm.js';
+import tame from './tame.js';
 import ravenForm from './ravenForm.js';
 import godMode from './godMode.js';
 import magicWave from './magicWave.js';
@@ -68,7 +71,7 @@ import skyBlade from './skyBlade.js';
 import stormBlade from './stormBlade.js';
 import fireRain from './fireRain.js';
 
-export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, phoenixForm, paradiseForm, dragonForm, elderForm, mouseForm, wolfForm, lionForm, golemForm, mend, highJump, thornDart, waterBolt, waterBreathing, light, lanternfishForm, nightVision, invisibility, squidForm, magicWave, levitation,
+export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, phoenixForm, paradiseForm, dragonForm, elderForm, mouseForm, wolfForm, lionForm, golemForm, frogForm, mend, highJump, featherLeap, tame, thornDart, waterBolt, waterBreathing, light, lanternfishForm, nightVision, invisibility, squidForm, magicWave, levitation,
   comet, meteorStorm, brambleWall, thornSwarm, tidalWave, deepFreeze, maelstrom, thunderbolt, tornado,
   skyBlade, stormBlade, fireRain];
 export const FORM_SPELLS = [phoenixFlame, rainbowDash, tailwind, sunVeil, lightning, dragonFire, inferno, dragonRoar, earthquake, boulder, waterLance, inkCloud, vanish]; // God mode first: top of the book in Test mode, hidden otherwise

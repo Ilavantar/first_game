@@ -41,6 +41,7 @@ export function createPlayer() {
     ambush: false,   // the swing under way (or the last one) began while invisible: it hits harder
     stamina: BIRD.maxStamina,
     hp: PLAYER.maxHp,
+    softFall: false, // in the air after a Feather leap: landing won't hurt
     hitFlash: 0,     // > 0 shortly after losing health (red tint)
     fallTop: PLAYER_START.y, // highest point of the current fall
   };
@@ -78,6 +79,7 @@ export function setForm(p, id) {
   p.nightVision = 0; // or keeps the Night vision spell
   p.dash = p.tailwind = p.veil = 0; // and only the paradise bird keeps its spells
   p.vanish = 0; // you're seen as you change
+  p.softFall = false; // the Feather leap was the human's
   p.canCutJump = false;
   pushOut(p); // e.g. turning human under a low platform: nudge out of the block
 }
@@ -116,16 +118,20 @@ export function updatePlayer(p, dt) {
   if (blown !== null && p.vy) p.vy = own; // unless it met something solid
   f.afterMove?.(p);
 
-  // Falling: only a human falls hard. Water and the other forms break the fall.
-  if (p.form !== 'human' || p.inWater || p.levitate > 0) p.fallTop = p.y;
+  // Falling: only a human falls hard, and a frog from very high up (its `safeFall`). Water, the other forms and
+  // the Feather leap break the fall.
+  const safeFall = p.form === 'human' ? PLAYER.safeFall : f.safeFall ?? Infinity;
+  if (safeFall === Infinity || p.inWater || p.levitate > 0 || p.softFall) p.fallTop = p.y;
   else if (!p.onGround) p.fallTop = Math.min(p.fallTop, p.y);
   else {
     if (!wasOnGround) {
-      const drop = p.y - p.fallTop - PLAYER.safeFall;
+      const drop = p.y - p.fallTop - safeFall;
       if (drop > 0) damagePlayer(p, Math.ceil((drop / 32) * PLAYER.fallDamage));
     }
     p.fallTop = p.y;
   }
+
+  if (p.onGround || p.inWater) p.softFall = false;
 
   // Levitation runs out on its own, and water breaks it. Once it's over, the ground (or water) readies the next.
   p.levitate = p.inWater ? 0 : Math.max(0, p.levitate - dt);

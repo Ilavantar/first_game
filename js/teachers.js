@@ -13,6 +13,7 @@ import { drawFolk } from './steamCity.js';
 import { drawMerfolk } from './seaCity.js';
 import { drawDwarf } from './dwarfCity.js';
 import { drawDeepFolk } from './deepCity.js';
+import { drawBoughFolk } from './giantTree.js';
 import { drawFlameKeeper } from './dragonKingdom.js';
 
 const TAU = Math.PI * 2;
@@ -187,6 +188,23 @@ export const TEACHER_KINDS = {
     person: (ctx, t, time) => drawDeepFolk(ctx, { x: t.x, y: t.y - 24, dir: t.dir, t: time, pause: 1, robe: '#2f6a8a', skin: '#c8d8f0', staff: true }),
     color: '120, 245, 225',
   },
+  shaman: {
+    name: 'Shaman of the bough folk',
+    menu: 'learn',
+    near: 2.2,
+    greeting: 'The tree told me somebody was climbing. It also told me how often you fell. Sit by my drum.',
+    talk: [
+      'A leaf falls from the top of the tree and is never hurt. It doesn\'t fight the fall. That is the whole secret of the Feather leap.',
+      'My grandmother was a frog every summer. She climbed from the roots to the high boughs before breakfast, and nothing dared to bite her twice.',
+      'As a frog you may fall a long way and laugh about it. Not from the top of the tree. Grandmother tried.',
+      'Every creature will walk with you for a while, if your soul is green enough. A bat asks for little. A thunder eagle wants to see nature towers as tall as this tree.',
+      'A tamed creature is a guest, not a servant. When the charm fades it goes home. Some guests don\'t come at all: the old bear in the amber den, for one.',
+    ],
+    stall: (ctx, t, time) => drawDrum(ctx, t, time),
+    light: book(NATURE, 22, 46),
+    person: (ctx, t, time) => drawShaman(ctx, t, time),
+    color: NATURE,
+  },
   elder: {
     name: 'Keeper of the first flame',
     menu: 'learn',
@@ -284,4 +302,38 @@ function drawRuneStone(ctx, t, time) {
   ctx.fillStyle = '#6f6a7a'; ctx.beginPath(); ctx.moveTo(x - 9, y - 30); ctx.lineTo(x - 1, y - 37); ctx.lineTo(x + 1, y); ctx.lineTo(x - 11, y); ctx.fill();
   ctx.strokeStyle = `rgba(140, 255, 150, ${0.6 + 0.35 * Math.sin(time * 1.6)})`; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(x, y - 28); ctx.lineTo(x, y - 9); ctx.moveTo(x, y - 25); ctx.lineTo(x + 5, y - 20); ctx.lineTo(x, y - 16); ctx.moveTo(x, y - 14); ctx.lineTo(x - 5, y - 10); ctx.stroke();
+}
+
+// The shaman's place: a painted drum on three legs, and a tree frog sitting on it.
+function drawDrum(ctx, t, time) {
+  const x = t.x - 34, y = t.y;
+  ctx.strokeStyle = '#4a3220'; ctx.lineWidth = 3;
+  for (const d of [-9, 0, 9]) { ctx.beginPath(); ctx.moveTo(x + d * 0.7, y - 8); ctx.lineTo(x + d * 1.2, y); ctx.stroke(); }
+  ctx.fillStyle = '#7a4a2c'; ctx.fillRect(x - 13, y - 24, 26, 17);
+  ctx.strokeStyle = '#e8c070'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); for (let i = 0; i <= 6; i++) ctx[i ? 'lineTo' : 'moveTo'](x - 13 + i * 26 / 6, y - (i % 2 ? 9 : 21)); ctx.stroke();
+  ctx.fillStyle = '#f0dfb8'; ctx.beginPath(); ctx.ellipse(x, y - 24, 13, 3.6, 0, 0, TAU); ctx.fill();
+  const puff = 1 + 0.35 * Math.max(0, Math.sin(time * 2.4)); // its throat
+  ctx.fillStyle = '#f2e88a'; ctx.beginPath(); ctx.ellipse(x + 4, y - 27, 3.6 * puff, 2.6 * puff, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#58b03c'; ctx.beginPath(); ctx.ellipse(x, y - 29, 7, 4.4, -0.25, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#e0602a'; ctx.beginPath(); ctx.arc(x + 4, y - 33, 2.2, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#1a1210'; ctx.fillRect(x + 3.6, y - 34, 1, 2.4);
+}
+
+// One of the bough folk in moss green, with antlers of twigs and a staff hung with leaves and a glowing seed.
+function drawShaman(ctx, t, time) {
+  const d = t.dir, x = t.x, y = t.y, sway = Math.sin(time * 1.6) * 1.2;
+  drawBoughFolk(ctx, { x, y, dir: d, home: t.home ?? t.x, pause: 1, step: 0, size: 1.2, robe: '#3f6a3c', sash: '#e8c070', crest: '#9ce070', skin: '#8a5a3c' }, time);
+  ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.lineCap = 'round';
+  ctx.strokeStyle = '#c8a878'; ctx.lineWidth = 2.2;
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(1 + s * 3, -40); ctx.quadraticCurveTo(1 + s * 9, -44, 1 + s * 9, -54); ctx.moveTo(1 + s * 7.5, -46); ctx.lineTo(1 + s * 13, -50); ctx.stroke(); }
+  ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(13, -42); ctx.quadraticCurveTo(13, -54, 20, -53); ctx.quadraticCurveTo(25, -50, 21, -46); ctx.stroke();
+  const g = ctx.createRadialGradient(20, -40, 0, 20, -40, 12), k = 0.6 + 0.25 * Math.sin(time * 2.5);
+  g.addColorStop(0, `rgba(200, 255, 150, ${k})`); g.addColorStop(1, 'rgba(150, 230, 100, 0)');
+  ctx.fillStyle = g; ctx.fillRect(8, -52, 24, 24);
+  ctx.fillStyle = '#eaffc8'; ctx.beginPath(); ctx.arc(20 + sway * 0.4, -40, 2.8, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#7ac05a';
+  for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.ellipse(10 - i, -36 + i * 7, 4.5, 2, 0.8 + sway * 0.1, 0, TAU); ctx.fill(); }
+  ctx.restore();
 }

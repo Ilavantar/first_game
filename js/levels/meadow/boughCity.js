@@ -64,7 +64,7 @@ export default {
 
   // Who you can talk to (see traders.js): [column, deck row, kind].
   traders: [
-    [126, 23, 'bough'],
+    [126, 23, 'bough'], [45.6, 32, 'shaman'],
   ],
 
   // The falling leaves: push up in them to be carried down to the foot of the tree. area: [first column, width, top row, bottom row].

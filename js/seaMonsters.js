@@ -260,7 +260,7 @@ function swim(m, dt) {
 }
 
 // Each joint keeps its distance from the one before it.
-function trail(m) {
+export function trail(m) {
   const gap = m.K.joints ? m.K.gap : 9;
   let px = m.x, py = m.y;
   for (const b of m.body) {

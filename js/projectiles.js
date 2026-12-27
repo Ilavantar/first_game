@@ -1,7 +1,7 @@
 // Spell projectiles (each with a power: how many ordinary hits it counts as, 1 for most): fireballs, thorn darts, water bolts, magic waves, phoenix flames and lightning share one list, so every
 // collision check in main.js handles them all. Each kind has its own look and rules.
 import { isSolid, waterAt } from './level.js';
-import { FIREBALL, THORN, WATER_BOLT, WAVE, PHOENIX_FLAME, LIGHTNING, DRAGON_FIRE, INFERNO, ROAR, QUAKE, BOULDER, WATER_LANCE, MAELSTROM } from './config.js';
+import { FIREBALL, THORN, WATER_BOLT, WAVE, PHOENIX_FLAME, LIGHTNING, DRAGON_FIRE, INFERNO, ROAR, QUAKE, BOULDER, WATER_LANCE, MAELSTROM, TAME, GLOB } from './config.js';
 import { burst } from './effects.js';
 import { GREAT_KINDS, updateGreat, explode, drawGreat, drawGreatOverWater } from './greatSpells.js';
 
@@ -19,6 +19,10 @@ const KINDS = {
   quake: { ...QUAKE, inWater: false, grounded: true }, // the earth golem's shockwaves: roll along the ground, stop at a drop
   boulder: { ...BOULDER, inWater: false },            // the earth golem's boulder: thrown in an arc (gravity)
   lance: { ...WATER_LANCE, inWater: true },           // the squid's jet of water
+  tame: { speed: TAME.speed, range: TAME.range, radius: TAME.radius, inWater: true, pierce: 0 }, // the Taming charm: never hurts (see taming.js)
+  glob: { ...GLOB, inWater: false, pierce: 0 },       // a tamed spitter's amber
+  bite: { speed: 0, range: Infinity, radius: 12, inWater: true, pierce: 0, still: true, patient: true, life: 0.3 }, // a tamed creature strikes
+  poison: { speed: 0, range: Infinity, radius: 4, inWater: true, pierce: Infinity, still: true, patient: true }, // the frog's skin (poison.js)
   maelstrom: { ...MAELSTROM, inWater: true, pierce: Infinity, range: Infinity }, // the Maelstrom spell's whirlpool: drifts, then stays (updateMaelstrom)
 };
 
@@ -31,7 +35,7 @@ export function spawnFireball(x, y, dir, kind = 'fire', aim = null) {
   const f = { x, y, dir: Math.sign(ux) || dir, ux, uy, kind, r: k.radius, speed: k.speed, range: k.range, inWater: k.inWater,
               pierce: k.pierce, power: k.power ?? 1, gravity: k.gravity ?? 0, grounded: !!k.grounded,
               hw: 0, hh: 0,                     // stretches the hit circle this far each way, sideways and up and down
-              great: !!k.great, patient: !!k.patient, blast: k.blast ?? 0, life: k.life ?? Infinity, hitEvery: k.hitEvery ?? 0,
+              great: !!k.great, still: !!k.still, patient: !!k.patient, blast: k.blast ?? 0, life: k.life ?? Infinity, hitEvery: k.hitEvery ?? 0,
               hits: new Set(), dist: 0, dead: false, t: 0 };
   fireballs.push(f);
   return f;
@@ -46,7 +50,7 @@ export function clearFireballs() { fireballs.length = pending.length = 0; }
 
 // The projectile striking a round enemy, or one with a box, if any. A `patient` one doesn't waste
 // itself on an enemy that was hit a moment ago and can't be hurt yet: it waits until it can be.
-const canStrike = (f, e) => !f.dead && !f.hits.has(e) && !(f.patient && e.hitT > 0);
+const canStrike = (f, e) => !f.dead && f.kind !== 'tame' && !f.hits.has(e) && !(f.patient && e.hitT > 0);
 const away = (d, half) => Math.max(0, Math.abs(d) - half);
 export const shotOn = (e) => fireballs.find((f) => canStrike(f, e) &&
   away(f.x - e.x, f.hw) ** 2 + away(f.y - e.y, f.hh) ** 2 < (e.r + f.r) ** 2);
@@ -72,6 +76,13 @@ export function updateFireballs(dt) {
   for (const f of fireballs) {
     if (f.great) { updateGreat(f, dt); continue; }
     if (f.kind === 'maelstrom') { updateMaelstrom(f, dt); continue; }
+    if (f.still) { // stays where it is until its time is up; one with hitEvery strikes again and again
+      const beat = Math.floor(f.t / f.hitEvery);
+      f.t += dt;
+      if (f.t > f.life) f.dead = true;
+      if (f.hitEvery && Math.floor(f.t / f.hitEvery) !== beat) f.hits.clear();
+      continue;
+    }
     if (f.gravity) { // heavy shots (the golem's boulder) drop as they fly
       const vx = f.ux * f.speed, vy = f.uy * f.speed + f.gravity * dt;
       f.speed = Math.hypot(vx, vy);
@@ -113,6 +124,10 @@ function updateMaelstrom(f, dt) {
 export function drawFireballs(ctx) {
   for (const f of fireballs) {
     if (GREAT_KINDS[f.kind]) drawGreat(ctx, f);
+    else if (f.kind === 'tame') drawCharm(ctx, f);
+    else if (f.kind === 'glob') drawGlob(ctx, f);
+    else if (f.kind === 'bite') drawBite(ctx, f);
+    else if (f.kind === 'poison') continue; // the frog's own skin
     else if (f.kind === 'thorn') drawThorn(ctx, f);
     else if (f.kind === 'water') drawWaterBolt(ctx, f);
     else if (f.kind === 'wave') drawWave(ctx, f);
@@ -133,6 +148,46 @@ export function drawWaterMagic(ctx) {
     if (f.kind === 'lance') drawLance(ctx, f);
     else if (f.kind === 'maelstrom') drawMaelstrom(ctx, f);
     else if (GREAT_KINDS[f.kind]) drawGreatOverWater(ctx, f);
+  }
+}
+
+// The Taming charm: a heart of green light in a ring of leaves.
+function drawCharm(ctx, f) {
+  const r = f.r, g = ctx.createRadialGradient(f.x, f.y, 1, f.x, f.y, r * 2.2);
+  g.addColorStop(0, 'rgba(210, 255, 170, 0.75)'); g.addColorStop(1, 'rgba(120, 220, 110, 0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(f.x, f.y, r * 2.2, 0, Math.PI * 2); ctx.fill();
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  for (let i = 0; i < 5; i++) {
+    const a = f.t * 7 * f.dir + (i * Math.PI * 2) / 5;
+    ctx.fillStyle = i % 2 ? '#5fb04a' : '#9ce070';
+    ctx.beginPath(); ctx.ellipse(Math.cos(a) * r, Math.sin(a) * r, 4.5, 2, a + Math.PI / 2, 0, Math.PI * 2); ctx.fill();
+  }
+  const s = 1 + Math.sin(f.t * 18) * 0.12;
+  ctx.scale(s, s);
+  ctx.fillStyle = '#f4ffe0';
+  ctx.beginPath(); ctx.moveTo(0, 6); ctx.bezierCurveTo(-9, -1, -5, -8, 0, -3); ctx.bezierCurveTo(5, -8, 9, -1, 0, 6); ctx.fill();
+  ctx.restore();
+}
+
+function drawGlob(ctx, f) {
+  for (let i = 1; i <= 2; i++) {
+    ctx.fillStyle = `rgba(255, 190, 60, ${0.4 - i * 0.12})`;
+    ctx.beginPath(); ctx.arc(f.x - f.ux * i * 8, f.y - f.uy * i * 8, f.r - i * 2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = '#ffb21a';
+  ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff0b0';
+  ctx.beginPath(); ctx.arc(f.x - 2, f.y - 2, f.r * 0.35, 0, Math.PI * 2); ctx.fill();
+}
+
+// Where a tamed creature strikes: three quick green slashes.
+function drawBite(ctx, f) {
+  ctx.strokeStyle = `rgba(210, 255, 170, ${Math.max(0, 1 - f.t / f.life)})`;
+  ctx.lineWidth = 3;
+  for (let i = -1; i <= 1; i++) {
+    ctx.beginPath(); ctx.moveTo(f.x + i * 8 + 7, f.y - 15); ctx.quadraticCurveTo(f.x + i * 8 + 2, f.y, f.x + i * 8 - 7, f.y + 15); ctx.stroke();
   }
 }
 

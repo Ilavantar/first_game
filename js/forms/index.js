@@ -14,6 +14,8 @@
 //   steady?                  never knocked back by hits (the elder dragon)
 //   shotProof?               shots fired at it (quills, globs, drake fire) bounce off harmlessly (the earth golem)
 //   attackPower?             how many ordinary hits its sword-button attack counts as (default 1)
+//   safeFall?                falls longer than this hurt it, like a human (the frog); without it, no fall does
+//   poison?                  { power, every, reach }: hurts enemies that touch it (the frog, see poison.js)
 //   immortal?                takes no damage and no knockback (God mode)
 //   windproof?               the celestial wind doesn't move it (see wind.js)
 //   spells?                  ids of the form's own spells: while in it, the spell bar shows just these and turning back
@@ -27,6 +29,7 @@ import lanternfish from './lanternfish.js';
 import bird from './bird.js';
 import mouse from './mouse.js';
 import raven from './raven.js';
+import frog from './frog.js';
 import wolf from './wolf.js';
 import lion from './lion.js';
 import god from './god.js';
@@ -37,4 +40,4 @@ import elder from './elder.js';
 import golem from './golem.js';
 import squid from './squid.js';
 
-export const FORMS = Object.fromEntries([human, fish, lanternfish, bird, mouse, raven, phoenix, paradise, dragon, elder, golem, squid, wolf, lion, god].map((f) => [f.id, f]));
+export const FORMS = Object.fromEntries([human, fish, lanternfish, bird, mouse, raven, phoenix, paradise, dragon, elder, golem, squid, wolf, lion, frog, god].map((f) => [f.id, f]));

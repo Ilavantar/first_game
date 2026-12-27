@@ -244,6 +244,25 @@ export const LION = {
   attackPower: 4,      // one swipe counts as 4 sword hits (the earth golem's fist: 6)
 };
 
+// The frog (nature school level 8, see forms/frog.js): made for climbing. It leaps nearly as high as the High jump spell
+// again and again, a fall has to be very long to hurt it, and its skin is poison.
+export const FROG = {
+  w: 34, h: 34,        // too tall for a one-block gap, like the wolf and the lion
+  runSpeed: 200,       // as fast as a human
+  accel: 1500,
+  jumpSpeed: 940,      // about 9 blocks (the High jump spell: 10)
+  safeFall: 960,       // falls up to this far (30 blocks) don't hurt it (a human: 5 blocks)
+  swimSpeed: 150,      // a human: 95
+  stroke: 250,
+  damageTaken: 0.8,
+  tongueTime: 0.24,    // the tongue flicks out and back in this long
+  tongueCooldown: 0.42,
+  tongueReach: 125,    // from the middle of its body
+  tongueSize: 28,      // how wide its sticky tip hits
+  attackPower: 3,      // one flick counts as 3 sword hits
+  poison: { power: 2, every: 0.6, reach: 5 }, // what touches its skin is hit this hard, this often (reach: just before it can hurt you)
+};
+
 // God mode (test mode only, see spells/godMode.js): fly anywhere with no stamina, and nothing hurts you.
 export const GOD = {
   speed: 320,          // top speed in every direction (faster than the bird, to get around quickly)
@@ -251,6 +270,47 @@ export const GOD = {
 };
 
 export const FIREBALL = { speed: 420, range: 520, radius: 7 };
+// The Taming charm (nature school level 5, see spells/tame.js and taming.js). The nature school's level says which
+// creatures it works on: `level` for each kind. As your companion it hits as hard as `power` ordinary hits.
+// Not listed here: it can't be tamed (see UNTAMED in taming.js).
+export const TAME = {
+  speed: 400, range: 420, radius: 11,
+  pull: 110, bend: 9,  // it bends toward a creature this close ahead of it, this fast
+  cooldown: 6,
+  time: 45,            // seconds a tamed creature fights for you
+  seek: 300,           // it goes for enemies this close to you...
+  recall: 560,         // ...and appears at your side when it's left further behind than this, or can't see you for a while
+  windup: 0.35, lungeTime: 0.4, recover: 0.6, lunge: 480,
+  kinds: {
+    bat: { name: 'bat', level: 5, power: 1 },
+    glimmer: { name: 'glimmer', level: 5, power: 1 },
+    hunter: { name: 'red hunter', level: 5, power: 2 },
+    crawler: { name: 'cave crawler', level: 5, power: 2 },
+    hornet: { name: 'leaf hornet', level: 5, power: 2 },
+    wolf: { name: 'shadow wolf', level: 6, power: 3 },
+    jelly: { name: 'stinging jelly', level: 6, power: 2 },
+    spitter: { name: 'spitter', level: 7, power: 2, shoots: 'glob' },
+    wisp: { name: 'storm wisp', level: 7, power: 3 },
+    green: { name: 'green hunter', level: 8, power: 3 },
+    shark: { name: 'shark', level: 8, power: 3 },
+    stalker: { name: 'bark stalker', level: 9, power: 4 },
+    eagle: { name: 'giant eagle', level: 9, power: 4 },
+    squid: { name: 'lantern squid', level: 9, power: 2, shoots: 'water' },
+    gargoyle: { name: 'gargoyle', level: 10, power: 5 },
+    shade: { name: 'shade', level: 10, power: 4 },
+    gulper: { name: 'gulper eel', level: 10, power: 5 },
+    ironwing: { name: 'ironwing', level: 11, power: 5 },
+    thornback: { name: 'thornback', level: 12, power: 3, shoots: 'thorn', shots: 5 },
+    warden: { name: 'warden', level: 12, power: 4 },
+    angler: { name: 'anglerfish', level: 12, power: 6 },
+    drake: { name: 'drake', level: 13, power: 3, shoots: 'dragonFire', shots: 3 },
+    wyvern: { name: 'storm wyvern', level: 15, power: 4, shoots: 'bolt' },
+    sentinel: { name: 'stone sentinel', level: 16, power: 9 },
+    thunderEagle: { name: 'thunder eagle', level: 19, power: 6, shoots: 'bolt' },
+    giant: { name: 'giant', level: 21, power: 15 },
+  },
+};
+export const GLOB = { speed: 380, range: 480, radius: 8 }; // a tamed spitter's amber
 // Spells unlocked at the towers (see spells/thornDart.js and spells/waterBolt.js).
 export const THORN = { speed: 560, range: 620, radius: 5, pierce: 2 }; // flies on through 2 enemies
 export const WATER_BOLT = { speed: 360, range: 460, radius: 9 };       // works under water too
@@ -859,6 +919,8 @@ export const MEND = { heal: 40 };  // health restored by the Mend spell
 // Enough to reach the lowest sky platform from the lake shore, then hop from platform to platform.
 // No protection from falls: miss a platform and the fall hurts as usual.
 export const HIGH_JUMP = { speed: 1000 };
+// Feather leap (nature school level 4, see spells/featherLeap.js): the same leap, but landing never hurts.
+export const FEATHER_LEAP = { speed: HIGH_JUMP.speed };
 // Levitation (sky school level 5, see spells/levitation.js): a human floats, sword and spells at hand.
 export const LEVITATION = {
   timePerLevel: 2,     // seconds it lasts for each level of the sky school (10 at level 5, 42 at level 21)

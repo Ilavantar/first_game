@@ -9,6 +9,7 @@ import { giants } from './giants.js';
 import { monsters } from './seaMonsters.js';
 import { skyFoes } from './skyFoes.js';
 import { onScreen } from './view.js';
+import { isTamed } from './tamed.js';
 
 let flyers = []; // this map's bats, hunters and spitters (main.js keeps them)
 export function setFoes(enemies) { flyers = enemies; }
@@ -16,13 +17,13 @@ export function setFoes(enemies) { flyers = enemies; }
 const round = (kind) => (e) => ({ e, kind, x: e.x, y: e.y, r: e.r });
 const walker = (kind) => (e) => ({ e, kind, x: e.x, y: e.y - e.h / 2, r: Math.max(e.w, e.h) / 2 });
 
-// Living enemies within `range` of (x, y), nearest first: { e, kind, x, y (its middle), r, d }.
+// Living enemies (not one you've tamed) within `range` of (x, y), nearest first: { e, kind, x, y (its middle), r, d }.
 // inSight: only those with no rock on the straight line between.
 export function foesNear(x, y, range, inSight = false) {
   const out = [];
   const add = (list, as) => {
     for (const e of list) {
-      if (!e.alive || e.buried || Math.abs(e.x - x) > range + 100) continue;
+      if (!e.alive || e.buried || isTamed(e) || Math.abs(e.x - x) > range + 100) continue;
       const o = as(e);
       o.d = Math.hypot(o.x - x, o.y - y);
       if (o.d < range + o.r && (!inSight || clear(x, y, o.x, o.y))) out.push(o);
@@ -48,7 +49,7 @@ function clear(ax, ay, bx, by) {
 
 const frozen = new Map(); // enemy -> its entry from foesNear (for its size)
 const isFrozen = (e) => e.frozenT > 0;
-export const thawed = (e) => !isFrozen(e) && !(e.stunT > 0); // free to move and to hurt you: neither frozen nor stunned
+export const thawed = (e) => !isFrozen(e) && !(e.stunT > 0) && !isTamed(e); // free to move and to hurt you: neither frozen, stunned nor tamed
 
 export function freeze(o) {
   if (o.kind === 'giant' || o.e.K?.huge) return; // too big
