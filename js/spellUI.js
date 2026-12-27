@@ -273,7 +273,10 @@ function castSpell(p, s) {
   const fail = !s ? 'Empty slot: open the spellbook' : !isUnlocked(s) ? 'Not learned yet'
     : recharge[s.id] ? `${s.name} is recharging (${Math.ceil(recharge[s.id])}s)` : s.cast(p);
   if (fail) { toast(fail); burst(p.x, p.y - p.h / 2, '#888', 6); cooldown = 0.15; }
-  else recharge[s.id] = s.cooldown;
+  else {
+    recharge[s.id] = s.cooldown;
+    if (p.form === 'human' && !s.calm) p.vanish = 0; // an attack ends Invisibility
+  }
 }
 
 // Spells were just learned (at the soul obelisk): say so, and make the spellbook button glow

@@ -14,7 +14,7 @@ export default {
   cooldown: VANISH.cooldown,
   formOnly: true,
   cast(p) {
-    p.vanish = VANISH.time;
+    p.vanish = p.vanishMax = VANISH.time;
     burst(p.x, p.y - p.h / 2, '#d8d0ff', 24);
   },
 };

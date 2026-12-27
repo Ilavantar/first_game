@@ -86,6 +86,9 @@ export const FISH = { w: 28, h: 14, speed: 200, accel: 900 };
 export const LANTERNFISH = { w: 28, h: 14, speed: 330, accel: 1300 };
 // Its own spell (spells/vanish.js): invisible for `time` seconds; it flickers for the last `warn`.
 export const VANISH = { time: 10, warn: 2, cooldown: 20 };
+// Invisibility (water school level 6, spells/invisibility.js): the same for a human, until they attack. ambush: how
+// many times as hard a sword or magic blade swung from hiding hits.
+export const INVISIBILITY = { time: 10, cooldown: 20, ambush: 2 };
 
 // Water breathing (water school level 3): a human doesn't use up breath for this long.
 export const WATER_BREATHING = { time: 60 };

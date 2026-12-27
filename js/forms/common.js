@@ -9,6 +9,13 @@ export function controlLocked(p) {
   return p.hurtT > PLAYER.hurtTime - PLAYER.hurtControlLoss;
 }
 
+// Call as a human starts a swing (the sword or a magic blade): it ends the Invisibility spell, and one from
+// hiding hits harder (swordPower in player.js).
+export function breakCover(p) {
+  p.ambush = p.vanish > 0;
+  p.vanish = 0;
+}
+
 // -1, 0 or 1 from left / right input. Also turns the player to face that way.
 export function inputX(p) {
   let dir = 0;

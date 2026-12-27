@@ -245,7 +245,7 @@ function update(dt) {
   // Only enemies near the player move and fight; the rest wait, however big the world is.
   const isNear = (x, y) => Math.abs(x - player.x) < viewW + WORLD.activeMargin && Math.abs(y - player.y) < viewH + WORLD.activeMargin;
   const near = enemies.filter((e) => isNear(e.cx, e.cy) || isNear(e.x, e.y));
-  const noticed = deadT <= 0 && !(player.vanish > 0); // nothing sees a vanished lanternfish
+  const noticed = deadT <= 0 && !(player.vanish > 0); // nothing sees you while invisible
   updateInk(dt); // the squid's ink stuns what it touches
   updateFrozen(dt); // enemies frozen by Deep freeze or stunned by ink don't move, and can't hurt you
   const enemyNote = updateEnemies(near.filter(thawed), dt, noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs);

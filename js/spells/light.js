@@ -10,6 +10,7 @@ export default {
   color: '255, 226, 140',
   icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1.5v3.6M12 18.9v3.6M1.5 12h3.6M18.9 12h3.6M4.6 4.6l2.5 2.5M16.9 16.9l2.5 2.5M4.6 19.4l2.5-2.5M16.9 7.1l2.5-2.5" stroke="#f4efe6" stroke-width="2" stroke-linecap="round"/></svg>',
   cooldown: 0.5,
+  calm: true,
   school: 'water',
   unlock: { school: 'water', level: 4 }, // water towers adding up to level 4
   cast(p) {
