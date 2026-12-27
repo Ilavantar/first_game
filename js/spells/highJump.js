@@ -8,6 +8,7 @@ export default {
   color: '255, 200, 90',
   icon: '<svg viewBox="0 0 24 24"><path d="M12 2 5 9h4v5h6V9h4z"/><path d="M8 16h8v2H8zm1 3h6v2H9z"/></svg>',
   cooldown: 1,
+  calm: true,
   unlock: { shrine: 5 }, // learned at the town shrine
   cast(p) {
     if (p.levitate > 0) return 'Not while levitating';

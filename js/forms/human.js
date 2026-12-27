@@ -3,7 +3,7 @@ import { input } from '../input.js';
 import { waterAt } from '../level.js';
 import { HUMAN, SWIM, SWORD, LEVITATION } from '../config.js';
 import { approach } from '../physics.js';
-import { steerX, inputY, controlLocked } from './common.js';
+import { steerX, inputY, controlLocked, breakCover } from './common.js';
 import { swingingBlade, bladeBox, drawBlade } from '../blades.js';
 
 // The sword's hit box while swinging, or null.
@@ -17,6 +17,7 @@ export function swordBox(p) {
 function swingSword(p) {
   if (!input.pressed('sword') || p.swordCd > 0) return;
   p.blade = null;
+  breakCover(p);
   p.swordT = SWORD.time;
   p.swordCd = SWORD.cooldown;
 }
@@ -126,7 +127,7 @@ export default {
       ctx.translate(p.x + p.facing * 6, top + 18);
       ctx.scale(p.facing, 1);
       ctx.rotate(-1.3 + t * 2.0); // swing from up to forward-down
-      ctx.fillStyle = '#d8e4f0';
+      ctx.fillStyle = p.ambush ? '#c9b4ff' : '#d8e4f0'; // violet: struck from hiding
       ctx.fillRect(4, -3, SWORD.reach, 6);
       ctx.fillStyle = '#7a5a2a';
       ctx.fillRect(-2, -5, 7, 10);

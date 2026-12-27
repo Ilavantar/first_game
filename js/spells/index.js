@@ -10,6 +10,7 @@
 //   unlock: { school: 'nature', level: 5 }  nature towers whose levels add up to 5 ('nature', 'water', 'skies')
 // Until then it shows in the spellbook as locked, with what it needs.
 // A spell can have `note()`: a line for the spellbook once it's learned (e.g. how long Levitation lasts now).
+// A spell that isn't an attack has `calm: true`: casting it doesn't end Invisibility.
 // A form can have spells of its own (`spells` in its form file, e.g. the blue phoenix): list those
 // in FORM_SPELLS, not SPELLS. They stay out of the spellbook and sit on the spell bar only in that form.
 // A spell with `testOnly: true` exists only in Test mode (main menu): it's hidden from the
@@ -47,6 +48,7 @@ import waterBreathing from './waterBreathing.js';
 import squidForm from './squidForm.js';
 import light from './light.js';
 import nightVision from './nightVision.js';
+import invisibility from './invisibility.js';
 import waterLance from './waterLance.js';
 import inkCloud from './inkCloud.js';
 import vanish from './vanish.js';
@@ -65,7 +67,7 @@ import skyBlade from './skyBlade.js';
 import stormBlade from './stormBlade.js';
 import fireRain from './fireRain.js';
 
-export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, phoenixForm, paradiseForm, dragonForm, elderForm, mouseForm, wolfForm, lionForm, golemForm, mend, highJump, thornDart, waterBolt, waterBreathing, light, lanternfishForm, nightVision, squidForm, magicWave, levitation,
+export const SPELLS = [godMode, fireball, fishForm, birdForm, ravenForm, phoenixForm, paradiseForm, dragonForm, elderForm, mouseForm, wolfForm, lionForm, golemForm, mend, highJump, thornDart, waterBolt, waterBreathing, light, lanternfishForm, nightVision, invisibility, squidForm, magicWave, levitation,
   comet, meteorStorm, brambleWall, thornSwarm, tidalWave, deepFreeze, maelstrom, thunderbolt, tornado,
   skyBlade, stormBlade, fireRain];
 export const FORM_SPELLS = [phoenixFlame, rainbowDash, tailwind, sunVeil, lightning, dragonFire, inferno, dragonRoar, earthquake, boulder, waterLance, inkCloud, vanish]; // God mode first: top of the book in Test mode, hidden otherwise

@@ -3,11 +3,13 @@
 // sword's. Both work the same; their numbers are in BLADES in config.js. While one swings, p.blade says
 // which, and p.swordT counts it down, just like the sword, so it hits (and cuts shots) the same way.
 import { BLADES } from './config.js';
+import { breakCover } from './forms/common.js';
 
 export const swingingBlade = (p) => (p.form === 'human' && p.swordT > 0 && p.blade ? BLADES[p.blade] : null);
 
 export function swingBlade(p, id) {
   p.blade = id;
+  breakCover(p);
   p.swordT = BLADES[id].time;
   p.swordCd = BLADES[id].time; // your own sword waits until it's done
 }

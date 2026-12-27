@@ -17,6 +17,7 @@ export default {
   color: '205, 185, 255',
   icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2.6"/><path d="M8.5 8h7l1 6h-2.2l-.8 4h-3l-.8-4H7.5z"/><path d="M12 19c5 0 8 .8 8 2s-3 2-8 2-8-.8-8-2 3-2 8-2zm0 1.2c-3 0-5 .3-5 .8s2 .8 5 .8 5-.3 5-.8-2-.8-5-.8z" fill-rule="evenodd"/><path d="M3 15V9H1l3-4 3 4H5v6zm16 0V9h-2l3-4 3 4h-2v6z" opacity=".6"/></svg>',
   cooldown: 0.5,
+  calm: true,
   school: 'skies',
   unlock: { school: 'skies', level: 5 }, // sky towers adding up to level 5
   note: () => `Lasts ${seconds()} seconds now (skies level ${schoolLevel('skies')})`, // shown in the spellbook once learned
