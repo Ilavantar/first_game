@@ -10,15 +10,19 @@
 //             doesn't care about you: it swells and crackles (your warning), lets off a shock all round, and calms
 //             down again. Only the shock hurts, and not through rock: wait for it, then slip past.
 //
+// The flyers of the great tree (giant eagles, thunder eagles, hornets) are skyFoes too: see treeFlyers.js.
+//
 // Laid out in the level data as `skyFoes`: [column, row, kind, how far it ranges to each side in tiles]. A gargoyle's
 // row is the one it perches on. None of them follows you into the dragon kingdom (dragonKingdom.js).
 import { TILE, isSolid } from './level.js';
 import { SKY_FOES } from './config.js';
-import { burst } from './effects.js';
 import { onScreen } from './view.js';
+import { set, between, angry, bolts, callBolt, updateBolts, goHome, steer, brake, move, clear } from './skyMoves.js';
+import { TREE_FLYERS } from './treeFlyers.js';
+
+export { bolts, boltBox } from './skyMoves.js';
 
 export let skyFoes = [];
-export const bolts = []; // the wyverns' lightning: { x, y0, y1, mark (seconds until it strikes), live (seconds it still burns) }
 const byMap = new Map();
 const told = new Set();
 const TAU = Math.PI * 2;
@@ -26,6 +30,7 @@ const TAU = Math.PI * 2;
 const WARNINGS = {
   gargoyle: 'That statue moved! A gargoyle',
   wyvern: 'A storm wyvern! Keep out of the lines of light: lightning strikes there',
+  ...Object.fromEntries(Object.entries(TREE_FLYERS).map(([k, F]) => [k, F.warning])),
 };
 
 export function setupSkyFoes(mapId, level) {
@@ -42,7 +47,7 @@ export function setupSkyFoes(mapId, level) {
   skyFoes = byMap.get(mapId);
 }
 
-const REST = { gargoyle: 'stone', wyvern: 'patrol', wisp: 'calm' };
+const REST = { gargoyle: 'stone', wyvern: 'patrol', wisp: 'calm', ...Object.fromEntries(Object.keys(TREE_FLYERS).map((k) => [k, 'patrol'])) };
 function reset(e) {
   Object.assign(e, { alive: true, hp: e.K.hp, x: e.hx, y: e.hy, vx: 0, vy: 0, facing: e.i % 2 ? 1 : -1, state: REST[e.kind],
     stateT: e.kind === 'wisp' ? (e.i * 0.7) % e.K.calm : 0, phase: e.i * 1.7, dir: e.i % 2 ? 1 : -1, side: 1, attackT: 0,
@@ -59,10 +64,6 @@ export function updateSkyFoeRespawns(dt, mapId, isHidden) {
     }
   }
 }
-
-const set = (e, state, t = 0) => { e.state = state; e.stateT = t; };
-const between = ([a, b]) => a + Math.random() * (b - a);
-const angry = (e) => e.hp <= e.K.hp * (e.K.rage ?? 0);
 
 // t: the player's middle { x, y, vx, vy }, or null (dead, or safe in the dragon kingdom). isNear(e): only those near the
 // player move. Returns a message the first time a kind comes after you.
@@ -83,21 +84,19 @@ export function updateSkyFoes(dt, t, isNear) {
           if (!told.has(e.kind)) { told.add(e.kind); note = WARNINGS[e.kind]; }
         }
       }
-    } else if (e.state !== 'home' && e.state !== 'lunge' && e.state !== 'recover' && (!t || d > e.K.lose || Math.hypot(e.x - e.hx, e.y - e.hy) > e.K.leash)) set(e, 'home');
-    if (t && e.state !== 'home' && e.state !== REST[e.kind] && e.state !== 'lunge') e.facing = t.x > e.x ? 1 : -1;
+    } else if (e.state !== 'home' && !MIDWAY.has(e.state) && e.state !== 'recover' && (!t || d > e.K.lose || Math.hypot(e.x - e.hx, e.y - e.hy) > e.K.leash)) set(e, 'home');
+    if (t && e.state !== 'home' && e.state !== REST[e.kind] && !MIDWAY.has(e.state)) e.facing = t.x > e.x ? 1 : -1;
     if (e.kind === 'gargoyle') gargoyle(e, dt, t, d);
-    else wyvern(e, dt, t);
+    else if (e.kind === 'wyvern') wyvern(e, dt, t);
+    else TREE_FLYERS[e.kind].update(e, dt, t, d);
     move(e, dt);
   }
   spreadOut(dt);
-  for (const b of bolts) {
-    if (b.mark > 0) { b.mark -= dt; if (b.mark <= 0) { b.live = SKY_FOES.wyvern.strike; burst(b.x, b.y1, '#d8d0ff', 10); } }
-    else b.live -= dt;
-  }
-  for (let i = bolts.length - 1; i >= 0; i--) if (bolts[i].mark <= 0 && bolts[i].live <= 0) bolts.splice(i, 1);
+  updateBolts(dt);
   return note;
 }
 
+const MIDWAY = new Set(['lunge', 'charge']); // rushing along: nothing turns them round
 function rouse(e) { set(e, 'wake', e.K.wake); e.buried = false; }
 
 // ---- How they move ----
@@ -129,7 +128,7 @@ function gargoyle(e, dt, t, d) {
       brake(e, dt, 3);
       if (e.stateT <= 0) set(e, t ? 'chase' : 'home');
       break;
-    case 'home': goHome(e, dt, K.speed); break;
+    case 'home': goHome(e, dt, K.speed, 'stone'); if (e.state === 'stone') { e.buried = true; e.lookT = 1.5; } break;
   }
 }
 
@@ -159,7 +158,7 @@ function wyvern(e, dt, t) {
     case 'aim':
       brake(e, dt, 5);
       if (e.stateT <= 0) {
-        for (const off of angry(e) ? [-96, 0, 96] : [0]) callBolt(t, off);
+        for (const off of angry(e) ? [-96, 0, 96] : [0]) callBolt(t, off, K);
         set(e, 'keep'); e.attackT = between(K.gap) * (angry(e) ? 0.75 : 1);
         if (Math.random() < 0.35) e.side = -e.side;
       }
@@ -168,19 +167,8 @@ function wyvern(e, dt, t) {
       brake(e, dt, 3);
       if (e.stateT <= 0) { set(e, t ? 'keep' : 'home'); e.attackT = Math.max(e.attackT, 0.5); }
       break;
-    case 'home': goHome(e, dt, K.speed * 0.8); break;
+    case 'home': goHome(e, dt, K.speed * 0.8, 'patrol'); break;
   }
-}
-
-// Lightning where you'll be when it falls, from the rock above you (or high up) to the rock below.
-function callBolt(t, off) {
-  const { mark, reach } = SKY_FOES.wyvern;
-  const x = t.x + Math.max(-130, Math.min(130, t.vx * mark * 0.6)) + off;
-  if (isSolid(x, t.y)) return;
-  let y0 = t.y, y1 = t.y;
-  while (t.y - y0 < reach && !isSolid(x, y0 - 8)) y0 -= 8;
-  while (y1 - t.y < reach * 0.8 && !isSolid(x, y1 + 8)) y1 += 8;
-  bolts.push({ x, y0, y1, mark, live: 0, seed: Math.random() * 100 });
 }
 
 function wisp(e, dt) {
@@ -203,33 +191,6 @@ function wisp(e, dt) {
   move(e, dt);
 }
 
-// Back to where it lives. If rock is in the way for long, it flies straight through: nobody's there to see it.
-function goHome(e, dt, speed) {
-  steer(e, e.hx, e.hy, speed, 3, dt);
-  if (Math.abs(e.vx) > 8) e.facing = e.vx > 0 ? 1 : -1;
-  e.stuckT = e.bumped ? e.stuckT + dt : Math.max(0, e.stuckT - dt * 0.2);
-  if (Math.hypot(e.x - e.hx, e.y - e.hy) > 10) return;
-  e.x = e.hx; e.y = e.hy; e.vx = e.vy = e.stuckT = 0;
-  set(e, REST[e.kind]);
-  if (e.kind === 'gargoyle') { e.buried = true; e.lookT = 1.5; }
-}
-
-function steer(e, tx, ty, speed, turn, dt) {
-  const dx = tx - e.x, dy = ty - e.y, n = Math.hypot(dx, dy) || 1, s = Math.min(speed, n * 3), k = Math.min(1, dt * turn);
-  e.vx += ((dx / n) * s - e.vx) * k;
-  e.vy += ((dy / n) * s - e.vy) * k;
-}
-function brake(e, dt, k) { const f = Math.max(0, 1 - dt * k); e.vx *= f; e.vy *= f; }
-
-function move(e, dt) {
-  const r = e.r - 3, nx = e.x + e.vx * dt, ny = e.y + e.vy * dt;
-  const blocked = (x, y) => isSolid(x - r, y) || isSolid(x + r, y) || isSolid(x, y - r) || isSolid(x, y + r);
-  e.bumped = false;
-  if (e.state === 'home' && e.stuckT > 1) { e.x = nx; e.y = ny; return; }
-  if (!blocked(nx, e.y)) e.x = nx; else { e.vx = 0; e.bumped = true; }
-  if (!blocked(e.x, ny)) e.y = ny; else { e.vy = 0; e.bumped = true; }
-}
-
 // Hunting ones keep a little apart.
 function spreadOut(dt) {
   const up = skyFoes.filter((e) => e.alive && !e.buried && e.kind !== 'wisp' && e.state !== 'patrol' && e.state !== 'home');
@@ -243,17 +204,12 @@ function spreadOut(dt) {
   }
 }
 
-function clear(ax, ay, bx, by) {
-  const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 12);
-  for (let i = 1; i < n; i++) if (isSolid(ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n)) return false;
-  return true;
-}
-
 // ---- Hits, both ways (main.js) ----
 
 // What of it hurts right now, as { r, damage }, or null.
 export function skyFoeBite(e, px, py) {
   const { K } = e;
+  if (TREE_FLYERS[e.kind]) return TREE_FLYERS[e.kind].bite(e, px, py);
   if (e.kind === 'wisp') return e.state === 'shock' && clear(e.x, e.y, px, py) ? { r: K.reach, damage: K.damage } : null;
   if (e.state === 'stone' || e.state === 'wake') return null;
   return { r: e.r - 3, damage: e.state === 'lunge' ? K.damage : K.touch };
@@ -262,10 +218,9 @@ export function skyFoeBite(e, px, py) {
 // It hurt you: a gargoyle bounces off.
 export function skyFoeHitPlayer(e) {
   if (e.kind === 'wisp') return;
+  if (TREE_FLYERS[e.kind]) { TREE_FLYERS[e.kind].hitPlayer(e); return; }
   if (e.state === 'lunge') { set(e, 'recover', e.K.recover); e.vx *= -0.4; e.vy = -140; e.attackT = e.K.recover + 0.5; }
 }
-
-export const boltBox = (b) => ({ x: b.x - SKY_FOES.wyvern.width / 2, y: b.y0, w: SKY_FOES.wyvern.width, h: b.y1 - b.y0 });
 
 // You hit it, from (fromX, fromY). Returns 'killed', 'hurt', 'blocked' (off a sleeping gargoyle's stone), or null just after a hit.
 export function hitSkyFoe(e, fromX, fromY, power = 1) {
@@ -278,7 +233,7 @@ export function hitSkyFoe(e, fromX, fromY, power = 1) {
   e.hp -= power;
   e.flashT = 0.15;
   if (e.hp <= 0) { e.alive = false; e.respawnT = e.K.respawn; return 'killed'; }
-  if (e.state !== 'wake' && e.state !== 'lunge') {
+  if (e.state !== 'wake' && !MIDWAY.has(e.state) && !(e.K.steady && e.state === 'aim')) {
     const dx = e.x - fromX, dy = e.y - fromY, n = Math.hypot(dx, dy) || 1;
     set(e, 'recover', 0.4); // a hit breaks its aim
     e.vx = (dx / n) * 190; e.vy = (dy / n) * 190 - 30;
@@ -294,8 +249,9 @@ export function drawSkyFoes(ctx, time) {
     if (!e.alive || !onScreen(e.x, e.y, 110, 110)) continue;
     if (e.kind === 'gargoyle') drawGargoyle(ctx, e, time);
     else if (e.kind === 'wyvern') drawWyvern(ctx, e, time);
-    else drawWisp(ctx, e, time);
-    if (e.hp < e.K.hp - 0.5 && e.kind !== 'wisp') drawHealthBar(ctx, e);
+    else if (e.kind === 'wisp') drawWisp(ctx, e, time);
+    else TREE_FLYERS[e.kind].draw(ctx, e, time);
+    if (e.hp < e.K.hp - 0.5 && e.K.hp > 3) drawHealthBar(ctx, e);
   }
   for (const b of bolts) if (b.mark <= 0 && onScreen(b.x, (b.y0 + b.y1) / 2, 60)) drawBolt(ctx, b);
 }
@@ -309,14 +265,14 @@ function drawHealthBar(ctx, e) {
 
 // Where lightning is about to fall: a thin line that brightens, between two sparks.
 function drawMark(ctx, b, time) {
-  const k = 1 - b.mark / SKY_FOES.wyvern.mark, w = SKY_FOES.wyvern.width;
+  const k = 1 - Math.min(b.K.mark, b.mark) / b.K.mark, w = b.K.width;
   ctx.fillStyle = `rgba(200, 180, 255, ${0.07 + 0.14 * k})`; ctx.fillRect(b.x - w / 2, b.y0, w, b.y1 - b.y0);
   ctx.fillStyle = `rgba(240, 232, 255, ${0.35 + 0.5 * k * (0.6 + 0.4 * Math.sin(time * 40))})`; ctx.fillRect(b.x - 1, b.y0, 2, b.y1 - b.y0);
   for (const y of [b.y0, b.y1]) { ctx.beginPath(); ctx.arc(b.x, y, 3 + 4 * k, 0, TAU); ctx.fill(); }
 }
 
 function drawBolt(ctx, b) {
-  const a = Math.max(0, b.live / SKY_FOES.wyvern.strike), w = SKY_FOES.wyvern.width;
+  const a = Math.max(0, b.live / b.K.strike), w = b.K.width;
   ctx.fillStyle = `rgba(190, 170, 255, ${0.4 * a})`; ctx.fillRect(b.x - w, b.y0, w * 2, b.y1 - b.y0);
   ctx.lineJoin = 'round';
   for (const [lw, color] of [[9, `rgba(190, 160, 255, ${0.7 * a})`], [3.5, `rgba(255, 255, 255, ${a})`]]) {

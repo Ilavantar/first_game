@@ -1,4 +1,4 @@
-// The first map: the forest village and everything around it, from the amber den and the mesas at the west edge to
+// The first map: the forest village and everything around it, from the forest of the great tree at the west edge to
 // the sea at the east edge, from the dragon kingdom at the top of the sky down to the city of the dwarves far underground
 // and the city of the deep folk far under the sea.
 //
@@ -8,10 +8,12 @@
 //
 // The ground chain runs west to east, each region right after the one before, with their ground
 // rows lined up:
-//   amberDen → mesas → deepwood → hill → woods → village → forest → town → lake → plains → sea
+//   rootwood → amberDen → mesas → deepwood → hill → woods → village → forest → town → lake → plains → sea
 // Widen any of them and everything east of it moves along with it.
 //
 // The rest float above (or hang below) one of those, placed by an offset from its top-left tile:
+//   greatTrunk, boughCity, highBoughs, simurghCourt   over the rootwood, one above another: the great tree, up to
+//                a little under the celestial wind, with a city in its lower crown and the court of the simurgh at its top
 //   skyCity      over the plains, far above the ground
 //   harbour      over the sea (the brass harbour)
 //   drakeSkies   over the sky city and the harbour, to the east edge
@@ -41,6 +43,10 @@
 //   V  abyss rock: the black basalt of the deeps under the sea
 //   O  the deep folk's stone: dark marble with gold and light set into it (a bridge if only one row)
 //   D  dwarven masonry: the old road and the city of the dwarves (a chained bridge if only one row)
+//   W  living wood: the great tree's roots, trunk and boughs
+//   F  leaves, thick enough to stand on: the great tree's crown
+//   J  planks: the decks and rope bridges of the bough folk's city (a bridge if only one row)
+//   h  open air inside the great trunk (dark wood behind)      l  open air inside the crown (leaves behind)
 //   C  nacre stone: the terraces and paving of the sea people's city, deep under the sea
 // Anything outside the whole map is solid rock below and to the sides, and open sky above.
 //
@@ -48,6 +54,11 @@
 // `node tools/check-levels.mjs` (also run by CI) checks the regions don't overlap and that
 // everything sits inside its own region, not buried in rock.
 import { buildWorld } from '../world.js';
+import rootwood from './rootwood.js';
+import greatTrunk from './greatTrunk.js';
+import boughCity from './boughCity.js';
+import highBoughs from './highBoughs.js';
+import simurghCourt from './simurghCourt.js';
 import amberDen from './amberDen.js';
 import mesas from './mesas.js';
 import deepwood from './deepwood.js';
@@ -78,7 +89,8 @@ import boneTrench from './boneTrench.js';
 import krakenHall from './krakenHall.js';
 import deepCity from './deepCity.js';
 
-export const REGIONS = [hill, woods, village, forest, town, lake, plains, sea, skyCity, harbour, drakeSkies, brokenStair, shatteredSky, dragonKingdom, caves, amberDen, mesas, deepwood, burrows,
+export const REGIONS = [rootwood, greatTrunk, boughCity, highBoughs, simurghCourt,
+  hill, woods, village, forest, town, lake, plains, sea, skyCity, harbour, drakeSkies, brokenStair, shatteredSky, dragonKingdom, caves, amberDen, mesas, deepwood, burrows,
   wormGalleries, spiderShafts, emberDeep, dwarfRoad, dwarfCity,
   rift, lanternCaves, boneTrench, krakenHall, deepCity];
 

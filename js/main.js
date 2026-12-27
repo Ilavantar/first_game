@@ -1,6 +1,6 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM, SENTINEL, LAVA, SWIM, MONSTERS, SKY_FOES } from './config.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM, SENTINEL, LAVA, SWIM, MONSTERS } from './config.js';
 import { drawLevel, drawWater, drawLava, lavaAt, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
 import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, swordPower, hurtPlayer, syncHealthBar, formOf, isImmune } from './player.js';
@@ -20,7 +20,7 @@ import { openBuildMenu, isMenuOpen } from './buildMenu.js';
 import { updateVillage, drawVillage, villageNote, setupVillage } from './village.js';
 import { drawTemple, drawTempleLights, templeNote, setupTemple } from './temple.js';
 import { setupGiants, updateGiants, updateGiantRespawns, drawGiants, giants, giantHitBoxes, hitGiant } from './giants.js';
-import { setupBeasts, updateBeasts, updateBeastRespawns, drawBeasts, drawBeastLights, beasts, quills, hitBeast, beastHitPlayer, beastDamage, beastReach } from './beasts.js';
+import { setupBeasts, updateBeasts, updateBeastRespawns, drawBeasts, drawBeastLights, beasts, quills, hitBeast, beastHitPlayer, beastDamage, beastReach, beastBody } from './beasts.js';
 import { shocks, shockBox } from './deepBeasts.js';
 import { amberhideBeaten, amberhideCatch } from './amberhide.js';
 import { setupDelve, drawDelve, drawDelveDark, drawDelveLights } from './delve.js';
@@ -37,6 +37,7 @@ import { setupHeights, heightsNote } from './heights.js';
 import { setupWind, windNote, drawWind } from './wind.js';
 import { setupDragonKingdom, updateDragonKingdom, drawDragonKingdom, dragonKingdomNote, inDragonKingdom } from './dragonKingdom.js';
 import { updateSight } from './sight.js';
+import { setupGiantTree, updateGiantTree, drawGiantTree, giantTreeNote, inTreeHaven } from './giantTree.js';
 import { setupSkyCity, updateSkyCity, drawSkyCity, skyCityNote } from './skyCity.js';
 import { setupSteamCity, updateSteamCity, drawSteamCity, steamCityNote } from './steamCity.js';
 import { setupSeaCity, updateSeaCity, drawSeaCity, drawSeaDark, drawSeaLights, seaCityNote } from './seaCity.js';
@@ -113,6 +114,7 @@ function enterMap(id, entry, form = 'human') {
   setupAbyss(data);
   setupDragonKingdom(data);
   setupHeights(data); // after the dragon kingdom: both paint the far sky, each on its own map
+  setupGiantTree(data);
   setupWind(data);
   setupDelve(data);
   setupGiants(id, data);
@@ -215,7 +217,7 @@ function update(dt) {
     // So do the mushrooms, herbs and other finds (see forage.js).
     const found = updateForage(player);
     if (found) for (const [kind, n] of Object.entries(found)) toast(`${ITEMS[kind].name}! ${bagNote(kind, n)}`, 2000);
-    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? deepCityNote(player) ?? abyssNote(player) ?? dragonKingdomNote(player) ?? heightsNote(player) ?? windNote(player) ?? drakeNote(player);
+    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? deepCityNote(player) ?? abyssNote(player) ?? dragonKingdomNote(player) ?? heightsNote(player) ?? giantTreeNote(player) ?? windNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
     const ob = obeliskUsed();
     if (ob === 'menu' && player.form === 'human') openBuildMenu();
@@ -268,15 +270,15 @@ function update(dt) {
     const away = (x, y) => x + 120 < cam.x || x - 120 > cam.x + viewW || y + 120 < cam.y || y - 120 > cam.y + viewH;
     return away(b.home, b.homeY) && away(b.x, b.y);
   });
-  // Drakes hunt you (in any form) and dodge your spells; only the ones near you move. Nothing hunts you in the dragon kingdom.
-  const hunted = deadT <= 0 && !inDragonKingdom(player);
+  // Drakes hunt you (in any form) and dodge your spells; only the ones near you move. Nothing hunts you in the dragon kingdom, or in the great tree's city and court.
+  const hunted = deadT <= 0 && !inDragonKingdom(player) && !inTreeHaven(player);
   updateDrakes(dt, hunted && noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null, fireballs,
     (d) => thawed(d) && Math.abs(d.x - player.x) < viewW + WORLD.activeMargin && Math.abs(d.y - player.y) < viewH + WORLD.activeMargin);
   updateDrakeRespawns(dt, mapId, (d) => {
     const mx = d.rx + 80, my = d.ry + 80;
     return d.hx + mx < cam.x || d.hx - mx > cam.x + viewW || d.hy + my < cam.y || d.hy - my > cam.y + viewH;
   });
-  // The other beasts of the high skies: gargoyles, storm wyverns and wisps.
+  // The other beasts of the high skies: gargoyles, storm wyverns and wisps, and the great tree's eagles and hornets.
   const skyNote = updateSkyFoes(dt, hunted && noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null,
     (e) => thawed(e) && Math.abs(e.x - player.x) < viewW + WORLD.activeMargin && Math.abs(e.y - player.y) < viewH + WORLD.activeMargin);
   if (skyNote) toast(skyNote, 3200);
@@ -309,6 +311,7 @@ function update(dt) {
   updateDwarfCity(dt);
   updateDeepCity(dt);
   updateDragonKingdom(dt);
+  updateGiantTree(dt);
   updateShrine(dt);
   updateEnergyOrbs(player, dt, deadT <= 0);
   const regained = updateDeathDrops(player, dt, deadT <= 0);
@@ -366,7 +369,7 @@ function update(dt) {
   // Beasts: a sword or any spell hurts them; touching one hurts you (a wolf's pounce most of all).
   for (const b of beasts) {
     if (!b.alive || b.buried) continue; // a rockmaw under the floor
-    const bb = boxOf(b), reach = beastReach(b);
+    const bb = beastBody(b), reach = beastReach(b);
     let hit = null, hx = player.x;
     if (deadT <= 0 && sb && overlapsBox(sb, bb)) hit = hitBeast(b, player.x, brittle(b, sp));
     const f = shotOnBox(b, bb);
@@ -375,7 +378,7 @@ function update(dt) {
     if (hit === 'hurt') burst(hx, b.y - b.h * 0.6, '#d8d0c0', 8);
     if (hit === 'blocked') burst(b.x + b.facing * b.w * 0.6, b.y - b.h * 0.5, '#ffe0a0', 6); // rings off a sentinel's shield
     if (b.kind === 'amberhide') { if (deadT <= 0) amberhideCatch(b, player, dt); continue; } // it lets nobody by
-    if (deadT <= 0 && thawed(b) && player.hurtT <= 0 && (overlapsBox(bb, body) || (reach && overlapsBox(reach, body)))) {
+    if (deadT <= 0 && thawed(b) && player.hurtT <= 0 && beastDamage(b) > 0 && (overlapsBox(boxOf(b), body) || (reach && overlapsBox(reach, body)))) {
       if (!immune) burst(player.x, player.y - player.h / 2, '#ff7a5a', 10);
       hurtPlayer(player, b.x, beastDamage(b));
       beastHitPlayer(b);
@@ -460,7 +463,7 @@ function update(dt) {
     if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r + 5, sb)) hit = hitSkyFoe(e, player.x, mid, brittle(e, sp));
     const f = shotOn(e);
     if (f) { strike(f, e); hit = hitSkyFoe(e, f.x, f.y, blow(e, f)) ?? hit; }
-    if (hit === 'killed') { burst(e.x, e.y, e.kind === 'gargoyle' ? '#aaa4b8' : '#c8d8ff', 24); dropEnergy(e.x, e.y, e.K.energy); continue; }
+    if (hit === 'killed') { burst(e.x, e.y, SKY_BURST[e.kind] ?? '#c8d8ff', 24); dropEnergy(e.x, e.y, e.K.energy); continue; }
     if (hit) burst(e.x, e.y, hit === 'blocked' ? '#d8d0c0' : '#d8e4f0', hit === 'blocked' ? 5 : 8);
     if (!hunted || !thawed(e) || player.hurtT > 0) continue;
     const bite = skyFoeBite(e, player.x, mid);
@@ -469,11 +472,11 @@ function update(dt) {
     hurtPlayer(player, e.x, bite.damage);
     skyFoeHitPlayer(e);
   }
-  // The storm wyverns' lightning.
+  // The storm wyverns' and thunder eagles' lightning.
   for (const b of bolts) {
     if (b.mark > 0 || b.live <= 0 || !hunted || player.hurtT > 0 || !overlapsBox(boltBox(b), body)) continue;
     if (!immune) burst(player.x, player.y - player.h / 2, '#e8e0ff', 16);
-    hurtPlayer(player, b.x, SKY_FOES.wyvern.damage);
+    hurtPlayer(player, b.x, b.K.damage);
   }
   // The lantern squids' burning ink: your sword cuts it.
   for (const b of inkShots) {
@@ -512,7 +515,8 @@ function update(dt) {
   updateCamera(dt);
 }
 
-const BEAST_BURST = { crawler: '#9ff0ff', spider: '#c8a8e8', worm: '#c89a78', sentinel: '#8ad8ff', amberhide: '#ffb43c' }; // the rest: red
+const SKY_BURST = { gargoyle: '#aaa4b8', eagle: '#d8b47a', thunderEagle: '#ffe27a', hornet: '#e8a82a' };
+const BEAST_BURST = { stalker: '#a8845c', snapjaw: '#7ac05a', crawler: '#9ff0ff', spider: '#c8a8e8', worm: '#c89a78', sentinel: '#8ad8ff', amberhide: '#ffb43c' }; // the rest: red
 
 // Lava burns, and throws you back up, the way you came. It catches a body by either foot.
 function touchLava() {
@@ -575,6 +579,7 @@ function draw() {
   drawDeepCity(ctx, time);
   drawDrakeNests(ctx, cam, viewW);
   drawDragonKingdom(ctx, time);
+  drawGiantTree(ctx, time);
   drawSoulScenery(ctx, time);
   drawShrine(ctx, cam, viewW, time);
   drawMeditationShrines(ctx, time);

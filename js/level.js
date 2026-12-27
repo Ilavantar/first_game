@@ -18,9 +18,11 @@ const WATER_GAP = 10; // open water sits this far below the top of its tile
 
 // Tile kinds.
 const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11, DWARF = 14, LAVA = 15, ABYSS = 16, DEEP = 17, THUNDER = 18, KEEP = 30, ISLE = 31;
+const WOOD = 32, LEAVES = 33, DECK = 34, HOLLOW = 35, CROWN = 36; // the great tree (giantTree.js draws them)
 const SOUL = 12, ROOF = 13, VEIL = 20; // VEIL + n: the veil of the soul palace's layer n (see levels/soul.js)
 const KIND = {
   '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE, D: DWARF, L: LAVA, V: ABYSS, O: DEEP, T: THUNDER, K: KEEP, H: ISLE,
+  W: WOOD, F: LEAVES, J: DECK, h: HOLLOW, l: CROWN,
   A: SOUL, 2: VEIL + 2, 3: VEIL + 3, 4: VEIL + 4,
 };
 let tiles = new Uint8Array(0);
@@ -31,6 +33,8 @@ let deepBackdrop = null; // draws what's far off in the dark water of the abyss 
 let caveBackdrop = null; // draws a far wall behind a cave, over its flat dark (see setCaveBackdrop)
 let highBackdrop = null; // tints the sky, high up (see setHighBackdrop)
 let backdrop = null; // draws a map's own far background instead of the hills (see setBackdrop)
+let farBackdrop = null; // something huge on the horizon, behind the hills (see setFarBackdrop)
+let treePainter = null; // draws the great tree and its tiles (see setTreePainter)
 let veilLayers = 1;  // the soul palace's awakened layers: a veil into a layer past these is a wall
 
 // A map's own far background, drawn over the sky in place of the hills: fn(ctx, cam, viewW, viewH, lift), or null.
@@ -41,6 +45,10 @@ export function setCaveBackdrop(fn) { caveBackdrop = fn; }
 export function setHighBackdrop(fn) { highBackdrop = fn; }
 // What's far off behind the water of the abyss (abyss.js): fn(ctx, cam, viewW, viewH), or null.
 export function setDeepBackdrop(fn) { deepBackdrop = fn; }
+// Something huge on the horizon, behind the hills (the great tree, giantTree.js): fn(ctx, cam, viewW, viewH, lift), or null.
+export function setFarBackdrop(fn) { farBackdrop = fn; }
+// The great tree, with every tile it's made of, in world coordinates, behind the ordinary trees: fn(ctx), or null.
+export function setTreePainter(fn) { treePainter = fn; }
 // How many layers of the soul palace are awake (see soulLayers() in buildings.js): veils into them open.
 export function setVeilLayers(n) {
   veilLayers = n;
@@ -88,12 +96,15 @@ function tileAt(c, r) {
 // run along the gap at its bottom (see solidsIn).
 export const BURROW_GAP = 12; // height of the tunnel inside a burrow tile
 const isVeil = (k) => k > VEIL && k < KEEP;
+const isTreeKind = (k) => k >= WOOD && k <= DECK;
 const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE || k === PLATE || k === RUIN || k === NACRE || k === DWARF || k === ABYSS || k === DEEP ||
-  k === THUNDER || k === KEEP || k === ISLE ||
+  k === THUNDER || k === KEEP || k === ISLE || isTreeKind(k) ||
   k === SOUL || k === ROOF || (isVeil(k) && k - VEIL > veilLayers);
 const isHidden = (k) => k === ROOF || isVeil(k); // solid (or not) but never drawn: the veils draw themselves (soul.js)
 const isWaterKind = (k) => k === WATER || k === CAVE_WATER;
-const isOpenKind = (k) => k === AIR || k === CAVE;
+const isOpenKind = (k) => k === AIR || k === CAVE || k === HOLLOW || k === CROWN;
+// What the map's text has at a tile, for whoever draws tiles of their own.
+export const letterAt = (c, r) => (c < 0 || c >= COLS || r >= ROWS ? '#' : r < 0 ? '.' : LEVEL.map[r][c]);
 
 // Water: each water tile knows the y of the surface above it (the top of its water column,
 // a little lower when that top is open to the air). waterAt returns { y: surface } or null.
@@ -174,7 +185,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
   }
 
   if (backdrop) backdrop(ctx, cam, viewW, viewH, lift);
-  else drawHills(ctx, cam, viewW, viewH, lift);
+  else { farBackdrop?.(ctx, cam, viewW, viewH, lift); drawHills(ctx, cam, viewW, viewH, lift); }
   highBackdrop?.(ctx, cam, viewW, viewH);
 
   ctx.save();
@@ -196,7 +207,8 @@ export function drawLevel(ctx, cam, viewW, viewH) {
     }
   }
   caveBackdrop?.(ctx, cam, viewW, viewH);
-  drawTrees(ctx, cam, viewW);
+  treePainter?.(ctx);
+  drawTrees(ctx, cam, viewW, viewH);
   drawClouds(ctx, c0, c1, r0, r1);
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
@@ -211,7 +223,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       if (k === DWARF) { drawDwarfStone(ctx, c, r, x, y); continue; }
       if (k === ABYSS) { drawAbyssRock(ctx, c, r, x, y); continue; }
       if (k === DEEP) { drawDeepStone(ctx, c, r, x, y); continue; }
-      if (k === THUNDER) continue; // drawClouds
+      if (k === THUNDER || isTreeKind(k)) continue; // drawClouds, giantTree.js
       if (k === KEEP) { drawKeepStone(ctx, c, r, x, y); continue; }
       if (k === SOUL) { drawSoulStone(ctx, c, r, x, y); continue; }
       if (k === BURROW) { drawBurrow(ctx, x, y, isOpenKind(tileAt(c - 1, r)), isOpenKind(tileAt(c + 1, r))); continue; }
@@ -762,12 +774,12 @@ function mix(a, b, t) {
 
 // Trees, behind everything else in the world. Two layers: a dim one further back.
 // Every tree also gets a dim twin a little to its right; trees marked 'back' are only dim.
-function drawTrees(ctx, cam, viewW) {
+function drawTrees(ctx, cam, viewW, viewH) {
   for (const back of [true, false]) {
     for (const t of TREES) {
       if (t.backOnly && !back) continue;
       const x = t.x + (back && !t.backOnly ? TILE * 1.3 : 0);
-      if (x < cam.x - 120 || x > cam.x + viewW + 120) continue;
+      if (x < cam.x - 120 || x > cam.x + viewW + 120 || t.ground < cam.y - 100 || t.ground - 240 > cam.y + viewH) continue;
       const s = back && !t.backOnly ? t.size * 0.8 + 0.4 : t.size;
       // The back layer stands on whatever ground is under it (worked out once per tree).
       let ground = t.ground;

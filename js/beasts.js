@@ -12,18 +12,20 @@
 //              glow first). Up close it bristles and sprays quills all round. Your sword cuts quills.
 // The numbers are in CRAWLER, WOLF and THORNBACK in config.js.
 // The beasts of the deep caves (cave spiders, rockmaws, stone sentinels) are in deepBeasts.js, and the guardian of
-// the amber den in amberhide.js. Each of those is a set of functions: DEEP.
+// the amber den in amberhide.js, and the great tree's (bark stalkers, snapjaws) in treeBeasts.js. Each of those is a set of functions: DEEP.
 import { TILE, isSolid, waterAt } from './level.js';
 import { CRAWLER, WOLF, THORNBACK } from './config.js';
 import { GRAVITY, sign, pick, inSight, dropAhead, move, patrol, goHome } from './beastMoves.js';
 import { DEEP as DEEP_KINDS, updateShocks, clearShocks, drawShocks } from './deepBeasts.js';
 import { GUARDIAN } from './amberhide.js';
+import { TREE_BEASTS } from './treeBeasts.js';
+import { boxOf } from './physics.js';
 import { progress } from './progress.js';
 import { burst } from './effects.js';
 import { onScreen } from './view.js';
 import { stamp } from './sprites.js';
 
-const DEEP = { ...DEEP_KINDS, amberhide: GUARDIAN };
+const DEEP = { ...DEEP_KINDS, amberhide: GUARDIAN, ...TREE_BEASTS };
 const KINDS = { crawler: CRAWLER, wolf: WOLF, thornback: THORNBACK, ...Object.fromEntries(Object.entries(DEEP).map(([k, d]) => [k, d.K])) };
 
 // Each map keeps its own beasts (and their wounds) while you're away.
@@ -312,6 +314,9 @@ export function beastHitPlayer(b) {
   b.state = 'recover';
   b.stateT = b.kind === 'wolf' ? pick(WOLF.recover) : CRAWLER.recover;
 }
+
+// Where you can hit it: its body, or all of a snapjaw stretched out.
+export const beastBody = (b) => DEEP[b.kind]?.body?.(b) ?? boxOf(b);
 
 // Where else it can hurt you besides its body this frame: a box (a sentinel's hammer coming down), or null.
 export const beastReach = (b) => DEEP[b.kind]?.reach?.(b) ?? null;

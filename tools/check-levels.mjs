@@ -24,8 +24,8 @@ try {
   process.exit(1);
 }
 
-const TILES = '.,#B=~wmSPRCDLVOA234TKH';
-const SOLID = new Set('#B=mSPRCDVOATKH');
+const TILES = '.,#B=~wmSPRCDLVOA234TKHWFJhl';
+const SOLID = new Set('#B=mSPRCDVOATKHWFJ');
 
 // Things that float (they must not be inside rock) and things that stand on something (the tile
 // at their row is what they stand on, so it must be solid or water, with room above it).
@@ -40,6 +40,7 @@ const STANDS = new Set([
   'steamCity.buildings', 'steamCity.lamps', 'steamCity.folk',
   'dwarfCity.buildings', 'dwarfCity.lamps', 'dwarfCity.folk', 'delve.props',
   'dragonKingdom.buildings', 'dragonKingdom.braziers', 'dragonKingdom.dragons',
+  'giantTree.buildings', 'giantTree.folk', 'giantTree.birds',
   'abyss.props', 'deepCity.buildings', 'deepCity.lamps', 'deepCity.coral',
   'seaCity.buildings', 'seaCity.lamps', 'seaCity.coral', 'seaCity.kelp', 'seaCity.vents',
 ]);
@@ -95,7 +96,7 @@ function checkThings(where, data, o, map) {
     }
     // Of the beasts of the high skies, gargoyles perch on something and the others float.
     if (name === 'skyFoes' && v[2] !== 'gargoyle' && SOLID.has(tile(c, r))) problem(where, `${name} ${show(v)} is buried in rock`);
-    if ((name === 'beasts' && v[2] === 'spider') || (name === 'delve.props' && v[2] === 'web') || (name === 'dwarfCity.buildings' && v[2] === 'chandelier') || (name === 'deepCity.buildings' && v[2] === 'hanging')) {
+    if ((name === 'beasts' && v[2] === 'spider') || (name === 'delve.props' && v[2] === 'web') || (name === 'dwarfCity.buildings' && v[2] === 'chandelier') || (name === 'deepCity.buildings' && v[2] === 'hanging') || name === 'giantTree.lanterns' || (name === 'giantTree.buildings' && v[2] === 'pod') || (name === 'giantTree.nests' && v[2] === 'hornet')) {
       // These hang from the rock over them: their row is the first open one under it.
       if (SOLID.has(tile(c, r))) problem(where, `${name} ${show(v)} is buried in rock`);
       else if (!SOLID.has(tile(c, r - 1))) problem(where, `${name} ${show(v)} hangs from thin air (its row should be the first open row under the rock)`);
@@ -103,7 +104,7 @@ function checkThings(where, data, o, map) {
       const floor = tile(c, r), above = tile(c, r - 1);
       const inTunnel = name === 'forage' && above === 'm'; // finds may grow in a tiny tunnel
       if (SOLID.has(above) && !BEHIND.has(name) && !inTunnel) problem(where, `${name} ${show(v)} is sunk into the ground (its row should be the row it stands on)`);
-      else if (floor === '.' || floor === ',' || floor === 'L') problem(where, `${name} ${show(v)} stands on thin air (its row should be the row it stands on)`);
+      else if (floor === '.' || floor === ',' || floor === 'L' || floor === 'h' || floor === 'l') problem(where, `${name} ${show(v)} stands on thin air (its row should be the row it stands on)`);
     }
   });
 }
@@ -331,6 +332,72 @@ for (const g of REGIONS) {
       const x = c + Math.cos(i * Math.PI / 16) * reach, y = r - o.r + Math.sin(i * Math.PI / 16) * reach;
       if (solid(Math.floor(x), Math.floor(y + o.r))) { problem(`region 'heights'`, `the ${kind} at [${c}, ${r - o.r}] circles into rock`); break; }
     }
+  }
+}
+
+// 9. The great tree. Climbing it from the forest at its foot to its city, and on to the last bough, takes High jump: plain
+// jumps don't even get onto it. No jump gets from there to the court of the simurgh; an elder dragon (the biggest form that flies) can fly all the way.
+// The gate in the city's floor is the only way into the crown, and nothing hunts in the city or the court.
+{
+  const { HUMAN, HIGH_JUMP, LION, WOLF_FORM, TILE } = await import('../js/config.js');
+  const meadow = MAPS.meadow, map = meadow.map, { pos } = placeRegions(REGIONS), east = pos.get('amberDen').c;
+  const city = meadow.giantTree.havens.find((h) => h[4] === 'city'), court = meadow.giantTree.havens.find((h) => h[4] === 'court');
+  const ground = pos.get('rootwood').r + 14, bough = pos.get('highBoughs').r + 25; // the last bough, under the storm hollow
+  const solid = (c, r) => c < 0 || c >= east || r >= map.length || (r >= 0 && SOLID.has(map[r][c]));
+  // Everywhere someone who jumps this well can stand, starting in the forest, worked out by jumping from every spot in every direction.
+  const climb = ({ jump, run, w, h }) => {
+    const G = HUMAN.gravity, dt = 1 / 60, half = w / 2 - 0.5, STEP = 10;
+    const hits = (x, y) => { // a body standing with its feet at (x, y)
+      for (let r = Math.floor((y - h) / TILE); r <= Math.floor((y - 0.01) / TILE); r++) if (solid(Math.floor((x - half) / TILE), r) || solid(Math.floor((x + half) / TILE), r)) return true;
+      return false;
+    };
+    const seen = new Set(), queue = [];
+    const stand = (x, r) => { x = Math.round(x / STEP) * STEP; const k = r * 10000 + x / STEP; if (!seen.has(k) && !hits(x, r * TILE) && hits(x, r * TILE + 1)) { seen.add(k); queue.push([x, r]); } };
+    const fly = (x, y, vy, turns) => {
+      for (let i = 0; i < 200; i++) {
+        const dir = i * dt < turns[1] ? turns[0] : turns[2], nx = x + dir * run * dt;
+        if (!hits(nx, y)) x = nx;
+        vy = Math.min(900, vy + G * dt);
+        const ny = y + vy * dt;
+        if (!hits(x, ny)) { y = ny; continue; }
+        if (vy > 0) { stand(x, Math.round((y + 16) / TILE)); return; }
+        vy = 0;
+      }
+    };
+    stand((pos.get('rootwood').c + 114) * TILE, ground);
+    for (const [x, r] of queue) {
+      const y = r * TILE;
+      for (const d of [-1, 1]) {
+        if (!hits(x + d * STEP, y)) { if (hits(x + d * STEP, y + 1)) stand(x + d * STEP, r); else fly(x + d * STEP, y, 0, [0, 9, 0]); }
+        for (const t of [0.25, 0.5, 0.75, 1, 9]) for (const then of [0, -d]) if (t < 9 || !then) fly(x, y, -jump, [d, t, then]);
+        fly(x, y, -jump, [0, 0.35, d]); fly(x, y, -jump, [0, 0.6, d]);
+      }
+    }
+    return queue;
+  };
+  const human = { jump: HUMAN.jumpSpeed, run: HUMAN.runSpeed, w: HUMAN.w, h: HUMAN.h };
+  const inside = ([x, r], a) => x / TILE > a[0] && x / TILE < a[0] + a[1] && r > a[2] && r <= a[3];
+  const high = climb({ ...human, jump: HIGH_JUMP.speed });
+  if (!high.some((s) => inside(s, city))) problem('the great tree', `High jump doesn't get you up to the city: only to map row ${Math.min(...high.map((s) => s[1]))}`);
+  else if (!high.some((s) => s[1] === bough)) problem('the great tree', `High jump doesn't get you up to the last bough: only to map row ${Math.min(...high.map((s) => s[1]))}`);
+  if (high.some((s) => inside(s, court) || s[1] < bough)) problem('the great tree', 'High jump gets you past the last bough: only flying should');
+  if (climb(human).some((s) => inside(s, city))) problem('the great tree', 'plain jumps get you up to the city: it should take High jump, a form or flying');
+  for (const K of [LION, WOLF_FORM]) if (climb({ jump: K.jumpSpeed, run: K.runSpeed, w: K.w, h: K.h }).some((s) => s[1] < bough)) problem('the great tree', 'an animal form jumps past the last bough: only flying should');
+  // Flying: every tile a body w x h tiles big can be in, coming from the open sky.
+  const reach = (w, h, shut = () => false) => {
+    const W = east, fits = (c, r) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (r + y < 0 || solid(c + x, r + y) || shut(c + x, r + y)) return false; return true; };
+    const seen = new Set(), queue = [];
+    const visit = (c, r) => { if (!seen.has(r * W + c) && fits(c, r)) { seen.add(r * W + c); queue.push([c, r]); } };
+    visit(1, 180);
+    for (const [c, r] of queue) { visit(c + 1, r); visit(c - 1, r); visit(c, r + 1); visit(c, r - 1); }
+    return queue;
+  };
+  const within = (a) => ([c, r]) => c > a[0] + 20 && c < a[0] + a[1] - 20 && r > a[2] + 12 && r < a[3];
+  if (!reach(3, 2).some(within(court))) problem('the great tree', 'there is no way up to the court wide enough for an elder dragon');
+  const gate = city[3] + 2;
+  if (reach(1, 1, (c, r) => r === gate).some(([c, r]) => map[r][c] === 'l')) problem('the great tree', 'there is a way into the crown besides the gate in the city\'s floor');
+  for (const kind of ['enemies', 'giants', 'beasts', 'drakes', 'skyFoes']) {
+    for (const [c, r, what] of meadow[kind] ?? []) for (const a of [city, court]) if (c > a[0] + 8 && c < a[0] + a[1] - 8 && r > a[2] + 6 && r <= a[3]) problem('the great tree', `${kind} [${c}, ${r}, ${what}] (map position) is in the ${a[4]}, which is safe`);
   }
 }
 
