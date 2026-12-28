@@ -91,7 +91,7 @@ function sell(id, n) {
 
 function buy(id, n) {
   const got = market.buy(id, n);
-  toast(got ? `Bought ${named(id, got.n)} for ${got.energy} energy` : fits(id) ? 'Not enough energy' : 'Too heavy: your bag is full', 1800);
+  toast(got ? `Bought ${named(id, got.n)} for ${got.energy} energy` : !market.stock(id) ? 'Sold out' : fits(id) ? 'Not enough energy' : 'Too heavy: your bag is full', 1800);
   render();
 }
 
@@ -283,12 +283,13 @@ function buyPage() {
   market.notePrices(trader.kind);
   const rows = market.goodsOf(trader.kind).map((id) => {
     const it = ITEMS[id], n = market.canBuy(id), have = progress.inventory[id] ?? 0;
-    const why = n ? '' : fits(id) ? 'Not enough energy' : 'Too heavy for your bag';
+    const left = market.stock(id), wait = Math.ceil(market.restockIn(id) / 60);
+    const why = n ? '' : !left ? `Sold out · more in about ${wait} min` : fits(id) ? 'Not enough energy' : 'Too heavy for your bag';
     const many = n > 5 ? 5 : n;
     const button = (k, label) => `<button data-act="buy" data-item="${id}" data-n="${k}">${label} <span class="cost">${ENERGY}${market.buyTotal(id, k)}</span></button>`;
     return `<div class="card ware" style="--item:${it.color}">
       <span class="icon">${ownIds(it.icon)}</span>
-      <span class="text"><b>${it.name}</b><small>${ENERGY}${market.buyPrice(id)} · ${kgText(it.kg)}${have ? ` · you have ${have}` : ''}</small><small>${it.description}</small>${knownPrices(id, trader.kind)}</span>
+      <span class="text"><b>${it.name}</b><small>${ENERGY}${market.buyPrice(id)} · ${kgText(it.kg)} · ${left ? `${left} left` : 'none left'}${have ? ` · you have ${have}` : ''}</small><small>${it.description}</small>${knownPrices(id, trader.kind)}</span>
       <span class="sell">${n ? button(1, 'Buy 1') + (many > 1 ? button(many, `Buy ${many}`) : '') + (n > 5 ? button(n, `Buy ${n}`) : '') : `<small class="next">${why}</small><button disabled>Buy 1</button>`}</span></div>`;
   }).join('');
   const bags = market.bagsAt(trader.kind).map((b) => `<div class="card ware" style="--item:${b.color}">

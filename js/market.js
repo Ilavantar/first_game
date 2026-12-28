@@ -7,10 +7,11 @@
 //   - the day: every price drifts slowly up and down,
 //   - how many you've sold there: each one brings the price down, and it takes a while to come back.
 // Everything else the traders buy (finds, potions: TRADE.prices in config.js) drifts and sags too, but less.
-// What a merchant asks for their own goods drifts as well, and goes up as you buy.
+// What a merchant asks for their own goods drifts as well, and goes up as you buy. They have only a few of each: once
+// those are gone, you wait for the next shipment, or look for something else to trade.
 //
 // All of it is worked out from the seed and the time played, so a save only holds the seed, what you've lately
-// sold and bought, and your trade notes: the last price you saw for everything, everywhere. Numbers: MARKET in config.js.
+// sold and bought, what you've taken from each merchant's shipment, and your trade notes: the last price you saw for everything, everywhere. Numbers: MARKET in config.js.
 import { MARKET, TRADE } from './config.js';
 import { MARKETS, GOODS, BAGS } from './goods.js';
 import { MAPS } from './levels/index.js';
@@ -92,9 +93,21 @@ export function buyTotal(id, n) {
   for (let i = 0; i < n; i++) sum += buyPrice(id, i);
   return sum;
 }
-// How many you could buy now, with your energy and the room in your bag.
+// The shipment of a good its merchant has now, how many came with it, and how many of those are left. Each good has its own rhythm.
+function shipment(id) {
+  const every = MARKET.restock * (0.75 + 0.5 * roll('ship pace', id));
+  const at = progress.playTime / every + roll('ship start', id), number = Math.floor(at);
+  const { most, least, perPrice } = MARKET.stock, usual = Math.max(least, most - GOODS[id].price * perPrice);
+  const size = Math.max(1, Math.round(usual * (1 + MARKET.stockVaries * (2 * roll('ship size', id, number) - 1))));
+  const [n, from] = market().taken[id] ?? [0, 0];
+  return { number, left: Math.max(0, size - (from === number ? n : 0)), next: (number + 1 - at) * every };
+}
+export const stock = (id) => shipment(id).left;
+export const restockIn = (id) => shipment(id).next; // seconds of play
+
+// How many you could buy now, with your energy, the room in your bag and what the merchant has left.
 export function canBuy(id) {
-  const room = fits(id);
+  const room = Math.min(fits(id), stock(id));
   let n = 0, sum = 0;
   while (n < room && (sum += buyPrice(id, n)) <= progress.energy) n++;
   return n;
@@ -118,6 +131,8 @@ export function buy(id, n) {
   spendEnergy(energy);
   addItem(id, n);
   press('rush', id, n);
+  const { number } = shipment(id), [had, from] = market().taken[id] ?? [0, 0];
+  market().taken[id] = [(from === number ? had : 0) + n, number];
   return { n, energy };
 }
 

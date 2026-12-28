@@ -23,6 +23,7 @@ export const SHOP_KINDS = {
       'My family used to carry drake eggs down to the forest. Then the drakes took the old ruins, and my family took up sitting down.',
       'A thing is worth little where it\'s made and more where it isn\'t. The further you carry it, the better. That\'s the whole trade.',
       'But not every city wants every thing. What\'s treasure in one place is a doorstop in the next, and next month it\'s the other way round. You have to go and see.',
+      'And I only have what the last shipment brought. When it\'s gone, it\'s gone, until the next one. A good trader knows more than one road.',
       'Don\'t tip a whole load on one counter, either. By the tenth wind chime nobody hears them any more. Wait a while, and they\'ll miss them again.',
     ],
     stall: (ctx, t, time) => drawSkyStall(ctx, t, time),

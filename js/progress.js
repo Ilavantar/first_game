@@ -23,8 +23,9 @@ export const progress = {
   recipes: {},   // the recipes you've bought from the alchemists, by what they make: true (see alchemy.js)
   bags: {},      // the magic bags you own, by id: true (see goods.js)
   // The economy (market.js). seed: what this playthrough's prices are made from (0 until they're first needed). glut and rush: what
-  // you've lately sold and bought, [how many, when]. notes: the prices you've seen, [price, when].
-  market: { seed: 0, glut: {}, rush: {}, notes: {} },
+  // you've lately sold and bought, [how many, when]. taken: how many you've bought out of a
+  // merchant's shipment, [how many, which shipment]. notes: the prices you've seen, [price, when].
+  market: { seed: 0, glut: {}, rush: {}, taken: {}, notes: {} },
   metGuide: false, // whether the spirit guide in the soul palace has introduced themselves (see teachers.js)
   beaten: {},    // guardians beaten for good, by kind: true (see amberhide.js)
   playTime: 0,   // seconds played
