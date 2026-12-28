@@ -1048,6 +1048,10 @@ export const MARKET = {
   floor: 0.25,        // but never below this part of it
   rise: 0.05,         // each one you buy makes the next this much dearer...
   ceiling: 3,         // ...up to this many times the price
+  // Each good comes in shipments: a merchant has only a few, and no more until the next one arrives.
+  restock: 1200,      // about this long between two shipments of a good
+  stock: { most: 6.5, least: 2.5, perPrice: 1 / 90 }, // an ordinary shipment: `most`, less this much for each energy it costs, at least `least`...
+  stockVaries: 0.4,   // ...give or take this part of it
   recover: 480,       // half of what you did to a price is gone after this long
 };
 // How much you can carry. The weight of trade goods and what the magic bags add are in goods.js.

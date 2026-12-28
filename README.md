@@ -456,9 +456,11 @@ The merchant of each of the eight cities (forest village, brass harbour, sky cit
 - **Every playthrough is different**: who wants what is random, and each city changes its mind about each good every 45 minutes of play or so. All prices also drift slowly up and down by 15%.
 - **Selling a lot lowers the price**: 7% for each one sold (2% for potions and finds, which follow the same rules), and buying a lot raises it by 5% each. Half of that is forgotten after 8 minutes of play.
 
+- **Stock is limited**: a merchant only has a few of each good, from about 2 of the dearest to 9 of the cheapest. When they're gone, more come with the next shipment, about every 20 minutes of play (each good has its own rhythm, and each shipment its own size). The Buy page says how many are left, and when a sold-out good comes back. So look for more than one good route.
+
 The prices you've seen are kept in your **trade notes**, a tab in the bag, with how long ago you saw each.
 
-The goods are `GOODS` in `js/goods.js`, the rules are in `js/market.js` and the numbers in `MARKET` in `js/config.js`. Everything is worked out from a random seed and the time played, so `progress.market` only holds the seed, what you've lately sold and bought, and the notes.
+The goods are `GOODS` in `js/goods.js`, the rules are in `js/market.js` and the numbers in `MARKET` in `js/config.js`. Everything is worked out from a random seed and the time played, so `progress.market` only holds the seed, what you've lately sold and bought, what you've taken from each shipment, and the notes.
 
 ## Teachers
 

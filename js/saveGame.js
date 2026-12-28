@@ -114,7 +114,7 @@ function restore(save) {
 
   const m = isObject(from.market) ? from.market : {};
   const pairs = (o) => Object.fromEntries(Object.entries(isObject(o) ? o : {}).filter(([, v]) => Array.isArray(v) && count(v[0]) && Number.isFinite(v[1]) && v[1] >= 0).map(([k, v]) => [k, [v[0], v[1]]]));
-  progress.market = { seed: whole(m.seed), glut: pairs(m.glut), rush: pairs(m.rush), notes: pairs(m.notes) };
+  progress.market = { seed: whole(m.seed), glut: pairs(m.glut), rush: pairs(m.rush), taken: pairs(m.taken), notes: pairs(m.notes) };
 
   setSpellSlots(save.spells); // after `progress`: only learned spells fit in the slots
   const wake = spot(save.wake);
