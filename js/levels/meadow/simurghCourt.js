@@ -1,6 +1,7 @@
 // The court of the simurgh, at the very top of the great tree, a little under the celestial wind (wind.js): a hall of living
 // columns, gold and turquoise, under a dome of leaves full of light. The simurgh, the oldest of all birds, sits on her nest at the
-// top of the steps in the east, under a great arch, and birds from everywhere sit in her court. You come up through the hole in
+// top of the steps in the east, under a great arch, and birds from everywhere sit in her court. So does an old wolf, who teaches the
+// wolves' tongue (teachers.js). You come up through the hole in
 // its floor, past the thunder eagles of the storm hollow. It's safe: nothing hunts here (`giantTree.havens`). Feathers she has
 // shed lie on the high perches. The falling leaves carry you all the way down.
 // Tiles of its own: `W` living wood, `F` leaves, `J` a plank deck (all solid), `h` open air inside the trunk, `l` open
@@ -64,7 +65,7 @@ export default {
 
   // Who you can talk to (see traders.js): [column, deck row, kind].
   traders: [
-    [104, 29, 'simurgh'],
+    [104, 29, 'simurgh'], [73.8, 32, 'greymuzzle'],
   ],
 
   // A thunder eagle keeps watch outside, over the shoulder of the crown (see treeFlyers.js).
@@ -103,7 +104,7 @@ export default {
     ],
     birds: [
       [48.5, 24, 0], [53, 24, 1], [61.5, 19, 2], [66, 19, 3], [75, 14, 4], [79.5, 14, 0], [31, 22, 3], [35.2, 22, 1],
-      [48.5, 32, 4], [73, 32, 2], [79.5, 32, 1], [85.5, 31, 0], [89.5, 30, 3], [118.2, 30, 1], [121.2, 31, 2], [128, 32, 4],
+      [48.5, 32, 4], [64, 32, 2], [79.5, 32, 1], [85.5, 31, 0], [89.5, 30, 3], [118.2, 30, 1], [121.2, 31, 2], [128, 32, 4],
     ],
   },
 };

@@ -121,7 +121,7 @@ export const TRADER_KINDS = {
       'I buy whatever the tree gives: golden sap, skyberries, eagle plumes, heartwood out of the hollow. And whatever your alchemists make of it.',
       'The eagles at our gate aren\'t wicked. They nest there, that\'s all, and you walked right through the nursery. When one draws in its wings, get out of the way.',
       'Go up by the hole in our roof, in the east, and you come to the high boughs. Over those is the storm hollow. Our young ones dare each other to put their heads in.',
-      'The simurgh? She was here before the tree. She sits in her court at the very top, over the thunder eagles. No bough goes there. You\'d need wings, and steady nerves.',
+      'The simurgh? She was here before the tree. She sits in her court at the very top, over the thunder eagles. No bough goes there. You\'d need wings, and steady nerves. We send soup up for the old wolf who lives with her. The eagles spill half of it.',
       'If you\'ve had enough of climbing, step into the falling leaves by the west wall. They set you down as softly as a feather.',
     ],
     stall: (ctx, t, time) => drawBoughStall(ctx, t, time),
