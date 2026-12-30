@@ -2,8 +2,7 @@
 // obelisk on its floor. A sky gate sits on the highest platform, and an underwater tunnel leaves the
 // bottom right corner for the caves under the plains (caves.js), which lead on to the sea. The tunnel
 // is 26 tiles long under solid rock: a human swims about 3 tiles a second and has 6 seconds of
-// breath, so only fish form can reach the end. In the lake floor by the ruined wall gapes a hole: a flooded well
-// (lakeWell.js) that drops into the drowned road, deep below.
+// breath, so only fish form can reach the end.
 //
 // A region of the forest village map: see levels/meadow/index.js for how regions fit together, and
 // levels/world.js for the details. Positions are [column, row] counted from this region's own
@@ -45,7 +44,7 @@ export default {
     '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~wwwwwwwwwwwwwwwwwwwwwwwwww',
     '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~wwwwwwwwwwwwwwwwwwwwwwwwww',
     '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~wwwwwwwwwwwwwwwwwwwwwwwwww',
-    '#######################################wwww###########################',
+    '######################################################################',
   ],
 
   // Gems to collect: [column, row] of the gem's centre.
@@ -69,12 +68,12 @@ export default {
       { kind: 'column', at: [30, 32], h: 3.2, broken: true },
       { kind: 'fallen', at: [31.5, 32], w: 3 },
       { kind: 'head', at: [9, 32] },
-      { kind: 'wall', at: [34.6, 32], w: 4, h: 3.5 },
-      { kind: 'block', at: [25.6, 32] },
+      { kind: 'wall', at: [35, 32], w: 5, h: 3.5 },
+      { kind: 'block', at: [41, 32] },
     ],
     seaweed: [
       [1.5, 32, 2], [6, 32, 1.5], [14.5, 32, 1.2], [24.5, 32, 1.6], [28.5, 32, 2.2], [34, 32, 1.4],
-      [43.5, 32, 2.5],
+      [42.5, 32, 2.5],
     ],
   },
 
@@ -88,7 +87,7 @@ export default {
   // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
   // Water mint on the lake floor (one breath gets you there), cloudbells on the sky platforms.
   forage: [
-    [6.5, 32, 'waterMint'], [12, 32, 'waterMint'], [33.8, 32, 'waterMint'], [31, 32, 'waterMint'],
+    [6.5, 32, 'waterMint'], [12, 32, 'waterMint'], [33.8, 32, 'waterMint'], [43, 32, 'waterMint'],
     [15, 12, 'cloudbell'], [32.5, 12, 'cloudbell'], [51.5, 11, 'cloudbell'],
   ],
 };
