@@ -17,11 +17,11 @@ export let ENEMY_SPAWNS = [], GEM_SPAWNS = [], PLAYER_START = { x: 0, y: 0 };
 const WATER_GAP = 10; // open water sits this far below the top of its tile
 
 // Tile kinds.
-const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11, DWARF = 14, LAVA = 15, ABYSS = 16, DEEP = 17, THUNDER = 18, KEEP = 30, ISLE = 31, LOOSE = 37;
+const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11, DWARF = 14, LAVA = 15, ABYSS = 16, DEEP = 17, THUNDER = 18, KEEP = 30, ISLE = 31, LOOSE = 37, GATE = 38;
 const WOOD = 32, LEAVES = 33, DECK = 34, HOLLOW = 35, CROWN = 36; // the great tree (giantTree.js draws them)
 const SOUL = 12, ROOF = 13, VEIL = 20; // VEIL + n: the veil of the soul palace's layer n (see levels/soul.js)
 const KIND = {
-  '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE, D: DWARF, L: LAVA, V: ABYSS, O: DEEP, T: THUNDER, K: KEEP, H: ISLE, g: LOOSE,
+  '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE, D: DWARF, L: LAVA, V: ABYSS, O: DEEP, T: THUNDER, K: KEEP, H: ISLE, g: LOOSE, G: GATE,
   W: WOOD, F: LEAVES, J: DECK, h: HOLLOW, l: CROWN,
   A: SOUL, 2: VEIL + 2, 3: VEIL + 3, 4: VEIL + 4,
 };
@@ -35,6 +35,7 @@ let highBackdrop = null; // tints the sky, high up (see setHighBackdrop)
 let backdrop = null; // draws a map's own far background instead of the hills (see setBackdrop)
 let farBackdrop = null; // something huge on the horizon, behind the hills (see setFarBackdrop)
 let treePainter = null; // draws the great tree and its tiles (see setTreePainter)
+let gatesOpen = false; // whether the gates of the sea passage stand open (see setGates)
 let veilLayers = 1;  // the soul palace's awakened layers: a veil into a layer past these is a wall
 
 // A map's own far background, drawn over the sky in place of the hills: fn(ctx, cam, viewW, viewH, lift), or null.
@@ -53,6 +54,16 @@ export function setTreePainter(fn) { treePainter = fn; }
 export function setVeilLayers(n) {
   veilLayers = n;
   for (const t of TREES) delete t.backGround; // the ground under a back tree may have changed
+}
+
+// Opens or shuts the gates of the sea passage (`G` tiles, see seaGates.js): shut they're solid, open they're cave water.
+export function setGates(open) {
+  if (open === gatesOpen) return;
+  gatesOpen = open;
+  LEVEL.map.forEach((row, r) => {
+    for (let c = row.indexOf('G'); c >= 0; c = row.indexOf('G', c + 1)) tiles[r * COLS + c] = open ? CAVE_WATER : GATE;
+  });
+  buildWater();
 }
 
 // Default sky: [top, top when the camera is high up, bottom, far hills].
@@ -74,7 +85,7 @@ export function loadLevel(data) {
     for (let c = 0; c < COLS; c++) {
       const k = KIND[row[c]];
       if (k === undefined) throw new Error(`${data.name}: unknown map tile '${row[c]}' at column ${c}, row ${r}`);
-      tiles[r * COLS + c] = k;
+      tiles[r * COLS + c] = k === GATE && gatesOpen ? CAVE_WATER : k;
     }
   });
   buildWater();
@@ -98,9 +109,9 @@ export const BURROW_GAP = 12; // height of the tunnel inside a burrow tile
 const isVeil = (k) => k > VEIL && k < KEEP;
 const isTreeKind = (k) => k >= WOOD && k <= DECK;
 const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE || k === PLATE || k === RUIN || k === NACRE || k === DWARF || k === ABYSS || k === DEEP ||
-  k === THUNDER || k === KEEP || k === ISLE || k === LOOSE || isTreeKind(k) ||
+  k === THUNDER || k === KEEP || k === ISLE || k === LOOSE || k === GATE || isTreeKind(k) ||
   k === SOUL || k === ROOF || (isVeil(k) && k - VEIL > veilLayers);
-const isHidden = (k) => k === ROOF || isVeil(k); // solid (or not) but never drawn: the veils draw themselves (soul.js)
+const isHidden = (k) => k === ROOF || k === GATE || isVeil(k); // solid (or not) but never drawn: the veils and gates draw themselves (soul.js, seaGates.js)
 const isWaterKind = (k) => k === WATER || k === CAVE_WATER;
 const isOpenKind = (k) => k === AIR || k === CAVE || k === HOLLOW || k === CROWN;
 // What the map's text has at a tile, for whoever draws tiles of their own.
@@ -212,7 +223,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
       const k = tileAt(c, r);
-      if (k === CAVE || k === CAVE_WATER || k === LAVA) {
+      if (k === CAVE || k === CAVE_WATER || k === LAVA || k === GATE) {
         ctx.fillStyle = '#1e2433';
         ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
         if (isSolidKind(tileAt(c, r - 1))) { ctx.fillStyle = '#2b2230'; ctx.fillRect(c * TILE, r * TILE, TILE, 4); }

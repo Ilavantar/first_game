@@ -110,7 +110,7 @@ function restore(save) {
   Object.assign(progress.chest, counts(from.chest));
   for (const id of Object.keys(INFRA_KINDS)) progress.infra[id] = whole(from.infra?.[id], infraMax(id));
   progress.taken = counts(from.taken);
-  for (const key of ['beaten', 'learned', 'languages', 'friends', 'recipes', 'bags']) progress[key] = Object.fromEntries(Object.entries(isObject(from[key]) ? from[key] : {}).filter(([, b]) => b === true));
+  for (const key of ['beaten', 'learned', 'languages', 'friends', 'recipes', 'bags', 'opened']) progress[key] = Object.fromEntries(Object.entries(isObject(from[key]) ? from[key] : {}).filter(([, b]) => b === true));
 
   const m = isObject(from.market) ? from.market : {};
   const pairs = (o) => Object.fromEntries(Object.entries(isObject(o) ? o : {}).filter(([, v]) => Array.isArray(v) && count(v[0]) && Number.isFinite(v[1]) && v[1] >= 0).map(([k, v]) => [k, [v[0], v[1]]]));

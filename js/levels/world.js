@@ -91,6 +91,7 @@ export const RULES = {
   dwarfCity: { area: box, buildings: list(point), lamps: list(point), folk: list(point) },
   abyss: { areas: list(box), flooded: list(box), props: list(point) },
   deepCity: { area: box, heart: point, buildings: list(point), lamps: list(point), coral: list(point), folk: list(point), riders: list(point) },
+  seaGates: { gates: list(box), wheel: point },
   steamCity: { area, buildings: list(point), airships: list(span), propellers: list(point), lamps: list(point), folk: list(point), clouds: list(point) },
   seaRuins: { ruins: list(piece), seaweed: list(point) },
   seaCity: {

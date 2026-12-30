@@ -24,8 +24,8 @@ try {
   process.exit(1);
 }
 
-const TILES = '.,#gB=~wmSPRCDLVOA234TKHWFJhl';
-const SOLID = new Set('#gB=mSPRCDVOATKHWFJ');
+const TILES = '.,#gGB=~wmSPRCDLVOA234TKHWFJhl';
+const SOLID = new Set('#gGB=mSPRCDVOATKHWFJ');
 
 // Things that float (they must not be inside rock) and things that stand on something (the tile
 // at their row is what they stand on, so it must be solid or water, with room above it).
@@ -447,11 +447,23 @@ for (const g of REGIONS) {
   const inRuns = ([c, r]) => c >= runs.c && c < runs.c + 22 && r >= runs.r + 2 && r < runs.r + 52;
   const walked = new Set(reach(woods.c + 19, woods.r + 12, (ch) => under(ch) && ch !== 'g').map(String));
   if (dug.filter(inRuns).some((p) => walked.has(String(p)))) problem(`region 'moleRuns'`, 'you can get into them without digging');
-  // Through cave water alone, so not round by the open sea.
-  const swum = reach(road.c + 14, road.r + 54, (ch) => ch === 'w'), deep = pos.get('deepCity');
+  // Through cave water alone, so not round by the open sea. The gates (`G`, see seaGates.js) count as open here.
+  const swum = reach(road.c + 14, road.r + 54, (ch) => 'wG'.includes(ch)), deep = pos.get('deepCity');
   if (!swum.some(([c, r]) => c >= sea.c && r < road.r + 20)) problem(`region 'drownedRoad'`, 'there is no way through it to the open sea wide enough for a squid');
   if (!swum.some(([c, r]) => c >= deep.c && c < deep.c + 8 && r >= deep.r)) problem(`region 'blindDeep'`, 'there is no way through it to the city of the deep folk wide enough for a squid');
   for (const v of meadow.monsters) if (v[0] < road.c + 40 && v[0] >= city.c && v[1] >= road.r) problem(`region 'drownedRoad'`, `monster ${show(v)} (map position) is too near the quay, which is safe`);
+  // Shut, the gates leave no way in: not from the quay, the sea or the city, for a body of any size.
+  const wet = (c, r) => 'w~,.'.includes(at(c, r)), seen = new Set(), queue = [];
+  const visit = (c, r) => { if (r >= sea.r && !seen.has(r * W + c) && wet(c, r)) { seen.add(r * W + c); queue.push([c, r]); } };
+  const from = (c, r) => { seen.clear(); queue.length = 0; visit(c, r); for (const [x, y] of queue) { visit(x + 1, y); visit(x - 1, y); visit(x, y + 1); visit(x, y - 1); } return new Set(seen); };
+  const quay = from(road.c + 14, road.r + 54), open = from(sea.c + 12, sea.r + 42), blind = pos.get('blindDeep');
+  const inside = [[road.c + 40, road.r + 60], [blind.c + 20, blind.r + 2]], { gates, wheel } = meadow.seaGates;
+  for (const [c, r] of inside) for (const [set, where] of [[quay, 'the quay'], [open, 'the sea']]) if (!wet(c, r) || set.has(r * W + c)) problem(`region 'drownedRoad'`, `you can get past its gates while they're shut, from ${where}`);
+  const byWheel = (Math.floor(wheel[1]) - 2) * W + Math.floor(wheel[0]);
+  if (!open.has(byWheel)) problem(`region 'deepCity'`, 'the wheel of the sea passage can\'t be reached from the sea');
+  if (quay.has(byWheel)) problem(`region 'deepCity'`, 'the wheel of the sea passage can be reached from the quay while the gates are shut');
+  const tiles = gates.flatMap(([c, w, top, bottom]) => Array.from({ length: w * (bottom - top) }, (_, i) => [c + i % w, top + Math.floor(i / w)]));
+  if (gates.length !== 3 || tiles.some(([c, r]) => at(c, r) !== 'G') || map.join('').split('G').length - 1 !== tiles.length) problem('seaGates', 'the gates and the `G` tiles of the map should be in the same places');
 }
 
 // Every spell that must be earned has one teacher and a price (lessons.js), and every teacher stands somewhere.
