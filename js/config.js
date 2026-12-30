@@ -22,7 +22,7 @@ export const CAMERA = {
   followY: 5,        // ... and up / down
   lookAhead: 40,     // shift toward where the player faces
   bottomMargin: 40,  // keep this much ground in view under a diving player
-  diveMargin: 0.42,  // ...or, down in the abyss, at least this share of the view
+  diveMargin: 0.42,  // ...or, down in the abyss and always as a squid, at least this share of the view
   topMargin: 140,    // scroll up when the player's head comes this close to the top
   climbToFollow: 112, // the view rises to a new ground level only after climbing more than this (3.5 blocks)
 };
@@ -859,6 +859,22 @@ export const SHARK = {
   returnSpeed: 140,
   respawnTime: 120,
 };
+// The same sharks against a kraken (the squid form): a rival, which they hunt as a pack (see seaHunt.js). They close
+// a ring round it wherever it swims, one always ahead of it, and strike in pairs from opposite sides.
+export const SHARK_RIVAL = {
+  ...SHARK,
+  sightRange: 400,
+  call: 640,           // one that spots it brings every shark this close, not just its own school
+  noticeTime: 0.3,
+  circleSpeed: 300,    // the kraken swims at 215: it can't leave them behind
+  attackGap: [0.5, 1.1],
+  foresee: 0.85,       // how much of your way a lunge allows for (0: aimed at where you are): turn sharply to shake it off
+  ahead: 0.4,          // the ring closes round where you'll be in this many seconds
+  pincer: 0.3,         // when one lines up, the one across from it follows this much later
+  dodgeRange: 190, dodgeSpeed: 330, dodgeTime: 0.25, dodgeCooldown: 2, // they swerve out of a lance's way, but not twice in a row
+  drawBack: 1,         // after a bite the others wait at least this long: your chance to break out
+  loseRange: 760,
+};
 
 // Giant clams on the ledges in the sharks' waters (see clams.js). Each opens and shuts on its own
 // rhythm; you can take its pearl only while it's open enough. Times in seconds.
@@ -915,6 +931,21 @@ export const MONSTERS = {
   elderKraken: { huge: true, radius: 62, hp: 130, energy: 150, respawn: 600, sight: 330, sightLit: 760, lose: 620, loseLit: 1000, leash: 330, notice: 1,
     patrol: 18, chase: 46, gap: [0.9, 1.6], aim: 0.8, reach: 440, whip: 0.16, hold: 0.4, back: 0.5, damage: 38,
     close: 170, inkAim: 0.9, shock: 215, shockTime: 0.4, shockDamage: 30, touch: 20 },
+  // Against a kraken (the squid form), a rival rather than prey (see seaHunt.js). The first few multiply the numbers above.
+  rival: {
+    sight: 1.7, lose: 1.6, leash: 1.4, chase: 1.45, recover: 0.6, reload: 0.6, gap: 0.6,
+    aim: 0.8,          // not the elder kraken's: its arms need their warning
+    foresee: 0.85,     // how much of your way a lunge or a shot allows for (0: aimed at where you are)
+    ahead: 0.45,       // they make for where you'll be in this many seconds, to cut you off
+    turn: 0.5,         // lunges bend after you by this much more (radians a second)
+    again: 0.5,        // how often a huge one that missed wheels round and lunges again at once
+    drawBack: 1,       // after one hits you, those still circling wait at least this long: your chance to get away
+    sated: 1.9,        // ...and the one that bit you needs this long, so it can't hold you in a narrow passage
+    call: 460,         // one that notices you rouses the others this close
+    jelly: { chase: 125, shock: 105 }, // jellies are far too slow otherwise
+    shots: 3, spread: 0.2, // the lantern squid spits a fan of this many, this far apart (radians)
+    dodgeRange: 190, dodgeSpeed: 300, dodgeTime: 0.25, dodgeCooldown: 2.2, // the small ones swerve out of a lance's way
+  },
   heal: 1,             // a huge one that has lost you heals this much per second...
   calm: 8,             // ...once it hasn't been hit for this long
 };
