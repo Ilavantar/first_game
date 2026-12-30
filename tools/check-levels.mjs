@@ -427,7 +427,7 @@ for (const g of REGIONS) {
 
 // 11. The ways to the city of the dwarves for nature magic and for swimmers. A mole (the magma mole is 2 tiles each way) can dig
 // from the forest floor to the city's gate without touching lava, and the runs it digs through are for diggers only. A squid
-// can swim from the quay of the drowned road to the open sea, up to the lake and down to the city of the deep folk, and nothing hunts near that quay.
+// can swim from the quay of the drowned road to the open sea and down to the city of the deep folk, and nothing hunts near that quay.
 {
   const meadow = MAPS.meadow, map = meadow.map, W = map[0].length, H = map.length, { pos } = placeRegions(REGIONS);
   const at = (c, r) => (c < 0 || c >= W || r < 0 || r >= H ? '#' : map[r][c]);
@@ -447,10 +447,9 @@ for (const g of REGIONS) {
   const inRuns = ([c, r]) => c >= runs.c && c < runs.c + 22 && r >= runs.r + 2 && r < runs.r + 52;
   const walked = new Set(reach(woods.c + 19, woods.r + 12, (ch) => under(ch) && ch !== 'g').map(String));
   if (dug.filter(inRuns).some((p) => walked.has(String(p)))) problem(`region 'moleRuns'`, 'you can get into them without digging');
-  // Through cave water alone, so not round by the open sea or the lake.
-  const swum = reach(road.c + 14, road.r + 54, (ch) => ch === 'w'), lake = pos.get('lake'), deep = pos.get('deepCity');
+  // Through cave water alone, so not round by the open sea.
+  const swum = reach(road.c + 14, road.r + 54, (ch) => ch === 'w'), deep = pos.get('deepCity');
   if (!swum.some(([c, r]) => c >= sea.c && r < road.r + 20)) problem(`region 'drownedRoad'`, 'there is no way through it to the open sea wide enough for a squid');
-  if (!swum.some(([c, r]) => c < lake.c + 60 && r === lake.r + 32)) problem(`region 'lakeWell'`, 'there is no way from the drowned road up to the lake wide enough for a squid');
   if (!swum.some(([c, r]) => c >= deep.c && c < deep.c + 8 && r >= deep.r)) problem(`region 'blindDeep'`, 'there is no way through it to the city of the deep folk wide enough for a squid');
   for (const v of meadow.monsters) if (v[0] < road.c + 40 && v[0] >= city.c && v[1] >= road.r) problem(`region 'drownedRoad'`, `monster ${show(v)} (map position) is too near the quay, which is safe`);
 }

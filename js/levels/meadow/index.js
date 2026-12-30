@@ -27,7 +27,6 @@
 //   dwarfRoad    under the ember deep: the old dwarven road, its mine and its drains
 //   moleRuns     under the woods: veins of loose ground that only a mole can dig down through, to the ember deep
 //   drownedRoad  from the city of the dwarves east to the sea: a flooded mine, dark and full of sea monsters
-//   lakeWell     under the lake: a flooded shaft down to the drowned road
 //   blindDeep    from the drowned road down to the west side of the city of the deep folk: long, dark and full of sea monsters
 //   rift, lanternCaves, boneTrench, krakenHall   under the sea, one below another: the dark way down from the ruin field
 //   deepCity     at the bottom of the world, under them all: the city of the deep folk
@@ -93,7 +92,6 @@ import dwarfRoad from './dwarfRoad.js';
 import dwarfCity from './dwarfCity.js';
 import moleRuns from './moleRuns.js';
 import drownedRoad from './drownedRoad.js';
-import lakeWell from './lakeWell.js';
 import blindDeep from './blindDeep.js';
 import rift from './rift.js';
 import lanternCaves from './lanternCaves.js';
@@ -103,7 +101,7 @@ import deepCity from './deepCity.js';
 
 export const REGIONS = [wolfwood, rootwood, greatTrunk, boughCity, highBoughs, simurghCourt,
   hill, woods, village, forest, town, lake, plains, sea, skyCity, harbour, drakeSkies, brokenStair, shatteredSky, dragonKingdom, caves, amberDen, mesas, deepwood, burrows, rootways,
-  wormGalleries, spiderShafts, emberDeep, dwarfRoad, dwarfCity, moleRuns, drownedRoad, lakeWell, blindDeep,
+  wormGalleries, spiderShafts, emberDeep, dwarfRoad, dwarfCity, moleRuns, drownedRoad, blindDeep,
   rift, lanternCaves, boneTrench, krakenHall, deepCity];
 
 export default buildWorld({

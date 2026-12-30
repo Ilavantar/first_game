@@ -9,7 +9,7 @@
 //   - a save from a newer version than this code (a phone still running an old copy) is left alone.
 // tools/check-saves.mjs (run by CI) checks that old saves still load.
 export const SLOTS = 5;
-export const VERSION = 6;
+export const VERSION = 7;
 // The temple or school level that taught each spell by itself up to version 4. Old saves depend on it: never change it.
 const V4_UNLOCKS = {
   shrine: { fireball: 2, mend: 4, highJump: 5, comet: 7, meteorStorm: 10 },
@@ -57,6 +57,15 @@ const MIGRATIONS = {
   5: (save) => { // recipes are sold by alchemists now: whoever's laboratory already taught one keeps it
     const p = save.progress;
     p.recipes = Object.fromEntries(V5_RECIPES.slice(0, p.infra?.lab || 0).flat().map((id) => [id, true]));
+    return save;
+  },
+  6: (save) => { // the well under the lake was filled in: whoever and whatever was in it is in the lake, or in the hall it led to
+    const moved = (place) => {
+      const [, region, c, r] = /^(\w*):([-\d.e]+),([-\d.e]+)$/.exec(place) ?? [];
+      if (region === 'lakeWell') return 'lake:40,31';
+      return region === 'drownedRoad' && c >= 61 && c < 96 && r < (c < 80 ? 54 : 44) ? 'drownedRoad:66,59' : place;
+    };
+    for (const s of [save.at, save.wake, ...(Array.isArray(save.drops) ? save.drops : [])]) if (s?.map === 'meadow') s.place = moved(s.place);
     return save;
   },
 };
