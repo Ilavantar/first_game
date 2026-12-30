@@ -17,11 +17,11 @@ export let ENEMY_SPAWNS = [], GEM_SPAWNS = [], PLAYER_START = { x: 0, y: 0 };
 const WATER_GAP = 10; // open water sits this far below the top of its tile
 
 // Tile kinds.
-const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11, DWARF = 14, LAVA = 15, ABYSS = 16, DEEP = 17, THUNDER = 18, KEEP = 30, ISLE = 31;
+const AIR = 0, CAVE = 1, EARTH = 2, BLOCK = 3, STONE = 4, WATER = 5, CAVE_WATER = 6, BURROW = 7, SKYSTONE = 8, PLATE = 9, RUIN = 10, NACRE = 11, DWARF = 14, LAVA = 15, ABYSS = 16, DEEP = 17, THUNDER = 18, KEEP = 30, ISLE = 31, LOOSE = 37;
 const WOOD = 32, LEAVES = 33, DECK = 34, HOLLOW = 35, CROWN = 36; // the great tree (giantTree.js draws them)
 const SOUL = 12, ROOF = 13, VEIL = 20; // VEIL + n: the veil of the soul palace's layer n (see levels/soul.js)
 const KIND = {
-  '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE, D: DWARF, L: LAVA, V: ABYSS, O: DEEP, T: THUNDER, K: KEEP, H: ISLE,
+  '.': AIR, ',': CAVE, '#': EARTH, B: BLOCK, '=': STONE, '~': WATER, w: CAVE_WATER, m: BURROW, S: SKYSTONE, P: PLATE, R: RUIN, C: NACRE, D: DWARF, L: LAVA, V: ABYSS, O: DEEP, T: THUNDER, K: KEEP, H: ISLE, g: LOOSE,
   W: WOOD, F: LEAVES, J: DECK, h: HOLLOW, l: CROWN,
   A: SOUL, 2: VEIL + 2, 3: VEIL + 3, 4: VEIL + 4,
 };
@@ -98,7 +98,7 @@ export const BURROW_GAP = 12; // height of the tunnel inside a burrow tile
 const isVeil = (k) => k > VEIL && k < KEEP;
 const isTreeKind = (k) => k >= WOOD && k <= DECK;
 const isSolidKind = (k) => k === EARTH || k === BLOCK || k === STONE || k === BURROW || k === SKYSTONE || k === PLATE || k === RUIN || k === NACRE || k === DWARF || k === ABYSS || k === DEEP ||
-  k === THUNDER || k === KEEP || k === ISLE || isTreeKind(k) ||
+  k === THUNDER || k === KEEP || k === ISLE || k === LOOSE || isTreeKind(k) ||
   k === SOUL || k === ROOF || (isVeil(k) && k - VEIL > veilLayers);
 const isHidden = (k) => k === ROOF || isVeil(k); // solid (or not) but never drawn: the veils draw themselves (soul.js)
 const isWaterKind = (k) => k === WATER || k === CAVE_WATER;
@@ -145,20 +145,33 @@ export function lavaTop(x, y) {
   return r * TILE + LAVA_GAP;
 }
 
+// Loose ground (`g` tiles): solid, except for a body that digs (the moles, see forms/digger.js).
+export const looseAt = (x, y) => tileAt(Math.floor(x / TILE), Math.floor(y / TILE)) === LOOSE;
+// Does a box { x, y, w, h } reach into any?
+export function looseIn(box) {
+  const eps = 0.01;
+  const c1 = Math.floor((box.x + box.w - eps) / TILE), r1 = Math.floor((box.y + box.h - eps) / TILE);
+  for (let r = Math.floor((box.y + eps) / TILE); r <= r1; r++) {
+    for (let c = Math.floor((box.x + eps) / TILE); c <= c1; c++) if (tileAt(c, r) === LOOSE) return true;
+  }
+  return false;
+}
+
 export function isSolid(x, y) {
   if (x < 0 || x >= LEVEL_WIDTH) return true;
   return isSolidKind(tileAt(Math.floor(x / TILE), Math.floor(y / TILE)));
 }
 
 // The solid tiles overlapping a box { x, y, w, h } (top-left corner), as rectangles.
-// For a tiny body, a burrow tile is only solid above its tunnel.
-export function solidsIn(box, tiny = false) {
+// For a tiny body, a burrow tile is only solid above its tunnel. For one that's digging, loose ground isn't solid at all.
+export function solidsIn(box, tiny = false, digs = false) {
   const out = [];
   const c0 = Math.floor(box.x / TILE), c1 = Math.floor((box.x + box.w) / TILE);
   const r0 = Math.floor(box.y / TILE), r1 = Math.floor((box.y + box.h) / TILE);
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
       const k = tileAt(c, r);
+      if (digs && k === LOOSE) continue;
       if (tiny && k === BURROW) out.push({ x: c * TILE, y: r * TILE, w: TILE, h: TILE - BURROW_GAP });
       else if (isSolidKind(k)) out.push({ x: c * TILE, y: r * TILE, w: TILE, h: TILE });
     }
@@ -228,6 +241,7 @@ export function drawLevel(ctx, cam, viewW, viewH) {
       if (k === SOUL) { drawSoulStone(ctx, c, r, x, y); continue; }
       if (k === BURROW) { drawBurrow(ctx, x, y, isOpenKind(tileAt(c - 1, r)), isOpenKind(tileAt(c + 1, r))); continue; }
       if (k === BLOCK) drawBlock(ctx, x, y);
+      else if (k === LOOSE) drawLoose(ctx, c, r, x, y);
       else drawEarth(ctx, c, r, x, y);
       if (k === ISLE) drawIsleUnderside(ctx, c, r, x, y);
       if (above === AIR) { ctx.fillStyle = '#6fbf5a'; ctx.fillRect(x, y - 2, TILE, 6); } // grass
@@ -725,6 +739,35 @@ function drawEarth(ctx, c, r, x, y) {
     if (h % 2) ctx.fillRect(side < 0 ? x - 1 : x + TILE - 2, y + (h >> 4) % 18, 3, 8 + (h >> 7) % 8);
     ctx.fillStyle = '#6b4a30'; // a root poking out
     if (h % 5 === 1) ctx.fillRect(side < 0 ? x - 4 : x + TILE - 2, y + 10 + (h >> 11) % 14, 6, 2);
+  }
+}
+
+// Loose ground: pale, crumbly soil, full of clods and pebbles, with a ragged edge where it meets firm rock and little
+// heaps of crumbs on top. Lighter than the earth around it, so you can tell where a mole gets through.
+function drawLoose(ctx, c, r, x, y) {
+  const h = hash(c, r);
+  ctx.fillStyle = '#7d6040'; ctx.fillRect(x, y, TILE, TILE);
+  for (let i = 0; i < 5; i++) { // clods, light and dark
+    const k = (h >> (i * 3)) >>> 0;
+    ctx.fillStyle = i % 2 ? '#94754f' : '#664b31';
+    ctx.beginPath(); ctx.ellipse(x + 4 + (i * 11 + k) % 25, y + 5 + (i * 7 + (k >> 4)) % 23, 3.4 + k % 3, 2.4 + (k >> 2) % 2, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = '#c0a47c'; ctx.fillRect(x + (h >> 6) % 28, y + (h >> 10) % 28, 3, 2); ctx.fillRect(x + (h >> 14) % 28, y + (h >> 18) % 28, 2, 2);
+  for (const [dc, dr] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+    const k = tileAt(c + dc, r + dr);
+    if (k === LOOSE) continue;
+    const open = !isSolidKind(k);
+    if (open && dr === -1) { // crumbs on top
+      ctx.fillStyle = '#94754f';
+      for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(x + 5 + i * 11, y + 1, 5 + ((h >> i) % 3), 2.5 + ((h >> (i + 4)) % 3), 0, Math.PI, 0); ctx.fill(); }
+      continue;
+    }
+    ctx.fillStyle = open ? '#523c28' : '#5a4430';
+    for (let i = 0; i < 4; i++) {
+      const s = 2 + ((h >> (i * 2 + dc + 1)) % 4), a = i * 8;
+      if (dc) ctx.fillRect(dc < 0 ? x : x + TILE - s, y + a, s, 8);
+      else ctx.fillRect(x + a, dr < 0 ? y : y + TILE - s, 8, s);
+    }
   }
 }
 

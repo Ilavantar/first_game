@@ -24,8 +24,8 @@ try {
   process.exit(1);
 }
 
-const TILES = '.,#B=~wmSPRCDLVOA234TKHWFJhl';
-const SOLID = new Set('#B=mSPRCDVOATKHWFJ');
+const TILES = '.,#gB=~wmSPRCDLVOA234TKHWFJhl';
+const SOLID = new Set('#gB=mSPRCDVOATKHWFJ');
 
 // Things that float (they must not be inside rock) and things that stand on something (the tile
 // at their row is what they stand on, so it must be solid or water, with room above it).
@@ -423,6 +423,33 @@ for (const g of REGIONS) {
   for (const [c] of leaders) if (reach(1, 1, (x, r) => x < road.c + 60 && r >= road.r, Math.floor(c))) problem(`region 'wolfwood'`, 'there is a way to the wolf road round the pack leader');
   for (const [c, r, kind] of meadow.beasts) if (['giantWolf', 'packLeader'].includes(kind) && !(c > left && c < left + wide && r > top && r <= bottom)) problem(`region 'wolfwood'`, `${kind} [${c}, ${r}] (map position) lives outside the wolves' land`);
   if (guards.length !== 1 || guards[0][0] <= left + wide || guards[0][0] > left + wide + 8) problem(`region 'wolfwood'`, 'there should be one wolfGuard, just outside the border');
+}
+
+// 11. The ways to the city of the dwarves for nature magic and for swimmers. A mole (the magma mole is 2 tiles each way) can dig
+// from the forest floor to the city's gate without touching lava, and the runs it digs through are for diggers only. A squid
+// can swim from the quay of the drowned road to the open sea, and nothing hunts near that quay.
+{
+  const meadow = MAPS.meadow, map = meadow.map, W = map[0].length, H = map.length, { pos } = placeRegions(REGIONS);
+  const at = (c, r) => (c < 0 || c >= W || r < 0 || r >= H ? '#' : map[r][c]);
+  // Every place (its top-left tile) a body 2 tiles each way gets to from [c, r], through tiles that pass `free`.
+  const reach = (c, r, free) => {
+    const fits = (x, y) => free(at(x, y)) && free(at(x + 1, y)) && free(at(x, y + 1)) && free(at(x + 1, y + 1));
+    const seen = new Set(), queue = [];
+    const visit = (x, y) => { if (!seen.has(y * W + x) && fits(x, y)) { seen.add(y * W + x); queue.push([x, y]); } };
+    visit(c, r);
+    for (const [x, y] of queue) { visit(x + 1, y); visit(x - 1, y); visit(x, y + 1); visit(x, y - 1); }
+    return queue;
+  };
+  const woods = pos.get('woods'), runs = pos.get('moleRuns'), city = pos.get('dwarfCity'), road = pos.get('drownedRoad'), sea = pos.get('sea');
+  const under = (ch) => 'g,'.includes(ch) || ch === '.';
+  const dug = reach(woods.c + 19, woods.r + 12, under);
+  if (!dug.some(([c, r]) => c >= city.c && r >= city.r)) problem(`region 'moleRuns'`, 'a mole can\'t dig from the forest to the city of the dwarves');
+  const inRuns = ([c, r]) => c >= runs.c && c < runs.c + 22 && r >= runs.r + 2 && r < runs.r + 52;
+  const walked = new Set(reach(woods.c + 19, woods.r + 12, (ch) => under(ch) && ch !== 'g').map(String));
+  if (dug.filter(inRuns).some((p) => walked.has(String(p)))) problem(`region 'moleRuns'`, 'you can get into them without digging');
+  const swum = reach(road.c + 14, road.r + 54, (ch) => '~w'.includes(ch));
+  if (!swum.some(([c, r]) => c > sea.c + 40 && r === sea.r)) problem(`region 'drownedRoad'`, 'there is no way through it to the open sea wide enough for a squid');
+  for (const v of meadow.monsters) if (v[0] < road.c + 40 && v[0] >= city.c && v[1] >= road.r) problem(`region 'drownedRoad'`, `monster ${show(v)} (map position) is too near the quay, which is safe`);
 }
 
 // Every spell that must be earned has one teacher and a price (lessons.js), and every teacher stands somewhere.

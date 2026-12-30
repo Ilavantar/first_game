@@ -25,6 +25,8 @@
 //   wormGalleries, spiderShafts   the two ways further down, under the burrows' west and east halves
 //   emberDeep    under both, where they meet, and the lava caves past it
 //   dwarfRoad    under the ember deep: the old dwarven road, its mine and its drains
+//   moleRuns     under the woods: veins of loose ground that only a mole can dig down through, to the ember deep
+//   drownedRoad  from the city of the dwarves east to the sea: a flooded mine, dark and full of sea monsters
 //   rift, lanternCaves, boneTrench, krakenHall   under the sea, one below another: the dark way down from the ruin field
 //   deepCity     at the bottom of the world, under them all: the city of the deep folk
 //   dwarfCity    at the end of the road, deep under the forest and the town: the city of the dwarves
@@ -40,6 +42,7 @@
 //   T  thundercloud: dark, solid storm cloud, the belts of the high skies
 //   H  an island of torn-off earth: the high hunting grounds (levels/hunting/heights.js)
 //   K  dragon stone: the dragon kingdom's red masonry, trimmed with gold (a bridge if only one row)
+//   g  loose ground: solid, except for a body that digs (the moles)
 //   L  lava, in the deep caves: burns whatever touches it and throws it back out
 //   V  abyss rock: the black basalt of the deeps under the sea
 //   O  the deep folk's stone: dark marble with gold and light set into it (a bridge if only one row)
@@ -86,6 +89,8 @@ import spiderShafts from './spiderShafts.js';
 import emberDeep from './emberDeep.js';
 import dwarfRoad from './dwarfRoad.js';
 import dwarfCity from './dwarfCity.js';
+import moleRuns from './moleRuns.js';
+import drownedRoad from './drownedRoad.js';
 import rift from './rift.js';
 import lanternCaves from './lanternCaves.js';
 import boneTrench from './boneTrench.js';
@@ -94,7 +99,7 @@ import deepCity from './deepCity.js';
 
 export const REGIONS = [wolfwood, rootwood, greatTrunk, boughCity, highBoughs, simurghCourt,
   hill, woods, village, forest, town, lake, plains, sea, skyCity, harbour, drakeSkies, brokenStair, shatteredSky, dragonKingdom, caves, amberDen, mesas, deepwood, burrows, rootways,
-  wormGalleries, spiderShafts, emberDeep, dwarfRoad, dwarfCity,
+  wormGalleries, spiderShafts, emberDeep, dwarfRoad, dwarfCity, moleRuns, drownedRoad,
   rift, lanternCaves, boneTrench, krakenHall, deepCity];
 
 export default buildWorld({

@@ -1,7 +1,7 @@
 // The player: one body that can take different forms (see forms/).
 // This file holds what every form shares: state, form switching, hits, breath and stamina.
 import { inWind } from './wind.js';
-import { PLAYER_START, waterAt } from './level.js';
+import { PLAYER_START, waterAt, looseAt } from './level.js';
 import { PLAYER, SWIM, BIRD, WATER_BREATHING, NIGHT_VISION, PARADISE, VANISH, INVISIBILITY } from './config.js';
 import { moveAndCollide, pushOut, roomFor } from './physics.js';
 import { FORMS } from './forms/index.js';
@@ -22,7 +22,7 @@ export function createPlayer() {
   return {
     x: PLAYER_START.x, y: PLAYER_START.y, // x = centre, y = feet (bottom)
     vx: 0, vy: 0, w: f.w, h: f.h,
-    form: 'human', tiny: false, seesDark: false,
+    form: 'human', tiny: false, seesDark: false, digs: false, digging: false,
     facing: 1, onGround: false, canCutJump: false,
     swordT: 0, swordCd: 0,
     blade: null,     // the magic sword swinging instead of your own ('sky' or 'storm', see blades.js)
@@ -69,6 +69,8 @@ export function setForm(p, id) {
   p.w = f.w; p.h = f.h;
   p.tiny = !!f.tiny;
   p.seesDark = !!f.seesDark;
+  p.digs = !!f.digs; // a mole sorts this out again every frame (forms/digger.js)
+  p.digging = false;
   if (p.seesDark) p.light = false; // it would only dazzle those eyes, and draw what hunts down there
   // Standing on the ground, the feet stay there; otherwise the body changes size around its middle.
   p.y = p.onGround ? p.y : cy + p.h / 2;
@@ -88,7 +90,7 @@ export function setForm(p, id) {
 export function roomForForm(p, id) {
   const f = FORMS[id];
   const y = p.onGround ? p.y : p.y - p.h / 2 + f.h / 2;
-  return roomFor(p.x, y, f.w, f.h, !!f.tiny);
+  return roomFor(p.x, y, f.w, f.h, !!f.tiny, !!f.digs && looseAt(p.x, p.y - p.h / 2));
 }
 
 // Where to stand to take a form wider than you: here, or a little to one side (you may be right up

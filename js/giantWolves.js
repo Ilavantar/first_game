@@ -139,7 +139,7 @@ export function giantWolfCatch(b, p, dt) {
   p.dash = 0;
   p.vx = OUT * b.K.throwSpeed;
   const x = p.x + OUT * b.K.throwSpeed * dt;
-  if (roomFor(x, p.y - 0.5, p.w, p.h - 1, !!p.tiny)) p.x = x;
+  if (roomFor(x, p.y - 0.5, p.w, p.h - 1, !!p.tiny, !!p.digs)) p.x = x;
 }
 
 // ---- Drawing ----

@@ -77,6 +77,7 @@ export const TEACHER_KINDS = {
       'Every beast lends its shape to one who asks politely. The mouse was the first to teach me. Small feet, big secrets.',
       'There are tunnels west of here that only a mouse can pass. Past the hill, the deepwood. Take the wolf\'s teeth with you.',
       'Wake the forest obelisk and raise nature towers in your soul. I can\'t pour a lake into a cup.',
+      'Pale, crumbling soil: that\'s loose ground. In the woods, just west of here, it goes all the way down to the dwarves. The mole knows the way, if you ask to be one.',
       'The great thorns I never mastered. One of us went up to the sky city to tend its garden, and she did.',
     ],
     light: book(NATURE),
@@ -168,6 +169,7 @@ export const TEACHER_KINDS = {
     talk: [
       'A rune is a word that stays where you put it. Put the right one in a stone and the stone gets up and walks.',
       'The golem is slow and it can\'t jump. It doesn\'t need to. Let them come to you.',
+      'There\'s a mole down here that swims in the lava as if it were a bath. Its shape I can carve you, once your nature towers add up to ten.',
       'The sky folk swing a pretty little blade of light. I forged a proper one. It takes seventeen levels of sky towers to lift it.',
     ],
     stall: (ctx, t, time) => drawRuneStone(ctx, t, time),
