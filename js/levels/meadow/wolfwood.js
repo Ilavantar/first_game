@@ -1,7 +1,7 @@
 // The wolfwood: the forest west of the great tree, at the edge of the world, and it belongs to the giant wolves
 // (giantWolves.js). Two standing stones mark their border, and a wolf keeps watch beside them (`wolfGuard` in wolfFolk.js).
 // Whoever crosses it without having been let in has the whole pack after them. Whoever speaks the wolves' tongue
-// (an old wolf in the bough folk's city teaches it) can talk to the guard, and is a friend of the pack from then on.
+// (an old wolf in the court of the simurgh teaches it) can talk to the guard, and is a friend of the pack from then on.
 // Under the crag in the west is their den: a hall under an overhang, a low throat where the pack leader lies, and
 // behind it the shaft down to the wolf road (rootways.js), a second way into the caves.
 // From the border to the shaft is a run of just under nine seconds: Invisibility (ten) gets you through, if you don't dawdle.

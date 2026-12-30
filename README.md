@@ -157,7 +157,7 @@ From left to right:
 
 - **The wolfwood**: the forest at the west edge of the world, left of the great tree. It belongs to the **giant wolves** (see Beasts below). Two standing stones mark their border, with a **wolf guard** beside them.
   - If you don't speak the wolves' tongue, all you get from the guard is signs you can't read, and once you set foot past the stones the whole pack hunts you.
-  - If you do (Greymuzzle, an old wolf in the city of the bough folk, teaches it: see Teachers), the guard comes up to you and speaks first. Hear them out and the pack accepts you **for good** (`progress.friends.wolves`): no giant wolf touches you again, and you can't hurt them either. Knowing the language isn't enough: until you've talked to the guard you're still an intruder.
+  - If you do (Greymuzzle, an old wolf in the court of the simurgh, teaches it: see Teachers), the guard comes up to you and speaks first. Hear them out and the pack accepts you **for good** (`progress.friends.wolves`): no giant wolf touches you again, and you can't hurt them either. Knowing the language isn't enough: until you've talked to the guard you're still an intruder.
   - In the west, under a crag, is their **den**: two wolves in the hall, the **pack leader** in the low throat behind it, and behind the leader a shaft down to the wolf road. Awake, they throw back whatever tries to get past, even what can't be hurt. The only way through without their leave is **Invisibility**: they don't notice you and you can brush past them, but the run from the border to the shaft takes nearly all of its ten seconds.
 - **The wolf road** (`rootways`): the second way into the caves for those without mouse form. It runs from the giant wolves' den under the roots of the great tree and the amber den to the worm galleries, with a pool, two gems, crawlers and spiders on the way. `node tools/check-levels.mjs` checks that every form fits through and that nothing leads round the pack leader.
 - **The rootwood**: deep forest east of the wolfwood, all round the foot of the **great tree**. **Bark stalkers** pass for fallen branches here, and **snapjaws** grow between the roots (see Beasts below). In the east, steps of earth lead over the cliff to the amber den and the mesas.
@@ -165,7 +165,7 @@ From left to right:
   - **The great trunk**: from bough to bough up the outside, in through a knothole, up the ledges of the hollow heart of the tree, and out again onto the windy boughs, with stalkers, snapjaws and **leaf hornets** in the way. A miss costs you: falls hurt, and it's a long way back. Side boughs hold gems, heartwood and eagle plumes. At the top, a gap in the leaves is the **gate** of the city, and **giant eagles** nest round it.
   - **The city of the bough folk**: decks and round leaf-roofed houses on the boughs, rope lanterns, a font of golden sap, the hall of the elders cut into the trunk itself, a meditation shrine, a **trader** and, by the totem near the gate, the **shaman**, who teaches spells for getting around the tree. Nothing hunts you here. The gate is the only way into the crown, for flyers too. The way on is a hole in the roof, in the east.
   - **The high boughs**: harder leaps over the city's roof, and a last bough where the climb ends. Over it is the **storm hollow**, where the **thunder eagles** keep watch.
-  - **The court of the simurgh**: up through a hole in the leaves in the west of the storm hollow. **Only flying gets you there**, past all the thunder eagles at once: a bird has barely the breath for it, a raven or a dragon has more to spare. Inside: a hall of turquoise and gold, a mirror pool, singing birds, a meditation shrine, and the **simurgh** herself on her nest. She talks, and she buys a few very special things. Her feathers lie on the high perches. Nothing hunts you here either.
+  - **The court of the simurgh**: up through a hole in the leaves in the west of the storm hollow. **Only flying gets you there**, past all the thunder eagles at once: a bird has barely the breath for it, a raven or a dragon has more to spare. Inside: a hall of turquoise and gold, a mirror pool, singing birds, a meditation shrine, **Greymuzzle**, the old wolf who teaches the wolves' tongue, and the **simurgh** herself on her nest. She talks, and she buys a few very special things. Her feathers lie on the high perches. Nothing hunts you here either.
   - **Falling leaves** in the city and in the court carry you gently down to the foot of the tree: push up in them.
 
   `node tools/check-levels.mjs` climbs the tree with simulated jumps: High jump has to reach the city and the last bough, plain jumps mustn't get to the city, no jump at all (the frog's included) may reach the court, and an elder dragon must fit all the way up.
@@ -476,17 +476,17 @@ Growing the temple and the towers only makes you ready for a spell. To learn it,
 | Teacher | Where | Teaches (price in energy) |
 |---|---|---|
 | Spirit guide | the soul palace | Fireball (20), Mend (40), High jump (60), Comet (150), Meteor storm (320) |
-| Forest sage | the forest village, by the campfire | Thorn dart (20), Mouse form (30), Wolf (45), Bird form (70), Mountain lion (90), Giant mole (120) |
+| Forest sage | the forest village, by the campfire | Thorn dart (20), Mouse form (30), Wolf (45), Bird form (70), Mountain lion (90) |
 | Old lake fisher | the forest village, east end | Water bolt (20), Fish form (30) |
 | Sage of the winds | the sky city, by the great hall | Magic wave (20), White raven (40), Sky blade (50), Levitation (70), Blue phoenix (130), Paradise bird (200) |
 | Gardener of thorns | the sky city, by the windmill | Bramble wall (180), Thorn swarm (240) |
 | Storm engineer | the brass harbour, by the gasometer | Water breathing (45), Light (50), Invisibility (90), Thunderbolt (150), Tornado (240) |
 | Tide singer | the city of the sea people, by the palace | Night vision (80), Squid (130), Lanternfish (120), Tidal wave (180) |
-| Runesmith | the city of the dwarves, by the forge | Earth golem (140), Magma mole (210), Storm blade (420) |
+| Runesmith | the city of the dwarves, by the forge | Giant mole (120), Earth golem (140), Magma mole (210) |
 | Seer of the still water | the city of the deep folk, by the throne | Deep freeze (240), Maelstrom (320) |
 | Shaman of the bough folk | the city of the bough folk, by the totem near the gate | Feather leap (60), Taming charm (80), Frog (110) |
-| Greymuzzle, the old wolf | the city of the bough folk, on the lowest deck | The wolves' tongue, a language (200) |
-| Keeper of the first flame | the dragon kingdom, below the king's hall | Sky dragon (400), Fire rain (450), Elder dragon (800) |
+| Greymuzzle, the old wolf | the court of the simurgh, at the foot of the steps to her nest | The wolves' tongue, a language (200) |
+| Keeper of the first flame | the dragon kingdom, below the king's hall | Sky dragon (400), Storm blade (420), Fire rain (450), Elder dragon (800) |
 
 A **language** needs no temple and no towers, only the energy. There's one so far, the wolves' tongue, for the giant wolves of the wolfwood. What you speak is in `progress.languages`, and languages live in `js/languages.js`.
 

@@ -20,7 +20,7 @@ export const WOLF_KINDS = {
     near: 4.2,
     tall: 122,
     signs: () => !knows('wolf'),
-    signsNote: 'You can\'t make out a single sign, but the growl is clear: not one step further. They say a wolf lives among the bough folk, up in the great tree. Maybe they teach.',
+    signsNote: 'You can\'t make out a single sign, but the growl is clear: not one step further. They say an old wolf lives in the court of the simurgh, at the very top of the great tree. Maybe they teach.',
     // They come up to you once you speak their tongue: from this far each side of their post (tiles), stopping this far from you.
     meets: () => knows('wolf') && !progress.friends.wolves,
     meetFrom: [-2, 9], meetAt: 2.7,
@@ -31,7 +31,7 @@ export const WOLF_KINDS = {
     },
     intro: [
       'Not one step further, two-legs. This is... Wait. Your ears. Your shoulders. You are saying something. You are saying "good evening".',
-      'Greymuzzle taught you, up in the tree. I can hear it: you growl like an old wolf with no teeth. No two-legs has spoken to us in forty winters.',
+      'Greymuzzle taught you, up at the top of the tree. I can hear it: you growl like an old wolf with no teeth. No two-legs has spoken to us in forty winters.',
       'Then hear the law. This forest is ours, and so is the den under the crag. Behind our leader a shaft goes down to the wolf road. It runs below the roots of the great tree, into the caves. We keep it shut.',
       'But whoever speaks to the pack like one of the pack may walk like one of the pack. They will know your scent. Go in, go down, come back. Nobody will touch you.',
     ],
