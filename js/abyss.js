@@ -5,8 +5,9 @@
 //
 // Laid out in the level data as `abyss`:
 //   areas   where it's dark: [first column, width, top row, bottom row, what to say on the way in], one for each region.
-//   flooded the same, for flooded caves that aren't part of the way down (the drowned road): dark from end to end,
-//           but for the glow of the city of the dwarves at one end and the grey of the deep sea at the other.
+//   flooded the same, for flooded caves that aren't part of the way down (the drowned road and the tunnels to it): dark from
+//           end to end, but for the glow of the cities they lead to. One more value says where the outside comes in:
+//           'east' (the grey of the deep sea) or 'top' (daylight).
 //   props   scenery: [column, floor row, kind, size]. Size is a scale.
 // Things that never change are stamped (sprites.js), so a phone only copies a picture.
 import { TILE, setDeepBackdrop } from './level.js';
@@ -23,7 +24,7 @@ let areas = [], props = [], top = 0, entered = null;
 // Called whenever a map is loaded (most have no abyss).
 export function setupAbyss(level) {
   const A = level.abyss ?? {};
-  const read = (list, flooded) => (list ?? []).map(([c, w, r0, r1, note]) => ({ x: c * TILE, y: r0 * TILE, w: w * TILE, h: (r1 - r0 + 1) * TILE, note, flooded }));
+  const read = (list, flooded) => (list ?? []).map(([c, w, r0, r1, note, mouth]) => ({ x: c * TILE, y: r0 * TILE, w: w * TILE, h: (r1 - r0 + 1) * TILE, note, mouth, flooded }));
   areas = read(A.areas, false);
   top = Math.min(...areas.map((a) => a.y));
   props = (A.props ?? []).map(([c, r, kind, size], i) => {
@@ -97,8 +98,9 @@ export function drawAbyssDark(ctx, cam, viewW, viewH, p) {
   const area = areaAt(p.x, py);
   if (!glow && !area) return false;
   if (area?.flooded) {
-    const k = Math.min(1, (area.x + area.w - p.x) / (8 * TILE)), lit = cityGlow(p.x, py);
-    drawDark(ctx, cam, viewW, viewH, p.x, py, '1, 3, 10', (0.66 + (ABYSS.dark - 0.66) * k) * (1 - lit), 40 - 26 * k, 230 + (ABYSS.reach - 230) * k * (1 - lit));
+    const { mouth } = area, lit = Math.max(cityGlow(p.x, py), glow), from = mouth === 'top' ? 0 : 0.66;
+    const k = mouth ? Math.min(1, (mouth === 'top' ? py - area.y : area.x + area.w - p.x) / (8 * TILE)) : 1;
+    drawDark(ctx, cam, viewW, viewH, p.x, py, '1, 3, 10', (from + (ABYSS.dark - from) * k) * (1 - lit), 40 - 26 * k, 230 + (ABYSS.reach - 230) * k * (1 - lit));
     return true;
   }
   // It goes on from where the dark of the deep sea leaves off (drawSeaDark in seaCity.js).
