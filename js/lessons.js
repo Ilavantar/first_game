@@ -7,20 +7,20 @@
 //
 // Mind the road when you move a spell: what you need to reach a city must be taught before it. High jump
 // (the guide) or Bird form (the village) lead to the sky city and the harbour, Fish form (the village) or
-// Water breathing (the harbour) to the sea people, Mouse form or Giant mole (the village) to the deep caves,
-// High jump or wings to the bough folk.
+// Water breathing (the harbour) to the sea people, Mouse form (the village) to the deep caves,
+// High jump or wings to the bough folk, and only wings to the court of the simurgh and the dragon kingdom.
 export const LESSONS = {
   guide: { place: 'your soul palace', spells: ['fireball', 'mend', 'highJump', 'comet', 'meteorStorm'] },
-  sage: { place: 'the forest village', spells: ['thorn', 'mouse', 'wolfForm', 'bird', 'lionForm', 'moleForm'] },
+  sage: { place: 'the forest village', spells: ['thorn', 'mouse', 'wolfForm', 'bird', 'lionForm'] },
   fisher: { place: 'the forest village', spells: ['waterBolt', 'fish'] },
   windsage: { place: 'the sky city', spells: ['wave', 'raven', 'skyBlade', 'levitation', 'phoenix', 'paradise'] },
   gardener: { place: 'the sky city', spells: ['brambleWall', 'thornSwarm'] },
   engineer: { place: 'the brass harbour', spells: ['waterBreathing', 'light', 'invisibility', 'thunderbolt', 'tornado'] },
   tidesinger: { place: 'the city of the sea people', spells: ['nightVision', 'squidForm', 'lanternfish', 'tidalWave'] },
-  runesmith: { place: 'the city of the dwarves', spells: ['golemForm', 'magmaMoleForm', 'stormBlade'] },
+  runesmith: { place: 'the city of the dwarves', spells: ['moleForm', 'golemForm', 'magmaMoleForm'] },
   seer: { place: 'the city of the deep folk', spells: ['deepFreeze', 'maelstrom'] },
   shaman: { place: 'the city of the bough folk', spells: ['featherLeap', 'tame', 'frogForm'] },
-  elder: { place: 'the dragon kingdom', spells: ['dragon', 'fireRain', 'elderDragon'] },
+  elder: { place: 'the dragon kingdom', spells: ['dragon', 'stormBlade', 'fireRain', 'elderDragon'] },
 };
 
 // What a lesson costs, in energy, by spell id.
@@ -39,7 +39,7 @@ export const LESSON_PRICES = {
 
 // Languages (languages.js): who teaches each, where, and what it costs. They need no temple or towers.
 export const LANGUAGES = {
-  wolf: { name: 'The wolves\' tongue', teacher: 'greymuzzle', place: 'the city of the bough folk', price: 200 },
+  wolf: { name: 'The wolves\' tongue', teacher: 'greymuzzle', place: 'the court of the simurgh', price: 200 },
 };
 
 const PLACE = Object.fromEntries(Object.values(LESSONS).flatMap((t) => t.spells.map((id) => [id, t.place])));
