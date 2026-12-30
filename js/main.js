@@ -505,6 +505,7 @@ function update(dt) {
       if (shotProof) { burst(b.x, b.y, '#c8c0a8', 6); continue; }
       burst(b.x, b.y, '#ff7ad0', 10);
       hurtPlayer(player, b.x, MONSTERS.squid.damage);
+      monsterHitPlayer(b.from);
     }
   }
   // Spitters' globs: your sword cuts them too.

@@ -18,7 +18,7 @@ import { isSolid } from './level.js';
 import { foreseen, swerve } from './seaHunt.js';
 
 export let monsters = [];
-export const inkShots = []; // the lantern squid's: { x, y, vx, vy, r, t, dead }
+export const inkShots = []; // the lantern squid's: { x, y, vx, vy, r, t, dead, from }
 const byMap = new Map();
 let floorY = Infinity; // the top of the deep city: no monster goes below it
 const told = new Set();
@@ -36,7 +36,7 @@ const WARNINGS = {
 // How each kind hunts a kraken: its own numbers, made fiercer.
 const R = MONSTERS.rival, FIERCE = {};
 for (const kind of Object.keys(WARNINGS)) {
-  const K = MONSTERS[kind], F = { ...K, foresee: R.foresee, ahead: R.ahead, shots: R.shots, again: K.huge ? R.again : 0, drawBack: R.drawBack };
+  const K = MONSTERS[kind], F = { ...K, foresee: R.foresee, ahead: R.ahead, shots: R.shots, again: K.huge ? R.again : 0, drawBack: R.drawBack, sated: R.sated };
   for (const k of ['sight', 'sightLit', 'lose', 'loseLit', 'leash', 'chase', 'recover', 'aim', 'reload', 'gap']) {
     const by = R[k.replace('Lit', '')];
     if (Array.isArray(K[k])) F[k] = K[k].map((v) => v * by);
@@ -248,7 +248,7 @@ const MOVES = {
         const tx = to.x - m.x, ty = to.y - m.y, n = Math.hypot(tx, ty) || 1, shots = K.shots ?? 1;
         for (let i = 0; i < shots; i++) { // at a kraken, a fan of them
           const a = Math.atan2(ty, tx) + (i - (shots - 1) / 2) * R.spread, ux = Math.cos(a), uy = Math.sin(a);
-          inkShots.push({ x: m.x + ux * 18, y: m.y + uy * 18, vx: ux * K.shotSpeed, vy: uy * K.shotSpeed, r: K.shotRadius, t: 0, dead: false });
+          inkShots.push({ x: m.x + ux * 18, y: m.y + uy * 18, vx: ux * K.shotSpeed, vy: uy * K.shotSpeed, r: K.shotRadius, t: 0, dead: false, from: m });
         }
         m.vx = -(tx / n) * 120; m.vy = -(ty / n) * 120; // the spit throws it back
         m.orbit = Math.random() < 0.5 ? 1 : -1;
@@ -384,9 +384,9 @@ export function monsterBites(m) {
 
 // It just caught the player: a lunge is over.
 export function monsterHitPlayer(m) {
-  if (m.state === 'lunge') set(m, 'recover', m.K.recover * 0.8);
+  if (m.state === 'lunge') set(m, 'recover', m.K.sated ?? m.K.recover * 0.8);
   // A kraken gets a moment to swim clear before anything near strikes again.
-  if (m.K.drawBack) for (const o of monsters) if (o.alive && o.state === 'chase') o.stateT = Math.max(o.stateT, m.K.drawBack);
+  if (m.K.drawBack) for (const o of monsters) if (o.alive && o.state === 'chase') o.stateT = Math.max(o.stateT, o === m ? m.K.sated : m.K.drawBack);
 }
 
 // The player hit it, from (fromX, fromY). Returns 'killed', 'hurt', or null when it was hit a moment ago.

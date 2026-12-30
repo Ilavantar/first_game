@@ -940,6 +940,7 @@ export const MONSTERS = {
     turn: 0.5,         // lunges bend after you by this much more (radians a second)
     again: 0.5,        // how often a huge one that missed wheels round and lunges again at once
     drawBack: 1,       // after one hits you, those still circling wait at least this long: your chance to get away
+    sated: 1.9,        // ...and the one that bit you needs this long, so it can't hold you in a narrow passage
     call: 460,         // one that notices you rouses the others this close
     jelly: { chase: 125, shock: 105 }, // jellies are far too slow otherwise
     shots: 3, spread: 0.2, // the lantern squid spits a fan of this many, this far apart (radians)
