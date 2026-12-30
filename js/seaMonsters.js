@@ -7,12 +7,15 @@
 // The jelly lets off a shock instead of lunging, the lantern squid keeps away and spits, and the elder kraken
 // strikes with its arms along a line that glows first.
 //
+// A kraken (the squid form) they take for a rival, and hunt it in earnest: see seaHunt.js, and MONSTERS.rival in config.js.
+//
 // Laid out in the level data as `monsters`: [column, row, kind, how far it patrols to each side in tiles].
 // They never leave the water, and never swim into the city of the deep folk (deepCity.js).
 // How they look is in monsterArt.js.
 import { TILE, waterAt } from './level.js';
 import { MONSTERS } from './config.js';
 import { isSolid } from './level.js';
+import { foreseen, swerve } from './seaHunt.js';
 
 export let monsters = [];
 export const inkShots = []; // the lantern squid's: { x, y, vx, vy, r, t, dead }
@@ -30,6 +33,20 @@ const WARNINGS = {
   elderKraken: 'The elder kraken wakes! Keep out of the glowing lines',
 };
 
+// How each kind hunts a kraken: its own numbers, made fiercer.
+const R = MONSTERS.rival, FIERCE = {};
+for (const kind of Object.keys(WARNINGS)) {
+  const K = MONSTERS[kind], F = { ...K, foresee: R.foresee, ahead: R.ahead, shots: R.shots, again: K.huge ? R.again : 0, drawBack: R.drawBack };
+  for (const k of ['sight', 'sightLit', 'lose', 'loseLit', 'leash', 'chase', 'recover', 'aim', 'reload', 'gap']) {
+    const by = R[k.replace('Lit', '')];
+    if (Array.isArray(K[k])) F[k] = K[k].map((v) => v * by);
+    else if (K[k]) F[k] = K[k] * by;
+  }
+  if (K.lunge) F.turn = (K.turn ?? 0) + R.turn;
+  if (kind === 'elderKraken') { F.aim = K.aim; F.leash = K.leash; F.gap = K.gap.map((v) => v * R.gap); }
+  FIERCE[kind] = Object.assign(F, R[kind]);
+}
+
 export function setupMonsters(mapId, level) {
   inkShots.length = 0;
   floorY = level.deepCity ? level.deepCity.area[2] * TILE : Infinity;
@@ -37,7 +54,7 @@ export function setupMonsters(mapId, level) {
     byMap.set(mapId, (level.monsters ?? []).map(([c, r, kind, reach = 0], i) => {
       const K = MONSTERS[kind];
       if (!WARNINGS[kind]) throw new Error(`monsters: unknown kind '${kind}'`);
-      const m = { kind, K, hx: c * TILE, hy: r * TILE, reach: reach * TILE, r: K.radius, i, phase: i * 1.9, respawnT: 0 };
+      const m = { kind, K, calmK: K, hx: c * TILE, hy: r * TILE, reach: reach * TILE, r: K.radius, i, phase: i * 1.9, respawnT: 0 };
       reset(m);
       return m;
     }));
@@ -49,7 +66,7 @@ function reset(m) {
   const dir = m.i % 2 ? -1 : 1;
   Object.assign(m, {
     alive: true, hp: m.K.hp, x: m.hx, y: m.hy, vx: 0, vy: 0, heading: dir > 0 ? 0 : Math.PI, dir,
-    state: 'patrol', stateT: 0, hitT: 0, flashT: 0, frozenT: 0, calmT: 0, lookT: 0, sees: false, swim: m.i, open: 0, arms: [], shockT: 0, orbit: dir,
+    state: 'patrol', stateT: 0, hitT: 0, flashT: 0, frozenT: 0, calmT: 0, lookT: 0, dodgeT: 0, again: false, sees: false, swim: m.i, open: 0, arms: [], shockT: 0, orbit: dir,
   });
   // The leviathan's (and the gulper's) body trails behind its head, joint after joint.
   const joints = m.K.joints ?? (m.kind === 'gulper' ? 9 : 0), gap = m.K.gap > 0 ? m.K.gap : 9;
@@ -70,14 +87,15 @@ export function updateMonsterRespawns(dt, mapId, isHidden) {
 const between = ([a, b]) => a + Math.random() * (b - a);
 const set = (m, state, t = 0) => { m.state = state; m.stateT = t; };
 
-// tgt: the player's middle, { x, y, vx, vy, inWater, lit (the Light spell burns), quiet (a human without it) }, or null.
-// isNear(m): only monsters near the player move. Returns a message the first time a kind notices you.
-export function updateMonsters(dt, tgt, isNear) {
+// tgt: the player's middle, { x, y, vx, vy, inWater, lit (the Light spell burns), quiet (a human without it),
+// rival (a kraken) }, or null. isNear(m): only monsters near the player move. shots: what the player has fired, to dodge. Returns a message the first time a kind notices you.
+export function updateMonsters(dt, tgt, isNear, shots = []) {
   let note = null;
   for (const m of monsters) {
     if (!m.alive || !isNear(m)) continue;
-    const { K } = m, t = tgt?.inWater && tgt.y < floorY ? tgt : null;
-    m.hitT -= dt; m.flashT -= dt; m.stateT -= dt; m.lookT -= dt; m.calmT -= dt; m.shockT -= dt;
+    const t = tgt?.inWater && tgt.y < floorY ? tgt : null;
+    const K = m.K = t?.rival ? FIERCE[m.kind] : m.calmK;
+    m.hitT -= dt; m.flashT -= dt; m.stateT -= dt; m.lookT -= dt; m.calmT -= dt; m.shockT -= dt; m.dodgeT -= dt;
     m.phase += dt;
     m.swim += dt * (1.5 + Math.hypot(m.vx, m.vy) / 45);
     const d = t ? Math.hypot(t.x - m.x, t.y - m.y) : Infinity;
@@ -90,11 +108,12 @@ export function updateMonsters(dt, tgt, isNear) {
         m.lookT = 0.2;
         if (clear(m.x, m.y, t.x, t.y)) {
           wake(m);
+          if (t.rival) call(m, isNear);
           if (!told.has(m.kind)) { told.add(m.kind); note = WARNINGS[m.kind]; }
         }
       }
     } else if (m.state !== 'lunge' && (!t || d > (t.lit ? K.loseLit : K.lose * (t.quiet ? MONSTERS.forget : 1)) || far > K.leash)) { set(m, 'home'); m.arms = []; }
-    (MOVES[m.kind] ?? hunt)(m, dt, t, d);
+    if (!(t?.rival && !K.huge && dodge(m, dt, shots))) (MOVES[m.kind] ?? hunt)(m, dt, t, d);
     const gape = m.state === 'aim' || m.state === 'lunge' ? 1 : 0;
     m.open += (gape - m.open) * Math.min(1, dt * 12);
     trail(m);
@@ -109,6 +128,32 @@ export function updateMonsters(dt, tgt, isNear) {
 }
 
 function wake(m) { set(m, m.K.notice ? 'notice' : 'chase', m.K.notice ?? 0); }
+
+// One that notices a kraken rouses the others near it (but never the elder kraken, which only wakes for itself).
+function call(m, isNear) {
+  for (const o of monsters) {
+    if (o === m || !o.alive || o.kind === 'elderKraken' || !isNear(o) || (o.state !== 'patrol' && o.state !== 'home')) continue;
+    if (Math.hypot(o.x - m.x, o.y - m.y) < MONSTERS.rival.call && clear(m.x, m.y, o.x, o.y)) wake(o);
+  }
+}
+
+// The small ones swerve out of the way of a kraken's water lance, unless they're busy striking. True while they do.
+function dodge(m, dt, shots) {
+  if (m.state !== 'chase') return false;
+  const away = m.dodgeT <= 0 ? swerve(m, shots, R.dodgeRange) : null;
+  if (away) { m.vx = away.x * R.dodgeSpeed; m.vy = away.y * R.dodgeSpeed; m.dodgeT = R.dodgeCooldown; }
+  if (m.dodgeT <= R.dodgeCooldown - R.dodgeTime) return false;
+  swim(m, dt);
+  return true;
+}
+
+// Where to swim to catch t: ahead of a kraken, to cut it off (but not round a corner). Anyone else, straight at them.
+function cutOff(m, t) {
+  const s = m.K.ahead ?? 0;
+  if (!s) return t;
+  const x = t.x + t.vx * s, y = t.y + t.vy * s;
+  return clear(t.x, t.y, x, y) ? { x, y } : t;
+}
 
 // ---- How they move ----
 
@@ -139,13 +184,14 @@ function hunt(m, dt, t, d) {
     if (m.stateT <= 0) set(m, 'chase', K.huge ? 0.5 : 0);
   } else if (m.state === 'chase') {
     // The big ones come round in a curve, the small ones straight.
-    const a = Math.atan2(m.y - t.y, m.x - t.x) + (K.huge ? m.orbit * 0.6 : 0), keep = K.huge ? K.strike * 0.7 : 0;
-    steer(m, t.x + Math.cos(a) * keep, t.y + Math.sin(a) * keep, K.chase, 3, dt);
+    const a = Math.atan2(m.y - t.y, m.x - t.x) + (K.huge ? m.orbit * 0.6 : 0), keep = K.huge ? K.strike * 0.7 : 0, to = cutOff(m, t);
+    steer(m, to.x + Math.cos(a) * keep, to.y + Math.sin(a) * keep, K.chase, 3, dt);
     if (d < K.strike && m.stateT <= 0 && clear(m.x, m.y, t.x, t.y)) set(m, 'aim', K.aim);
   } else if (m.state === 'aim') {
     slow(m, dt, 5); face(m, t.x - m.x, t.y - m.y, dt, 10);
     if (m.stateT <= 0) {
-      m.vx = ((t.x - m.x) / d) * K.lunge; m.vy = ((t.y - m.y) / d) * K.lunge;
+      const to = foreseen(m.x, m.y, t, K.lunge, K.foresee), n = Math.hypot(to.x - m.x, to.y - m.y) || 1;
+      m.vx = ((to.x - m.x) / n) * K.lunge; m.vy = ((to.y - m.y) / n) * K.lunge;
       set(m, 'lunge', K.lungeTime);
     }
   } else if (m.state === 'lunge') {
@@ -153,7 +199,13 @@ function hunt(m, dt, t, d) {
       const a = Math.atan2(m.vy, m.vx), b = a + Math.max(-K.turn * dt, Math.min(K.turn * dt, wrap(Math.atan2(t.y - m.y, t.x - m.x) - a)));
       m.vx = Math.cos(b) * K.lunge; m.vy = Math.sin(b) * K.lunge;
     }
-    if (!swim(m, dt) || m.stateT <= 0) { set(m, 'recover', K.recover); m.orbit = Math.random() < 0.5 ? 1 : -1; }
+    if (!swim(m, dt) || m.stateT <= 0) {
+      // A huge one that missed a kraken may wheel round and lunge again at once, but only once.
+      if (t && K.again && !m.again && d < K.strike && Math.random() < K.again) { m.again = true; set(m, 'aim', K.aim * 0.7); return; }
+      m.again = false;
+      set(m, 'recover', K.recover);
+      m.orbit = Math.random() < 0.5 ? 1 : -1;
+    }
   } else { // recover
     slow(m, dt, 1.6); swim(m, dt);
     if (m.stateT <= 0) set(m, 'chase', K.huge ? 0.4 : 0);
@@ -165,8 +217,11 @@ const MOVES = {
     const { K } = m;
     if (idle(m, dt)) return;
     if (m.state === 'chase') {
-      steer(m, t.x, t.y, K.chase, 1.5, dt);
-      if (d < K.shock * 0.85 && m.shockT <= 0) set(m, 'aim', K.aim);
+      const to = cutOff(m, t);
+      steer(m, to.x, to.y, K.chase, 1.5, dt);
+      // At a kraken it starts to swell early, for when it swims by.
+      const near = K.ahead ? Math.min(d, Math.hypot(t.x + t.vx * K.aim - m.x, t.y + t.vy * K.aim - m.y)) : d;
+      if (near < K.shock * 0.85 && m.shockT <= 0) set(m, 'aim', K.aim);
     } else if (m.state === 'aim') {
       slow(m, dt, 3);
       if (m.stateT <= 0) { m.shockT = K.shockTime; set(m, 'recover', K.recover); }
@@ -189,8 +244,12 @@ const MOVES = {
     } else if (m.state === 'aim') {
       slow(m, dt, 5); face(m, t.x - m.x, t.y - m.y, dt, 10);
       if (m.stateT <= 0) {
-        const tx = t.x + t.vx * K.lead - m.x, ty = t.y + t.vy * K.lead - m.y, n = Math.hypot(tx, ty) || 1;
-        inkShots.push({ x: m.x + (tx / n) * 18, y: m.y + (ty / n) * 18, vx: (tx / n) * K.shotSpeed, vy: (ty / n) * K.shotSpeed, r: K.shotRadius, t: 0, dead: false });
+        const to = K.foresee ? foreseen(m.x, m.y, t, K.shotSpeed, K.foresee) : { x: t.x + t.vx * K.lead, y: t.y + t.vy * K.lead };
+        const tx = to.x - m.x, ty = to.y - m.y, n = Math.hypot(tx, ty) || 1, shots = K.shots ?? 1;
+        for (let i = 0; i < shots; i++) { // at a kraken, a fan of them
+          const a = Math.atan2(ty, tx) + (i - (shots - 1) / 2) * R.spread, ux = Math.cos(a), uy = Math.sin(a);
+          inkShots.push({ x: m.x + ux * 18, y: m.y + uy * 18, vx: ux * K.shotSpeed, vy: uy * K.shotSpeed, r: K.shotRadius, t: 0, dead: false });
+        }
         m.vx = -(tx / n) * 120; m.vy = -(ty / n) * 120; // the spit throws it back
         m.orbit = Math.random() < 0.5 ? 1 : -1;
         set(m, 'recover', 0.35);
@@ -224,7 +283,10 @@ const MOVES = {
     if (m.stateT > 0) return;
     if (d < K.close) { set(m, 'aim', K.inkAim); return; }
     m.stateT = between(K.gap) * (m.hp < K.hp / 2 ? 0.65 : 1); // hurt, it strikes faster
-    if (d < K.reach) m.arms.push({ a: Math.atan2(t.y + t.vy * 0.25 - m.y, t.x + t.vx * 0.25 - m.x), t: 0, len: K.reach, i: m.arms.length });
+    if (d >= K.reach) return;
+    const strikeAt = (s) => m.arms.push({ a: Math.atan2(t.y + t.vy * s - m.y, t.x + t.vx * s - m.x), t: 0, len: K.reach, i: m.arms.length });
+    strikeAt(0.25);
+    if (K.foresee && Math.hypot(t.vx, t.vy) > 60) strikeAt(K.aim * K.foresee); // and a second arm to where a kraken will be
   },
 };
 
@@ -323,6 +385,8 @@ export function monsterBites(m) {
 // It just caught the player: a lunge is over.
 export function monsterHitPlayer(m) {
   if (m.state === 'lunge') set(m, 'recover', m.K.recover * 0.8);
+  // A kraken gets a moment to swim clear before anything near strikes again.
+  if (m.K.drawBack) for (const o of monsters) if (o.alive && o.state === 'chase') o.stateT = Math.max(o.stateT, m.K.drawBack);
 }
 
 // The player hit it, from (fromX, fromY). Returns 'killed', 'hurt', or null when it was hit a moment ago.

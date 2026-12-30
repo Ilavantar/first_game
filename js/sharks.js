@@ -14,11 +14,17 @@
 // for long: getting past them takes stronger magic under water. A water bolt or a sword hit while
 // it lines up a lunge stops the lunge.
 //
+// A kraken (the squid form) is another matter: they hunt it as a pack (SHARK_RIVAL in config.js, and seaHunt.js).
+// They spread out in a ring round where it's heading, faster than it swims, lunge at where it's going to be, two
+// at a time from opposite sides, and swerve out of the way of its water lance. A sharp turn, its ink and its arms
+// (they can't dodge while they line up) get it through.
+//
 // Laid out in the level data as `sharks`: one entry per school, [column, row of the lane, how far
 // the lane reaches to each side in tiles, how many sharks]. Numbers are in SHARK in config.js.
 // tools/check-levels.mjs checks that the schools really close every way down to the city.
 import { TILE, waterAt } from './level.js';
-import { SHARK } from './config.js';
+import { SHARK, SHARK_RIVAL } from './config.js';
+import { foreseen, swerve } from './seaHunt.js';
 import { onScreen } from './view.js';
 
 // Where each shark of each school lives, in tiles: { c, r, half } (half: how far it cruises to each
@@ -44,7 +50,7 @@ export function setupSharks(mapId, level) {
       x: h.c * TILE, y: h.r * TILE, vx: 0, vy: 0, r: SHARK.radius,
       heading: i % 2 ? Math.PI : 0, dir: i % 2 ? -1 : 1, phase: i * 1.9,
       hp: SHARK.hp, alive: true, respawnT: 0,
-      state: 'patrol', stateT: 0, orbit: i % 2 ? 1 : -1, hitT: 0, flashT: 0, tail: i,
+      state: 'patrol', stateT: 0, orbit: i % 2 ? 1 : -1, hitT: 0, flashT: 0, dodgeT: 0, tail: i,
     })));
   }
   sharks = sharksByMap.get(mapId);
@@ -66,22 +72,26 @@ export function updateSharkRespawns(dt, mapId, isHidden) {
 }
 
 const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
-const gap = () => SHARK.attackGap[0] + Math.random() * (SHARK.attackGap[1] - SHARK.attackGap[0]);
+let K = SHARK; // how they hunt right now: SHARK, or SHARK_RIVAL while you're a kraken
+const gap = () => K.attackGap[0] + Math.random() * (K.attackGap[1] - K.attackGap[0]);
 
-// tgt: the player's middle, and whether they're in the water ({ x, y, inWater }) and lit up by the Light spell (lit), or null.
-// isNear(s): only sharks near the player move. Returns a message the first time one spots you.
-export function updateSharks(dt, tgt, isNear) {
+// tgt: the player's middle and speed, whether they're in the water ({ x, y, vx, vy, inWater }), lit up by the Light spell
+// (lit) and a kraken (rival), or null. isNear(s): only sharks near the player move. shots: what the player has
+// fired, to dodge. Returns a message the first time one spots you.
+export function updateSharks(dt, tgt, isNear, shots = []) {
   let note = null;
+  K = tgt?.rival ? SHARK_RIVAL : SHARK;
+  if (tgt?.rival && tgt.inWater) formRing(tgt, isNear, dt);
   const spotted = [];
   for (const s of sharks) {
     if (!s.alive || !isNear(s)) continue;
-    s.flashT -= dt; s.hitT -= dt; s.stateT -= dt;
+    s.flashT -= dt; s.hitT -= dt; s.stateT -= dt; s.dodgeT -= dt;
     s.tail += dt * (2 + Math.hypot(s.vx, s.vy) / 40);
     const t = tgt && tgt.inWater ? tgt : null;
-    const sight = SHARK.sightRange * (t?.lit ? SHARK.lit : 1);
+    const sight = K.sightRange * (t?.lit ? SHARK.lit : 1);
     const toPlayer = t ? dist(s.x, s.y, t.x, t.y) : Infinity;
     const hunting = s.state !== 'patrol' && s.state !== 'home';
-    if (hunting && (!t || toPlayer > SHARK.loseRange || dist(s.x, s.y, s.hx, s.hy) > SHARK.leash)) s.state = 'home';
+    if (hunting && (!t || toPlayer > K.loseRange || dist(s.x, s.y, s.hx, s.hy) > SHARK.leash)) s.state = 'home';
 
     if (s.state === 'patrol') {
       patrol(s, dt);
@@ -95,18 +105,26 @@ export function updateSharks(dt, tgt, isNear) {
       face(s, t.x - s.x, t.y - s.y, dt, 8);
       if (s.stateT <= 0) { s.state = 'circle'; s.stateT = gap(); }
     } else if (s.state === 'circle') {
-      // Circle round you at a distance, on its own side, then line up.
-      const a = Math.atan2(s.y - t.y, s.x - t.x) + s.orbit * 0.7;
-      steer(s, t.x + Math.cos(a) * SHARK.circleDist, t.y + Math.sin(a) * SHARK.circleDist, SHARK.circleSpeed, 4, dt);
-      if (s.stateT <= 0 && toPlayer < SHARK.circleDist * 1.8) { s.state = 'aim'; s.stateT = SHARK.aimTime; }
+      // Circle round you at a distance, on its own side (or in its place in the ring round a kraken), then line up.
+      const away = K.dodgeTime && s.dodgeT <= 0 ? swerve(s, shots, K.dodgeRange) : null;
+      if (away) { s.vx = away.x * K.dodgeSpeed; s.vy = away.y * K.dodgeSpeed; s.dodgeT = K.dodgeCooldown; }
+      if (K.dodgeTime && s.dodgeT > K.dodgeCooldown - K.dodgeTime) { swim(s, dt); continue; }
+      const a = t.rival ? s.place : Math.atan2(s.y - t.y, s.x - t.x) + s.orbit * 0.7;
+      const mid = t.rival ? { x: t.x + t.vx * K.ahead, y: t.y + t.vy * K.ahead } : t;
+      steer(s, mid.x + Math.cos(a) * K.circleDist, mid.y + Math.sin(a) * K.circleDist, K.circleSpeed, t.rival ? 7 : 4, dt);
+      if (s.stateT <= 0 && toPlayer < K.circleDist * 1.8) {
+        s.state = 'aim'; s.stateT = K.aimTime;
+        if (t.rival) pincer(s, t);
+      }
     } else if (s.state === 'aim') {
       slow(s, dt, 6);
       face(s, t.x - s.x, t.y - s.y, dt, 14);
       if (s.stateT <= 0) {
-        const d = toPlayer || 1;
-        s.vx = ((t.x - s.x) / d) * SHARK.lungeSpeed;
-        s.vy = ((t.y - s.y) / d) * SHARK.lungeSpeed;
-        s.state = 'lunge'; s.stateT = SHARK.lungeTime;
+        const to = foreseen(s.x, s.y, t, K.lungeSpeed, K.foresee), d = dist(s.x, s.y, to.x, to.y) || 1;
+        s.vx = ((to.x - s.x) / d) * K.lungeSpeed;
+        s.vy = ((to.y - s.y) / d) * K.lungeSpeed;
+        if (K.foresee) s.heading = Math.atan2(s.vy, s.vx);
+        s.state = 'lunge'; s.stateT = K.lungeTime;
       }
     } else if (s.state === 'lunge') {
       // Straight on: it can't turn while lunging, so swerve out of its way.
@@ -116,9 +134,11 @@ export function updateSharks(dt, tgt, isNear) {
   // A shark that spots you brings its whole school.
   for (const s of spotted) {
     for (const o of sharks) {
-      if (o.alive && o.school === s.school && (o.state === 'patrol' || o.state === 'home')) notice(o, Math.random() * 0.3);
+      const comes = o.school === s.school || (K.call && isNear(o) && dist(o.x, o.y, s.x, s.y) < K.call);
+      if (o.alive && comes && (o.state === 'patrol' || o.state === 'home')) notice(o, Math.random() * 0.3);
     }
-    if (!warned) { warned = true; note = 'Sharks! Faster than any fish: you\'ll need stronger magic under water'; }
+    if (!warned) { warned = true; note = tgt.rival ? 'Sharks! They hunt a squid as a pack: turn sharply when their eyes flare red'
+      : 'Sharks! Faster than any fish: you\'ll need stronger magic under water'; }
   }
   spreadOut(dt);
   return note;
@@ -126,7 +146,33 @@ export function updateSharks(dt, tgt, isNear) {
 
 function notice(s, late = 0) {
   s.state = 'notice';
-  s.stateT = SHARK.noticeTime + late;
+  s.stateT = K.noticeTime + late;
+}
+
+// Gives each shark hunting a kraken its place in the ring round it (an angle, `place`): evenly spread, the first one
+// right ahead of it, swaying a little. In the order they're already in, so they don't cross each other's way.
+let ahead = 0, sway = 0; // which way the kraken swims, and the ring's sway
+function formRing(t, isNear, dt) {
+  sway += dt;
+  if (Math.hypot(t.vx, t.vy) > 60) ahead = Math.atan2(t.vy, t.vx);
+  const turn = Math.PI * 2, from = (s) => (Math.atan2(s.y - t.y, s.x - t.x) - ahead + turn * 2) % turn;
+  const pack = sharks.filter((s) => s.alive && isNear(s) && (s.state === 'circle' || s.state === 'notice' || s.state === 'aim'));
+  pack.sort((a, b) => from(a) - from(b));
+  // The one nearest to straight ahead (on either side) takes the place in front.
+  if (pack.length > 1 && turn - from(pack.at(-1)) < from(pack[0])) pack.unshift(pack.pop());
+  pack.forEach((s, i) => { s.place = ahead + (i / pack.length) * turn + Math.sin(sway * 1.3) * 0.5; });
+}
+
+// Shark s lines up on a kraken: the one most nearly across from it follows a moment later.
+function pincer(s, t) {
+  let best = null, most = -0.2; // at least a little to the other side
+  for (const o of sharks) {
+    const d = dist(o.x, o.y, t.x, t.y);
+    if (o === s || !o.alive || o.state !== 'circle' || d > K.circleDist * 1.8) continue;
+    const across = -((o.x - t.x) * (s.x - t.x) + (o.y - t.y) * (s.y - t.y)) / (d * dist(s.x, s.y, t.x, t.y) || 1);
+    if (across > most) { most = across; best = o; }
+  }
+  if (best) best.stateT = Math.min(best.stateT, K.pincer);
 }
 
 function endLunge(s) {
@@ -220,6 +266,8 @@ export function sharkJaws(s) {
 // It just bit the player: it shoots on past and circles round again.
 export function sharkHitPlayer(s) {
   endLunge(s);
+  // The pack draws back a moment after a bite, or a kraken caught in the ring would never get out.
+  if (K.drawBack) for (const o of sharks) if (o.state === 'circle') o.stateT = Math.max(o.stateT, K.drawBack);
 }
 
 // The player hit it (sword or water bolt), from point (fromX, fromY).

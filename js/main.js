@@ -301,17 +301,18 @@ function update(dt) {
   });
   // Sharks guard the deep sea; they only hunt you while you're in the water.
   for (const f of fireballs) if (f.kind === 'maelstrom') { pullSharks(f.x, f.y, MAELSTROM.pullRange, MAELSTROM.pull); pullMonsters(f.x, f.y, MAELSTROM.pullRange, MAELSTROM.pull); } // the Maelstrom spell's whirlpool
-  const sharkNote = updateSharks(dt, noticed ? { x: player.x, y: player.y - player.h / 2, inWater: !!player.inWater, lit: player.light } : null,
-    (s) => thawed(s) && Math.abs(s.x - player.x) < viewW + WORLD.activeMargin && Math.abs(s.y - player.y) < viewH + WORLD.activeMargin);
+  const sharkNote = updateSharks(dt, noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy,
+    inWater: !!player.inWater, lit: player.light, rival: player.form === 'squid' } : null,
+    (s) => thawed(s) && Math.abs(s.x - player.x) < viewW + WORLD.activeMargin && Math.abs(s.y - player.y) < viewH + WORLD.activeMargin, shots);
   if (sharkNote) toast(sharkNote, 3200);
   updateSharkRespawns(dt, mapId, (s) => {
     const m = s.half + 120;
     return s.hx + m < cam.x || s.hx - m > cam.x + viewW || s.hy + m < cam.y || s.hy - m > cam.y + viewH;
   });
-  // The monsters of the abyss: a light draws them, a human without one they hardly notice.
+  // The monsters of the abyss: a light draws them, a human without one they hardly notice, a kraken they take for a rival (seaHunt.js).
   const monsterNote = updateMonsters(dt, noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy,
-    inWater: !!player.inWater, lit: player.light, quiet: player.form === 'human' } : null,
-    (m) => thawed(m) && Math.abs(m.x - player.x) < viewW + WORLD.activeMargin && Math.abs(m.y - player.y) < viewH + WORLD.activeMargin);
+    inWater: !!player.inWater, lit: player.light, quiet: player.form === 'human', rival: player.form === 'squid' } : null,
+    (m) => thawed(m) && Math.abs(m.x - player.x) < viewW + WORLD.activeMargin && Math.abs(m.y - player.y) < viewH + WORLD.activeMargin, shots);
   if (monsterNote) toast(monsterNote, 3200);
   updateMonsterRespawns(dt, mapId, (m) => {
     const far = m.reach + 700; // the longest of them, and its way
@@ -567,7 +568,7 @@ function updateCamera(dt) {
   // Vertically: rest with camGround near the bottom of the view, follow the player down when
   // they drop or dive below it, and scroll up when their head nears the top (flying, big jumps).
   let bottomMargin = baseCamY + viewH - VIEW_HEIGHT + CAMERA.bottomMargin; // gap under the feet (more in portrait)
-  bottomMargin = Math.max(bottomMargin, Math.min(viewH * CAMERA.diveMargin, player.digging ? Infinity : depthBelow(player))); // diving into the dark, or digging: see what's below
+  bottomMargin = Math.max(bottomMargin, Math.min(viewH * CAMERA.diveMargin, player.digging || player.form === 'squid' ? Infinity : depthBelow(player))); // diving into the dark, digging, or a squid (hunted from every side): see what's below
   let targetY = Math.max(camGround, player.y) + bottomMargin - viewH;
   targetY = Math.min(targetY, player.y - player.h - CAMERA.topMargin);
   const kx = cam.snap ? 1 : Math.min(1, dt * CAMERA.followX), ky = cam.snap ? 1 : Math.min(1, dt * CAMERA.followY);
