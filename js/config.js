@@ -263,6 +263,35 @@ export const FROG = {
   poison: { power: 2, every: 0.6, reach: 5 }, // what touches its skin is hit this hard, this often (reach: just before it can hurt you)
 };
 
+// The moles (nature school levels 7 and 10, see forms/digger.js): they dig through loose ground (`g` tiles) in any
+// direction. The giant mole can't fight. The magma mole is bigger, tougher and swims in lava.
+export const MOLE = {
+  w: 44, h: 28,        // long and low: it fits a one-block gap, but not the mouse's tunnels
+  walkSpeed: 150,      // a human runs at 200
+  accel: 1300,
+  jumpSpeed: 470,      // about 2 blocks: enough to clamber about
+  stepUp: 32,          // it scrambles up a ledge this high (one block) as it walks into it
+  digSpeed: 190,       // through loose ground, any way
+  damageTaken: 0.6,    // a thick hide: it takes this share of any hit
+};
+export const MAGMA_MOLE = {
+  w: 60, h: 46,
+  walkSpeed: 165,
+  accel: 1200,
+  jumpSpeed: 500,
+  stepUp: 32,
+  digSpeed: 225,
+  lavaSpeed: 190,      // swimming in lava
+  float: 0.45,         // how much of its height sits under the surface of the lava as it floats
+  damageTaken: 0.3,
+  attackTime: 0.26,    // the sword button rakes its burning claws in front of it
+  attackCooldown: 0.5,
+  attackReach: 56,
+  attackHeight: 60,
+  attackPower: 7,      // one swipe counts as 7 sword hits (the earth golem's fist: 6)
+  poison: { power: 2, every: 0.6, reach: 5 }, // its glowing hide burns what touches it (as the frog's skin does)
+};
+
 // God mode (test mode only, see spells/godMode.js): fly anywhere with no stamina, and nothing hurts you.
 export const GOD = {
   speed: 320,          // top speed in every direction (faster than the bird, to get around quickly)

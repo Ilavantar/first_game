@@ -16,6 +16,8 @@
 //   attackPower?             how many ordinary hits its sword-button attack counts as (default 1)
 //   safeFall?                falls longer than this hurt it, like a human (the frog); without it, no fall does
 //   poison?                  { power, every, reach }: hurts enemies that touch it (the frog, see poison.js)
+//   digs?                    moves through loose ground (the moles, see digger.js)
+//   lavaProof?               lava doesn't burn it or throw it out (the magma mole)
 //   immortal?                takes no damage and no knockback (God mode)
 //   windproof?               the celestial wind doesn't move it (see wind.js)
 //   spells?                  ids of the form's own spells: while in it, the spell bar shows just these and turning back
@@ -39,5 +41,7 @@ import dragon from './dragon.js';
 import elder from './elder.js';
 import golem from './golem.js';
 import squid from './squid.js';
+import mole from './mole.js';
+import magmaMole from './magmaMole.js';
 
-export const FORMS = Object.fromEntries([human, fish, lanternfish, bird, mouse, raven, phoenix, paradise, dragon, elder, golem, squid, wolf, lion, frog, god].map((f) => [f.id, f]));
+export const FORMS = Object.fromEntries([human, fish, lanternfish, bird, mouse, raven, phoenix, paradise, dragon, elder, golem, squid, wolf, lion, frog, mole, magmaMole, god].map((f) => [f.id, f]));

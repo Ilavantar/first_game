@@ -159,7 +159,7 @@ export function amberhideCatch(b, p, dt) {
   // Dazed, it only keeps you at its side, where you can hit it.
   const by = K.throwSpeed * dt, x = dazed ? p.x + dir * Math.min(by, (b.w + p.w) / 2 - Math.abs(p.x - b.x)) : p.x + dir * by;
   p.vx = dazed ? 0 : dir * K.throwSpeed;
-  if (roomFor(x, p.y - 0.5, p.w, p.h - 1, !!p.tiny)) p.x = x;
+  if (roomFor(x, p.y - 0.5, p.w, p.h - 1, !!p.tiny, !!p.digs)) p.x = x;
 }
 
 // ---------------------------------------------------------------------------------------------

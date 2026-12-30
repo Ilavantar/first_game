@@ -9,7 +9,7 @@ import { ITEMS, addItem, fits } from './inventory.js';
 import { progress } from './progress.js';
 import { itemPicture } from './forage.js';
 import { boxOf, moveAndCollide } from './physics.js';
-import { waterAt, lavaAt, lavaTop, LEVEL_HEIGHT } from './level.js';
+import { waterAt, looseAt, lavaAt, lavaTop, LEVEL_HEIGHT } from './level.js';
 import { burst } from './effects.js';
 
 const GRAVITY = 900;
@@ -22,7 +22,7 @@ export function setupDeathDrops(mapId) {
   drops = dropsByMap.get(mapId);
 }
 
-const stack = (kind, n, x, y) => ({ kind, n, x, y, w: BOX, h: BOX, vx: 0, vy: 0, tiny: true, onGround: false, age: 0, life: DEATH_DROP.despawn, phase: Math.random() * 6 });
+const stack = (kind, n, x, y) => ({ kind, n, x, y, w: BOX, h: BOX, vx: 0, vy: 0, tiny: true, digs: looseAt(x, y), onGround: false, age: 0, life: DEATH_DROP.despawn, phase: Math.random() * 6 });
 
 // For saves (saveGame.js): every stack still lying somewhere, as { map, kind, n, x, y, life }, and putting them back.
 export const savedDrops = () => [...dropsByMap].flatMap(([map, list]) => list.map(({ kind, n, x, y, life }) => ({ map, kind, n, x, y, life })));
@@ -71,7 +71,7 @@ export function updateDeathDrops(p, dt, canCollect) {
     } else if (lavaAt(d.x, d.y)) { // rides on top of lava, so it isn't lost
       d.vx *= Math.max(0, 1 - dt * 4); d.vy = 0;
       d.y = lavaTop(d.x, d.y);
-    } else if (waterAt(d.x, cy)) { // hover where it is, bobbing gently
+    } else if (waterAt(d.x, cy) || (d.digs && looseAt(d.x, cy))) { // hover where it is, bobbing gently (in loose ground, if a mole fell there)
       const k = Math.max(0, 1 - dt * 3);
       d.vx *= k; d.vy *= k;
     } else {

@@ -89,7 +89,7 @@ export const RULES = {
   delve: { areas: list(box), props: list(point) },
   giantTree: { havens: list(box), trunk: list(point), boughs: list(point), nests: list(point), buildings: list(point), lanterns: list(point), folk: list(point), birds: list(point) },
   dwarfCity: { area: box, buildings: list(point), lamps: list(point), folk: list(point) },
-  abyss: { areas: list(box), props: list(point) },
+  abyss: { areas: list(box), flooded: list(box), props: list(point) },
   deepCity: { area: box, heart: point, buildings: list(point), lamps: list(point), coral: list(point), folk: list(point), riders: list(point) },
   steamCity: { area, buildings: list(point), airships: list(span), propellers: list(point), lamps: list(point), folk: list(point), clouds: list(point) },
   seaRuins: { ruins: list(piece), seaweed: list(point) },

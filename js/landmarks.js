@@ -11,6 +11,7 @@ import { input } from './input.js';
 import { progress } from './progress.js';
 import { BUILD, SOUL } from './config.js';
 import { drawWokenBeam } from './shrine.js';
+import { FORMS } from './forms/index.js';
 
 export let obelisk = null;
 export let exits = [];
@@ -58,7 +59,7 @@ export function updateLandmarks(p) {
   }
   for (const e of exits) {
     const inside = touches(b, e);
-    if (inside && !e.inside) msg = (p.tiny && e.mouseNote) || e.note || (e.to ? `${e.name}: push up to enter` : `${e.name}: leads to another map (coming soon)`);
+    if (inside && !e.inside) msg = (p.tiny && e.mouseNote) || (FORMS[p.form].digs && e.moleNote) || e.note || (e.to ? `${e.name}: push up to enter` : `${e.name}: leads to another map (coming soon)`);
     e.inside = inside;
   }
   return msg;

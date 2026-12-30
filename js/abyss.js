@@ -5,6 +5,8 @@
 //
 // Laid out in the level data as `abyss`:
 //   areas   where it's dark: [first column, width, top row, bottom row, what to say on the way in], one for each region.
+//   flooded the same, for flooded caves that aren't part of the way down (the drowned road): dark from end to end,
+//           but for the glow of the city of the dwarves at one end and the grey of the deep sea at the other.
 //   props   scenery: [column, floor row, kind, size]. Size is a scale.
 // Things that never change are stamped (sprites.js), so a phone only copies a picture.
 import { TILE, setDeepBackdrop } from './level.js';
@@ -12,6 +14,7 @@ import { ABYSS } from './config.js';
 import { onScreen } from './view.js';
 import { stamp } from './sprites.js';
 import { drawDark } from './sight.js';
+import { cityGlow } from './dwarfCity.js';
 import { deepCityGlow, drawFarCity, inDeepCity, cityFloor } from './deepCity.js';
 
 const TAU = Math.PI * 2;
@@ -20,7 +23,8 @@ let areas = [], props = [], top = 0, entered = null;
 // Called whenever a map is loaded (most have no abyss).
 export function setupAbyss(level) {
   const A = level.abyss ?? {};
-  areas = (A.areas ?? []).map(([c, w, r0, r1, note]) => ({ x: c * TILE, y: r0 * TILE, w: w * TILE, h: (r1 - r0 + 1) * TILE, note }));
+  const read = (list, flooded) => (list ?? []).map(([c, w, r0, r1, note]) => ({ x: c * TILE, y: r0 * TILE, w: w * TILE, h: (r1 - r0 + 1) * TILE, note, flooded }));
+  areas = read(A.areas, false);
   top = Math.min(...areas.map((a) => a.y));
   props = (A.props ?? []).map(([c, r, kind, size], i) => {
     if (!PROPS[kind]) throw new Error(`abyss: unknown prop '${kind}'`);
@@ -28,6 +32,7 @@ export function setupAbyss(level) {
   });
   entered = null;
   setDeepBackdrop(areas.length ? drawFar : null);
+  areas.push(...read(A.flooded, true));
 }
 
 const areaAt = (x, y) => areas.find((a) => x >= a.x && x < a.x + a.w && y >= a.y && y < a.y + a.h);
@@ -89,7 +94,13 @@ export function drawAbyss(ctx) {
 // The dark, drawn over everything but what glows. Returns false if the player isn't down there.
 export function drawAbyssDark(ctx, cam, viewW, viewH, p) {
   const py = p.y - p.h / 2, glow = deepCityGlow(p.x, py);
-  if (!glow && !areaAt(p.x, py)) return false;
+  const area = areaAt(p.x, py);
+  if (!glow && !area) return false;
+  if (area?.flooded) {
+    const k = Math.min(1, (area.x + area.w - p.x) / (8 * TILE)), lit = cityGlow(p.x, py);
+    drawDark(ctx, cam, viewW, viewH, p.x, py, '1, 3, 10', (0.66 + (ABYSS.dark - 0.66) * k) * (1 - lit), 40 - 26 * k, 230 + (ABYSS.reach - 230) * k * (1 - lit));
+    return true;
+  }
   // It goes on from where the dark of the deep sea leaves off (drawSeaDark in seaCity.js).
   const k = Math.min(1, (py - top) / (ABYSS.fade * TILE));
   const a = (0.66 + (ABYSS.dark - 0.66) * k) * (1 - glow), outer = 230 + (ABYSS.reach - 230) * k;

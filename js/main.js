@@ -12,6 +12,7 @@ import { setFoes, thawed, thawAll, updateFrozen, drawFrozen, drawStunned, brittl
 import { updateTaming, drawTamed, letGo } from './taming.js';
 import { isTamed, atPeace } from './tamed.js';
 import { updatePoison } from './poison.js';
+import { updateTunnels, drawTunnels, drawMoleSense, clearTunnels } from './tunnels.js';
 import { updateInk, drawInk, clearInk } from './ink.js';
 import { burst, updateEffects, drawEffects } from './effects.js';
 import { updateGems, drawGems, gems, setupGems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs, clearEnergyOrbs } from './pickups.js';
@@ -141,6 +142,7 @@ function enterMap(id, entry, form = 'human') {
   clearFireballs();
   thawAll();
   clearInk();
+  clearTunnels();
   clearEnemyShots();
   if (!enemiesByMap.has(id)) enemiesByMap.set(id, createEnemies());
   enemies = enemiesByMap.get(id);
@@ -149,7 +151,7 @@ function enterMap(id, entry, form = 'human') {
   // none means its start.
   // form: the form you arrive in at a spot, if it fits there. A spot from an old save may be inside rock
   // now that the map has changed: then you're at the start.
-  const fits = (f) => roomFor(entry[0] * TILE, entry[1] * TILE - 0.5, FORMS[f].w - 1, FORMS[f].h - 1, !!FORMS[f].tiny);
+  const fits = (f) => roomFor(entry[0] * TILE, entry[1] * TILE - 0.5, FORMS[f].w - 1, FORMS[f].h - 1, !!FORMS[f].tiny, !!FORMS[f].digs);
   if (Array.isArray(entry)) {
     if (!fits(form)) form = 'human';
     if (!fits(form)) entry = null;
@@ -216,6 +218,7 @@ function update(dt) {
     if (inDeepCity(player)) player.oxygen = SWIM.maxOxygen; // the Heart of the Sea keeps the water there alive
     updateSight(player, dt);
     touchLava();
+    updateTunnels(player, dt);
     updateSpells(player, dt);
     if (updateGems(player)) toast(`Gem! +${ENERGY.perGem} energy`);
     // Pearls and drake eggs go into the bag.
@@ -536,7 +539,7 @@ const BEAST_BURST = { stalker: '#a8845c', snapjaw: '#7ac05a', crawler: '#9ff0ff'
 function touchLava() {
   const p = player, half = p.w / 2 - 3;
   if (!lavaAt(p.x - half, p.y) && !lavaAt(p.x + half, p.y)) return;
-  if (isImmune(p)) return;
+  if (isImmune(p) || formOf(p).lavaProof) return;
   if (p.hurtT <= 0) hurtPlayer(p, p.x + (Math.sign(p.vx) || p.facing), LAVA.damage);
   p.vy = -LAVA.throwUp;
   p.onGround = p.canCutJump = false;
@@ -557,14 +560,14 @@ const overlapsBox = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + 
 
 // Camera follows the player anywhere in the world, clamped to its left and right edges.
 function updateCamera(dt) {
-  if (player.inWater || (player.onGround && (player.y > camGround || camGround - player.y > CAMERA.climbToFollow))) {
+  if (player.inWater || player.digging || (player.onGround && (player.y > camGround || camGround - player.y > CAMERA.climbToFollow))) {
     camGround = player.y;
   }
   const targetX = player.x - viewW / 2 + player.facing * CAMERA.lookAhead;
   // Vertically: rest with camGround near the bottom of the view, follow the player down when
   // they drop or dive below it, and scroll up when their head nears the top (flying, big jumps).
   let bottomMargin = baseCamY + viewH - VIEW_HEIGHT + CAMERA.bottomMargin; // gap under the feet (more in portrait)
-  bottomMargin = Math.max(bottomMargin, Math.min(viewH * CAMERA.diveMargin, depthBelow(player))); // diving into the dark: see what's below
+  bottomMargin = Math.max(bottomMargin, Math.min(viewH * CAMERA.diveMargin, player.digging ? Infinity : depthBelow(player))); // diving into the dark, or digging: see what's below
   let targetY = Math.max(camGround, player.y) + bottomMargin - viewH;
   targetY = Math.min(targetY, player.y - player.h - CAMERA.topMargin);
   const kx = cam.snap ? 1 : Math.min(1, dt * CAMERA.followX), ky = cam.snap ? 1 : Math.min(1, dt * CAMERA.followY);
@@ -616,6 +619,7 @@ function draw() {
   drawEnergyOrbs(ctx, time);
   drawDeathDrops(ctx, time);
   drawFireballs(ctx);
+  drawTunnels(ctx);
   if (deadT <= 0) drawPlayer(ctx, player, time);
   drawCampFront(ctx, cam, viewW, time);
   drawWater(ctx, cam, viewW, viewH, time);
@@ -623,6 +627,7 @@ function draw() {
   if (!drawAbyssDark(ctx, cam, viewW, viewH, player) && deadT <= 0 && !drawDelveDark(ctx, cam, viewW, viewH, player)) drawSeaDark(ctx, cam, viewW, viewH, player);
   drawLava(ctx, cam, viewW, viewH, time);
   drawDelveLights(ctx, time);
+  if (deadT <= 0) drawMoleSense(ctx, player, time);
   drawDwarfCityLights(ctx, time);
   drawBeastLights(ctx, time);
   drawTempleLights(ctx, cam, viewW, time);
