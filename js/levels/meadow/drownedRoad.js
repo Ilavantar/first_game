@@ -8,6 +8,7 @@
 //   the shaft         up out of the sump, with a side nest (a gem, and what guards it)
 //   the last stretch  east to the grotto
 // From the floor of the low road the blind deep (blindDeep.js) goes on down, all the way to the city of the deep folk.
+// A gate shuts it in the lock, and another at the grotto, until the player opens them from the city of the deep folk (seaGates.js).
 // Four air bells hang under the roofs: places to rest for a human with Water breathing. One breath gets you to none of them.
 //
 // A region of the forest village map: see levels/meadow/index.js for how regions fit together, and
@@ -75,11 +76,11 @@ export default {
     'DDDDDDDDDDDwwwwwwwwwwwwwwDD#VVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
     'DDDDDDDDDDDwwwwwwwwwwwwwwDD#VVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVwwwwwwwwwDDDDDwwwwwwwwwwwwDDDDDwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
     'DDDDDDDDDDDwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
-    'DDDDDDDDDDDwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
-    'DDDDDDDDDDDwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
-    'DDDDDDDDDDD##wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwDDDDDwwwwDDDDwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
-    'DDDDDDDDDDD###wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
-    '################wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
+    'DDDDDDDDDDDwwwwwwwwwwwwwwwwwwGGwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
+    'DDDDDDDDDDDwwwwwwwwwwwwwwwwwwGGwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
+    'DDDDDDDDDDD##wwwwwwwwwwwwwwwwGGwwwwwwwwwwwwwwwwwwwwwDDDDDwwwwDDDDwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
+    'DDDDDDDDDDD###wwwwwwwwwwwwwwwGGwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
+    '################wwwwwwwwwwwwwGGwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
     '#######################wwwwwVVDDDDDDDDDDDVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
     '############################VVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
     '############################VVVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
@@ -106,9 +107,12 @@ export default {
     [165, 11, 'gulper', 3], [177, 10, 'angler', 1],
   ],
 
+  // The gate in the lock (see seaGates.js): shut until it's opened from the city of the deep folk.
+  seaGates: { gates: [[29, 2, 58, 63, 'A gate of the deep folk shuts the drowned road. It only opens from their city, at the bottom of the sea']] },
+
   // Dark all through, but for what glows (see abyss.js). flooded: like the areas of the dark depths. props: [column, floor row, kind, size].
   abyss: {
-    flooded: [[27, 162, 0, 77, 'The drowned road, between the city of the dwarves and the sea. It\'s dark, and not empty: Light or Night vision shows the way', 'east']],
+    flooded: [[31, 158, 0, 77, 'The drowned road, between the city of the dwarves and the sea. It\'s dark, and not empty: Light or Night vision shows the way', 'east']],
     props: [[46, 66, 'glowcoral', 0.8], [74, 71, 'glowcoral', 0.9], [101, 53, 'tubeworms', 0.8], [119, 66, 'smoker', 1.1], [134, 67, 'smoker', 0.9], [126, 66, 'whalefall', 0.5], [139, 64, 'tubeworms', 1], [150, 46, 'glowcoral', 0.9], [139.5, 24, 'glowcoral', 1], [162, 15, 'tubeworms', 0.8], [181, 12, 'glowcoral', 0.9]],
   },
 
@@ -123,7 +127,7 @@ export default {
 
   // Names the way out.
   exits: [
-    { id: 'drownedDock', name: 'The drowned road', kind: 'burrow', area: [8, 3, 49, 53], note: 'The drowned road: swim down and east, and you come out in the sea. Few do' },
+    { id: 'drownedDock', name: 'The drowned road', kind: 'burrow', area: [8, 3, 49, 53], note: 'The drowned road: the old way under the water, down and east, to the sea and the deep' },
   ],
 
   // Gems to collect: [column, row] of the gem's centre.

@@ -9,7 +9,7 @@
 //   - a save from a newer version than this code (a phone still running an old copy) is left alone.
 // tools/check-saves.mjs (run by CI) checks that old saves still load.
 export const SLOTS = 5;
-export const VERSION = 7;
+export const VERSION = 8;
 // The temple or school level that taught each spell by itself up to version 4. Old saves depend on it: never change it.
 const V4_UNLOCKS = {
   shrine: { fireball: 2, mend: 4, highJump: 5, comet: 7, meteorStorm: 10 },
@@ -64,6 +64,18 @@ const MIGRATIONS = {
       const [, region, c, r] = /^(\w*):([-\d.e]+),([-\d.e]+)$/.exec(place) ?? [];
       if (region === 'lakeWell') return 'lake:40,31';
       return region === 'drownedRoad' && c >= 61 && c < 96 && r < (c < 80 ? 54 : 44) ? 'drownedRoad:66,59' : place;
+    };
+    for (const s of [save.at, save.wake, ...(Array.isArray(save.drops) ? save.drops : [])]) if (s?.map === 'meadow') s.place = moved(s.place);
+    return save;
+  },
+  7: (save) => { // the sea passage got gates, and they're shut: whoever and whatever was in it is outside the nearest one
+    const moved = (place) => {
+      const [, region, c, r] = /^(\w*):([-\d.e]+),([-\d.e]+)$/.exec(place) ?? [];
+      if (region === 'drownedRoad' && c >= 27) return c >= 160 ? 'sea:12,42' : 'drownedRoad:14,54';
+      if (region === 'blindDeep') return r >= 170 ? 'deepCity:13,22' : 'drownedRoad:14,54';
+      if (region === 'sea' && c < 9 && r >= 38 && r < 45) return 'sea:12,42';
+      if (region === 'deepCity' && c < 9 && r >= 17 && r < 24) return 'deepCity:13,22';
+      return place;
     };
     for (const s of [save.at, save.wake, ...(Array.isArray(save.drops) ? save.drops : [])]) if (s?.map === 'meadow') s.place = moved(s.place);
     return save;

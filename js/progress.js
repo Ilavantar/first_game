@@ -26,6 +26,7 @@ export const progress = {
   // you've lately sold and bought, [how many, when]. taken: how many you've bought out of a
   // merchant's shipment, [how many, which shipment]. notes: the prices you've seen, [price, when].
   market: { seed: 0, glut: {}, rush: {}, taken: {}, notes: {} },
+  opened: {},    // what's been opened for good, by name: true ('seaPassage', see seaGates.js)
   metGuide: false, // whether the spirit guide in the soul palace has introduced themselves (see teachers.js)
   beaten: {},    // guardians beaten for good, by kind: true (see amberhide.js)
   playTime: 0,   // seconds played

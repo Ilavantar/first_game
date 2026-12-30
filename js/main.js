@@ -38,6 +38,7 @@ import { setupSharks, updateSharks, pullSharks, updateSharkRespawns, drawSharks,
 import { setupMonsters, updateMonsters, updateMonsterRespawns, pullMonsters, monsters, inkShots, monsterParts, monsterBites, monsterHitPlayer, hitMonster } from './seaMonsters.js';
 import { drawMonsters, drawMonsterLights } from './monsterArt.js';
 import { setupAbyss, drawAbyss, drawAbyssDark, drawAbyssLights, abyssNote, depthBelow } from './abyss.js';
+import { setupSeaGates, updateSeaGates, seaGatesNote, turnWheel, drawSeaGates, drawSeaGateLights } from './seaGates.js';
 import { setupDeepCity, updateDeepCity, drawDeepCity, drawDeepCityLights, deepCityNote, inDeepCity } from './deepCity.js';
 import { setupSkyFoes, updateSkyFoes, updateSkyFoeRespawns, drawSkyFoes, skyFoes, bolts, boltBox, skyFoeBite, skyFoeHitPlayer, hitSkyFoe } from './skyFoes.js';
 import { setupHeights, heightsNote } from './heights.js';
@@ -107,6 +108,7 @@ function enterMap(id, entry, form = 'human') {
   letGo(); // a tamed creature stays in its own map
   mapId = id;
   loadLevel(data);
+  setupSeaGates(data); // before anything that asks what's solid
   setupLandmarks(data);
   setupShrine(data);
   setupSoul(data);
@@ -228,8 +230,12 @@ function update(dt) {
     // So do the mushrooms, herbs and other finds (see forage.js).
     const found = updateForage(player);
     if (found) for (const [kind, n] of Object.entries(found)) toast(`${ITEMS[kind].name}! ${bagNote(kind, n)}`, 2000);
-    const note = updateLandmarks(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? deepCityNote(player) ?? abyssNote(player) ?? dragonKingdomNote(player) ?? heightsNote(player) ?? wolfLandsNote(player) ?? giantTreeNote(player) ?? windNote(player) ?? drakeNote(player);
+    const note = updateLandmarks(player) ?? seaGatesNote(player) ?? villageNote(player) ?? templeNote(player) ?? skyCityNote(player) ?? steamCityNote(player) ?? seaCityNote(player) ?? dwarfCityNote(player) ?? deepCityNote(player) ?? abyssNote(player) ?? dragonKingdomNote(player) ?? heightsNote(player) ?? wolfLandsNote(player) ?? giantTreeNote(player) ?? windNote(player) ?? drakeNote(player);
     if (note) toast(note, 2600);
+    if (turnWheel()) {
+      toast('The wheel turns, and far above old gates grind open. The sea passage is open for good', 4500);
+      saveNow();
+    }
     const ob = obeliskUsed();
     if (ob === 'menu' && player.form === 'human') openBuildMenu();
     else if (ob === 'awake') toast('The town obelisk is awake: meditate at a shrine to enter your soul palace', 2600);
@@ -324,6 +330,7 @@ function update(dt) {
   updateSeaCity(dt);
   updateDwarfCity(dt);
   updateDeepCity(dt);
+  updateSeaGates(dt);
   updateDragonKingdom(dt);
   updateGiantTree(dt);
   updateShrine(dt);
@@ -596,6 +603,7 @@ function draw() {
   drawDwarfCity(ctx, time);
   drawAbyss(ctx);
   drawDeepCity(ctx, time);
+  drawSeaGates(ctx, time);
   drawDrakeNests(ctx, cam, viewW);
   drawDragonKingdom(ctx, time);
   drawGiantTree(ctx, time);
@@ -636,6 +644,7 @@ function draw() {
   drawSeaLights(ctx, cam, viewW, time);
   drawAbyssLights(ctx, time);
   drawDeepCityLights(ctx, time);
+  drawSeaGateLights(ctx, time);
   drawTraderLights(ctx, time);
   if (deadT <= 0) drawPlayerLights(ctx, player, time);
   drawInk(ctx);

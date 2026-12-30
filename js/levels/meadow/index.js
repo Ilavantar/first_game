@@ -44,6 +44,7 @@
 //   H  an island of torn-off earth: the high hunting grounds (levels/hunting/heights.js)
 //   K  dragon stone: the dragon kingdom's red masonry, trimmed with gold (a bridge if only one row)
 //   g  loose ground: solid, except for a body that digs (the moles)
+//   G  a gate of the sea passage: solid, until it's opened from the city of the deep folk (seaGates.js), then cave water
 //   L  lava, in the deep caves: burns whatever touches it and throws it back out
 //   V  abyss rock: the black basalt of the deeps under the sea
 //   O  the deep folk's stone: dark marble with gold and light set into it (a bridge if only one row)
