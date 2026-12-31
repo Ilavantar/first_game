@@ -1,7 +1,9 @@
 // The high boughs: inside the crown of the great tree, over the city of the bough folk. A last climb for High jump, among
 // snapjaws, stalkers and hornets, up to the last bough. Over it lies the storm hollow, a wide open cavern of leaves where the
-// thunder eagles fly, the guards of the simurgh. Her court is on the far side of it, thirty blocks up, through one hole in its floor, in
-// the west. No jump gets there: it takes wings (or Levitation), and the leaves shut every other way.
+// thunder eagles fly, the guards of the simurgh. Her court is on the far side of it, thirty blocks up. The one way there is the
+// thunder throat: a passage through the leaves of the hollow's roof. You go in from below in the middle (columns 64-71), fly west past
+// three storm gates (stormGates.js) and two more eagles, and up through the hole in the court's floor, past a fourth gate.
+// No jump gets there: it takes wings (or Levitation), and the leaves shut every other way.
 // Three clouds of leaves float in the hollow, to rest your wings on, if the eagles let you.
 // tools/check-levels.mjs checks that.
 // Tiles of its own: `W` living wood, `F` leaves, `J` a plank deck (all solid), `h` open air inside the trunk, `l` open
@@ -14,14 +16,14 @@ export default {
   id: 'highBoughs',
   at: { from: 'rootwood', col: 0, row: -173 },
   map: [
-    '.......FFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFF......',
-    '......FFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF.....',
-    '......FFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFF....',
-    '.....FFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF...',
-    '.....FFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF...',
-    '.....FFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF...',
-    '.....FFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFF....',
-    '......FFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF.....',
+    '.......FFFFFFFFFFFFFFFFFFFFFFFFFFFFllllllllFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF......',
+    '......FFFFFFFFFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.....',
+    '......FFFFFFFFFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFFFFFFFFFFFFF....',
+    '.....FFFFFFFFFFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF...',
+    '.....FFFFFFFFFFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF...',
+    '.....FFFFFFFFFFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF...',
+    '.....FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFllllllllFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFF....',
+    '......FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFllllllllllFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF.....',
     '......FFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF.....',
     '......FFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFF......',
     '.....FFFllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFF......',
@@ -78,8 +80,15 @@ export default {
   // What flies here (see treeFlyers.js): [column, row, kind, how far it ranges to each side in tiles].
   skyFoes: [
     [95, 35, 'hornet', 2], [92, 36.5, 'hornet', 2], [98, 34, 'hornet', 2], [77, 29.5, 'hornet', 2], [80, 28, 'hornet', 2], [40, 35, 'hornet', 2],
-    [37, 36, 'hornet', 2], [38.5, 1, 'thunderEagle', 2], [30, 7, 'thunderEagle', 4], [47, 6, 'thunderEagle', 4], [57, 16, 'thunderEagle', 3], [80, 9, 'thunderEagle', 6],
+    [37, 36, 'hornet', 2], [27, 3, 'thunderEagle', 2], [49.8, 3, 'thunderEagle', 1], [42, 15, 'thunderEagle', 4], [57, 16, 'thunderEagle', 3],
+    [84, 10, 'thunderEagle', 6],
     [107, 7, 'thunderEagle', 6],
+  ],
+
+  // The storm gates of the thunder throat (see stormGates.js): [first column, width, top row, bottom row, how far into its
+  // rhythm it starts, in seconds].
+  stormGates: [
+    [60, 1, 1, 6, 0], [53, 1, 1, 6, 1.2], [46, 1, 1, 6, 2.4], [35, 8, 0, 1, 0.6],
   ],
 
   // Gems to collect: [column, row] of the gem's centre.

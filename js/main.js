@@ -1,9 +1,9 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM, SENTINEL, LAVA, SWIM, MONSTERS } from './config.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM, SENTINEL, LAVA, SWIM, MONSTERS, SKY_THUNDER } from './config.js';
 import { drawLevel, drawWater, drawLava, lavaAt, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
-import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, swordPower, hurtPlayer, syncHealthBar, formOf, isImmune } from './player.js';
+import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, swordPower, hurtPlayer, thunderPlayer, syncHealthBar, formOf, isImmune } from './player.js';
 import { FORMS } from './forms/index.js';
 import { boxOf, roomFor } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyTouch, enemyEnergy, isTouchable, enemyShots, clearEnemyShots } from './enemies.js';
@@ -41,6 +41,7 @@ import { setupAbyss, drawAbyss, drawAbyssDark, drawAbyssLights, abyssNote, depth
 import { setupSeaGates, updateSeaGates, seaGatesNote, turnWheel, drawSeaGates, drawSeaGateLights } from './seaGates.js';
 import { setupDeepCity, updateDeepCity, drawDeepCity, drawDeepCityLights, deepCityNote, inDeepCity } from './deepCity.js';
 import { setupSkyFoes, updateSkyFoes, updateSkyFoeRespawns, drawSkyFoes, skyFoes, bolts, boltBox, skyFoeBite, skyFoeHitPlayer, hitSkyFoe } from './skyFoes.js';
+import { setupStormGates, updateStormGates, drawStormGates } from './stormGates.js';
 import { setupHeights, heightsNote } from './heights.js';
 import { setupWind, windNote, drawWind } from './wind.js';
 import { setupDragonKingdom, updateDragonKingdom, drawDragonKingdom, dragonKingdomNote, inDragonKingdom } from './dragonKingdom.js';
@@ -134,6 +135,7 @@ function enterMap(id, entry, form = 'human') {
   setupSharks(id, data);
   setupMonsters(id, data);
   setupSkyFoes(id, data);
+  setupStormGates(data);
   setupClams(id, data);
   setupForage(id, data);
   setupTraders(data);
@@ -298,9 +300,11 @@ function update(dt) {
     return d.hx + mx < cam.x || d.hx - mx > cam.x + viewW || d.hy + my < cam.y || d.hy - my > cam.y + viewH;
   });
   // The other beasts of the high skies: gargoyles, storm wyverns and wisps, and the great tree's eagles and hornets.
-  const skyNote = updateSkyFoes(dt, hunted && noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null,
+  const skyNote = updateSkyFoes(dt, hunted && noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy, sky: player.form in SKY_THUNDER.taken } : null,
     (e) => thawed(e) && Math.abs(e.x - player.x) < viewW + WORLD.activeMargin && Math.abs(e.y - player.y) < viewH + WORLD.activeMargin);
   if (skyNote) toast(skyNote, 3200);
+  const gateNote = updateStormGates(dt, deadT <= 0 ? player : null);
+  if (gateNote) toast(gateNote, 3600);
   updateSkyFoeRespawns(dt, mapId, (e) => {
     const m = e.range + 80;
     return e.hx + m < cam.x || e.hx - m > cam.x + viewW || e.hy + 80 < cam.y || e.hy - 80 > cam.y + viewH;
@@ -494,14 +498,14 @@ function update(dt) {
     const bite = skyFoeBite(e, player.x, mid);
     if (!bite || !circleHitsBox(e.x, e.y, bite.r, body)) continue;
     if (!immune) burst(player.x, mid, '#ff7a6a', 10);
-    hurtPlayer(player, e.x, bite.damage);
+    (e.K.thunder ? thunderPlayer : hurtPlayer)(player, e.x, bite.damage);
     skyFoeHitPlayer(e);
   }
   // The storm wyverns' and thunder eagles' lightning.
   for (const b of bolts) {
     if (b.mark > 0 || b.live <= 0 || !hunted || player.hurtT > 0 || !overlapsBox(boltBox(b), body)) continue;
     if (!immune) burst(player.x, player.y - player.h / 2, '#e8e0ff', 16);
-    hurtPlayer(player, b.x, b.K.damage);
+    (b.K.thunder ? thunderPlayer : hurtPlayer)(player, b.x, b.K.damage);
   }
   // The lantern squids' burning ink: your sword cuts it.
   for (const b of inkShots) {
@@ -623,6 +627,7 @@ function draw() {
   drawBeasts(ctx, time);
   drawEnemies(ctx, enemies, time);
   drawDrakes(ctx, cam, viewW, time);
+  drawStormGates(ctx, time);
   drawSkyFoes(ctx, time);
   drawSharks(ctx, time);
   drawMonsters(ctx, time);

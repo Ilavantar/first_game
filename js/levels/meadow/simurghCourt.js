@@ -2,7 +2,7 @@
 // columns, gold and turquoise, under a dome of leaves full of light. The simurgh, the oldest of all birds, sits on her nest at the
 // top of the steps in the east, under a great arch, and birds from everywhere sit in her court. So does an old wolf, who teaches the
 // wolves' tongue (teachers.js). You come up through the hole in
-// its floor, past the thunder eagles of the storm hollow. It's safe: nothing hunts here (`giantTree.havens`). Feathers she has
+// its floor, past the thunder eagles of the storm hollow and the storm gates of the thunder throat (highBoughs.js). It's safe: nothing hunts here (`giantTree.havens`). Feathers she has
 // shed lie on the high perches. The falling leaves carry you all the way down.
 // Tiles of its own: `W` living wood, `F` leaves, `J` a plank deck (all solid), `h` open air inside the trunk, `l` open
 // air inside the crown. The trunk itself is only drawn, behind everything (`giantTree.trunk`): you climb in front of it.
@@ -50,7 +50,7 @@ export default {
     '........FFFFFFFFFFFFFFFFFFFFFFFFFFFllllllllFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
     '........FFFFFFFFFFFFFFFFFFFFFFFFFFFllllllllFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
     '........FFFFFFFFFFFFFFFFFFFFFFFFFFFllllllllFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF........',
-    '.......FFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFF.......',
+    '.......FFFFFFFFFFFFFFFFFFFFFFFFFFFFllllllllFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.......',
   ],
 
   // Gems to collect: [column, row] of the gem's centre.

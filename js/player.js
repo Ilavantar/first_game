@@ -2,7 +2,7 @@
 // This file holds what every form shares: state, form switching, hits, breath and stamina.
 import { inWind } from './wind.js';
 import { PLAYER_START, waterAt, looseAt } from './level.js';
-import { PLAYER, SWIM, BIRD, WATER_BREATHING, NIGHT_VISION, PARADISE, VANISH, INVISIBILITY } from './config.js';
+import { PLAYER, SWIM, BIRD, WATER_BREATHING, NIGHT_VISION, PARADISE, VANISH, INVISIBILITY, SKY_THUNDER } from './config.js';
 import { moveAndCollide, pushOut, roomFor } from './physics.js';
 import { FORMS } from './forms/index.js';
 import { swordBox as humanSwordBox } from './forms/human.js';
@@ -162,6 +162,18 @@ export function hurtPlayer(p, fromX, amount = PLAYER.hitDamage) {
   p.vx = (p.x < fromX ? -1 : 1) * PLAYER.knockbackX;
   p.vy = -(formOf(p).hurtKnockY ?? PLAYER.knockbackY);
   p.onGround = false;
+}
+
+// Hurt by thunder, which strikes sky creatures hardest (SKY_THUNDER in config.js).
+export function thunderPlayer(p, fromX, amount) {
+  if (p.hurtT > 0 || formOf(p).immortal) return;
+  const share = SKY_THUNDER.taken[p.form];
+  if (p.veil > 0) p.veil = 0, p.hurtT = PLAYER.hurtTime; // the Sun veil takes the blow, and breaks
+  else hurtPlayer(p, fromX, share ? (amount * share) / (formOf(p).damageTaken ?? 1) : amount);
+  if (!share) return;
+  p.vy = SKY_THUNDER.throwDown;
+  p.tailwind = p.dash = 0;
+  p.stamina = Math.max(0, p.stamina - SKY_THUNDER.stamina);
 }
 
 // How much of you there is to see: a faint outline while vanished, flickering back near the end.

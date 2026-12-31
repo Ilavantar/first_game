@@ -394,6 +394,10 @@ for (const g of REGIONS) {
   };
   const within = (a) => ([c, r]) => c > a[0] + 20 && c < a[0] + a[1] - 20 && r > a[2] + 12 && r < a[3];
   if (!reach(3, 2).some(within(court))) problem('the great tree', 'there is no way up to the court wide enough for an elder dragon');
+  // Every way up to it goes through each of the storm gates.
+  for (const [c0, w, top, bottom] of meadow.stormGates) {
+    if (reach(1, 1, (c, r) => c >= c0 && c < c0 + w && r >= top && r < bottom).some(within(court))) problem('the great tree', `there is a way up to the court round the storm gate at [${c0}, ${top}] (map position)`);
+  }
   const gate = city[3] + 2;
   if (reach(1, 1, (c, r) => r === gate).some(([c, r]) => map[r][c] === 'l')) problem('the great tree', 'there is a way into the crown besides the gate in the city\'s floor');
   for (const kind of ['enemies', 'giants', 'beasts', 'drakes', 'skyFoes']) {

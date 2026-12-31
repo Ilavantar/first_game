@@ -818,11 +818,30 @@ export const SKY_FOES = {
     mark: 0.75, strike: 0.24, width: 28, reach: 360,   // each bolt: see wyvern
     gather: 0.85, charge: 680, chargeTime: 0.75, recover: 1.1,
     clapRange: 105, swell: 0.6, clap: 0.35, clapReach: 128, clapRest: 3.5, clapDamage: 24,
-    damage: 34, touch: 16 },
+    skySpeed: 1.15,      // against sky creatures (SKY_THUNDER below) it keeps up: at least this many times as fast as they're flying,
+    skyMark: 0.7,        // its lightning falls sooner, right where they're heading,
+    skyLead: 340,        // up to this far ahead of them (the rest: 130), and every second bolt a bit behind, for those who brake,
+    skyGap: 0.85,        // and it rests only this share of `gap` between attacks
+    thunder: true, damage: 34, touch: 16 },
   // Leaf hornets: small, quick, never alone.
   hornet: { radius: 11, hp: 2, energy: 3, respawn: 110, sight: 260, lose: 520, leash: 480,
     wake: 0.35, patrol: 70, speed: 205, dist: 78, strike: 170, aim: 0.42, lunge: 390, lungeTime: 0.42, recover: 0.8, gap: [0.8, 1.8],
     damage: 9, touch: 0 },
+};
+
+// Thunder (the thunder eagles' blows and lightning, and the storm gates) is what sky creatures fear most: thunderPlayer in player.js.
+export const SKY_THUNDER = {
+  // What share of its damage each sky creature takes. A dragon's scales are little help against it (other hits: 0.3 and 0.12).
+  taken: { bird: 1, raven: 1, phoenix: 1, paradise: 1, dragon: 0.5, elder: 0.35 },
+  throwDown: 280,  // it throws them down this fast, even the elder dragon...
+  stamina: 0.5,    // ...costs this many seconds of a bird's breath (of its 6, so more for wings that last longer), and ends a Tailwind
+};                 // A Sun veil stops one blow of thunder, and is gone.
+
+// The storm gates in the way up to the court of the simurgh (see stormGates.js).
+export const STORM_GATE = {
+  calm: 1.5, warn: 0.7, burn: 1.3, // seconds: open, crackling (your warning, still open), shut by lightning
+  damage: 26,
+  push: 330,       // it throws back whoever touches it this fast, however big
 };
 
 // The wind at the top of the world (see wind.js).
