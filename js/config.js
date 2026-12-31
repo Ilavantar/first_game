@@ -179,7 +179,7 @@ export const DRAGON = {
   damageTaken: 0.3,    // it takes this share of any hit: about 3 times the health of a human
 };
 
-// Elder dragon form (sky school level 21, see spells/elderForm.js): a huge four-legged dragon
+// Elder dragon form (sky school level 18, see spells/elderForm.js): a huge four-legged dragon
 // with great bat wings, the opposite of the sky dragon's serpent. Its whole body is solid (it
 // bumps into things and gets hit everywhere), it flies tirelessly on wing beats, walks on the
 // ground, shrugs off knockback and takes a tiny share of any hit. Its claws and spells hit
@@ -335,8 +335,8 @@ export const TAME = {
     drake: { name: 'drake', level: 13, power: 3, shoots: 'dragonFire', shots: 3 },
     wyvern: { name: 'storm wyvern', level: 15, power: 4, shoots: 'bolt' },
     sentinel: { name: 'stone sentinel', level: 16, power: 9 },
-    thunderEagle: { name: 'thunder eagle', level: 19, power: 6, shoots: 'bolt' },
-    giant: { name: 'giant', level: 21, power: 15 },
+    thunderEagle: { name: 'thunder eagle', level: 17, power: 6, shoots: 'bolt' },
+    giant: { name: 'giant', level: 18, power: 15 },
   },
 };
 export const GLOB = { speed: 380, range: 480, radius: 8 }; // a tamed spitter's amber
@@ -995,8 +995,8 @@ export const BUILD = {
   // limits how far towers can be upgraded.
   shrineCosts: [50, 80, 120, 170, 230, 300, 380, 470, 570, 800, 1100],
   slotAt: [1, 2, 5, 7, 9, 10],    // shrine level that opens the 1st, 2nd ... 6th tower slot
-  towerCosts: [40, 70, 110, 160, 220, 400, 600], // building a tower (level 1), then levels 2-7
-  towerLevelAt: [1, 3, 5, 7, 9, 11, 12], // shrine level that allows tower level 1, 2 ... 7
+  towerCosts: [40, 70, 110, 160, 220, 400], // building a tower (level 1), then levels 2-6
+  towerLevelAt: [1, 3, 5, 7, 9, 11], // shrine level that allows tower level 1, 2 ... 6
   towersPerSchool: 3,           // 6 slots, 3 schools: you can't max every school, so you choose
 };
 
@@ -1016,7 +1016,7 @@ export const HIGH_JUMP = { speed: 1000 };
 export const FEATHER_LEAP = { speed: HIGH_JUMP.speed };
 // Levitation (sky school level 5, see spells/levitation.js): a human floats, sword and spells at hand.
 export const LEVITATION = {
-  timePerLevel: 2,     // seconds it lasts for each level of the sky school (10 at level 5, 42 at level 21)
+  timePerLevel: 2,     // seconds it lasts for each level of the sky school (10 at level 5, 36 at level 18)
   speed: 165,          // slower than running (200) or a bird (210)...
   climb: 140,          // ...and than a bird going up (190)
   sink: 190,           // top speed going down

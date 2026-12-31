@@ -14,8 +14,8 @@
 //   - Build a tower in an open slot. Each school (nature, water, skies) needs its own obelisk
 //     woken first: the forest obelisk, the sunken obelisk, and the sky obelisk in the flying
 //     city. At most BUILD.towersPerSchool towers of each school.
-//   - Upgrade towers (levels 2-7, up to the shrine's cap). A school's level is the sum of its
-//     towers' levels (two level-2 towers = level 4; three level-7 towers = 21, the most), and
+//   - Upgrade towers (levels 2-6, up to the shrine's cap). A school's level is the sum of its
+//     towers' levels (two level-2 towers = level 4; three level-6 towers = 18, the most), and
 //     you become ready for its spells as that grows.
 //   - Being ready isn't knowing: each spell is then taught by a teacher, for energy (lessons.js).
 import { BUILD } from './config.js';
