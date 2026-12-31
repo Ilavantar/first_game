@@ -60,7 +60,6 @@ export const RULES = {
   trees: list(point),
   drakes: list(point),
   skyFoes: list(point),
-  stormGates: list(box),
   sharks: list(point),
   monsters: list(point),
   clams: list(point),

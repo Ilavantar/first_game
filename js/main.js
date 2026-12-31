@@ -41,7 +41,6 @@ import { setupAbyss, drawAbyss, drawAbyssDark, drawAbyssLights, abyssNote, depth
 import { setupSeaGates, updateSeaGates, seaGatesNote, turnWheel, drawSeaGates, drawSeaGateLights } from './seaGates.js';
 import { setupDeepCity, updateDeepCity, drawDeepCity, drawDeepCityLights, deepCityNote, inDeepCity } from './deepCity.js';
 import { setupSkyFoes, updateSkyFoes, updateSkyFoeRespawns, drawSkyFoes, skyFoes, bolts, boltBox, skyFoeBite, skyFoeHitPlayer, hitSkyFoe } from './skyFoes.js';
-import { setupStormGates, updateStormGates, drawStormGates } from './stormGates.js';
 import { setupHeights, heightsNote } from './heights.js';
 import { setupWind, windNote, drawWind } from './wind.js';
 import { setupDragonKingdom, updateDragonKingdom, drawDragonKingdom, dragonKingdomNote, inDragonKingdom } from './dragonKingdom.js';
@@ -135,7 +134,6 @@ function enterMap(id, entry, form = 'human') {
   setupSharks(id, data);
   setupMonsters(id, data);
   setupSkyFoes(id, data);
-  setupStormGates(data);
   setupClams(id, data);
   setupForage(id, data);
   setupTraders(data);
@@ -303,8 +301,6 @@ function update(dt) {
   const skyNote = updateSkyFoes(dt, hunted && noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy, sky: player.form in SKY_THUNDER.taken } : null,
     (e) => thawed(e) && Math.abs(e.x - player.x) < viewW + WORLD.activeMargin && Math.abs(e.y - player.y) < viewH + WORLD.activeMargin);
   if (skyNote) toast(skyNote, 3200);
-  const gateNote = updateStormGates(dt, deadT <= 0 ? player : null);
-  if (gateNote) toast(gateNote, 3600);
   updateSkyFoeRespawns(dt, mapId, (e) => {
     const m = e.range + 80;
     return e.hx + m < cam.x || e.hx - m > cam.x + viewW || e.hy + 80 < cam.y || e.hy - 80 > cam.y + viewH;
@@ -627,7 +623,6 @@ function draw() {
   drawBeasts(ctx, time);
   drawEnemies(ctx, enemies, time);
   drawDrakes(ctx, cam, viewW, time);
-  drawStormGates(ctx, time);
   drawSkyFoes(ctx, time);
   drawSharks(ctx, time);
   drawMonsters(ctx, time);

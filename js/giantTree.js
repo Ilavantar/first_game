@@ -20,7 +20,7 @@ const NOTES = {
   rootwood: 'The rootwood. The great tree goes up into the clouds here: only a High jump or wings will get you onto its boughs',
   greatTrunk: 'The great trunk. Mind what grows on the boughs, and what only looks like bark',
   highBoughs: 'The high boughs, over the city. The court of the simurgh is further up',
-  hollow: 'The storm hollow, where the thunder eagles keep watch. The way into the court is the thunder throat, a passage through the leaves overhead: wait for each storm gate to go quiet',
+  hollow: 'The storm hollow, where the thunder eagles keep watch. The way into the court is the thunder throat, a passage through the leaves overhead. Only wings will get you there',
 };
 const HAVENS = {
   city: ['The city of the bough folk. You\'re safe here', 'The city of the bough folk'],

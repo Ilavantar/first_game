@@ -829,20 +829,13 @@ export const SKY_FOES = {
     damage: 9, touch: 0 },
 };
 
-// Thunder (the thunder eagles' blows and lightning, and the storm gates) is what sky creatures fear most: thunderPlayer in player.js.
+// Thunder (the thunder eagles' blows and lightning) is what sky creatures fear most: thunderPlayer in player.js.
 export const SKY_THUNDER = {
   // What share of its damage each sky creature takes. A dragon's scales are little help against it (other hits: 0.3 and 0.12).
   taken: { bird: 1, raven: 1, phoenix: 1, paradise: 1, dragon: 0.5, elder: 0.35 },
   throwDown: 280,  // it throws them down this fast, even the elder dragon...
   stamina: 0.5,    // ...costs this many seconds of a bird's breath (of its 6, so more for wings that last longer), and ends a Tailwind
 };                 // A Sun veil stops one blow of thunder, and is gone.
-
-// The storm gates in the way up to the court of the simurgh (see stormGates.js).
-export const STORM_GATE = {
-  calm: 1.5, warn: 0.7, burn: 1.3, // seconds: open, crackling (your warning, still open), shut by lightning
-  damage: 26,
-  push: 330,       // it throws back whoever touches it this fast, however big
-};
 
 // The wind at the top of the world (see wind.js).
 export const WIND = {
