@@ -9,7 +9,7 @@
 //   - a save from a newer version than this code (a phone still running an old copy) is left alone.
 // tools/check-saves.mjs (run by CI) checks that old saves still load.
 export const SLOTS = 5;
-export const VERSION = 8;
+export const VERSION = 9;
 // The temple or school level that taught each spell by itself up to version 4. Old saves depend on it: never change it.
 const V4_UNLOCKS = {
   shrine: { fireball: 2, mend: 4, highJump: 5, comet: 7, meteorStorm: 10 },
@@ -78,6 +78,11 @@ const MIGRATIONS = {
       return place;
     };
     for (const s of [save.at, save.wake, ...(Array.isArray(save.drops) ? save.drops : [])]) if (s?.map === 'meadow') s.place = moved(s.place);
+    return save;
+  },
+  8: (save) => { // towers stop at level 6 now: whoever paid for level 7 gets the 600 energy back
+    const p = save.progress;
+    for (const t of Array.isArray(p.towers) ? p.towers : []) if (t?.level > 6) { t.level = 6; p.energy = (p.energy || 0) + 600; }
     return save;
   },
 };
