@@ -6,7 +6,7 @@
 //   thunderEagle  a guard of the simurgh's court, twice as big, and never alone. It keeps its distance and calls down
 //                 lightning in a row, one bolt after another (thin lines of light show where); or it gathers the storm in
 //                 its feathers until it glows, and shoots straight through where you were. Come too close and it claps its wings: a ring
-//                 of thunder. Below half its health all of it comes faster. Sky creatures (`t.sky`) it can keep up with, and it aims better at them. Nothing you do breaks its aim.
+//                 of thunder. Below half its health all of it comes faster. Nothing you do breaks its aim.
 //   hornet        a leaf hornet, small and never alone: it zigzags round you, stops dead for a moment, and stings.
 //
 // Each kind is { warning, update(e, dt, t, d), bite(e, px, py), hitPlayer(e), draw(ctx, e, time) }. t: your middle, or null;
@@ -24,7 +24,7 @@ function patrol(e, dt) {
 }
 // Off in a straight line at where you'll be.
 function rush(e, t, d, state, speed, time) {
-  const lead = Math.min(e.K.thunder && t.sky ? 0.8 : 0.4, d / speed), dx = t.x + t.vx * lead - e.x, dy = t.y + t.vy * lead * 0.5 - e.y, n = Math.hypot(dx, dy) || 1;
+  const lead = Math.min(0.4, d / speed), dx = t.x + t.vx * lead - e.x, dy = t.y + t.vy * lead * 0.5 - e.y, n = Math.hypot(dx, dy) || 1;
   e.vx = (dx / n) * speed; e.vy = (dy / n) * speed;
   e.facing = dx > 0 ? 1 : -1;
   set(e, state, time);
@@ -71,7 +71,7 @@ function updateEagle(e, dt, t, d) {
 // ---- Thunder eagles ----
 
 function updateThunderEagle(e, dt, t, d) {
-  const { K } = e, fast = angry(e) ? 0.72 : 1, rest = () => between(K.gap) * fast * (t?.sky ? K.skyGap : 1);
+  const { K } = e, fast = angry(e) ? 0.72 : 1;
   switch (e.state) {
     case 'patrol': patrol(e, dt); break;
     case 'wake':
@@ -79,7 +79,7 @@ function updateThunderEagle(e, dt, t, d) {
       if (e.stateT <= 0) { set(e, 'keep'); e.side = t && e.x < t.x ? -1 : 1; e.attackT = 0.1 + (e.i % 3) * 0.45; e.turn = e.i; } // not all at the same instant
       break;
     case 'keep':
-      hover(e, dt, t, K.dist, K.height, Math.max(K.speed / fast, t.sky ? Math.hypot(t.vx, t.vy) * K.skySpeed : 0));
+      hover(e, dt, t, K.dist, K.height, K.speed / fast);
       if (d < K.clapRange && e.clapT <= 0) { set(e, 'swell', K.swell * fast); break; }
       if (e.attackT > 0) break;
       if (!clear(e.x, e.y, t.x, t.y)) { e.attackT = 0.3; break; }
@@ -90,11 +90,8 @@ function updateThunderEagle(e, dt, t, d) {
       brake(e, dt, 5);
       if (e.stateT > 0) break;
       const n = angry(e) ? K.volley[1] : K.volley[0], dir = Math.sign(t.vx) || (Math.random() < 0.5 ? -1 : 1);
-      for (let i = 0; i < n; i++) {
-        if (t.sky) callBolt(t, i % 2 ? -dir * K.spread : 0, K, i * K.beat, { mark: K.skyMark, lead: K.skyLead });
-        else callBolt(t, dir * (i - 1) * K.spread, K, i * K.beat);
-      }
-      set(e, 'keep'); e.attackT = rest();
+      for (let i = 0; i < n; i++) callBolt(t, dir * (i - 1) * K.spread, K, i * K.beat);
+      set(e, 'keep'); e.attackT = between(K.gap) * fast;
       if (Math.random() < 0.4) e.side = -e.side;
       break;
     }
@@ -104,7 +101,7 @@ function updateThunderEagle(e, dt, t, d) {
       break;
     case 'charge':
       if (Math.random() < dt * 40) burst(e.x, e.y, '#ffe9a0', 1);
-      if (e.stateT <= 0 || e.bumped) { set(e, 'recover', K.recover); e.attackT = K.recover + rest(); e.side = e.vx > 0 ? 1 : -1; }
+      if (e.stateT <= 0 || e.bumped) { set(e, 'recover', K.recover); e.attackT = K.recover + between(K.gap) * fast; e.side = e.vx > 0 ? 1 : -1; }
       break;
     case 'swell': // its wings go up...
       brake(e, dt, 6);

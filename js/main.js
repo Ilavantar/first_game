@@ -1,9 +1,9 @@
 // Entry point: sets up the canvas, runs the game loop, and wires the modules together.
 import { initInput, pollInput } from './input.js';
-import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM, SENTINEL, LAVA, SWIM, MONSTERS, SKY_THUNDER } from './config.js';
+import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM, SENTINEL, LAVA, SWIM, MONSTERS } from './config.js';
 import { drawLevel, drawWater, drawLava, lavaAt, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
-import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, swordPower, hurtPlayer, thunderPlayer, syncHealthBar, formOf, isImmune } from './player.js';
+import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, swordPower, hurtPlayer, syncHealthBar, formOf, isImmune } from './player.js';
 import { FORMS } from './forms/index.js';
 import { boxOf, roomFor } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyTouch, enemyEnergy, isTouchable, enemyShots, clearEnemyShots } from './enemies.js';
@@ -298,7 +298,7 @@ function update(dt) {
     return d.hx + mx < cam.x || d.hx - mx > cam.x + viewW || d.hy + my < cam.y || d.hy - my > cam.y + viewH;
   });
   // The other beasts of the high skies: gargoyles, storm wyverns and wisps, and the great tree's eagles and hornets.
-  const skyNote = updateSkyFoes(dt, hunted && noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy, sky: player.form in SKY_THUNDER.taken } : null,
+  const skyNote = updateSkyFoes(dt, hunted && noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null,
     (e) => thawed(e) && Math.abs(e.x - player.x) < viewW + WORLD.activeMargin && Math.abs(e.y - player.y) < viewH + WORLD.activeMargin);
   if (skyNote) toast(skyNote, 3200);
   updateSkyFoeRespawns(dt, mapId, (e) => {
@@ -494,14 +494,14 @@ function update(dt) {
     const bite = skyFoeBite(e, player.x, mid);
     if (!bite || !circleHitsBox(e.x, e.y, bite.r, body)) continue;
     if (!immune) burst(player.x, mid, '#ff7a6a', 10);
-    (e.K.thunder ? thunderPlayer : hurtPlayer)(player, e.x, bite.damage);
+    hurtPlayer(player, e.x, bite.damage, e.K.skyTaken?.[player.form]);
     skyFoeHitPlayer(e);
   }
   // The storm wyverns' and thunder eagles' lightning.
   for (const b of bolts) {
     if (b.mark > 0 || b.live <= 0 || !hunted || player.hurtT > 0 || !overlapsBox(boltBox(b), body)) continue;
     if (!immune) burst(player.x, player.y - player.h / 2, '#e8e0ff', 16);
-    (b.K.thunder ? thunderPlayer : hurtPlayer)(player, b.x, b.K.damage);
+    hurtPlayer(player, b.x, b.K.damage, b.K.skyTaken?.[player.form]);
   }
   // The lantern squids' burning ink: your sword cuts it.
   for (const b of inkShots) {

@@ -14,10 +14,10 @@ export const angry = (e) => e.hp <= e.K.hp * (e.K.rage ?? 0);
 export const bolts = [];
 
 // Lightning where you'll be when it falls, from the rock above you (or high up) to the rock below.
-// It comes down `wait` seconds later than usual. aim: { mark, lead } to have it fall after `mark` seconds, up to `lead` ahead of you.
-export function callBolt(t, off, K, wait = 0, aim = null) {
-  const { reach } = K, mark = aim?.mark ?? K.mark, far = aim?.lead ?? 130;
-  const x = t.x + Math.max(-far, Math.min(far, t.vx * (aim ? mark + wait : mark * 0.6))) + off;
+// It comes down `wait` seconds later than usual.
+export function callBolt(t, off, K, wait = 0) {
+  const { mark, reach } = K;
+  const x = t.x + Math.max(-130, Math.min(130, t.vx * mark * 0.6)) + off;
   if (isSolid(x, t.y)) return;
   let y0 = t.y, y1 = t.y;
   while (t.y - y0 < reach && !isSolid(x, y0 - 8)) y0 -= 8;

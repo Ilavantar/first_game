@@ -2,7 +2,7 @@
 // This file holds what every form shares: state, form switching, hits, breath and stamina.
 import { inWind } from './wind.js';
 import { PLAYER_START, waterAt, looseAt } from './level.js';
-import { PLAYER, SWIM, BIRD, WATER_BREATHING, NIGHT_VISION, PARADISE, VANISH, INVISIBILITY, SKY_THUNDER } from './config.js';
+import { PLAYER, SWIM, BIRD, WATER_BREATHING, NIGHT_VISION, PARADISE, VANISH, INVISIBILITY } from './config.js';
 import { moveAndCollide, pushOut, roomFor } from './physics.js';
 import { FORMS } from './forms/index.js';
 import { swordBox as humanSwordBox } from './forms/human.js';
@@ -51,9 +51,9 @@ export function createPlayer() {
 export const isImmune = (p) => !!formOf(p).immortal || p.veil > 0;
 
 // Lose health (never below 0). main.js respawns the player when it reaches 0.
-export function damagePlayer(p, amount) {
+export function damagePlayer(p, amount, taken = formOf(p).damageTaken ?? 1) {
   if (amount <= 0 || p.hp <= 0 || isImmune(p)) return;
-  amount *= formOf(p).damageTaken ?? 1; // tough forms (the sky dragon) take less from every hit
+  amount *= taken; // tough forms (the sky dragon) take less from every hit
   p.hp = Math.max(0, p.hp - amount);
   p.hitFlash = 0.25;
 }
@@ -154,26 +154,15 @@ export function updatePlayer(p, dt) {
   if (p.onGround) p.stamina = Math.min(BIRD.maxStamina, p.stamina + dt * BIRD.restRefill);
 }
 
-export function hurtPlayer(p, fromX, amount = PLAYER.hitDamage) {
+// taken: the share of the damage this form takes from this attacker, if not its usual one (the thunder eagles' skyTaken).
+export function hurtPlayer(p, fromX, amount = PLAYER.hitDamage, taken = undefined) {
   if (p.hurtT > 0 || isImmune(p)) return;
-  damagePlayer(p, amount);
+  damagePlayer(p, amount, taken);
   p.hurtT = PLAYER.hurtTime;
   if (formOf(p).steady) return; // too big to be knocked about (the elder dragon)
   p.vx = (p.x < fromX ? -1 : 1) * PLAYER.knockbackX;
   p.vy = -(formOf(p).hurtKnockY ?? PLAYER.knockbackY);
   p.onGround = false;
-}
-
-// Hurt by thunder, which strikes sky creatures hardest (SKY_THUNDER in config.js).
-export function thunderPlayer(p, fromX, amount) {
-  if (p.hurtT > 0 || formOf(p).immortal) return;
-  const share = SKY_THUNDER.taken[p.form];
-  if (p.veil > 0) p.veil = 0, p.hurtT = PLAYER.hurtTime; // the Sun veil takes the blow, and breaks
-  else hurtPlayer(p, fromX, share ? (amount * share) / (formOf(p).damageTaken ?? 1) : amount);
-  if (!share) return;
-  p.vy = SKY_THUNDER.throwDown;
-  p.tailwind = p.dash = 0;
-  p.stamina = Math.max(0, p.stamina - SKY_THUNDER.stamina);
 }
 
 // How much of you there is to see: a faint outline while vanished, flickering back near the end.
