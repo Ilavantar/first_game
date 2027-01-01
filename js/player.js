@@ -51,9 +51,9 @@ export function createPlayer() {
 export const isImmune = (p) => !!formOf(p).immortal || p.veil > 0;
 
 // Lose health (never below 0). main.js respawns the player when it reaches 0.
-export function damagePlayer(p, amount) {
+export function damagePlayer(p, amount, taken = formOf(p).damageTaken ?? 1) {
   if (amount <= 0 || p.hp <= 0 || isImmune(p)) return;
-  amount *= formOf(p).damageTaken ?? 1; // tough forms (the sky dragon) take less from every hit
+  amount *= taken; // tough forms (the sky dragon) take less from every hit
   p.hp = Math.max(0, p.hp - amount);
   p.hitFlash = 0.25;
 }
@@ -154,9 +154,10 @@ export function updatePlayer(p, dt) {
   if (p.onGround) p.stamina = Math.min(BIRD.maxStamina, p.stamina + dt * BIRD.restRefill);
 }
 
-export function hurtPlayer(p, fromX, amount = PLAYER.hitDamage) {
+// taken: the share of the damage this form takes from this attacker, if not its usual one (the thunder eagles' skyTaken).
+export function hurtPlayer(p, fromX, amount = PLAYER.hitDamage, taken = undefined) {
   if (p.hurtT > 0 || isImmune(p)) return;
-  damagePlayer(p, amount);
+  damagePlayer(p, amount, taken);
   p.hurtT = PLAYER.hurtTime;
   if (formOf(p).steady) return; // too big to be knocked about (the elder dragon)
   p.vx = (p.x < fromX ? -1 : 1) * PLAYER.knockbackX;

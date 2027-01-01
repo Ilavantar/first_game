@@ -494,14 +494,14 @@ function update(dt) {
     const bite = skyFoeBite(e, player.x, mid);
     if (!bite || !circleHitsBox(e.x, e.y, bite.r, body)) continue;
     if (!immune) burst(player.x, mid, '#ff7a6a', 10);
-    hurtPlayer(player, e.x, bite.damage);
+    hurtPlayer(player, e.x, bite.damage, e.K.skyTaken?.[player.form]);
     skyFoeHitPlayer(e);
   }
   // The storm wyverns' and thunder eagles' lightning.
   for (const b of bolts) {
     if (b.mark > 0 || b.live <= 0 || !hunted || player.hurtT > 0 || !overlapsBox(boltBox(b), body)) continue;
     if (!immune) burst(player.x, player.y - player.h / 2, '#e8e0ff', 16);
-    hurtPlayer(player, b.x, b.K.damage);
+    hurtPlayer(player, b.x, b.K.damage, b.K.skyTaken?.[player.form]);
   }
   // The lantern squids' burning ink: your sword cuts it.
   for (const b of inkShots) {

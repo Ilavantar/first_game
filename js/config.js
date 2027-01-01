@@ -818,6 +818,8 @@ export const SKY_FOES = {
     mark: 0.75, strike: 0.24, width: 28, reach: 360,   // each bolt: see wyvern
     gather: 0.85, charge: 680, chargeTime: 0.75, recover: 1.1,
     clapRange: 105, swell: 0.6, clap: 0.35, clapReach: 128, clapRest: 3.5, clapDamage: 24,
+    // What share of its damage each sky creature takes, instead of the form's own `damageTaken` (birds 1, sky dragon 0.3, elder dragon 0.12).
+    skyTaken: { bird: 1.4, raven: 1.4, phoenix: 1.4, paradise: 1.4, dragon: 0.6, elder: 0.5 },
     damage: 34, touch: 16 },
   // Leaf hornets: small, quick, never alone.
   hornet: { radius: 11, hp: 2, energy: 3, respawn: 110, sight: 260, lose: 520, leash: 480,

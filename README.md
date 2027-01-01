@@ -298,7 +298,7 @@ What hunts above the drake skies, besides more drakes. The numbers are in `SKY_F
 What flies round the great tree is placed the same way, and lives in `js/treeFlyers.js`:
 
 - **Giant eagle** (6 hits): hangs over you, draws in its wings (your warning) and dives (18). They nest round the gate of the city.
-- **Thunder eagle** (18 hits): the guards of the simurgh, always several at once. A row of **lines of light** shows where its lightning will fall, one after another in the way you're going (34 each: turn back or stop). When it glows it's about to charge. Come too close and it raises both wings and claps them, with a shock all round (24). Below half health it's faster and calls more bolts. Your blows don't break its aim.
+- **Thunder eagle** (18 hits): the guards of the simurgh, always several at once. A row of **lines of light** shows where its lightning will fall, one after another in the way you're going (34 each: turn back or stop). When it glows it's about to charge. Come too close and it raises both wings and claps them, with a shock all round (24). Below half health it's faster and calls more bolts. Your blows don't break its aim. Its hits hurt sky creatures more than other enemies' do: the birds take 1.4 times the damage, the sky dragon twice and the elder dragon about four times what it usually takes (`skyTaken` in `SKY_FOES`).
 - **Leaf hornet** (2 hits): small and quick, circles you and stings (9). There's never just one.
 
 ## Sharks
