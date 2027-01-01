@@ -9,35 +9,16 @@
 //                 of thunder. Below half its health all of it comes faster. Nothing you do breaks its aim.
 //   hornet        a leaf hornet, small and never alone: it zigzags round you, stops dead for a moment, and stings.
 //
+// What hunts only things that fly (storm falcons and weavers) is in skyHunters.js.
+//
 // Each kind is { warning, update(e, dt, t, d), bite(e, px, py), hitPlayer(e), draw(ctx, e, time) }. t: your middle, or null;
 // d: how far away you are.
-import { TILE, isSolid } from './level.js';
 import { set, between, angry, callBolt, goHome, steer, brake, clear } from './skyMoves.js';
+import { patrol, rush, hover } from './flyerWays.js';
+import { HUNTERS } from './skyHunters.js';
 import { burst } from './effects.js';
 
 const TAU = Math.PI * 2;
-
-// Round and round its nest.
-function patrol(e, dt) {
-  steer(e, e.hx + Math.cos(e.phase * 0.5) * e.range, e.hy + Math.sin(e.phase) * 24, e.K.patrol, 2, dt);
-  if (Math.abs(e.vx) > 8) e.facing = e.vx > 0 ? 1 : -1;
-}
-// Off in a straight line at where you'll be.
-function rush(e, t, d, state, speed, time) {
-  const lead = Math.min(0.4, d / speed), dx = t.x + t.vx * lead - e.x, dy = t.y + t.vy * lead * 0.5 - e.y, n = Math.hypot(dx, dy) || 1;
-  e.vx = (dx / n) * speed; e.vy = (dy / n) * speed;
-  e.facing = dx > 0 ? 1 : -1;
-  set(e, state, time);
-}
-// To a spot beside you and above, or round what's in the way there.
-function hover(e, dt, t, dist, height, speed) {
-  let ty = t.y - height + Math.sin(e.phase * 1.7) * 18;
-  const tx = t.x + e.side * dist;
-  for (let i = 0; i < 6 && isSolid(tx, ty); i++) ty += TILE;
-  steer(e, tx, ty, speed, 2.8, dt);
-  e.stuckT = e.bumped ? e.stuckT + dt : 0;
-  if (e.stuckT > 0.8) { e.stuckT = 0; e.side = -e.side; }
-}
 
 // ---- Giant eagles ----
 
@@ -169,6 +150,7 @@ export const TREE_FLYERS = {
       return e.state === 'charge' ? { r: e.r, damage: e.K.damage } : bodyBite(e);
     },
   },
+  ...HUNTERS,
   hornet: { warning: 'Leaf hornets! Their nest must be near', update: updateHornet, draw: drawHornet, hitPlayer: bounce, bite: (e) => (e.state === 'lunge' ? { r: e.r, damage: e.K.damage } : null) },
 };
 

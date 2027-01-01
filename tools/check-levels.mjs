@@ -336,8 +336,9 @@ for (const g of REGIONS) {
 }
 
 // 9. The great tree. Climbing it from the forest at its foot to its city, and on to the last bough, takes High jump: plain
-// jumps don't even get onto it. No jump gets from there to the court of the simurgh; an elder dragon (the biggest form that flies) can fly all the way.
-// The gate in the city's floor is the only way into the crown, and nothing hunts in the city or the court.
+// jumps don't even get onto it. The boughs of the west crown are a climb for the frog (and whoever jumps as high), all the way to the
+// court: no lion, wolf or plain jump gets into it. An elder dragon (the biggest form that flies) fits through both ways up to the court, by
+// the boughs and by the storm gulf, and there's no third. Nothing in the gulf or the hollow to rest on, and nothing hunts in the city or the court.
 {
   const { HUMAN, HIGH_JUMP, FEATHER_LEAP, LION, WOLF_FORM, FROG, TILE } = await import('../js/config.js');
   const meadow = MAPS.meadow, map = meadow.map, { pos } = placeRegions(REGIONS), east = pos.get('amberDen').c;
@@ -380,24 +381,31 @@ for (const g of REGIONS) {
   const high = climb({ ...human, jump: Math.max(HIGH_JUMP.speed, FEATHER_LEAP.speed) });
   if (!high.some((s) => inside(s, city))) problem('the great tree', `High jump doesn't get you up to the city: only to map row ${Math.min(...high.map((s) => s[1]))}`);
   else if (!high.some((s) => s[1] === bough)) problem('the great tree', `High jump doesn't get you up to the last bough: only to map row ${Math.min(...high.map((s) => s[1]))}`);
-  if (high.some((s) => inside(s, court) || s[1] < bough)) problem('the great tree', 'High jump gets you past the last bough: only flying should');
   if (climb(human).some((s) => inside(s, city))) problem('the great tree', 'plain jumps get you up to the city: it should take High jump, a form or flying');
-  for (const K of [LION, WOLF_FORM, FROG]) if (climb({ jump: K.jumpSpeed, run: K.runSpeed, w: K.w, h: K.h }).some((s) => s[1] < bough)) problem('the great tree', 'an animal form jumps past the last bough: only flying should');
+  const wing = pos.get('westCrown'), hollow = pos.get('highBoughs'), terrace = meadow.giantTree.havens.find((h) => h[4] === 'terrace');
+  if (!climb({ jump: FROG.jumpSpeed, run: FROG.runSpeed, w: FROG.w, h: FROG.h }).some((s) => inside(s, court))) problem('the great tree', 'a frog can\'t climb the west crown up to the court');
+  for (const [name, K] of [['lion', LION], ['wolf', WOLF_FORM], ['human', { jumpSpeed: HUMAN.jumpSpeed, ...HUMAN }]]) {
+    if (climb({ jump: K.jumpSpeed, run: K.runSpeed, w: K.w, h: K.h }).some(([x, r]) => r < bough || (x / TILE < east && x / TILE < wing.c + 65 && r <= wing.r + 90))) problem('the great tree', `a ${name} can jump up into the west crown or past the last bough: those leaps should be the frog's`);
+  }
   // Flying: every tile a body w x h tiles big can be in, coming from the open sky.
   const reach = (w, h, shut = () => false) => {
     const W = east, fits = (c, r) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (r + y < 0 || solid(c + x, r + y) || shut(c + x, r + y)) return false; return true; };
     const seen = new Set(), queue = [];
     const visit = (c, r) => { if (!seen.has(r * W + c) && fits(c, r)) { seen.add(r * W + c); queue.push([c, r]); } };
-    visit(1, 180);
+    visit(1, 200);
     for (const [c, r] of queue) { visit(c + 1, r); visit(c - 1, r); visit(c, r + 1); visit(c, r - 1); }
     return queue;
   };
   const within = (a) => ([c, r]) => c > a[0] + 20 && c < a[0] + a[1] - 20 && r > a[2] + 12 && r < a[3];
-  if (!reach(3, 2).some(within(court))) problem('the great tree', 'there is no way up to the court wide enough for an elder dragon');
-  const gate = city[3] + 2;
-  if (reach(1, 1, (c, r) => r === gate).some(([c, r]) => map[r][c] === 'l')) problem('the great tree', 'there is a way into the crown besides the gate in the city\'s floor');
+  const floor = terrace[3] + 1, byBoughs = (c, r) => r === floor && c < wing.c + 65, byGulf = (c, r) => r === floor && c >= wing.c + 65; // the two gaps in the terrace's floor
+  if (!reach(3, 2, byGulf).some(within(court))) problem('the great tree', 'there is no way up to the court through the boughs of the west crown wide enough for an elder dragon');
+  if (!reach(3, 2, byBoughs).some(within(court))) problem('the great tree', 'there is no way up to the court through the storm gulf wide enough for an elder dragon');
+  if (reach(1, 1, (c, r) => byBoughs(c, r) || byGulf(c, r)).some(within(court))) problem('the great tree', 'there is a way into the court besides the two gaps in the terrace\'s floor');
+  for (const [what, c0, c1, r0, r1] of [['storm gulf', wing.c + 67, wing.c + 104, wing.r, wing.r + 92], ['storm hollow', hollow.c + 12, hollow.c + 128, hollow.r, hollow.r + 21]]) {
+    for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) if (solid(c, r)) { problem('the great tree', `something solid in the ${what}, at map column ${c}, row ${r}: there should be nothing to rest on`); r = r1; break; }
+  }
   for (const kind of ['enemies', 'giants', 'beasts', 'drakes', 'skyFoes']) {
-    for (const [c, r, what] of meadow[kind] ?? []) for (const a of [city, court]) if (c > a[0] + 8 && c < a[0] + a[1] - 8 && r > a[2] + 6 && r <= a[3]) problem('the great tree', `${kind} [${c}, ${r}, ${what}] (map position) is in the ${a[4]}, which is safe`);
+    for (const [c, r, what] of meadow[kind] ?? []) for (const a of [city, court, terrace]) if (c > a[0] + 8 && c < a[0] + a[1] - 8 && r > a[2] + 6 && r <= a[3]) problem('the great tree', `${kind} [${c}, ${r}, ${what}] (map position) is in the ${a[4]}, which is safe`);
   }
 }
 

@@ -294,7 +294,7 @@ export const ITEMS = {
   heartwood: { name: 'Heartwood', plural: 'Heartwood', icon: HEARTWOOD_ICON, color: '255, 154, 74', tier: 'rare',
     description: 'A piece from the inside of the great tree, still glowing. It\'s as old as the forest and as hard as iron.' },
   thunderPlume: { name: 'Thunder plume', plural: 'Thunder plumes', icon: THUNDER_PLUME_ICON, color: '130, 160, 240', tier: 'rare',
-    description: 'Shed by a thunder eagle over the storm hollow. Hold it by the quill. Only by the quill.' },
+    description: 'Shed by a thunder eagle over the storm gulf. Hold it by the quill. Only by the quill.' },
   simurghFeather: { name: 'Simurgh feather', plural: 'Simurgh feathers', icon: SIMURGH_FEATHER_ICON, color: '255, 208, 90', tier: 'legendary',
     description: 'One of hers, from the high perches of her court. They say that if you burn it, she comes. Better not to try that indoors.' },
   // Made in the alchemist laboratory (alchemy.js), to sell to the traders.

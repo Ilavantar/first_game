@@ -10,7 +10,7 @@
 //             doesn't care about you: it swells and crackles (your warning), lets off a shock all round, and calms
 //             down again. Only the shock hurts, and not through rock: wait for it, then slip past.
 //
-// The flyers of the great tree (giant eagles, thunder eagles, hornets) are skyFoes too: see treeFlyers.js.
+// The flyers of the great tree (giant eagles, thunder eagles, hornets, storm falcons, weavers) are skyFoes too: see treeFlyers.js and skyHunters.js.
 //
 // Laid out in the level data as `skyFoes`: [column, row, kind, how far it ranges to each side in tiles]. A gargoyle's
 // row is the one it perches on. None of them follows you into the dragon kingdom (dragonKingdom.js).
@@ -19,6 +19,7 @@ import { SKY_FOES } from './config.js';
 import { onScreen } from './view.js';
 import { set, between, angry, bolts, callBolt, updateBolts, goHome, steer, brake, move, clear } from './skyMoves.js';
 import { TREE_FLYERS } from './treeFlyers.js';
+import { nets, updateNets, drawNets } from './skyHunters.js';
 
 export { bolts, boltBox } from './skyMoves.js';
 
@@ -34,7 +35,7 @@ const WARNINGS = {
 };
 
 export function setupSkyFoes(mapId, level) {
-  bolts.length = 0;
+  bolts.length = nets.length = 0;
   if (!byMap.has(mapId)) {
     byMap.set(mapId, (level.skyFoes ?? []).map(([c, r, kind, range = 0], i) => {
       const K = SKY_FOES[kind];
@@ -65,14 +66,15 @@ export function updateSkyFoeRespawns(dt, mapId, isHidden) {
   }
 }
 
-// t: the player's middle { x, y, vx, vy }, or null (dead, or safe in the dragon kingdom). isNear(e): only those near the
+// t: the player's middle { x, y, vx, vy, wings: flies in this form, aloft: in the air on them }, or null (dead, or safe in the dragon kingdom). isNear(e): only those near the
 // player move. Returns a message the first time a kind comes after you.
-export function updateSkyFoes(dt, t, isNear) {
+export function updateSkyFoes(dt, you, isNear) {
   let note = null;
   for (const e of skyFoes) {
     if (!e.alive || !isNear(e)) continue;
     e.hitT -= dt; e.flashT -= dt; e.stateT -= dt; e.attackT -= dt; e.lookT -= dt;
     e.phase += dt;
+    const t = e.K.flyersOnly && !you?.wings ? null : you;
     const d = t ? Math.hypot(t.x - e.x, t.y - e.y) : Infinity;
     if (e.kind === 'wisp') { wisp(e, dt); continue; }
     if (e.state === REST[e.kind]) {
@@ -89,10 +91,12 @@ export function updateSkyFoes(dt, t, isNear) {
     if (e.kind === 'gargoyle') gargoyle(e, dt, t, d);
     else if (e.kind === 'wyvern') wyvern(e, dt, t);
     else TREE_FLYERS[e.kind].update(e, dt, t, d);
+    if (e.kind === 'falcon') e.look = e.state === 'aim' ? t : null;
     move(e, dt);
   }
   spreadOut(dt);
   updateBolts(dt);
+  updateNets(dt);
   return note;
 }
 
@@ -193,7 +197,7 @@ function wisp(e, dt) {
 
 // Hunting ones keep a little apart.
 function spreadOut(dt) {
-  const up = skyFoes.filter((e) => e.alive && !e.buried && e.kind !== 'wisp' && e.state !== 'patrol' && e.state !== 'home');
+  const up = skyFoes.filter((e) => e.alive && !e.buried && e.kind !== 'wisp' && e.kind !== 'weaver' && e.state !== 'patrol' && e.state !== 'home');
   for (let i = 0; i < up.length; i++) {
     for (let j = i + 1; j < up.length; j++) {
       const a = up[i], b = up[j], dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy) || 1;
@@ -253,6 +257,7 @@ export function drawSkyFoes(ctx, time) {
     else TREE_FLYERS[e.kind].draw(ctx, e, time);
     if (e.hp < e.K.hp - 0.5 && e.K.hp > 3) drawHealthBar(ctx, e);
   }
+  drawNets(ctx);
   for (const b of bolts) if (b.mark <= 0 && onScreen(b.x, (b.y0 + b.y1) / 2, 60)) drawBolt(ctx, b);
 }
 

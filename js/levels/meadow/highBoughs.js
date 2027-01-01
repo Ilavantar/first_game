@@ -1,8 +1,8 @@
 // The high boughs: inside the crown of the great tree, over the city of the bough folk. A last climb for High jump, among
-// snapjaws, stalkers and hornets, up to the last bough. Over it lies the storm hollow, a wide open cavern of leaves where the
-// thunder eagles fly, the guards of the simurgh. Her court is on the far side of it, thirty blocks up, through one hole in its floor, in
-// the west. No jump gets there: it takes wings (or Levitation), and the leaves shut every other way.
-// Three clouds of leaves float in the hollow, to rest your wings on, if the eagles let you.
+// snapjaws, stalkers and hornets, up to the last bough. Over it lies the storm hollow, a wide open cavern of leaves right under
+// the court of the simurgh, where her guards fly, the thunder eagles. There's nothing in it to rest on, and the court's floor is shut: the
+// only way on is out through its mouth in the west, into the storm gulf (westCrown.js). No jump gets there: it takes wings (or Levitation).
+// A gap in the leaves in the east lets in whoever flies, past a storm falcon and a weaver.
 // tools/check-levels.mjs checks that.
 // Tiles of its own: `W` living wood, `F` leaves, `J` a plank deck (all solid), `h` open air inside the trunk, `l` open
 // air inside the crown. The trunk itself is only drawn, behind everything (`giantTree.trunk`): you climb in front of it.
@@ -17,48 +17,48 @@ export default {
     '.......FFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFF......',
     '......FFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF.....',
     '......FFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFF....',
-    '.....FFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF...',
-    '.....FFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF...',
-    '.....FFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF...',
-    '.....FFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFF....',
-    '......FFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF.....',
-    '......FFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF.....',
-    '......FFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFF......',
-    '.....FFFllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFF......',
-    '....FFFFlllllllllllllllllllllllllllllllllllllllllllllllllFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFF......',
-    '...FFFFFllllllllllllllFFFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFF......',
-    '...FFFFFlllllllllllllllFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFF.....',
-    '..FFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFllllllllllllllllllllllllllFFFFF.....',
-    '..FFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFllllllllllllllllllllllllllllFFFFF.....',
-    '..FFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFF.....',
-    '..FFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFF......',
-    '...FFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFF......',
-    '...FFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFF.......',
-    '....FFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFF.......',
-    '....FFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFF.......',
-    '....FFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFF......',
+    '.........llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF...',
+    '.........llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF...',
+    '.........llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF...',
+    '.........llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll...lllll...lllllllllllllllllllllllllllllFFFFFFF....',
+    '.........lllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll......ll......lllllllllllllllllllllllllllFFFFFF.....',
+    '........lllllllllll.....lllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll................llllllllllllllllllllllllllFFFFFF.....',
+    '........lllllllll........lllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll.................llllllllllllllllllllllllllFFFFF......',
+    '........lllllllll.............llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll.................lllllllllllllllllllllllllllFFFF......',
+    '........lllllllll...............lllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll..................lllllllllllllllllllllllllllFFFF......',
+    '...FFFFFllllllll................lllllllllll...llllllllllllllllllllllllllllllllllllllllllllllllll.................lllllllllllllllllllllllllllFFFF......',
+    '...FFFFFllllllll................lllllllll......ll....llllllllllllllllllllllllllllllllllllllllllll................lllllllllllllllllllllllllllFFFFF.....',
+    '..FFFFFFllllllll...............lllllllll..............lllllllllllllllllllllllllllllllllllllllllllll............llllllllllllll...llllllllllllFFFFF.....',
+    '..FFFFFFFlllllll............llllllllllll..............llllllllllllllllllllllllllllllllllllllllllllllll.....lllllllllll.....l......llllllllllFFFFF.....',
+    '..FFFFFFFllllllll....lllllllllllllllllll..............llllllllllllllllllllllllllllllllllllllllllllllll....lllllllllll..............lllllllllFFFFF.....',
+    '..FFFFFFFFlllllllllllllllllllllllllllllll............llllllllllllllllllllllllllllllllllllllllllllllllll..llllllllllll..............lllllllllFFFF......',
+    '...FFFFFFFllllllllllllllllllllllllllllllll..........lllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll..............lllllllllFFFF......',
+    '...FFFFFFFlllllllllllllllllllllllllllllllll........lllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll............llllllllllFFF.......',
+    '....FFFFFFlllllllllllllllllllllllllllllllll....llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll..........lllllllllllFFF.......',
+    '....FFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll.......lllllllllllllFF.......',
+    '....FFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll....lllllllllllllFFF......',
     '....FFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFF......',
     '....FFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFF.....',
     '....FFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllWWWWWWWWWWWWWllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFF....',
-    '....FFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF...',
-    '....FFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFF...',
-    '....FFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFF...',
-    '.....FFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF...',
-    '......FFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFF....',
-    '......FFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFF....',
-    '......FFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllWWWWWWWWWWWlllllllllllllllllllllllllllllllllllllllllllllllFFFFFF.....',
-    '......FFllllllllllllllWWWWWWWWWWWllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF.....',
-    '......FFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF.....',
-    '.....FFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF....',
-    '....FFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF....',
-    '...FFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF....',
-    '...FFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF....',
-    '...FFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllWWWWWWWWWWlllllllllFFFFFF.....',
-    '...FFFFFFlllllllllllllllllllllllllllllllWWWWWWWWWWWWWlllllllllllllllllllllllllllllllllllllllllllWWWWWWWWWWlllllllllllllllllllllllllllllllllFFFFFF.....',
-    '...FFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFF......',
-    '....FFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFF.......',
-    '....FFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFF.......',
-    '....FFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFF.......',
+    '....FFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll......lllllllllllllllllllllllFFFFFF...',
+    '....FFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll........lllllllllllllllllllllFFFFFFF...',
+    '....FFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll.........llllll.....llllll..............',
+    '.....FFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll.............lll........lllll..............',
+    '......FFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll................l...........................',
+    '......FFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll.................l...........................',
+    '......FFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllWWWWWWWWWWWlllllllllllll.............................................',
+    '......FFllllllllllllllWWWWWWWWWWWllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll...........................................',
+    '......FFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll..ll............................',
+    '.....FFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll............llllllFFFFFF....',
+    '....FFFFllllllllllll...llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll....lllllllllllllFFFFFF....',
+    '...FFFFFlllllllllll......lllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF....',
+    '...FFFFFllllll............llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF....',
+    '...FFFFFFllll............lllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllWWWWWWWWWWlllllllllFFFFFF.....',
+    '...FFFFFFllll............lllllllllllllllWWWWWWWWWWWWWlllllllllllllllllllllllllllllllllllllllllllWWWWWWWWWWlllllllllllllllllllllllllllllllllFFFFFF.....',
+    '...FFFFFFlllll...........llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFF......',
+    '....FFFFFFlllll..........llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFF.......',
+    '....FFFFFFlllllll........lllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFF.......',
+    '....FFFFFFllllllllllll...lllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFF.......',
     '...FFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFF.......',
     '...FFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFF.......',
     '..FFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFF......',
@@ -75,11 +75,11 @@ export default {
     [66, 25, 'snapjaw'], [124.5, 39, 'snapjaw'], [46, 40, 'snapjaw'], [27, 33, 'stalker', 2],
   ],
 
-  // What flies here (see treeFlyers.js): [column, row, kind, how far it ranges to each side in tiles].
+  // What flies here (see treeFlyers.js, skyHunters.js): [column, row, kind, how far it ranges to each side in tiles].
   skyFoes: [
     [95, 35, 'hornet', 2], [92, 36.5, 'hornet', 2], [98, 34, 'hornet', 2], [77, 29.5, 'hornet', 2], [80, 28, 'hornet', 2], [40, 35, 'hornet', 2],
-    [37, 36, 'hornet', 2], [38.5, 1, 'thunderEagle', 2], [30, 7, 'thunderEagle', 4], [47, 6, 'thunderEagle', 4], [57, 16, 'thunderEagle', 3], [80, 9, 'thunderEagle', 6],
-    [107, 7, 'thunderEagle', 6],
+    [37, 36, 'hornet', 2], [16, 8, 'thunderEagle', 3], [36, 9, 'thunderEagle', 4], [56, 8, 'thunderEagle', 4], [80, 9, 'thunderEagle', 6],
+    [107, 7, 'thunderEagle', 6], [134, 28, 'falcon', 3], [121, 41.5, 'weaver'],
   ],
 
   // Gems to collect: [column, row] of the gem's centre.
@@ -90,7 +90,7 @@ export default {
   // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
   forage: [
     [137, 48, 'goldenSap'], [70, 48, 'skyberry'], [20, 48, 'skyberry'], [128, 39, 'eaglePlume'], [50, 40, 'eaglePlume'], [74, 25, 'heartwood'],
-    [24, 33, 'heartwood'], [26, 12, 'thunderPlume'], [59.5, 10, 'thunderPlume'], [109, 14, 'thunderPlume'], [104, 14, 'thunderPlume'],
+    [24, 33, 'heartwood'],
   ],
 
   // The great tree (see giantTree.js, and greatTrunk.js for what these are).
@@ -103,7 +103,7 @@ export default {
       [80, 11, 56, -11, 2.4], [68, 19, -36, -5.6, 1.1], [80, 20, 32, -4.6, 1.1],
     ],
     nests: [
-      [100, 41, 'hornet'], [85, 33, 'hornet'], [44, 41, 'hornet'], [29, 12, 'eagle'], [111, 14, 'eagle'],
+      [100, 41, 'hornet'], [85, 33, 'hornet'], [44, 41, 'hornet'],
     ],
   },
 };

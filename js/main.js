@@ -3,7 +3,7 @@ import { initInput, pollInput } from './input.js';
 import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM, SENTINEL, LAVA, SWIM, MONSTERS } from './config.js';
 import { drawLevel, drawWater, drawLava, lavaAt, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
-import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, swordPower, hurtPlayer, syncHealthBar, formOf, isImmune } from './player.js';
+import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, swordPower, hurtPlayer, syncHealthBar, formOf, isImmune, onWings, catchInWeb } from './player.js';
 import { FORMS } from './forms/index.js';
 import { boxOf, roomFor } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyTouch, enemyEnergy, isTouchable, enemyShots, clearEnemyShots } from './enemies.js';
@@ -40,6 +40,7 @@ import { drawMonsters, drawMonsterLights } from './monsterArt.js';
 import { setupAbyss, drawAbyss, drawAbyssDark, drawAbyssLights, abyssNote, depthBelow } from './abyss.js';
 import { setupSeaGates, updateSeaGates, seaGatesNote, turnWheel, drawSeaGates, drawSeaGateLights } from './seaGates.js';
 import { setupDeepCity, updateDeepCity, drawDeepCity, drawDeepCityLights, deepCityNote, inDeepCity } from './deepCity.js';
+import { nets, drawWebbed } from './skyHunters.js';
 import { setupSkyFoes, updateSkyFoes, updateSkyFoeRespawns, drawSkyFoes, skyFoes, bolts, boltBox, skyFoeBite, skyFoeHitPlayer, hitSkyFoe } from './skyFoes.js';
 import { setupHeights, heightsNote } from './heights.js';
 import { setupWind, windNote, drawWind } from './wind.js';
@@ -298,7 +299,8 @@ function update(dt) {
     return d.hx + mx < cam.x || d.hx - mx > cam.x + viewW || d.hy + my < cam.y || d.hy - my > cam.y + viewH;
   });
   // The other beasts of the high skies: gargoyles, storm wyverns and wisps, and the great tree's eagles and hornets.
-  const skyNote = updateSkyFoes(dt, hunted && noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy } : null,
+  const wings = onWings(player);
+  const skyNote = updateSkyFoes(dt, hunted && noticed ? { x: player.x, y: player.y - player.h / 2, vx: player.vx, vy: player.vy, wings, aloft: wings && !player.onGround } : null,
     (e) => thawed(e) && Math.abs(e.x - player.x) < viewW + WORLD.activeMargin && Math.abs(e.y - player.y) < viewH + WORLD.activeMargin);
   if (skyNote) toast(skyNote, 3200);
   updateSkyFoeRespawns(dt, mapId, (e) => {
@@ -495,7 +497,19 @@ function update(dt) {
     if (!bite || !circleHitsBox(e.x, e.y, bite.r, body)) continue;
     if (!immune) burst(player.x, mid, '#ff7a6a', 10);
     hurtPlayer(player, e.x, bite.damage, e.K.skyTaken?.[player.form]);
+    if (e.K.throwDown && !immune && formOf(player).flies) player.vy = e.K.throwDown;
     skyFoeHitPlayer(e);
+  }
+  // The weavers' nets: your sword cuts them too. They stick to wings (see skyHunters.js).
+  for (const b of nets) {
+    if (b.dead || deadT > 0) continue;
+    if (sb && circleHitsBox(b.x, b.y, b.r + 4, sb)) { b.dead = true; burst(b.x, b.y, '#f2f6ff', 8); continue; }
+    if (!hunted || !circleHitsBox(b.x, b.y, b.r - 2, body)) continue;
+    b.dead = true;
+    burst(b.x, b.y, '#f2f6ff', 12);
+    if (immune || shotProof) continue;
+    hurtPlayer(player, b.x, b.K.damage, b.K.skyTaken?.[player.form]);
+    if (onWings(player)) catchInWeb(player, b.K);
   }
   // The storm wyverns' and thunder eagles' lightning.
   for (const b of bolts) {
@@ -541,7 +555,7 @@ function update(dt) {
   updateCamera(dt);
 }
 
-const SKY_BURST = { gargoyle: '#aaa4b8', eagle: '#d8b47a', thunderEagle: '#ffe27a', hornet: '#e8a82a' };
+const SKY_BURST = { gargoyle: '#aaa4b8', eagle: '#d8b47a', falcon: '#8a96c0', weaver: '#b87ab4', thunderEagle: '#ffe27a', hornet: '#e8a82a' };
 const BEAST_BURST = { stalker: '#a8845c', snapjaw: '#7ac05a', crawler: '#9ff0ff', spider: '#c8a8e8', worm: '#c89a78', sentinel: '#8ad8ff', amberhide: '#ffb43c', giantWolf: '#c8ccd8', packLeader: '#8a8ca0' }; // the rest: red
 
 // Lava burns, and throws you back up, the way you came. It catches a body by either foot.
@@ -630,7 +644,7 @@ function draw() {
   drawDeathDrops(ctx, time);
   drawFireballs(ctx);
   drawTunnels(ctx);
-  if (deadT <= 0) drawPlayer(ctx, player, time);
+  if (deadT <= 0) { drawPlayer(ctx, player, time); drawWebbed(ctx, player, time); }
   drawCampFront(ctx, cam, viewW, time);
   drawWater(ctx, cam, viewW, viewH, time);
   // The abyss and the deep caves have a dark of their own.

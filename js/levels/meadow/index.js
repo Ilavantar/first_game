@@ -14,6 +14,7 @@
 // The rest float above (or hang below) one of those, placed by an offset from its top-left tile:
 //   greatTrunk, boughCity, highBoughs, simurghCourt   over the rootwood, one above another: the great tree, up to
 //                a little under the celestial wind, with a city in its lower crown and the court of the simurgh at its top
+//   westCrown, courtTerrace   over the wolfwood, west of those: the left half of the tree, and the ways up to the court
 //   skyCity      over the plains, far above the ground
 //   harbour      over the sea (the brass harbour)
 //   drakeSkies   over the sky city and the harbour, to the east edge
@@ -67,6 +68,8 @@ import greatTrunk from './greatTrunk.js';
 import boughCity from './boughCity.js';
 import highBoughs from './highBoughs.js';
 import simurghCourt from './simurghCourt.js';
+import westCrown from './westCrown.js';
+import courtTerrace from './courtTerrace.js';
 import amberDen from './amberDen.js';
 import mesas from './mesas.js';
 import deepwood from './deepwood.js';
@@ -100,7 +103,7 @@ import boneTrench from './boneTrench.js';
 import krakenHall from './krakenHall.js';
 import deepCity from './deepCity.js';
 
-export const REGIONS = [wolfwood, rootwood, greatTrunk, boughCity, highBoughs, simurghCourt,
+export const REGIONS = [wolfwood, rootwood, greatTrunk, boughCity, highBoughs, simurghCourt, westCrown, courtTerrace,
   hill, woods, village, forest, town, lake, plains, sea, skyCity, harbour, drakeSkies, brokenStair, shatteredSky, dragonKingdom, caves, amberDen, mesas, deepwood, burrows, rootways,
   wormGalleries, spiderShafts, emberDeep, dwarfRoad, dwarfCity, moleRuns, drownedRoad, blindDeep,
   rift, lanternCaves, boneTrench, krakenHall, deepCity];

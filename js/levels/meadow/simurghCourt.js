@@ -1,8 +1,8 @@
 // The court of the simurgh, at the very top of the great tree, a little under the celestial wind (wind.js): a hall of living
 // columns, gold and turquoise, under a dome of leaves full of light. The simurgh, the oldest of all birds, sits on her nest at the
 // top of the steps in the east, under a great arch, and birds from everywhere sit in her court. So does an old wolf, who teaches the
-// wolves' tongue (teachers.js). You come up through the hole in
-// its floor, past the thunder eagles of the storm hollow. It's safe: nothing hunts here (`giantTree.havens`). Feathers she has
+// wolves' tongue (teachers.js). You come in from the
+// west, over the terrace (courtTerrace.js), where both ways up through the west crown end. It's safe: nothing hunts here (`giantTree.havens`). Feathers she has
 // shed lie on the high perches. The falling leaves carry you all the way down.
 // Tiles of its own: `W` living wood, `F` leaves, `J` a plank deck (all solid), `h` open air inside the trunk, `l` open
 // air inside the crown. The trunk itself is only drawn, behind everything (`giantTree.trunk`): you climb in front of it.
@@ -24,32 +24,32 @@ export default {
     '............................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF............................',
     '...........................FFFFFFFFFFFFFFFFFFFFFFFFFFFFllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFFFFFFFFFFFFF...........................',
     '..........................FFFFFFFFFFFFFFFFFFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFFFFFFFFFFF.........................',
-    '..........................FFFFFFFFFFFFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFFFFFFFFF........................',
-    '.........................FFFFFFFFFFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFFFFFF........................',
-    '........................FFFFFFFFFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFFFFF......................',
-    '.......................FFFFFFFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFFF.....................',
-    '.....................FFFFFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllWWWWWWWllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFF....................',
-    '....................FFFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFF..................',
-    '..................FFFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFF.................',
-    '................FFFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFF................',
-    '...............FFFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFF...............',
-    '..............FFFFFFFFFFFFllllllllllllllllllllllllllllllllllWWWWWWWWllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFF...............',
-    '..............FFFFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFF...............',
-    '.............FFFFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFF...............',
-    '.............FFFFFFFFFFlllllllWWWWWWWllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFF...............',
-    '............FFFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF...............',
-    '...........FFFFFFFFFlllllllllllllllllllllllllllWWWWWWWWlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF..............',
-    '..........FFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF..............',
-    '.........FFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFF.............',
-    '........FFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFF............',
-    '.......FFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF..........',
-    '......FFFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllJJJJJJJJJJJJJJJJJJJJJJJJJllllllllllllllllllFFFFF..........',
-    '......FFFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJllllllllllllllFFFFFF.........',
-    '......FFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJllllllllllllFFFFFF.........',
-    '.......FFFFFFFJJJJJJJJJJJJJJJJJJJJJllllllllJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJFFFFFF.........',
-    '........FFFFFFFFFFFFFFFFFFFFFFFFFFFllllllllFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
-    '........FFFFFFFFFFFFFFFFFFFFFFFFFFFllllllllFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
-    '........FFFFFFFFFFFFFFFFFFFFFFFFFFFllllllllFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF........',
+    'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFFFFFFFFF........................',
+    'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFFFFFF........................',
+    'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFFFFF......................',
+    'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFFF.....................',
+    'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllWWWWWWWllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFF....................',
+    'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFF..................',
+    'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFF.................',
+    'FFFFFFFFFFFFFFFFFFFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFF................',
+    'FFFFFFFFFFFFFFFFFFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFF...............',
+    'FFFFFFFFFFFFFFFFFFFFFFFFFFllllllllllllllllllllllllllllllllllWWWWWWWWllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFF...............',
+    'FFFFFFFFFFFFFFFFFFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFF...............',
+    'FFFFFFFFFFFFFFFFFFFFFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFF...............',
+    'FFFFFFFFFFFFFFFFFFFFFFFlllllllWWWWWWWllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFF...............',
+    'FFFFFFFFFFFFFFFFFFFFFFlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF...............',
+    'lllllllllllllllllllllllllllllllllllllllllllllllWWWWWWWWlllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFF..............',
+    'llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF..............',
+    'llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFF.............',
+    'lllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFF............',
+    'llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFF..........',
+    'llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllJJJJJJJJJJJJJJJJJJJJJJJJJllllllllllllllllllFFFFF..........',
+    'llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJllllllllllllllFFFFFF.........',
+    'llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJllllllllllllFFFFFF.........',
+    'JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJFFFFFF.........',
+    'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
+    'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........',
+    'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF........',
     '.......FFFFFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFF.......',
   ],
 
@@ -68,11 +68,6 @@ export default {
     [104, 29, 'simurgh'], [73.8, 32, 'greymuzzle'],
   ],
 
-  // A thunder eagle keeps watch outside, over the shoulder of the crown (see treeFlyers.js).
-  skyFoes: [
-    [16, 9, 'thunderEagle', 6],
-  ],
-
   // The falling leaves (see boughCity.js). area: [first column, width, top row, bottom row].
   exits: [
     { id: 'courtLeaves', name: 'The falling leaves', kind: 'leaves', area: [22, 3, 25, 32], to: ['meadow', 'treeFoot'], note: 'The falling leaves: push up to be carried down to the foot of the tree' },
@@ -80,7 +75,7 @@ export default {
 
   // Things to gather (see forage.js): [column, row of the ground it grows on, kind, size].
   forage: [
-    [33, 22, 'simurghFeather'], [63.5, 19, 'simurghFeather'], [77, 14, 'simurghFeather'], [124.5, 32, 'simurghFeather'], [21, 14, 'simurghFeather'], [47.5, 24, 'sunfireLily'],
+    [33, 22, 'simurghFeather'], [63.5, 19, 'simurghFeather'], [77, 14, 'simurghFeather'], [124.5, 32, 'simurghFeather'], [47.5, 24, 'sunfireLily'],
     [133, 32, 'sunfireLily'],
   ],
 
