@@ -12,12 +12,12 @@ const KEEP = 26;   // squares kept; the least recently seen go first
 const BARK = '#5f4532', BARK_DARK = '#3d2b24', BARK_LIGHT = '#7f6046', MOSS = '#6fae58', MOSS_DARK = '#477a45';
 const LEAF = '#2f6e48', LEAF_DARK = '#1e4c3a', LEAF_DEEP = '#173b32', LEAF_LIGHT = '#4a9a5c', LEAF_TIP = '#86c874';
 
-let trunk = [], boughs = [], right = 0; // right: the tree's east edge, in world units
+let trunks = [], boughs = [], right = 0; // right: the tree's east edge, in world units
 let squares = new Map(), scale = 0;
 
-// shape: { trunk: [[x, y, half width]...] from the top down, boughs: [{ x, y, dx, dy, w }] }, in world units.
+// shape: { trunks: its stems (the last is the great one), each [[x, y, half width]...] from the top down, boughs: [{ x, y, dx, dy, w }] }, in world units.
 export function setTreeShape(shape, edge) {
-  ({ trunk, boughs } = shape);
+  ({ trunks, boughs } = shape);
   right = edge;
   squares.clear();
 }
@@ -60,7 +60,7 @@ function paintSquare(x, y, s) {
     const k = letterAt(c, r);
     if ('WFJhl'.includes(k)) tiles.push({ c, r, x: c * TILE, y: r * TILE, k });
   }
-  const wood = widthAt(y + SIDE / 2) > 0 || widthAt(y) > 0 || widthAt(y + SIDE) > 0;
+  const wood = trunks.some((t) => [0, 0.5, 1].some((k) => { const p = at(t, y + SIDE * k); return p && p.x + p.w + 300 > x && p.x - p.w - 300 < x + SIDE; }));
   if (!tiles.length && !wood) return null;
   const pic = document.createElement('canvas');
   pic.width = pic.height = Math.ceil(SIDE * s) + 1;
@@ -69,7 +69,7 @@ function paintSquare(x, y, s) {
   const box = { x: x - 70, y: y - 70, w: SIDE + 140, h: SIDE + 140 };
   crownAir(ctx, tiles);
   drawBoughs(ctx, box, false);
-  drawTrunk(ctx, box);
+  for (const t of trunks) drawTrunk(ctx, box, t);
   drawBoughs(ctx, box, true);
   hollow(ctx, tiles.filter((t) => t.k === 'h' || (t.k === 'W' && inHollow(t))));
   leaves(ctx, tiles.filter((t) => t.k === 'F'));
@@ -91,6 +91,13 @@ function crownAir(ctx, tiles) {
     if (t.k !== 'l' && t.k !== 'W' && !(letterAt(t.c, t.r - 1) === 'l' || letterAt(t.c - 1, t.r) === 'l' || letterAt(t.c + 1, t.r) === 'l' || letterAt(t.c, t.r + 1) === 'l')) continue;
     ctx.fillStyle = airAt(t.r); ctx.fillRect(t.x - 0.5, t.y - 0.5, TILE + 1, TILE + 1);
   }
+  for (const [k, size] of [[0.84, 22], [1, 18]]) { // where the sky shows through, its edge is all leaves
+    for (const t of inside) if (t.k === 'l') for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      if (letterAt(t.c + dc, t.r + dr) !== '.') continue;
+      const h = hash(t.c * 5 + dc, t.r * 3 + dr), off = ((h >> 3) % 15) - 7;
+      blob(ctx, airAt(t.r, k), t.x + 16 + dc * 15 + dr * off, t.y + 16 + dr * 15 + dc * off, size + (h >> 8) % 7);
+    }
+  }
   for (const [mod, k, size] of [[5, 0.86, 44], [4, 1.13, 26], [7, 1.28, 13]]) {
     for (const t of inside) {
       const h = hash(t.c * 3 + mod, t.r);
@@ -102,25 +109,24 @@ function crownAir(ctx, tiles) {
   }
 }
 
-// Half the trunk's width at a height (0 where there's none), and its middle.
-function at(y) {
+// Half a stem's width at a height, and its middle (null where there's none).
+function at(trunk, y) {
   if (!trunk.length || y < trunk[0][1] || y > trunk[trunk.length - 1][1]) return null;
   let i = 1;
   while (i < trunk.length - 1 && trunk[i][1] < y) i++;
   const a = trunk[i - 1], b = trunk[i], t = (y - a[1]) / (b[1] - a[1] || 1);
   return { x: a[0] + (b[0] - a[0]) * t, w: a[2] + (b[2] - a[2]) * t };
 }
-const widthAt = (y) => at(y)?.w ?? 0;
 
-function drawTrunk(ctx, box) {
+function drawTrunk(ctx, box, trunk) {
   const step = 16, ys = [];
-  for (let y = Math.floor(box.y / step) * step; y <= box.y + box.h + step; y += step) if (at(y)) ys.push(y);
+  for (let y = Math.floor(box.y / step) * step; y <= box.y + box.h + step; y += step) if (at(trunk, y)) ys.push(y);
   if (ys.length < 2) return;
   const wave = (y, i) => Math.sin(y * 0.011 + i * 2.1) * 9 + Math.sin(y * 0.031 + i) * 4;
   const strip = (k0, k1, color, i) => { // a strip of it, from one fraction of its width to another
     ctx.fillStyle = color; ctx.beginPath();
-    ys.forEach((y, n) => { const p = at(y); ctx[n ? 'lineTo' : 'moveTo'](p.x + p.w * k0 + wave(y, i), y); });
-    for (const y of [...ys].reverse()) { const p = at(y); ctx.lineTo(p.x + p.w * k1 + wave(y, i + 1), y); }
+    ys.forEach((y, n) => { const p = at(trunk, y); ctx[n ? 'lineTo' : 'moveTo'](p.x + p.w * k0 + wave(y, i), y); });
+    for (const y of [...ys].reverse()) { const p = at(trunk, y); ctx.lineTo(p.x + p.w * k1 + wave(y, i + 1), y); }
     ctx.fill();
   };
   strip(-1, 1, BARK, 0);
@@ -133,14 +139,14 @@ function drawTrunk(ctx, box) {
     let on = false;
     for (const y of ys) {
       if (hash(i, Math.floor(y / 96)) % 6 === 0) { on = false; continue; }
-      const p = at(y), x = p.x + p.w * k + wave(y, i * 1.7);
+      const p = at(trunk, y), x = p.x + p.w * k + wave(y, i * 1.7);
       ctx[on ? 'lineTo' : 'moveTo'](x, y); on = true;
     }
     ctx.stroke();
   }
   for (let j = Math.floor(box.y / 190); j * 190 < box.y + box.h + 190; j++) { // knots, shelves of fungus, patches of moss
     for (let q = 0; q < 2; q++) {
-      const h = hash(j, q + 5), y = j * 190 + (h % 150), p = at(y);
+      const h = hash(j, q + 5), y = j * 190 + (h % 150), p = at(trunk, y);
       if (!p || p.w < 60) continue;
       const x = p.x + p.w * (((h >> 8) % 150) / 100 - 0.75), kind = (h >> 5) % 3;
       if (kind === 0) {
@@ -287,7 +293,8 @@ function deck(ctx, t) {
 // slowly as something that far off does, and fades away as you come near enough to see the real one.
 const FAR = 0.055;
 export function drawFarTree(ctx, cam, viewW, viewH) {
-  if (!trunk.length) return;
+  const trunk = trunks[trunks.length - 1];
+  if (!trunk?.length) return;
   const near = Math.min(1, (cam.x - right - 6 * TILE) / (22 * TILE)); // 0 where the real tree is in view
   const base = trunk[trunk.length - 1], x = viewW / 2 + (base[0] - cam.x - viewW / 2) * FAR + 6, S = FAR * TILE;
   if (near <= 0 || x < -180) return;
@@ -298,11 +305,12 @@ export function drawFarTree(ctx, cam, viewW, viewH) {
   g.addColorStop(0, '#46587a'); g.addColorStop(0.55, '#364668'); g.addColorStop(1, '#3a3a62');
   ctx.fillStyle = g;
   ctx.beginPath(); ctx.moveTo(x - 13 * S, y(120)); ctx.quadraticCurveTo(x - 15 * S, y(200), x - 25 * S, y(240)); ctx.lineTo(x - 25 * S, viewH); ctx.lineTo(x + 25 * S, viewH); ctx.lineTo(x + 25 * S, y(240)); ctx.quadraticCurveTo(x + 15 * S, y(200), x + 13 * S, y(120)); ctx.fill();
-  for (const [dx, row, r] of [[0, 40, 30], [-26, 52, 28], [27, 54, 28], [-44, 76, 27], [46, 78, 26], [0, 80, 40], [-50, 104, 24], [50, 104, 24], [-26, 112, 26], [28, 112, 26], [0, 114, 26]]) {
+  for (const [dx, row, r] of [[0, 40, 30], [-26, 52, 28], [27, 54, 28], [-44, 76, 27], [46, 78, 26], [0, 80, 40], [-50, 104, 24], [50, 104, 24], [-26, 112, 26], [28, 112, 26], [0, 114, 26], [-140, 44, 24], [-112, 40, 22], [-142, 74, 25], [-144, 104, 25], [-134, 124, 20]]) {
     ctx.beginPath(); ctx.arc(x + dx * S, y(row), r * S, 0, TAU); ctx.fill();
   }
+  ctx.beginPath(); ctx.moveTo(x - 10 * S, y(196)); ctx.quadraticCurveTo(x - 80 * S, y(160), x - 138 * S, y(112)); ctx.lineTo(x - 126 * S, y(108)); ctx.quadraticCurveTo(x - 70 * S, y(146), x - 6 * S, y(170)); ctx.fill(); // the limb of its west crown
   ctx.fillStyle = 'rgba(130, 160, 180, 0.28)'; // light along its crown
-  for (const [dx, row, r] of [[-8, 34, 20], [-34, 56, 17], [18, 48, 16], [-52, 86, 13], [38, 80, 14], [-8, 74, 18]]) { ctx.beginPath(); ctx.arc(x + dx * S, y(row), r * S, 0, TAU); ctx.fill(); }
+  for (const [dx, row, r] of [[-8, 34, 20], [-34, 56, 17], [18, 48, 16], [-52, 86, 13], [38, 80, 14], [-8, 74, 18], [-146, 38, 15], [-148, 96, 15]]) { ctx.beginPath(); ctx.arc(x + dx * S, y(row), r * S, 0, TAU); ctx.fill(); }
   ctx.fillStyle = 'rgba(255, 214, 130, 0.8)'; // the lights of the city
   for (let i = 0; i < 9; i++) ctx.fillRect(x + (i * 13 % 90 - 45) * S, y(110 + (i * 7) % 22), 1.6, 1.6);
   ctx.restore();

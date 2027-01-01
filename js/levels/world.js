@@ -87,7 +87,7 @@ export const RULES = {
   dragonKingdom: { area: box, seal: point, buildings: list(point), braziers: list(point), dragons: list(point), flyers: list(point) },
   wolfLands: { area: box, props: list(point) },
   delve: { areas: list(box), props: list(point) },
-  giantTree: { havens: list(box), trunk: list(point), boughs: list(point), nests: list(point), buildings: list(point), lanterns: list(point), folk: list(point), birds: list(point) },
+  giantTree: { havens: list(box), trunk: list(point), limb: list(point), boughs: list(point), nests: list(point), buildings: list(point), lanterns: list(point), folk: list(point), birds: list(point) },
   dwarfCity: { area: box, buildings: list(point), lamps: list(point), folk: list(point) },
   abyss: { areas: list(box), flooded: list(box), props: list(point) },
   deepCity: { area: box, heart: point, buildings: list(point), lamps: list(point), coral: list(point), folk: list(point), riders: list(point) },

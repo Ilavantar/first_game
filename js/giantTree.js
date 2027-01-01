@@ -1,6 +1,6 @@
 // The great tree at the west edge of the world, and who lives in it: the city of the bough folk in its lower crown, and
 // the court of the simurgh at its top. The way up is laid out in levels/meadow/ (greatTrunk, boughCity, highBoughs,
-// simurghCourt), with everything here under `giantTree`; the tree itself is painted in treeArt.js.
+// westCrown, courtTerrace, simurghCourt), with everything here under `giantTree`; the tree itself is painted in treeArt.js.
 //
 // Nothing hunts you in the city or the court: main.js hides you from everything while inTreeHaven() is true.
 // The falling leaves that carry you down are exits in those files (kind 'leaves'), drawn here. The bough folk's trader and the simurgh
@@ -20,14 +20,17 @@ const NOTES = {
   rootwood: 'The rootwood. The great tree goes up into the clouds here: only a High jump or wings will get you onto its boughs',
   greatTrunk: 'The great trunk. Mind what grows on the boughs, and what only looks like bark',
   highBoughs: 'The high boughs, over the city. The court of the simurgh is further up',
-  hollow: 'The storm hollow, where the thunder eagles keep watch. The way into the court is up through the leaves in the west: only wings will get you there',
+  hollow: 'The storm hollow, where the thunder eagles keep watch. The way to the court is out through the leaves in the west, and up',
+  westCrown: 'The west crown. A frog could climb these boughs all the way to the court, leap by leap',
+  gulf: 'The storm gulf, right under the court. Nothing to rest on, and the thunder eagles don\'t like wings',
 };
 const HAVENS = {
   city: ['The city of the bough folk. You\'re safe here', 'The city of the bough folk'],
+  terrace: ['The terrace of the court. You\'re safe here: the simurgh is in the east', 'The terrace of the court'],
   court: ['The court of the simurgh. Nothing hunts here', 'The court of the simurgh'],
 };
 
-let havens = [], areas = [], here = null;
+let havens = [], areas = [], here = null, east = 0; // east: the tree's east edge
 let buildings = [], lanterns = [], folk = [], birds = [], nests = [];
 const told = new Set();
 
@@ -41,6 +44,7 @@ export function setupGiantTree(level) {
     if (!NOTES[g.id]) continue;
     areas.push({ name: g.id, x: g.c * TILE, y: g.r * TILE, w: g.w * TILE, h: g.h * TILE });
     if (g.id === 'highBoughs') areas.unshift({ name: 'hollow', x: g.c * TILE, y: g.r * TILE, w: g.w * TILE, h: 22 * TILE });
+    if (g.id === 'westCrown') areas.unshift({ name: 'gulf', x: (g.c + 67) * TILE, y: g.r * TILE, w: 44 * TILE, h: 95 * TILE });
   }
   buildings = (G?.buildings ?? []).map(([c, r, kind, size = 1], i) => {
     if (!KINDS[kind]) throw new Error(`giantTree: unknown building '${kind}'`);
@@ -52,8 +56,9 @@ export function setupGiantTree(level) {
   folk = (G?.folk ?? []).map(([c, r, range], i) => ({ x: c * TILE, home: c * TILE, y: r * TILE, range: range * TILE, dir: i % 2 ? 1 : -1, speed: 20 + (i * 7) % 15,
     pause: (i * 0.7) % 3, step: 0, ...FOLK[i % FOLK.length], size: 1 + ((i * 3) % 4) * 0.06 }));
   const at = (list) => list.map(([c, r, w]) => [c * TILE, r * TILE, w * TILE]).sort((a, b) => a[1] - b[1]);
-  setTreeShape({ trunk: at(G?.trunk ?? []), boughs: (G?.boughs ?? []).map(([c, r, dc, dr, w]) => ({ x: c * TILE, y: r * TILE, dx: dc * TILE, dy: dr * TILE, w: w * TILE })) },
-    Math.max(0, ...areas.map((a) => a.x + a.w)));
+  east = Math.max(0, ...areas.map((a) => a.x + a.w));
+  setTreeShape({ trunks: [at(G?.limb ?? []), at(G?.trunk ?? [])], boughs: (G?.boughs ?? []).map(([c, r, dc, dr, w]) => ({ x: c * TILE, y: r * TILE, dx: dc * TILE, dy: dr * TILE, w: w * TILE })) },
+    east);
   setTreePainter(G ? drawTree : null);
   setFarBackdrop(G ? drawFarTree : null);
 }
@@ -348,7 +353,7 @@ export function drawSimurgh(ctx, t, time) {
 // ---- Everything in it, in world coordinates, behind the player ----
 
 export function drawGiantTree(ctx, time) {
-  if (!areas.length || view.x > areas[0].x + areas[0].w) return;
+  if (!areas.length || view.x > east) return;
   const court = havens.find((a) => a.name === 'court');
   if (court && view.y < court.y + court.h + 200) shafts(ctx, court, time);
   for (const n of nests) if (onScreen(n.x, n.y, 70, 60)) stamp(ctx, 'tree nest ' + n.kind, n.x, n.y, [-60, -26, 120, 84], n.kind === 'hornet' ? drawHornetNest : drawEyrie);
@@ -382,7 +387,7 @@ function drift(ctx, time) {
   const top = areas.reduce((m, a) => Math.min(m, a.y), Infinity), floor = Math.max(...areas.map((a) => a.y + a.h)), W = view.w + 80, H = view.h + 80;
   for (let i = 0; i < 16; i++) {
     const x = view.x - 40 + mod(i * 137.3 + Math.sin(time * 0.8 + i) * 22 - time * 9 - view.x, W), y = view.y - 40 + mod(i * 91.7 + time * (20 + (i % 4) * 7) - view.y, H);
-    if (x > areas[0].x + areas[0].w - 60 || y < top + 40 * TILE || y > floor) continue; // none up in the court: its air is still. None in the caves
+    if (x > east - 60 || y < top + 40 * TILE || y > floor) continue; // none up in the court: its air is still. None in the caves
     leafAt(ctx, ['#86c874', '#c8b850', '#4a9a5c', '#d8904a'][i % 4], x, y, 4.5, time * 1.3 + i);
   }
   for (const a of havens) for (let i = 0; i < 14; i++) {

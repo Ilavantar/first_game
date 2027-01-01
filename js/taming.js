@@ -27,6 +27,7 @@ const UNTAMED = {
   packLeader: 'The leader of the giant wolves obeys nobody',
   spider: 'A cave spider won\'t leave its thread',
   worm: 'A rockmaw won\'t leave the rock',
+  weaver: 'A weaver won\'t leave its thread',
   snapjaw: 'A snapjaw is rooted to its spot',
 };
 

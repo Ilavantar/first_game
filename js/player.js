@@ -40,6 +40,7 @@ export function createPlayer() {
     vanishMax: 0,    // ...of this many
     ambush: false,   // the swing under way (or the last one) began while invisible: it hits harder
     stamina: BIRD.maxStamina,
+    webT: 0, web: null, // seconds left caught in a weaver's net, and its numbers (skyHunters.js)
     hp: PLAYER.maxHp,
     softFall: false, // in the air after a Feather leap: landing won't hurt
     hitFlash: 0,     // > 0 shortly after losing health (red tint)
@@ -60,6 +61,24 @@ export function damagePlayer(p, amount, taken = formOf(p).damageTaken ?? 1) {
 
 export const formOf = (p) => FORMS[p.form];
 
+// Whether you get about by flying right now: in a form with wings (or a dragon's), or levitating.
+const WINGED = new Set(['bird', 'raven', 'phoenix', 'paradise', 'dragon', 'elder', 'god']);
+export const onWings = (p) => WINGED.has(p.form) || p.levitate > 0;
+
+// A weaver's net sticks to your wings. K: the weaver's numbers (SKY_FOES in config.js).
+export function catchInWeb(p, K) {
+  p.webT = Math.max(p.webT, K.webTime * (K.web[p.form] ?? 1));
+  p.web = K;
+}
+// Caught, they can't lift you. A charge or a dash tears free.
+function strainInWeb(p, dt) {
+  p.webT = !onWings(p) || p.charging || p.dash > 0 ? 0 : Math.max(0, p.webT - dt);
+  if (p.webT <= 0) return;
+  p.vx = Math.max(-70, Math.min(70, p.vx));
+  p.vy = Math.max(p.web.sink, p.vy);
+  if (formOf(p).flies && !p.onGround) p.stamina = Math.max(0, p.stamina - dt * p.web.tire);
+}
+
 // Switch form, keeping the body centred where it was.
 export function setForm(p, id) {
   if (p.form === id) return;
@@ -77,6 +96,7 @@ export function setForm(p, id) {
   p.swordT = 0;
   p.blade = null;
   p.charging = false;
+  p.webT = 0;
   p.levitate = 0; // only a human levitates
   p.nightVision = 0; // or keeps the Night vision spell
   p.dash = p.tailwind = p.veil = 0; // and only the paradise bird keeps its spells
@@ -111,6 +131,7 @@ export function updatePlayer(p, dt) {
   const f = formOf(p);
   const next = f.update(p, dt);
   if (next) { setForm(p, next); p.fallTop = p.y; return; }
+  if (p.webT > 0) strainInWeb(p, dt);
   const wasOnGround = p.onGround;
   // Wind carries the body along, on top of its own speed.
   p.windproof = Math.max(0, (p.windproof ?? 0) - dt);

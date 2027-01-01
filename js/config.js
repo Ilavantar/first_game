@@ -324,6 +324,7 @@ export const TAME = {
     shark: { name: 'shark', level: 8, power: 3 },
     stalker: { name: 'bark stalker', level: 9, power: 4 },
     eagle: { name: 'giant eagle', level: 9, power: 4 },
+    falcon: { name: 'storm falcon', level: 10, power: 4 },
     squid: { name: 'lantern squid', level: 9, power: 2, shoots: 'water' },
     gargoyle: { name: 'gargoyle', level: 10, power: 5 },
     shade: { name: 'shade', level: 10, power: 4 },
@@ -819,8 +820,21 @@ export const SKY_FOES = {
     gather: 0.85, charge: 680, chargeTime: 0.75, recover: 1.1,
     clapRange: 105, swell: 0.6, clap: 0.35, clapReach: 128, clapRest: 3.5, clapDamage: 24,
     // What share of its damage each sky creature takes, instead of the form's own `damageTaken` (birds 1, sky dragon 0.3, elder dragon 0.12).
-    skyTaken: { bird: 1.4, raven: 1.4, phoenix: 1.4, paradise: 1.4, dragon: 0.6, elder: 0.5 },
+    skyTaken: { bird: 1.4, raven: 1.4, phoenix: 1.4, paradise: 1.4, dragon: 0.3, elder: 0.2 },
     damage: 34, touch: 16 },
+  // What hunts whatever flies (skyHunters.js). `flyersOnly`: it takes no notice of anyone on foot. throwDown: a hit sends you down this fast.
+  falcon: { radius: 15, hp: 5, energy: 10, respawn: 170, sight: 430, lose: 800, leash: 1100, flyersOnly: true,
+    wake: 0.45, patrol: 120, speed: 330,
+    dist: 70, height: 190, above: 90, strike: 330, aim: 0.5, lunge: 760, lungeTime: 0.5, recover: 1.1, gap: [0.9, 1.9],
+    skyTaken: { bird: 1.5, raven: 1.5, phoenix: 1.5, paradise: 1.5 },
+    damage: 18, touch: 0, throwDown: 420 }, // (but not a dragon)
+  weaver: { radius: 18, hp: 9, energy: 14, respawn: 200, sight: 380, lose: 620, leash: 400, flyersOnly: true,
+    wake: 0.5, speed: 60, strike: 380, aim: 0.65, gap: [1.9, 2.9],
+    net: 400, lead: 0.7, netLife: 1.3, netSize: 24, // how fast a net flies, how far ahead of you it aims (seconds), how long it lasts and how wide it opens
+    webTime: 2.2, sink: 95, tire: 0.25,   // caught, wings let you sink this fast for this long, and lose this much more stamina a second (of BIRD.maxStamina)
+    web: { dragon: 0, elder: 0 },         // what share of that time these forms stay caught: dragons tear right through
+    skyTaken: { bird: 1.3, raven: 1.3, phoenix: 1.3, paradise: 1.3 },
+    damage: 8, touch: 10 },
   // Leaf hornets: small, quick, never alone.
   hornet: { radius: 11, hp: 2, energy: 3, respawn: 110, sight: 260, lose: 520, leash: 480,
     wake: 0.35, patrol: 70, speed: 205, dist: 78, strike: 170, aim: 0.42, lunge: 390, lungeTime: 0.42, recover: 0.8, gap: [0.8, 1.8],

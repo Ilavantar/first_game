@@ -5,7 +5,7 @@
 //                      through another knothole on the far side
 //   the windy boughs   far apart, with a hornets' nest to pass, twice
 //   the gate           a gap in the leaves under the city, and the giant eagles that nest round it
-// Wings can go round the hollow, not round the eagles: the crown over the city is closed, so the gate is the only way in.
+//   the west bough     down from the gate to the west: the way out to the west crown and the climb to the court (westCrown.js)
 // tools/check-levels.mjs checks all that.
 // Tiles of its own: `W` living wood, `F` leaves, `J` a plank deck (all solid), `h` open air inside the trunk, `l` open
 // air inside the crown. The trunk itself is only drawn, behind everything (`giantTree.trunk`): you climb in front of it.
@@ -28,7 +28,7 @@ export default {
     '......................................................................................................................................................',
     '......................................................................................................................................................',
     '......................................................................................................................................................',
-    '......................................................................................................................................................',
+    '....WWWWWWWWWWWWWWWWWWWW..............................................................................................................................',
     '..............................................................WWWWWWWWWW..............................................................................',
     '......................................................................................................................................................',
     '......................................................................................................................................................',
@@ -115,7 +115,7 @@ export default {
   skyFoes: [
     [104, 25, 'hornet', 2], [107, 24, 'hornet', 2], [102, 23.5, 'hornet', 2], [83, 14.5, 'hornet', 2], [80, 13, 'hornet', 2], [86, 16, 'hornet', 2],
     [43, 62, 'hornet', 2], [46, 61, 'hornet', 2], [41, 0.8, 'eagle', 1.5], [41, 9, 'eagle', 5], [60, 3, 'eagle', 4], [24, 1.5, 'eagle', 3],
-    [114, 38, 'eagle', 6], [28, 40, 'eagle', 6], [128, 8, 'eagle', 6], [12, 12, 'eagle', 5],
+    [114, 38, 'eagle', 6], [28, 40, 'eagle', 6], [128, 8, 'eagle', 6], [12, 7, 'eagle', 5],
   ],
 
   // Gems to collect: [column, row] of the gem's centre.
@@ -136,6 +136,9 @@ export default {
   giantTree: {
     trunk: [
       [72.5, 0, 13], [72.5, 12, 14], [72.5, 25, 16.4], [72.5, 68, 16.4], [72.5, 77, 16.4],
+    ],
+    limb: [ // the second stem, out to the west crown (westCrown.js)
+      [4, 36, 9.5], [30, 50, 10], [60, 64, 9],
     ],
     boughs: [
       [87, 78, 10, -2.4, 1], [61, 73, -17, -2.4, 1.2], [60, 69, -28, -8.4, 1.4], [59, 68, -13, -1.2, 1.2], [86, 38, 11, -1.4, 1.2], [86, 34, 24, -4.4, 1.5],
