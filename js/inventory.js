@@ -294,7 +294,7 @@ export const ITEMS = {
   heartwood: { name: 'Heartwood', plural: 'Heartwood', icon: HEARTWOOD_ICON, color: '255, 154, 74', tier: 'rare',
     description: 'A piece from the inside of the great tree, still glowing. It\'s as old as the forest and as hard as iron.' },
   thunderPlume: { name: 'Thunder plume', plural: 'Thunder plumes', icon: THUNDER_PLUME_ICON, color: '130, 160, 240', tier: 'rare',
-    description: 'Shed by a thunder eagle over the storm gulf. Hold it by the quill. Only by the quill.' },
+    description: 'Shed by a storm scholar over the storm gulf, with the margins full of notes. Hold it by the quill. Only by the quill.' },
   simurghFeather: { name: 'Simurgh feather', plural: 'Simurgh feathers', icon: SIMURGH_FEATHER_ICON, color: '255, 208, 90', tier: 'legendary',
     description: 'One of hers, from the high perches of her court. They say that if you burn it, she comes. Better not to try that indoors.' },
   // Made in the alchemist laboratory (alchemy.js), to sell to the traders.
@@ -357,7 +357,7 @@ export const ITEMS = {
   featherCloak: { name: 'Feather cloak', plural: 'Feather cloaks', icon: CLOAK_ICON, color: '185, 133, 76', tier: 'crafted',
     description: 'Eagle plumes sewn with cave silk. It won\'t make you fly, but you\'ll fall in style.' },
   thunderTotem: { name: 'Thunder totem', plural: 'Thunder totems', icon: TOTEM_ICON, color: '130, 160, 240', tier: 'crafted',
-    description: 'Heartwood with a thunder eagle\'s wings. Put it on your roof and lightning goes next door.' },
+    description: 'Heartwood with a storm scholar\'s wings. Put it on your roof and lightning goes next door.' },
   worldSeed: { name: 'World seed', plural: 'World seeds', icon: WORLD_SEED_ICON, color: '150, 220, 110', tier: 'crafted',
     description: 'Heartwood, sap and skyberries closed up in a pearl. In a thousand years it will reach the sky.' },
   simurghElixir: { name: 'Simurgh elixir', plural: 'Simurgh elixirs', icon: SIMURGH_ELIXIR_ICON, color: '240, 130, 70', tier: 'crafted',

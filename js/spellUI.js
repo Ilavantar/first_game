@@ -21,6 +21,7 @@ import { burst } from './effects.js';
 import { SPELL_SLOTS } from './config.js';
 import { FORMS } from './forms/index.js';
 import { SPELLS, SPELL_BY_ID, RETURN_ICON, RETURN_COLOR } from './spells/index.js';
+import { TYPES, ENEMIES, FORM_TYPES, SPELL_TYPES } from './types.js';
 import { isLearned, unlockText, SCHOOLS } from './buildings.js';
 
 const FOLDED_KEY = 'spellBarFolded';
@@ -50,10 +51,41 @@ const SECTIONS = [
   { id: 'shrine', name: 'Shrine', color: '255, 140, 80',
     icon: '<svg viewBox="0 0 24 24"><path d="M12 2 3 8h18zM5 9h14v2H5zm1 3h2v7H6zm5 0h2v7h-2zm5 0h2v7h-2zM4 20h16v2H4z"/></svg>' },
   ...Object.entries(SCHOOLS).map(([id, S]) => ({ id, name: S.name, color: S.color, icon: S.icon })),
+  { id: 'types', name: 'Types', color: '110, 240, 200', // no spells: what each attack type is good for (typeCards)
+    icon: '<svg viewBox="0 0 24 24"><path d="M12 1 15 8H9zM12 23 9 16h6zM1 12l7-3v6zM23 12l-7 3V9z"/><circle cx="12" cy="12" r="2.6"/></svg>' },
   { id: 'test', name: 'Test', color: '255, 214, 90', testOnly: true,
     icon: '<svg viewBox="0 0 24 24"><path d="M9 2h6v2h-1v5l6 10a2 2 0 0 1-2 3H6a2 2 0 0 1-2-3l6-10V4H9zm3 9-3.5 6h7z"/></svg>' },
 ];
 const unlockLevel = (s) => s.unlock?.level ?? s.unlock?.shrine ?? 0;
+const capital = (s) => s && s[0].toUpperCase() + s.slice(1);
+
+// A spell's line about attack types (types.js): an attack's own, or a form's: how it attacks, and what it's weak to and strong against.
+function typeLine(s) {
+  const tags = (list) => list.map((t) => `<span style="color: rgb(${TYPES[t].color})">${TYPES[t].name}</span>`).join(', ');
+  if (SPELL_TYPES[s.id]) return `${tags([SPELL_TYPES[s.id]])} attack`;
+  const F = s.form && FORMS[s.form];
+  if (!F || F.immortal) return '';
+  const T = FORM_TYPES[s.form] ?? {}, out = [];
+  const attacks = [F.attackBox || F.canSword || F.canCharge ? T.attack ?? 'physical' : null, ...(F.spells ?? []).map((id) => SPELL_TYPES[id])];
+  const kinds = [...new Set(attacks.filter(Boolean))];
+  if (kinds.length) out.push(`Attacks: ${tags(kinds)}`);
+  if (T.weak) out.push(`Weak to ${tags(T.weak)}`);
+  if (T.strong) out.push(`Strong against ${tags(T.strong)}`);
+  return out.join('. ');
+}
+
+// The Types section: one card for each attack type, with who it works on.
+function typeCards() {
+  const who = (how, type) => capital(Object.values(ENEMIES).filter((E) => E[how]?.includes(type)).map((E) => E.name).join(', '));
+  return Object.entries(TYPES).map(([id, T]) => {
+    const el = document.createElement('div');
+    el.className = 'card type-card';
+    el.style.setProperty('--spell', T.color);
+    const lines = [['Effective against', who('weak', id)], ['Resisted by', who('strong', id)], ['No effect on', who('immune', id)]];
+    el.innerHTML = `<span class="icon">${T.icon}</span><span class="text"><b>${T.name}</b>${lines.filter(([, l]) => l).map(([h, l]) => `<small><b>${h}:</b> ${l}</small>`).join('')}</span>`;
+    return el;
+  });
+}
 const sectionOf = (s) => s.testOnly ? 'test' : s.unlock?.school || 'shrine';
 
 // For saves (saveGame.js): the spells in the quick slots, and putting them back. Spells that
@@ -138,7 +170,7 @@ export function initSpells() {
     el.setAttribute('role', 'tab');
     el.style.setProperty('--spell', sec.color);
     el.innerHTML = `${sec.icon}<span>${sec.name}</span>`;
-    el.addEventListener('click', () => { if (fresh()) return; section = sec.id; renderBook(); });
+    el.addEventListener('click', () => { if (fresh()) return; section = sec.id; renderBook(); grid.scrollTop = 0; });
     book.querySelector('.tabs').appendChild(el);
     return el;
   });
@@ -147,13 +179,15 @@ export function initSpells() {
     const el = document.createElement('button');
     el.className = s.testOnly ? 'card test-only' : 'card';
     el.style.setProperty('--spell', s.color);
-    el.innerHTML = `<span class="icon">${s.icon}</span><span class="text"><b>${s.name}</b><small>${s.description}</small><small class="needs"></small><small class="note"></small></span><span class="badge"></span>`;
+    el.innerHTML = `<span class="icon">${s.icon}</span><span class="text"><b>${s.name}</b><small>${s.description}</small><small class="types">${typeLine(s)}</small><small class="needs"></small><small class="note"></small></span><span class="badge"></span>`;
     el.addEventListener('click', () => { if (!fresh() && isLearned(s)) equip(s.id); });
     return el;
   });
   // Within a section, cheapest first: the shrine or tower level a spell needs, lowest at the top.
   SPELLS.map((s, n) => n).sort((a, b) => unlockLevel(SPELLS[a]) - unlockLevel(SPELLS[b]))
     .forEach((n) => grid.appendChild(cards[n]));
+  const types = typeCards();
+  types.forEach((el) => grid.appendChild(el));
   book.querySelector('.close').addEventListener('click', () => { if (!fresh()) closeBook(); });
   book.addEventListener('click', (e) => { if (e.target === book && !fresh()) closeBook(); }); // tap outside the panel
 
@@ -166,7 +200,7 @@ export function initSpells() {
   });
 
   ui = {
-    bar, quick, book, bookSlots, cards, tabs, bookBtn,
+    bar, quick, book, bookSlots, cards, types, tabs, bookBtn,
     cast: document.querySelector('#pad .btn.cast'),
     sword: document.querySelector('#pad .btn.sword'),
     toast: document.getElementById('toast'),
@@ -238,6 +272,7 @@ function renderBook() {
     el.setAttribute('aria-selected', on);
     el.classList.toggle('new', SPELLS.some((s) => newSpells.has(s.id) && sectionOf(s) === id));
   });
+  for (const el of ui.types) el.hidden = section !== 'types';
   ui.cards.forEach((el, n) => {
     el.hidden = sectionOf(SPELLS[n]) !== section;
     const s = SPELLS[n], at = slots.indexOf(s.id), locked = !isLearned(s);

@@ -171,13 +171,14 @@ export function drawGreat(ctx, f) {
   else if (f.kind === 'bramble') drawBramble(ctx, f);
   else if (f.kind === 'seeker') drawSeeker(ctx, f);
   else if (f.kind === 'tornado') drawTornado(ctx, f);
-  else if (f.kind === 'bolt') drawBolt(ctx, f);
+  else if (f.kind === 'bolt' && !f.deep) drawBolt(ctx, f);
 }
 
 // Water's great spells glow, so they're drawn over the water and the dark of the deep.
 export function drawGreatOverWater(ctx, f) {
   if (f.kind === 'tidal') drawTidal(ctx, f);
   else if (f.kind === 'frost') drawFrost(ctx, f);
+  else if (f.kind === 'bolt' && f.deep) drawBolt(ctx, f); // under water
 }
 
 // A ball of molten rock with a long tail of flame; meteors show more of the rock.
@@ -319,11 +320,12 @@ function drawFrost(ctx, f) {
 
 // Lightning from the sky to the enemy, re-forked every frame, with a flash where it lands.
 function drawBolt(ctx, f) {
+  const rgb = f.type === 'mystic' ? '110, 240, 200' : '255, 225, 110'; // a tame storm scholar's, or true lightning
   const k = 1 - f.t / f.life, top = f.top ?? f.y - 200, n = Math.max(3, Math.round((f.y - top) / 26));
   ctx.save();
   ctx.lineJoin = 'round';
   const pts = Array.from({ length: n + 1 }, (_, i) => [f.x + (i === n ? 0 : (Math.random() - 0.5) * 26), top + ((f.y - top) * i) / n]);
-  for (const [w, color] of [[12, `rgba(255, 220, 90, ${0.3 * k})`], [5, `rgba(255, 235, 140, ${0.8 * k})`], [2, `rgba(255, 255, 255, ${k})`]]) {
+  for (const [w, color] of [[12, `rgba(${rgb}, ${0.3 * k})`], [5, `rgba(${rgb}, ${0.8 * k})`], [2, `rgba(255, 255, 255, ${k})`]]) {
     ctx.strokeStyle = color; ctx.lineWidth = w;
     ctx.beginPath(); pts.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y)); ctx.stroke();
   }
@@ -331,7 +333,7 @@ function drawBolt(ctx, f) {
   ctx.beginPath();
   for (let i = 1; i < n; i += 2) { const [x, y] = pts[i], s = i % 4 === 1 ? 1 : -1; ctx.moveTo(x, y); ctx.lineTo(x + s * 14, y + 14); ctx.lineTo(x + s * 18, y + 30); }
   ctx.stroke();
-  disc(ctx, f.x, f.y, f.r * 1.5 * k, `rgba(255, 240, 160, ${0.6 * k})`);
+  disc(ctx, f.x, f.y, f.r * 1.5 * k, `rgba(${rgb}, ${0.6 * k})`);
   ctx.restore();
 }
 

@@ -124,7 +124,7 @@ A school's level is the levels of all its towers added up (see below).
   | 13 | drake |
   | 15 | storm wyvern |
   | 16 | stone sentinel |
-  | 17 | thunder eagle |
+  | 17 | storm scholar |
   | 18 | giant |
 
   The giant wolves, the amberhide, cave spiders, rockmaws, snapjaws, weavers and the huge monsters of the deep can't be tamed.
@@ -143,7 +143,7 @@ Each school has two great spells (water and the skies have a third, Maelstrom an
 - **Tidal wave** (water; power 4, 5 seconds): a wave 3 blocks tall rolls about 22 blocks along the ground, up ledges of 2 blocks and down drops, through every enemy and shot. It also runs over the top of water, and straight ahead when cast under water.
 - **Deep freeze** (water; 16 seconds): a ring of cold reaches about 9 blocks, freezes enemies in blocks of ice for 5 seconds (they can't move or hurt you) and shatters their shots. It hardly hurts by itself (power 1), but any hit on a frozen enemy counts 3 times. Works under water. Giants are too big to freeze.
 - **Maelstrom** (water; power 1 twice a second, 12 seconds): a whirlpool that drifts off where the joystick points and stays for 4 seconds in all, dragging in sharks and the smaller sea monsters (too dizzy to strike) and battering everything inside. Only in water.
-- **Thunderbolt** (skies; power 4, 4 seconds): strikes the 5 nearest enemies at once, no aiming needed: only ones on screen, with no rock in between, and not under water.
+- **Thunderbolt** (skies; power 4, 4 seconds): strikes the 5 nearest enemies at once, no aiming needed: only ones on screen, with no rock in between. Cast under water it strikes what's in the water with you, cast out of it only what isn't.
 - **Tornado** (skies; power 2 again and again, 12 seconds): wanders ahead for 5 seconds, turning back at walls, and pulls in hunters, spitters, drakes, wolves and crawlers, who can't attack while it whirls them round. It swallows shots too. Giants and thornbacks are too heavy to lift, but it still batters them.
 - **Fire rain** (skies; power 5, 20 seconds): sixty drops of fire fall over about 4 seconds, up to 12 blocks away on both sides of where you cast it, each exploding. In a cave they start right under the roof (`FIRE_RAIN` in `js/config.js`).
 
@@ -164,10 +164,10 @@ From left to right:
 - **The great tree**: a tree so big that it's a land of its own, from the forest floor up to just under the celestial wind. You can see it from far off. You can't get onto it with ordinary jumps: it takes **High jump**, a form that jumps far, or wings. From the ground up:
   - **The great trunk**: from bough to bough up the outside, in through a knothole, up the ledges of the hollow heart of the tree, and out again onto the windy boughs, with stalkers, snapjaws and **leaf hornets** in the way. A miss costs you: falls hurt, and it's a long way back. Side boughs hold gems, heartwood and eagle plumes. At the top, a gap in the leaves is the **gate** of the city, and **giant eagles** nest round it.
   - **The city of the bough folk**: decks and round leaf-roofed houses on the boughs, rope lanterns, a font of golden sap, the hall of the elders cut into the trunk itself, a meditation shrine, a **trader** and, by the totem near the gate, the **shaman**, who teaches spells for getting around the tree. Nothing hunts you here. The way on is a hole in the roof, in the east.
-  - **The high boughs**: harder leaps over the city's roof, and a last bough where the climb ends. Over it is the **storm hollow**, right under the court and empty but for **thunder eagles**: whoever flies can cross it to its mouth in the west. A gap in the leaves in the east lets flyers in.
+  - **The high boughs**: harder leaps over the city's roof, and a last bough where the climb ends. Over it is the **storm hollow**, right under the court and empty but for **storm scholars**: whoever flies can cross it to its mouth in the west. A gap in the leaves in the east lets flyers in.
   - **The west crown** (`westCrown`): the left half of the tree, over the wolfwood, on a limb of its own. It isn't closed: sky shows through the leaves, and there are gaps to fly in by. Two ways lead up to the court:
     - **The boughs**, a climb for the **frog**: from the gate of the city down to the west, over the supporting boughs, in through the hole in the leaves and up from side to side. Every leap is seven or eight blocks up, too high for the lion; High jump makes them too. Leaves catch a fall. Flyers can use it as well, and rest there, but **weavers** and **storm falcons** wait for them.
-    - **The storm gulf**, the open air between the two halves of the crown, straight under the court: fly round to the left of the trunk and up, a hundred blocks with nothing to rest on, past the thunder eagles. Small birds seldom get through; dragons do.
+    - **The storm gulf**, the open air between the two halves of the crown, straight under the court: fly round to the left of the trunk and up, a hundred blocks with nothing to rest on, past the storm scholars. Small birds seldom get through; dragons do.
   - **The court of the simurgh**: at the top, entered from its **terrace** in the west, where both ways up through the west crown end. Inside: a hall of turquoise and gold, a mirror pool, singing birds, a meditation shrine, **Greymuzzle**, the old wolf who teaches the wolves' tongue, and the **simurgh** herself on her nest. She talks, and she buys a few very special things. Her feathers lie on the high perches. Nothing hunts you here either.
   - **Falling leaves** in the city and in the court carry you gently down to the foot of the tree: push up in them.
 
@@ -259,6 +259,74 @@ The further east, the harder. It begins with bats, a lone red hunter and pairs; 
 
 Their numbers are in `HIGH_FLYERS` in `js/config.js`; they live in `js/highFlyers.js` and are placed in `enemies` in `js/levels/hunting/heights.js`.
 
+## Attack types
+
+Every blow, yours or an enemy's, is **physical**, **electricity**, **fire**, **magic** or **mystic**. What an enemy is weak to hurts it twice as much, what it's strong against half as much, and what it's immune to not at all. A word over its head says which: "Effective!", "Resisted" or "Immune". Armour and shields that only a mighty blow breaks go by the power after this. Your forms have weaknesses and strengths too: a weakness makes a hit 1.75 times as bad, a strength halves it (on top of what the form takes anyway). In human form you have neither.
+
+The spellbook shows the type of every attack spell, and each form's attacks, weaknesses and strengths; its **Types** tab lists what each type works on. Everything is in `js/types.js`, the numbers in `TYPE_FACTOR` in `js/config.js`.
+
+- **Nature is hard on sky creatures.** In the west (the great tree, the caves, the city of the dwarves' road) nearly everything resists electricity and magic, the sky school's own types, and much of it strikes with mystic magic, which every sky form is weak to. The dragons and the phoenix are weak to physical blows too. Nature's own forms (frog, golem, moles) are strong against mystic magic.
+- **The sea is weak to electricity**: bring the Thunderbolt or the Storm blade down with Water breathing.
+- **The skies vary**: drakes resist fire but are weak to electricity and physical blows, storm wyverns the other way round with electricity and fire. All of them are weak to mystic magic.
+
+Your spells: fire for the shrine's attacks, the phoenix, Fire rain and the dragons' breath; electricity for Thunderbolt, Storm blade and Lightning breath; magic for the water school, Magic wave, Sky blade and Tornado; physical for swords, claws, fists, thorns, brambles and boulders; mystic for Thorn swarm. A tamed creature strikes with its own type.
+
+| Enemy | Attacks with | Weak to | Strong against | Immune to |
+|---|---|---|---|---|
+| Bats | physical | electricity | - | - |
+| Red hunters | physical | magic | fire | - |
+| Green hunters | physical | fire | magic | - |
+| Spitters | physical, magic | fire | electricity | - |
+| Glimmerwings | physical | mystic | magic | - |
+| Ironwings | physical | electricity | physical | - |
+| Shades | magic | magic, mystic | physical | - |
+| Wardens | physical | physical, mystic | magic, fire | - |
+| Giants | physical | - | electricity | - |
+| Shadow wolves | physical | fire | magic | - |
+| Thornbacks | physical | fire | electricity | - |
+| The amberhide | physical | - | electricity, magic | - |
+| Giant wolves | physical | - | electricity, magic, fire | - |
+| Their pack leader | physical | - | electricity, magic, fire | - |
+| Bark stalkers | physical | fire | electricity, magic | - |
+| Snapjaws | physical | fire | electricity, magic | - |
+| Leaf hornets | mystic | fire | magic, mystic | - |
+| Giant eagles | physical | physical | electricity, magic | - |
+| Storm scholars | mystic | physical | electricity, magic, mystic | - |
+| Storm falcons | mystic | physical | electricity, mystic | - |
+| Weavers | mystic | fire | electricity, magic, mystic | - |
+| Cave crawlers | physical | physical | electricity, magic | - |
+| Cave spiders | mystic | physical | electricity, magic, mystic | - |
+| Rockmaws | physical | physical | fire, magic | electricity |
+| Stone sentinels | mystic | physical | fire, magic, mystic | electricity |
+| Drakes | physical, fire | electricity, physical, mystic | fire | - |
+| Gargoyles | physical | magic, mystic | fire, electricity | - |
+| Storm wyverns | electricity | fire, mystic | electricity, magic | - |
+| Storm wisps | electricity | magic, mystic | physical | electricity |
+| Sharks | physical | electricity | - | - |
+| Stinging jellies | electricity | electricity | - | - |
+| Gulper eels | physical | electricity | - | - |
+| Anglerfish | physical | electricity | - | - |
+| Lantern squid | physical, magic | electricity | - | - |
+| Megalodons | physical | electricity | - | - |
+| The leviathan | physical | electricity | physical | - |
+| The elder kraken | physical, magic | electricity | magic | - |
+
+| Your form | Weak to | Strong against |
+|---|---|---|
+| Bird | mystic | - |
+| White raven | mystic | magic |
+| Paradise bird | mystic | magic |
+| Blue phoenix | mystic, physical | fire |
+| Sky dragon | mystic, physical | electricity |
+| Elder dragon | mystic, physical, electricity | fire |
+| Fish | electricity | - |
+| Lanternfish | electricity | - |
+| Squid | electricity | - |
+| Frog | fire | mystic |
+| Earth golem | magic | electricity, mystic |
+| Giant mole | - | electricity, mystic |
+| Magma mole | - | electricity, mystic, fire |
+
 ## Beasts
 
 Enemies that walk the ground, in the lands west of the hill and in the caves under them. They can't fly, and they never walk off a drop or into water. Each paces its patch until it notices you, comes after you on foot, and goes home when you get far enough away or it loses you for a few seconds. A beaten beast comes back after a couple of minutes, out of sight. A sword hit or a spell takes 1 of their health (more from the elder dragon).
@@ -301,12 +369,12 @@ What hunts above the drake skies, besides more drakes. The numbers are in `SKY_F
 What flies round the great tree is placed the same way, and lives in `js/treeFlyers.js`:
 
 - **Giant eagle** (6 hits): hangs over you, draws in its wings (your warning) and dives (18). They nest round the gate of the city.
-- **Thunder eagle** (18 hits): the guards of the simurgh, always several at once. A row of **lines of light** shows where its lightning will fall, one after another in the way you're going (34 each: turn back or stop). When it glows it's about to charge. Come too close and it raises both wings and claps them, with a shock all round (24). Below half health it's faster and calls more bolts. Your blows don't break its aim. Its hits hurt sky creatures more than other enemies' do: the birds take 1.4 times the damage, and the elder dragon more than it usually takes (`skyTaken` in `SKY_FOES`).
+- **Storm scholar** (18 hits): great eagles in golden spectacles, learned in **mystic** magic, and the guards of the simurgh, always several at once. A row of **lines of light** shows where its bolts of mystic light will fall, one after another in the way you're going (34 each: turn back or stop). When it glows it's about to charge. Come too close and it raises both wings and claps them, with a shock all round (24). Below half health it's faster and calls more bolts. Your blows don't break its aim. All it does is mystic, which every sky form is weak to. It's weak to physical blows, and strong against electricity, magic and mystic magic.
 - **Leaf hornet** (2 hits): small and quick, circles you and stings (9). There's never just one.
 
 Two more, in `js/skyHunters.js`, hunt only what flies (the sky forms, and you while you levitate). Anyone on foot can pass them:
 
-- **Storm falcon** (5 hits): climbs over you, folds its wings (your warning, with a line to where it's looking) and drops on you (18, birds take 1.5 times that). The blow throws small birds down a few blocks. Sit down somewhere and it waits. It needs a moment to get its breath: hit it then.
+- **Storm falcon** (5 hits): climbs over you, folds its wings (your warning, with a line to where it's looking) and drops on you (18, mystic: every sky form is weak to it). The blow throws small birds down a few blocks. Sit down somewhere and it waits. It needs a moment to get its breath: hit it then.
 - **Weaver** (9 hits): a big spider hanging on its thread. It spits **nets** where you're going (8). A net sticks to wings: for two seconds they can't lift you, and they tire fast. Cut it with a blow, or tear free with the phoenix's charge or Rainbow dash. Dragons tear right through. Touching it hurts anyone (10).
 
 ## Sharks
@@ -326,7 +394,7 @@ A shark drops 5 energy. The numbers are in `SHARK` (and `SHARK_RIVAL`, against a
 
 What hunts in the dark depths. In the dark they hardly notice you, least of all a human without a light, but the Light spell brings them from far off. Each gives a warning before it strikes, goes home when you get far enough away, and never enters the city of the deep folk. A beaten one comes back after a few minutes, out of sight.
 
-- **Stinging jellies** (the rift, the lantern caves): they drift after you, swell and brighten (your warning), then let off a shock all round (16). 2 hits, 4 energy.
+- **Stinging jellies** (the rift, the lantern caves): they drift after you, swell and brighten (your warning), then let off a shock all round (16, electricity: the fish, the lanternfish and the squid are weak to it). 2 hits, 4 energy.
 - **Gulper eels** (everywhere on the way down): all mouth, with a red light at the tip of the tail. The jaws open (swerve now), then it lunges (24). 4 hits, 7 energy.
 - **Anglerfish** (from the lantern caves down): you see only a small golden light. The jaws are right behind it (32). 6 hits, 10 energy.
 - **Lantern squid** (from the lantern caves down): they keep their distance and spit burning ink where you're going (14). Your sword cuts it. 3 hits, 8 energy.
@@ -557,6 +625,7 @@ The game is built so new content is added, not rewritten:
 - `js/camp.js`: the hunting grounds' scenery (tents, fire, racks, lookouts, skulls, tall grass), listed in `camp` in the level data.
 - `js/village.js`: the forest people's village. Its huts, obelisk, campfire, lanterns and villagers are listed in `village` in the level data.
 - `js/spells/`: one file per spell, listed in `spells/index.js`. A spell is `{ id, name, description, color, icon, cooldown, cast(player) }`. Add a file, one line to the list, and a teacher and price in `js/lessons.js`; the spellbook and slots pick it up. The spellbook files a spell under the school in its `unlock` (shrine spells under Shrine).
+- `js/types.js`: the attack types: who is weak to, strong against or immune to what, and the type of every blow (see Attack types). A new enemy, form or attack spell needs a line there.
 - `js/forms/`: one file per player form (human, fish, lanternfish, squid, bird, mouse, wolf, mountain lion, frog, white raven, blue phoenix...), listed in `forms/index.js`. A form is `{ id, w, h, update, draw, ... }`. A shape-shift spell just calls `setForm(player, 'id')`. A form can have spells of its own (`spells: [...]`, listed in `FORM_SPELLS` in `js/spells/index.js`), which replace the quick slots while in that form.
 - `js/physics.js`: shared body physics. Any body `{ x, y, w, h, vx, vy }` can move and collide with the level.
 - `js/spellUI.js`: quick slots, spellbook, casting.

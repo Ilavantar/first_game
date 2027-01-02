@@ -3,10 +3,10 @@
 //
 //   eagle         a giant eagle: it circles its nest, and screeches when it sees you (your warning). It hangs over you, draws in
 //                 its wings, talons out (another warning), and dives where you're going. Then it has to climb again: hit it then.
-//   thunderEagle  a guard of the simurgh's court, twice as big, and never alone. It keeps its distance and calls down
-//                 lightning in a row, one bolt after another (thin lines of light show where); or it gathers the storm in
+//   scholar       a storm scholar, a guard of the simurgh's court: an eagle twice as big, learned in mystic magic, and never alone. It keeps
+//                 its distance and calls down mystic light in a row, one bolt after another (thin lines of light show where); or it gathers its magic in
 //                 its feathers until it glows, and shoots straight through where you were. Come too close and it claps its wings: a ring
-//                 of thunder. Below half its health all of it comes faster. Nothing you do breaks its aim.
+//                 of mystic force. Below half its health all of it comes faster. Nothing you do breaks its aim.
 //   hornet        a leaf hornet, small and never alone: it zigzags round you, stops dead for a moment, and stings.
 //
 // What hunts only things that fly (storm falcons and weavers) is in skyHunters.js.
@@ -49,9 +49,9 @@ function updateEagle(e, dt, t, d) {
   }
 }
 
-// ---- Thunder eagles ----
+// ---- Storm scholars ----
 
-function updateThunderEagle(e, dt, t, d) {
+function updateScholar(e, dt, t, d) {
   const { K } = e, fast = angry(e) ? 0.72 : 1;
   switch (e.state) {
     case 'patrol': patrol(e, dt); break;
@@ -81,12 +81,12 @@ function updateThunderEagle(e, dt, t, d) {
       if (e.stateT <= 0) rush(e, t, d, 'charge', K.charge, K.chargeTime);
       break;
     case 'charge':
-      if (Math.random() < dt * 40) burst(e.x, e.y, '#ffe9a0', 1);
+      if (Math.random() < dt * 40) burst(e.x, e.y, '#a0ffdc', 1);
       if (e.stateT <= 0 || e.bumped) { set(e, 'recover', K.recover); e.attackT = K.recover + between(K.gap) * fast; e.side = e.vx > 0 ? 1 : -1; }
       break;
     case 'swell': // its wings go up...
       brake(e, dt, 6);
-      if (e.stateT <= 0) { set(e, 'clap', K.clap); burst(e.x, e.y, '#ffe9a0', 14); }
+      if (e.stateT <= 0) { set(e, 'clap', K.clap); burst(e.x, e.y, '#a0ffdc', 14); }
       break;
     case 'clap': // ...and come together
       brake(e, dt, 6);
@@ -142,9 +142,9 @@ function bounce(e) {
 
 export const TREE_FLYERS = {
   eagle: { warning: 'A giant eagle! It draws in its wings before it dives', update: updateEagle, draw: drawEagle, hitPlayer: bounce, bite: bodyBite },
-  thunderEagle: {
-    warning: 'Thunder eagles, the guards of the simurgh! When one glows, get out of its way',
-    update: updateThunderEagle, draw: drawThunderEagle, hitPlayer: bounce,
+  scholar: {
+    warning: 'Storm scholars, the guards of the simurgh! Their mystic magic is made to bring wings down',
+    update: updateScholar, draw: drawScholar, hitPlayer: bounce,
     bite(e, px, py) {
       if (e.state === 'clap') return clear(e.x, e.y, px, py) ? { r: e.K.clapReach, damage: e.K.clapDamage } : null;
       return e.state === 'charge' ? { r: e.r, damage: e.K.damage } : bodyBite(e);
@@ -157,7 +157,7 @@ export const TREE_FLYERS = {
 // ---- Drawing ----
 
 const EAGLE = { body: '#7a4e2e', dark: '#4e3020', light: '#a8733e', tip: '#d8b47a', head: '#f4ead2', beak: '#f0a828', eye: '#ffd84a' };
-const THUNDER = { body: '#3a4a86', dark: '#232c5c', light: '#6a86d0', tip: '#ffe27a', head: '#e8f0ff', beak: '#ffc83a', eye: '#9ff4ff' };
+const SCHOLAR = { body: '#2f4a70', dark: '#1e2c50', light: '#5f9ab0', tip: '#7af0cc', head: '#e8f6f2', beak: '#ffc83a', eye: '#a8ffe4', glasses: '#ffd86a' };
 const WHITE = { body: '#fff', dark: '#e8e8f0', light: '#fff', tip: '#fff', head: '#fff', beak: '#fff', eye: '#fff' };
 const POSES = 10; // wingbeats are drawn once per pose, and stamped (sprites.js)
 
@@ -185,6 +185,9 @@ function eaglePose(ctx, C, pose, talons) {
   ctx.beginPath(); ctx.moveTo(12, 1); ctx.lineTo(5, 6); ctx.lineTo(16, 4); ctx.fill();
   ctx.fillStyle = C.beak; ctx.beginPath(); ctx.moveTo(26, -10); ctx.quadraticCurveTo(38, -9, 36, 2); ctx.quadraticCurveTo(32, -3, 26, -2); ctx.fill();
   ctx.fillStyle = C.eye; ctx.beginPath(); ctx.arc(22, -7, 2.5, 0, TAU); ctx.fill(); ctx.fillStyle = '#1a1014'; ctx.beginPath(); ctx.arc(22.6, -6.8, 1.3, 0, TAU); ctx.fill(); ctx.fillRect(18, -11, 8, 1.8);
+  if (C.glasses) { // a scholar's spectacles, and the strap that keeps them on in a dive
+    ctx.strokeStyle = C.glasses; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(22.3, -6.6, 4.4, 0, TAU); ctx.moveTo(17.9, -6.6); ctx.lineTo(9, -8); ctx.moveTo(26.6, -7.6); ctx.lineTo(29, -8.6); ctx.stroke();
+  }
   wing(-2, -2, C.body, C.tip);
   ctx.fillStyle = C.light; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.ellipse(-3 - i * 6, -5 - 30 * up * (0.1 + i * 0.12), 6, 3, Math.atan2(-30 * up, -52), 0, TAU); ctx.fill(); }
 }
@@ -235,22 +238,29 @@ function streaks(ctx, e, rgb) {
   for (let i = -2; i <= 2; i++) { const x = e.x - dx * 24 - dy * i * 9, y = e.y - dy * 24 + dx * i * 9; ctx.strokeStyle = `rgba(${rgb}, ${0.5 - Math.abs(i) * 0.12})`; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - dx * (62 - Math.abs(i) * 12), y - dy * (62 - Math.abs(i) * 12)); ctx.stroke(); }
 }
 
-function drawThunderEagle(ctx, e, time) {
+function drawScholar(ctx, e, time) {
   const { K } = e, S = 1.55, hot = e.state === 'charge' ? 1 : e.state === 'gather' ? 1 - e.stateT / K.gather : e.state === 'aim' ? 0.7 : e.state === 'swell' ? 1 - e.stateT / K.swell : 0.15;
   const r = 60 + hot * 34, g = ctx.createRadialGradient(e.x, e.y, 6, e.x, e.y, r);
-  g.addColorStop(0, `rgba(255, 236, 150, ${0.25 + hot * 0.5})`); g.addColorStop(0.5, `rgba(130, 170, 255, ${0.12 + hot * 0.24})`); g.addColorStop(1, 'rgba(110, 140, 255, 0)');
+  g.addColorStop(0, `rgba(160, 255, 222, ${0.25 + hot * 0.5})`); g.addColorStop(0.5, `rgba(90, 210, 200, ${0.12 + hot * 0.24})`); g.addColorStop(1, 'rgba(80, 190, 190, 0)');
   ctx.fillStyle = g; ctx.fillRect(e.x - r, e.y - r, r * 2, r * 2);
-  if (e.state === 'wake') cry(ctx, e, '180, 210, 255');
-  if (e.state === 'charge') streaks(ctx, e, '255, 236, 150');
-  if (e.state === 'swell') { ctx.strokeStyle = `rgba(255, 236, 160, ${0.3 + 0.5 * hot})`; ctx.lineWidth = 1.6; ctx.setLineDash([6, 7]); ctx.beginPath(); ctx.arc(e.x, e.y, K.clapReach, 0, TAU); ctx.stroke(); ctx.setLineDash([]); } // how far the thunder will reach
+  if (e.state === 'wake') cry(ctx, e, '170, 245, 220');
+  if (e.state === 'charge') streaks(ctx, e, '150, 255, 220');
+  if (e.state === 'swell') { ctx.strokeStyle = `rgba(150, 255, 220, ${0.3 + 0.5 * hot})`; ctx.lineWidth = 1.6; ctx.setLineDash([6, 7]); ctx.beginPath(); ctx.arc(e.x, e.y, K.clapReach, 0, TAU); ctx.stroke(); ctx.setLineDash([]); } // how far the thunder will reach
   if (e.state === 'clap') {
     const k = 1 - Math.max(0, e.stateT) / K.clap;
-    ctx.fillStyle = `rgba(255, 240, 180, ${0.26 * (1 - k)})`; ctx.beginPath(); ctx.arc(e.x, e.y, K.clapReach, 0, TAU); ctx.fill();
-    for (let i = 0; i < 3; i++) { ctx.strokeStyle = `rgba(255, 250, 220, ${0.9 * (1 - k)})`; ctx.lineWidth = 5 - i * 1.4; ctx.beginPath(); ctx.arc(e.x, e.y, K.clapReach * Math.max(0.1, Math.min(1, 0.4 + k - i * 0.16)), 0, TAU); ctx.stroke(); }
+    ctx.fillStyle = `rgba(140, 250, 215, ${0.26 * (1 - k)})`; ctx.beginPath(); ctx.arc(e.x, e.y, K.clapReach, 0, TAU); ctx.fill();
+    for (let i = 0; i < 3; i++) { ctx.strokeStyle = `rgba(215, 255, 242, ${0.9 * (1 - k)})`; ctx.lineWidth = 5 - i * 1.4; ctx.beginPath(); ctx.arc(e.x, e.y, K.clapReach * Math.max(0.1, Math.min(1, 0.4 + k - i * 0.16)), 0, TAU); ctx.stroke(); }
   }
-  flyingEagle(ctx, e, THUNDER, 'thunder', S);
+  if (hot > 0.15) { // the signs of its art, turning round it
+    ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(time * 0.9 * e.facing);
+    ctx.strokeStyle = `rgba(150, 255, 220, ${0.25 + 0.5 * hot})`; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, 0, 58, 0, TAU); ctx.stroke();
+    for (let i = 0; i < 6; i++) { ctx.rotate(TAU / 6); ctx.beginPath(); ctx.moveTo(0, -66); ctx.lineTo(0, -52); ctx.moveTo(-4, -62); ctx.lineTo(4, i % 2 ? -62 : -56); ctx.arc(0, -70, 2.6, Math.PI / 2, Math.PI * 2.5); ctx.stroke(); }
+    ctx.restore();
+  }
+  flyingEagle(ctx, e, SCHOLAR, 'scholar', S);
   if (hot > 0.5 || Math.sin(time * 7 + e.i * 2.3) > 0.4) { // sparks running along its wings
-    ctx.strokeStyle = `rgba(255, 244, 170, ${0.5 + hot * 0.5})`; ctx.lineWidth = 1.6;
+    ctx.strokeStyle = `rgba(170, 255, 226, ${0.5 + hot * 0.5})`; ctx.lineWidth = 1.6;
     for (let i = 0; i < 2 + hot * 3; i++) {
       const a = time * 13 + i * 2.2; let x = e.x + Math.cos(a) * 34, y = e.y + Math.sin(a * 1.3) * 16;
       ctx.beginPath(); ctx.moveTo(x, y); for (let j = 0; j < 4; j++) { x += Math.sin(a * 7 + j * 2.7) * 13; y += Math.cos(a * 5 + j * 3.1) * 11; ctx.lineTo(x, y); } ctx.stroke();

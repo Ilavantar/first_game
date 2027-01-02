@@ -20,6 +20,7 @@ import { move, sign } from './beastMoves.js';
 import { skyOver } from './greatSpells.js';
 import { trail } from './seaMonsters.js';
 import { burst } from './effects.js';
+import { hitType, shotType } from './types.js';
 
 const UNTAMED = {
   amberhide: 'The amberhide bows to nobody',
@@ -288,6 +289,7 @@ function strike(foe, y) {
 function bite(foe) {
   const f = spawnFireball(foe.x, foe.y, pet.e.facing ?? 1, 'bite');
   f.power = pet.K.power;
+  f.type = hitType(pet.kind);
   pet.struck = foe.e;
   if (!walks(pet)) { pet.e.vx *= -0.35; pet.e.vy *= -0.35; } // it bounces off
 }
@@ -297,6 +299,7 @@ function shoot(foe, y, ux, uy) {
   if (K.shoots === 'bolt') { // lightning, like the Thunderbolt spell
     const f = spawnFireball(foe.x, foe.y, 1, 'bolt');
     f.top = skyOver(foe.x, foe.y, 260);
+    f.type = shotType(pet.kind);
     f.power = K.power;
     return;
   }
@@ -305,6 +308,7 @@ function shoot(foe, y, ux, uy) {
     const b = a + (i - (n - 1) / 2) * 0.12;
     const f = spawnFireball(e.x + ux * 12, y + uy * 12, ux < 0 ? -1 : 1, K.shoots, { x: Math.cos(b), y: Math.sin(b) });
     f.speed = SHOT_SPEED[K.shoots];
+    f.type = shotType(pet.kind);
     f.power = K.power;
   }
 }

@@ -1,6 +1,6 @@
 // The terrace of the court: a hall in the leaves west of the court of the simurgh (simurghCourt.js), on the same floor, over the
 // west crown (westCrown.js). The two ways up end here: through the gap in its floor in the west, out of the boughs the
-// frog climbs, and through the hole in the east, straight over the storm gulf, where the thunder eagles are. It's safe, like the court.
+// frog climbs, and through the hole in the east, straight over the storm gulf, where the storm scholars are. It's safe, like the court.
 // Tiles of its own: `W` living wood, `F` leaves, `J` a plank deck (all solid), `h` open air inside the trunk, `l` open
 // air inside the crown. The trunk itself is only drawn, behind everything (`giantTree.trunk`): you climb in front of it.
 //
