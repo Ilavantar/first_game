@@ -5,7 +5,7 @@
 //                           boughs, up through the hole in the leaves, and from side to side to the gap in the terrace's floor.
 //                           No lion, wolf or plain jump makes those. Leaves catch a fall. Who flies through here meets weavers and storm falcons
 //   the storm gulf (east)   the open air between the two halves of the crown, straight under the court: a hundred blocks up with nothing
-//                           to rest on. The thunder eagles hunt here. Nothing solid may be built in it
+//                           to rest on. The storm scholars hunt here. Nothing solid may be built in it
 // tools/check-levels.mjs checks all that.
 // Tiles of its own: `W` living wood, `F` leaves, `J` a plank deck (all solid), `h` open air inside the trunk, `l` open
 // air inside the crown. The trunk itself is only drawn, behind everything (`giantTree.trunk`): you climb in front of it.
@@ -159,7 +159,7 @@ export default {
   // What flies here (see treeFlyers.js, skyHunters.js): [column, row, kind, how far it ranges to each side in tiles]. A weaver
   // hangs on its thread from whatever is over it.
   skyFoes: [
-    [88, 75, 'thunderEagle', 4], [95, 60, 'thunderEagle', 4], [83, 44, 'thunderEagle', 3], [95, 28, 'thunderEagle', 4], [85, 12, 'thunderEagle', 3],
+    [88, 75, 'scholar', 4], [95, 60, 'scholar', 4], [83, 44, 'scholar', 3], [95, 28, 'scholar', 4], [85, 12, 'scholar', 3],
     [28, 72.5, 'weaver'], [53, 56, 'weaver'], [18, 54.5, 'weaver'], [28, 29, 'weaver'], [41, 19, 'weaver'], [74, 3, 'weaver'], [97, 3, 'weaver'],
     [47, 70, 'falcon', 4], [19, 40, 'falcon', 4], [45, 37, 'falcon', 4], [33, 14, 'falcon', 4], [73, 60, 'falcon', 3], [92, 46, 'falcon', 4], [32, 112, 'falcon', 7],
   ],

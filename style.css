@@ -132,7 +132,10 @@ body.touch .slot .num { display: none; }
 #book .tab.new::after {
   content: ''; position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: #ffe08a;
 }
-#book .card[hidden] { display: none; }
+#book .card .types { opacity: 1; }
+#book .type-card { cursor: default; align-items: flex-start; }
+#book .type-card .text { gap: 3px; }
+#book .card[hidden], #book .card .types:empty { display: none; }
 body:not(.test-mode) #book .tab.test-only { display: none; }
 @media (max-width: 520px) { /* phone in portrait: icon above the name, so all tabs fit */
   #book .tabs { gap: 4px; }

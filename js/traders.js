@@ -121,7 +121,7 @@ export const TRADER_KINDS = {
       'I buy whatever the tree gives: golden sap, skyberries, eagle plumes, heartwood out of the hollow. And whatever your alchemists make of it.',
       'The eagles at our gate aren\'t wicked. They nest there, that\'s all, and you walked right through the nursery. When one draws in its wings, get out of the way.',
       'Go up by the hole in our roof, in the east, and you come to the high boughs. Over those is the storm hollow. Our young ones dare each other to put their heads in.',
-      'The simurgh? She was here before the tree. She sits in her court at the very top, over the thunder eagles. It takes wings and steady nerves, or a frog\'s legs: the boughs go up in the west. We send soup up for the old wolf who lives with her. The eagles spill half of it.',
+      'The simurgh? She was here before the tree. She sits in her court at the very top, over the storm scholars. It takes wings and steady nerves, or a frog\'s legs: the boughs go up in the west. We send soup up for the old wolf who lives with her. The scholars spill half of it.',
       'If you\'ve had enough of climbing, step into the falling leaves by the west wall. They set you down as softly as a feather.',
     ],
     stall: (ctx, t, time) => drawBoughStall(ctx, t, time),
@@ -132,11 +132,11 @@ export const TRADER_KINDS = {
     name: 'The simurgh',
     near: 4, // you talk to her from the foot of her nest
     tall: 226,
-    greeting: 'Little one. My eagles let few through, and you came through anyway. Rest. Nobody hunts here.',
+    greeting: 'Little one. My scholars let few through, and you came through anyway. Rest. Nobody hunts here.',
     talk: [
       'I have seen the world end three times. Each time a seed was left over, and I carried it here in my beak. You\'re standing in the third.',
       'All birds come to this court sooner or later, to ask me who their king is. They cross seven valleys for it. Then I show them the pool over there, and they see.',
-      'The thunder eagles are my grandchildren\'s grandchildren. They\'re proud, they\'re loud, and they\'ve never let a dragon through. I\'m pleased you met them and lived.',
+      'The storm scholars are my grandchildren\'s grandchildren. They study the old mystic arts, and nothing with wings likes the lessons. They\'re proud, they\'re loud, and they\'ve never let a dragon through. I\'m pleased you met them and lived.',
       'My old feathers lie about on the high perches. Take what you find. A physician once healed a prince with one. Two of them, with a storm in the cup, will heal nearly anything.',
       'The one who sits on the dragons\' throne sent me a messenger, asking for my wings. He thinks that\'s what the wind over us minds: wings. It minds what you want up there.',
       'If your alchemists can make a world seed, bring it to me. I\'m old, and there ought to be a fourth.',

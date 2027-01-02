@@ -3,6 +3,7 @@
 import { isSolid, waterAt } from './level.js';
 import { FIREBALL, THORN, WATER_BOLT, WAVE, PHOENIX_FLAME, LIGHTNING, DRAGON_FIRE, INFERNO, ROAR, QUAKE, BOULDER, WATER_LANCE, MAELSTROM, TAME, GLOB } from './config.js';
 import { burst } from './effects.js';
+import { SHOT_TYPES } from './types.js';
 import { GREAT_KINDS, updateGreat, explode, drawGreat, drawGreatOverWater } from './greatSpells.js';
 
 // The schools' great spells (comets, brambles, tidal waves...) are in greatSpells.js: GREAT_KINDS.
@@ -33,7 +34,8 @@ export function spawnFireball(x, y, dir, kind = 'fire', aim = null) {
   const k = KINDS[kind] ?? GREAT_KINDS[kind];
   const ux = aim ? aim.x : dir, uy = aim ? aim.y : 0;
   const f = { x, y, dir: Math.sign(ux) || dir, ux, uy, kind, r: k.radius, speed: k.speed, range: k.range, inWater: k.inWater,
-              pierce: k.pierce, power: k.power ?? 1, gravity: k.gravity ?? 0, grounded: !!k.grounded,
+              pierce: k.pierce, power: k.power ?? 1, type: SHOT_TYPES[kind] ?? 'magic', // its attack type (types.js)
+               gravity: k.gravity ?? 0, grounded: !!k.grounded,
               hw: 0, hh: 0,                     // stretches the hit circle this far each way, sideways and up and down
               great: !!k.great, still: !!k.still, patient: !!k.patient, blast: k.blast ?? 0, life: k.life ?? Infinity, hitEvery: k.hitEvery ?? 0,
               hits: new Set(), dist: 0, dead: false, t: 0 };

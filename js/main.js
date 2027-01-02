@@ -3,7 +3,7 @@ import { initInput, pollInput } from './input.js';
 import { MIN_VIEW_W, VIEW_HEIGHT, RENDER, CAMERA, PLAYER, WORLD, ENERGY, DEATH_DROP, GIANT, DRAKE, SHARK, SPITTER, THORNBACK, MAELSTROM, SENTINEL, LAVA, SWIM, MONSTERS } from './config.js';
 import { drawLevel, drawWater, drawLava, lavaAt, loadLevel, setBackdrop, LEVEL_WIDTH, TILE } from './level.js';
 import { MAPS, FIRST_MAP } from './levels/index.js';
-import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, swordPower, hurtPlayer, syncHealthBar, formOf, isImmune, onWings, catchInWeb } from './player.js';
+import { createPlayer, setForm, updatePlayer, drawPlayer, drawPlayerLights, drawMeters, swordBox, swordPower, swordType, hurtPlayer, syncHealthBar, formOf, isImmune, onWings, catchInWeb } from './player.js';
 import { FORMS } from './forms/index.js';
 import { boxOf, roomFor } from './physics.js';
 import { createEnemies, updateEnemies, updateRespawns, drawEnemies, hitEnemy, enemyHitPlayer, enemyTouch, enemyEnergy, isTouchable, enemyShots, clearEnemyShots } from './enemies.js';
@@ -14,7 +14,8 @@ import { isTamed, atPeace } from './tamed.js';
 import { updatePoison } from './poison.js';
 import { updateTunnels, drawTunnels, drawMoleSense, clearTunnels } from './tunnels.js';
 import { updateInk, drawInk, clearInk } from './ink.js';
-import { burst, updateEffects, drawEffects } from './effects.js';
+import { burst, label, updateEffects, drawEffects } from './effects.js';
+import { TYPES, onEnemy, hitType, shotType } from './types.js';
 import { updateGems, drawGems, gems, setupGems, dropEnergy, updateEnergyOrbs, drawEnergyOrbs, clearEnergyOrbs } from './pickups.js';
 import { progress, syncEnergyCount } from './progress.js';
 import { updateLandmarks, drawLandmarks, setupLandmarks, exitTaken, obeliskUsed } from './landmarks.js';
@@ -209,6 +210,21 @@ function circleHitsBox(cx, cy, r, b) {
   return (cx - nx) ** 2 + (cy - ny) ** 2 < r * r;
 }
 
+// A blow of yours lands on enemy e of this kind: harder or softer by its attack type (types.js), and a word over its head says so.
+// hit(power) does the rest. Returns what that returns, or 'blocked' when the type can't hurt it at all.
+function land(e, kind, type, power, hit) {
+  const k = onEnemy(kind, type), top = e.y - (e.h ?? e.r) - 32; // over its health bar
+  if (k === 0) {
+    if (e.hitT > 0) return null;
+    e.hitT = 0.3;
+    label(e, e.x, top, 'Immune', '170, 178, 196');
+    return 'blocked';
+  }
+  const done = hit(power * k);
+  if (done && done !== 'blocked' && k !== 1) label(e, e.x, top, k > 1 ? 'Effective!' : 'Resisted', k > 1 ? TYPES[type].color : '170, 178, 196');
+  return done;
+}
+
 function update(dt) {
   time += dt;
   progress.playTime += dt;
@@ -347,13 +363,14 @@ function update(dt) {
 
   const sb = swordBox(player);
   const sp = swordPower(player); // how hard the sword (or a magic blade, or a form's own attack) hits
+  const st = swordType(player);  // ...and its attack type
   const body = boxOf(player);
   const immune = isImmune(player); // God mode, the paradise bird's Sun veil
   const shotProof = immune || !!formOf(player).shotProof; // the earth golem: shots fired at it bounce off
   for (const e of near) {
     if (!e.alive || isTamed(e) || !isTouchable(e)) continue;
     if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r, sb)) {
-      const hit = hitEnemy(e, player.x, player.y - player.h / 2, brittle(e, sp));
+      const hit = land(e, e.kind, st, brittle(e, sp), (n) => hitEnemy(e, player.x, player.y - player.h / 2, n));
       if (hit === 'killed') { burst(e.x, e.y, '#c79bff'); dropEnergy(e.x, e.y, enemyEnergy(e)); }
       else if (hit === 'hurt') burst(e.x, e.y, '#bff5a0', 8); // a tough one: cracked, not beaten
       else if (hit === 'blocked') burst((e.x + player.x) / 2, e.y, '#d8f4ff', 6); // rings off its armour, or a ward
@@ -362,7 +379,7 @@ function update(dt) {
     const f = shotOn(e);
     if (f) {
       strike(f, e);
-      const hit = hitEnemy(e, f.x, f.y, blow(e, f));
+      const hit = land(e, e.kind, f.type, blow(e, f), (n) => hitEnemy(e, f.x, f.y, n));
       if (hit === 'killed') { burst(e.x, e.y, '#ffb060'); dropEnergy(e.x, e.y, enemyEnergy(e)); }
       else if (hit === 'hurt') burst(e.x, e.y, '#bff5a0', 8);
       else if (hit === 'blocked') burst(f.x, f.y, '#d8f4ff', 6);
@@ -371,7 +388,7 @@ function update(dt) {
     const harm = enemyTouch(e);
     if (deadT <= 0 && harm && thawed(e) && circleHitsBox(e.x, e.y, e.r - 3, body)) {
       if (player.hurtT <= 0) enemyHitPlayer(e);
-      hurtPlayer(player, e.x, harm);
+      hurtPlayer(player, e.x, harm, hitType(e.kind));
     }
   }
 
@@ -380,9 +397,9 @@ function update(dt) {
     if (!g.alive || isTamed(g)) continue;
     const gb = boxOf(g);
     let hit = null;
-    if (deadT <= 0 && sb && overlapsBox(sb, gb)) hit = hitGiant(g, brittle(g, sp));
+    if (deadT <= 0 && sb && overlapsBox(sb, gb)) hit = land(g, 'giant', st, brittle(g, sp), (n) => hitGiant(g, n));
     const f = shotOnBox(g, gb);
-    if (f) { strike(f, g); hit = hitGiant(g, blow(g, f)) ?? hit; }
+    if (f) { strike(f, g); hit = land(g, 'giant', f.type, blow(g, f), (n) => hitGiant(g, n)) ?? hit; }
     if (hit === 'killed') { burst(g.x, g.y - g.h / 2, '#e0402a', 40); dropEnergy(g.x, g.y - g.h / 2, GIANT.energy); continue; }
     if (hit === 'hurt') burst(f ? f.x : g.x, g.y - g.h * 0.6, '#d8d0c0', 5);
     if (hit === 'blocked') burst(f ? f.x : g.x, g.y - g.h * 0.6, '#9aa4b0', 3); // shrugged off
@@ -397,9 +414,9 @@ function update(dt) {
     if (!b.alive || b.buried || isTamed(b) || atPeace(b)) continue; // a rockmaw under the floor
     const bb = beastBody(b), reach = beastReach(b);
     let hit = null, hx = player.x;
-    if (deadT <= 0 && sb && overlapsBox(sb, bb)) hit = hitBeast(b, player.x, brittle(b, sp));
+    if (deadT <= 0 && sb && overlapsBox(sb, bb)) hit = land(b, b.kind, st, brittle(b, sp), (n) => hitBeast(b, player.x, n));
     const f = shotOnBox(b, bb);
-    if (f) { strike(f, b); hx = f.x; hit = hitBeast(b, f.x, blow(b, f)) ?? hit; }
+    if (f) { strike(f, b); hx = f.x; hit = land(b, b.kind, f.type, blow(b, f), (n) => hitBeast(b, f.x, n)) ?? hit; }
     if (hit === 'killed') { burst(b.x, b.y - b.h / 2, BEAST_BURST[b.kind] ?? '#ff7a5a', 22); dropEnergy(b.x, b.y - b.h / 2, b.K.energy); if (b.kind === 'amberhide') { toast(amberhideBeaten(), 4500); saveNow(); } continue; }
     if (hit === 'hurt') burst(hx, b.y - b.h * 0.6, '#d8d0c0', 8);
     if (hit === 'blocked') burst(b.x + b.facing * b.w * 0.6, b.y - b.h * 0.5, '#ffe0a0', 6); // rings off a sentinel's shield
@@ -407,7 +424,7 @@ function update(dt) {
     if (deadT <= 0 && b.K.throwSpeed) giantWolfCatch(b, player, dt);
     if (deadT <= 0 && thawed(b) && player.hurtT <= 0 && beastDamage(b) > 0 && (overlapsBox(boxOf(b), body) || (reach && overlapsBox(reach, body)))) {
       if (!immune) burst(player.x, player.y - player.h / 2, '#ff7a5a', 10);
-      hurtPlayer(player, b.x, beastDamage(b));
+      hurtPlayer(player, b.x, beastDamage(b), hitType(b.kind));
       beastHitPlayer(b);
     }
   }
@@ -416,7 +433,7 @@ function update(dt) {
     if (s.dead || deadT > 0 || player.hurtT > 0 || !overlapsBox(shockBox(s), body)) continue;
     s.dead = true;
     burst(s.x, s.y - 8, '#d8ccb8', 12);
-    hurtPlayer(player, s.x, SENTINEL.shockDamage);
+    hurtPlayer(player, s.x, SENTINEL.shockDamage, shotType('sentinel'));
   }
   // Thornbacks' quills: your sword cuts them out of the air.
   for (const q of quills) {
@@ -426,7 +443,7 @@ function update(dt) {
       q.dead = true;
       if (shotProof) { burst(q.x, q.y, '#c8c0a8', 6); continue; } // bounces off the golem's stone (or the Sun veil)
       burst(q.x, q.y, '#ff8a5a', 10);
-      hurtPlayer(player, q.x, THORNBACK.quillDamage);
+      hurtPlayer(player, q.x, THORNBACK.quillDamage, shotType('thornback'));
     }
   }
 
@@ -434,28 +451,28 @@ function update(dt) {
   for (const d of drakes) {
     if (!d.alive || isTamed(d)) continue;
     let hit = null, fx = player.x, fy = player.y - player.h / 2;
-    if (deadT <= 0 && sb && circleHitsBox(d.x, d.y, d.r + 6, sb)) hit = hitDrake(d, fx, fy, true, brittle(d, sp));
+    if (deadT <= 0 && sb && circleHitsBox(d.x, d.y, d.r + 6, sb)) hit = land(d, 'drake', st, brittle(d, sp), (n) => hitDrake(d, fx, fy, true, n));
     const f = shotOn(d);
-    if (f) { strike(f, d); fx = f.x; fy = f.y; hit = hitDrake(d, fx, fy, false, blow(d, f)) ?? hit; }
+    if (f) { strike(f, d); fx = f.x; fy = f.y; hit = land(d, 'drake', f.type, blow(d, f), (n) => hitDrake(d, fx, fy, false, n)) ?? hit; }
     if (hit === 'killed') { burst(d.x, d.y, '#ffb060', 30); dropEnergy(d.x, d.y, DRAKE.energy); continue; }
     if (hit === 'hurt' || hit === 'parried') burst(d.x, d.y, '#d8e4f0', hit === 'parried' ? 16 : 8);
     if (deadT <= 0 && thawed(d) && drakeBites(d) && circleHitsBox(d.x, d.y, d.r - 4, body)) {
-      if (player.hurtT <= 0) { hurtPlayer(player, d.x, drakeDamage(d)); drakeHitPlayer(d); }
+      if (player.hurtT <= 0) { hurtPlayer(player, d.x, drakeDamage(d), hitType('drake')); drakeHitPlayer(d); }
     }
   }
   // Sharks: a sword or a water bolt hurts them; only their lunge bites.
   for (const s of sharks) {
     if (!s.alive || isTamed(s)) continue;
     let hit = null;
-    if (deadT <= 0 && sb && circleHitsBox(s.x, s.y, s.r + 6, sb)) hit = hitShark(s, player.x, player.y - player.h / 2, brittle(s, sp));
+    if (deadT <= 0 && sb && circleHitsBox(s.x, s.y, s.r + 6, sb)) hit = land(s, 'shark', st, brittle(s, sp), (n) => hitShark(s, player.x, player.y - player.h / 2, n));
     const f = shotOn(s);
-    if (f) { strike(f, s); hit = hitShark(s, f.x, f.y, blow(s, f)) ?? hit; }
+    if (f) { strike(f, s); hit = land(s, 'shark', f.type, blow(s, f), (n) => hitShark(s, f.x, f.y, n)) ?? hit; }
     if (hit === 'killed') { burst(s.x, s.y, '#bfe8ff', 24); dropEnergy(s.x, s.y, SHARK.energy); continue; }
     if (hit === 'hurt') burst(s.x, s.y, '#d8e4f0', 8);
     const j = sharkJaws(s);
     if (deadT <= 0 && thawed(s) && sharkBites(s) && player.hurtT <= 0 && circleHitsBox(j.x, j.y, j.r, body)) {
       burst(j.x, j.y, '#ff6a6a', 12);
-      hurtPlayer(player, s.x, SHARK.biteDamage);
+      hurtPlayer(player, s.x, SHARK.biteDamage, hitType('shark'));
       sharkHitPlayer(s);
     }
   }
@@ -465,9 +482,9 @@ function update(dt) {
     const parts = monsterParts(m), mid = player.y - player.h / 2;
     let hit = null, at = m;
     const cut = deadT <= 0 && sb && parts.find((q) => circleHitsBox(q.x, q.y, q.r + 5, sb));
-    if (cut) { at = cut; hit = hitMonster(m, player.x, mid, brittle(m, sp)); }
+    if (cut) { at = cut; hit = land(m, m.kind, st, brittle(m, sp), (n) => hitMonster(m, player.x, mid, n)); }
     const f = shotOnParts(m, parts);
-    if (f) { strike(f, m); at = f; hit = hitMonster(m, f.x, f.y, blow(m, f)) ?? hit; }
+    if (f) { strike(f, m); at = f; hit = land(m, m.kind, f.type, blow(m, f), (n) => hitMonster(m, f.x, f.y, n)) ?? hit; }
     if (hit === 'killed') {
       for (const q of parts) burst(q.x, q.y, '#a8f0ff', m.K.huge ? 16 : 22);
       dropEnergy(at.x, at.y, m.K.energy);
@@ -479,7 +496,7 @@ function update(dt) {
     const bite = monsterBites(m).find((q) => circleHitsBox(q.x, q.y, q.r, body));
     if (!bite) continue;
     if (!immune) burst(player.x, mid, '#ff6a6a', 12);
-    hurtPlayer(player, bite.x, bite.damage);
+    hurtPlayer(player, bite.x, bite.damage, (bite.shock ? shotType : hitType)(m.kind));
     monsterHitPlayer(m);
   }
   // Gargoyles, storm wyverns and wisps.
@@ -487,16 +504,16 @@ function update(dt) {
     if (!e.alive || isTamed(e) || Math.abs(e.x - player.x) > viewW + WORLD.activeMargin || Math.abs(e.y - player.y) > viewH + WORLD.activeMargin) continue;
     const mid = player.y - player.h / 2;
     let hit = null;
-    if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r + 5, sb)) hit = hitSkyFoe(e, player.x, mid, brittle(e, sp));
+    if (deadT <= 0 && sb && circleHitsBox(e.x, e.y, e.r + 5, sb)) hit = land(e, e.kind, st, brittle(e, sp), (n) => hitSkyFoe(e, player.x, mid, n));
     const f = shotOn(e);
-    if (f) { strike(f, e); hit = hitSkyFoe(e, f.x, f.y, blow(e, f)) ?? hit; }
+    if (f) { strike(f, e); hit = land(e, e.kind, f.type, blow(e, f), (n) => hitSkyFoe(e, f.x, f.y, n)) ?? hit; }
     if (hit === 'killed') { burst(e.x, e.y, SKY_BURST[e.kind] ?? '#c8d8ff', 24); dropEnergy(e.x, e.y, e.K.energy); continue; }
     if (hit) burst(e.x, e.y, hit === 'blocked' ? '#d8d0c0' : '#d8e4f0', hit === 'blocked' ? 5 : 8);
     if (!hunted || !thawed(e) || player.hurtT > 0) continue;
     const bite = skyFoeBite(e, player.x, mid);
     if (!bite || !circleHitsBox(e.x, e.y, bite.r, body)) continue;
     if (!immune) burst(player.x, mid, '#ff7a6a', 10);
-    hurtPlayer(player, e.x, bite.damage, e.K.skyTaken?.[player.form]);
+    hurtPlayer(player, e.x, bite.damage, hitType(e.kind));
     if (e.K.throwDown && !immune && formOf(player).flies) player.vy = e.K.throwDown;
     skyFoeHitPlayer(e);
   }
@@ -508,14 +525,14 @@ function update(dt) {
     b.dead = true;
     burst(b.x, b.y, '#f2f6ff', 12);
     if (immune || shotProof) continue;
-    hurtPlayer(player, b.x, b.K.damage, b.K.skyTaken?.[player.form]);
+    hurtPlayer(player, b.x, b.K.damage, hitType('weaver'));
     if (onWings(player)) catchInWeb(player, b.K);
   }
-  // The storm wyverns' and thunder eagles' lightning.
+  // The storm wyverns' lightning, and the storm scholars' mystic bolts.
   for (const b of bolts) {
     if (b.mark > 0 || b.live <= 0 || !hunted || player.hurtT > 0 || !overlapsBox(boltBox(b), body)) continue;
     if (!immune) burst(player.x, player.y - player.h / 2, '#e8e0ff', 16);
-    hurtPlayer(player, b.x, b.K.damage, b.K.skyTaken?.[player.form]);
+    hurtPlayer(player, b.x, b.K.damage, b.K.bolt ?? 'electricity');
   }
   // The lantern squids' burning ink: your sword cuts it.
   for (const b of inkShots) {
@@ -525,7 +542,7 @@ function update(dt) {
       b.dead = true;
       if (shotProof) { burst(b.x, b.y, '#c8c0a8', 6); continue; }
       burst(b.x, b.y, '#ff7ad0', 10);
-      hurtPlayer(player, b.x, MONSTERS.squid.damage);
+      hurtPlayer(player, b.x, MONSTERS.squid.damage, shotType('squid'));
       monsterHitPlayer(b.from);
     }
   }
@@ -537,7 +554,7 @@ function update(dt) {
       b.dead = true;
       if (shotProof) { burst(b.x, b.y, '#c8c0a8', 6); continue; }
       burst(b.x, b.y, '#ffb21a', 10);
-      hurtPlayer(player, b.x, SPITTER.shotDamage);
+      hurtPlayer(player, b.x, SPITTER.shotDamage, shotType('spitter'));
     }
   }
   // Their fire: your sword cuts it out of the air.
@@ -548,14 +565,14 @@ function update(dt) {
       b.dead = true;
       if (shotProof) { burst(b.x, b.y, '#c8c0a8', 6); continue; }
       burst(b.x, b.y, '#ff8a3a', 10);
-      hurtPlayer(player, b.x, DRAKE.fireDamage);
+      hurtPlayer(player, b.x, DRAKE.fireDamage, shotType('drake'));
     }
   }
 
   updateCamera(dt);
 }
 
-const SKY_BURST = { gargoyle: '#aaa4b8', eagle: '#d8b47a', falcon: '#8a96c0', weaver: '#b87ab4', thunderEagle: '#ffe27a', hornet: '#e8a82a' };
+const SKY_BURST = { gargoyle: '#aaa4b8', eagle: '#d8b47a', falcon: '#8a96c0', weaver: '#b87ab4', scholar: '#6ef0c8', hornet: '#e8a82a' };
 const BEAST_BURST = { stalker: '#a8845c', snapjaw: '#7ac05a', crawler: '#9ff0ff', spider: '#c8a8e8', worm: '#c89a78', sentinel: '#8ad8ff', amberhide: '#ffb43c', giantWolf: '#c8ccd8', packLeader: '#8a8ca0' }; // the rest: red
 
 // Lava burns, and throws you back up, the way you came. It catches a body by either foot.
@@ -563,7 +580,7 @@ function touchLava() {
   const p = player, half = p.w / 2 - 3;
   if (!lavaAt(p.x - half, p.y) && !lavaAt(p.x + half, p.y)) return;
   if (isImmune(p) || formOf(p).lavaProof) return;
-  if (p.hurtT <= 0) hurtPlayer(p, p.x + (Math.sign(p.vx) || p.facing), LAVA.damage);
+  if (p.hurtT <= 0) hurtPlayer(p, p.x + (Math.sign(p.vx) || p.facing), LAVA.damage, 'fire');
   p.vy = -LAVA.throwUp;
   p.onGround = p.canCutJump = false;
   p.fallTop = p.y;

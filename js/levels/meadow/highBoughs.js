@@ -1,6 +1,6 @@
 // The high boughs: inside the crown of the great tree, over the city of the bough folk. A last climb for High jump, among
 // snapjaws, stalkers and hornets, up to the last bough. Over it lies the storm hollow, a wide open cavern of leaves right under
-// the court of the simurgh, where her guards fly, the thunder eagles. There's nothing in it to rest on, and the court's floor is shut: the
+// the court of the simurgh, where her guards fly, the storm scholars. There's nothing in it to rest on, and the court's floor is shut: the
 // only way on is out through its mouth in the west, into the storm gulf (westCrown.js). No jump gets there: it takes wings (or Levitation).
 // A gap in the leaves in the east lets in whoever flies, past a storm falcon and a weaver.
 // tools/check-levels.mjs checks that.
@@ -78,8 +78,8 @@ export default {
   // What flies here (see treeFlyers.js, skyHunters.js): [column, row, kind, how far it ranges to each side in tiles].
   skyFoes: [
     [95, 35, 'hornet', 2], [92, 36.5, 'hornet', 2], [98, 34, 'hornet', 2], [77, 29.5, 'hornet', 2], [80, 28, 'hornet', 2], [40, 35, 'hornet', 2],
-    [37, 36, 'hornet', 2], [16, 8, 'thunderEagle', 3], [36, 9, 'thunderEagle', 4], [56, 8, 'thunderEagle', 4], [80, 9, 'thunderEagle', 6],
-    [107, 7, 'thunderEagle', 6], [134, 28, 'falcon', 3], [121, 41.5, 'weaver'],
+    [37, 36, 'hornet', 2], [16, 8, 'scholar', 3], [36, 9, 'scholar', 4], [56, 8, 'scholar', 4], [80, 9, 'scholar', 6],
+    [107, 7, 'scholar', 6], [134, 28, 'falcon', 3], [121, 41.5, 'weaver'],
   ],
 
   // Gems to collect: [column, row] of the gem's centre.

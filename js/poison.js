@@ -11,7 +11,7 @@ export function updatePoison(p) {
   if (!K) { if (skin) { skin.dead = true; skin = null; } return; }
   if (!skin || skin.dead || !fireballs.includes(skin)) {
     skin = spawnFireball(p.x, p.y, 1, 'poison');
-    skin.power = K.power; skin.hitEvery = K.every; skin.r = K.reach;
+    skin.power = K.power; skin.type = K.type ?? 'physical'; skin.hitEvery = K.every; skin.r = K.reach;
   }
   skin.x = p.x; skin.y = p.y - p.h / 2;
   skin.hw = p.w / 2; skin.hh = p.h / 2;

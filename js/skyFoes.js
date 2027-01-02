@@ -10,7 +10,7 @@
 //             doesn't care about you: it swells and crackles (your warning), lets off a shock all round, and calms
 //             down again. Only the shock hurts, and not through rock: wait for it, then slip past.
 //
-// The flyers of the great tree (giant eagles, thunder eagles, hornets, storm falcons, weavers) are skyFoes too: see treeFlyers.js and skyHunters.js.
+// The flyers of the great tree (giant eagles, storm scholars, hornets, storm falcons, weavers) are skyFoes too: see treeFlyers.js and skyHunters.js.
 //
 // Laid out in the level data as `skyFoes`: [column, row, kind, how far it ranges to each side in tiles]. A gargoyle's
 // row is the one it perches on. None of them follows you into the dragon kingdom (dragonKingdom.js).
@@ -18,6 +18,7 @@ import { TILE, isSolid } from './level.js';
 import { SKY_FOES } from './config.js';
 import { onScreen } from './view.js';
 import { set, between, angry, bolts, callBolt, updateBolts, goHome, steer, brake, move, clear } from './skyMoves.js';
+import { TYPES } from './types.js';
 import { TREE_FLYERS } from './treeFlyers.js';
 import { nets, updateNets, drawNets } from './skyHunters.js';
 
@@ -268,19 +269,22 @@ function drawHealthBar(ctx, e) {
   ctx.fillStyle = angry(e) ? '#ff6a8a' : '#b48aff'; ctx.fillRect(x, y, w * Math.max(0, e.hp / e.K.hp), 5);
 }
 
+// A bolt's colour: violet lightning, or the storm scholars' own.
+const boltColor = (b, usual) => (b.K.bolt ? TYPES[b.K.bolt].color : usual);
+
 // Where lightning is about to fall: a thin line that brightens, between two sparks.
 function drawMark(ctx, b, time) {
   const k = 1 - Math.min(b.K.mark, b.mark) / b.K.mark, w = b.K.width;
-  ctx.fillStyle = `rgba(200, 180, 255, ${0.07 + 0.14 * k})`; ctx.fillRect(b.x - w / 2, b.y0, w, b.y1 - b.y0);
+  ctx.fillStyle = `rgba(${boltColor(b, '200, 180, 255')}, ${0.07 + 0.14 * k})`; ctx.fillRect(b.x - w / 2, b.y0, w, b.y1 - b.y0);
   ctx.fillStyle = `rgba(240, 232, 255, ${0.35 + 0.5 * k * (0.6 + 0.4 * Math.sin(time * 40))})`; ctx.fillRect(b.x - 1, b.y0, 2, b.y1 - b.y0);
   for (const y of [b.y0, b.y1]) { ctx.beginPath(); ctx.arc(b.x, y, 3 + 4 * k, 0, TAU); ctx.fill(); }
 }
 
 function drawBolt(ctx, b) {
   const a = Math.max(0, b.live / b.K.strike), w = b.K.width;
-  ctx.fillStyle = `rgba(190, 170, 255, ${0.4 * a})`; ctx.fillRect(b.x - w, b.y0, w * 2, b.y1 - b.y0);
+  ctx.fillStyle = `rgba(${boltColor(b, '190, 170, 255')}, ${0.4 * a})`; ctx.fillRect(b.x - w, b.y0, w * 2, b.y1 - b.y0);
   ctx.lineJoin = 'round';
-  for (const [lw, color] of [[9, `rgba(190, 160, 255, ${0.7 * a})`], [3.5, `rgba(255, 255, 255, ${a})`]]) {
+  for (const [lw, color] of [[9, `rgba(${boltColor(b, '190, 160, 255')}, ${0.7 * a})`], [3.5, `rgba(255, 255, 255, ${a})`]]) {
     ctx.strokeStyle = color; ctx.lineWidth = lw;
     ctx.beginPath(); ctx.moveTo(b.x, b.y0);
     for (let y = b.y0 + 22, i = 0; y < b.y1; y += 22, i++) ctx.lineTo(b.x + Math.sin(b.seed + i * 2.3 + Math.floor(b.live * 25) * 1.9) * 11, y);

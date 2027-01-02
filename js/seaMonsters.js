@@ -366,10 +366,10 @@ export function monsterParts(m) {
   return [m];
 }
 
-// What hurts right now: circles { x, y, r, damage }.
+// What hurts right now: circles { x, y, r, damage, shock (what it sets off, not its body) }.
 export function monsterBites(m) {
   const { K } = m, out = [];
-  if (K.shock && m.shockT > 0) out.push({ x: m.x, y: m.y, r: K.shock * Math.min(1, 1.3 - m.shockT / K.shockTime), damage: K.shockDamage ?? K.damage });
+  if (K.shock && m.shockT > 0) out.push({ x: m.x, y: m.y, r: K.shock * Math.min(1, 1.3 - m.shockT / K.shockTime), damage: K.shockDamage ?? K.damage, shock: true });
   if (K.lunge && m.state === 'lunge') out.push({ ...along(m, m.r * 0.9), r: m.r * 0.85, damage: K.damage });
   if (m.kind === 'elderKraken') {
     for (const arm of m.arms) {

@@ -7,6 +7,8 @@ import { moveAndCollide, pushOut, roomFor } from './physics.js';
 import { FORMS } from './forms/index.js';
 import { swordBox as humanSwordBox } from './forms/human.js';
 import { swingingBlade } from './blades.js';
+import { BLADE_TYPES, FORM_TYPES, TYPES, onForm } from './types.js';
+import { label } from './effects.js';
 
 // What strikes like a sword right now: the sword, or a form's own attack (the phoenix's charge).
 export function swordBox(p) {
@@ -16,6 +18,9 @@ export function swordBox(p) {
 
 // How many ordinary hits it counts as.
 export const swordPower = (p) => (swingingBlade(p)?.power ?? formOf(p).attackPower ?? 1) * (p.ambush && p.form === 'human' ? INVISIBILITY.ambush : 1);
+
+// ...and its attack type.
+export const swordType = (p) => (swingingBlade(p) ? BLADE_TYPES[p.blade] : FORM_TYPES[p.form]?.attack ?? 'physical');
 
 export function createPlayer() {
   const f = FORMS.human;
@@ -51,10 +56,12 @@ export function createPlayer() {
 // Nothing can hurt you right now: God mode, or the paradise bird's Sun veil.
 export const isImmune = (p) => !!formOf(p).immortal || p.veil > 0;
 
-// Lose health (never below 0). main.js respawns the player when it reaches 0.
-export function damagePlayer(p, amount, taken = formOf(p).damageTaken ?? 1) {
+// Lose health (never below 0). main.js respawns the player when it reaches 0. type: the attack's (types.js); null for a fall.
+export function damagePlayer(p, amount, type = null) {
   if (amount <= 0 || p.hp <= 0 || isImmune(p)) return;
-  amount *= taken; // tough forms (the sky dragon) take less from every hit
+  const k = type ? onForm(p.form, type) : 1;
+  amount *= (formOf(p).damageTaken ?? 1) * k; // tough forms (the sky dragon) take less from every hit
+  if (k !== 1) label(p, p.x, p.y - p.h - 14, k > 1 ? `Weak to ${TYPES[type].name.toLowerCase()}!` : 'Resisted', k > 1 ? '255, 120, 110' : '200, 210, 225');
   p.hp = Math.max(0, p.hp - amount);
   p.hitFlash = 0.25;
 }
@@ -175,10 +182,10 @@ export function updatePlayer(p, dt) {
   if (p.onGround) p.stamina = Math.min(BIRD.maxStamina, p.stamina + dt * BIRD.restRefill);
 }
 
-// taken: the share of the damage this form takes from this attacker, if not its usual one (the thunder eagles' skyTaken).
-export function hurtPlayer(p, fromX, amount = PLAYER.hitDamage, taken = undefined) {
+// type: what kind of attack it is (types.js): your form may be weak to it, or strong against it.
+export function hurtPlayer(p, fromX, amount = PLAYER.hitDamage, type = 'physical') {
   if (p.hurtT > 0 || isImmune(p)) return;
-  damagePlayer(p, amount, taken);
+  damagePlayer(p, amount, type);
   p.hurtT = PLAYER.hurtTime;
   if (formOf(p).steady) return; // too big to be knocked about (the elder dragon)
   p.vx = (p.x < fromX ? -1 : 1) * PLAYER.knockbackX;

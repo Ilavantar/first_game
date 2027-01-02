@@ -3,6 +3,7 @@
 // (stateT), and its kind's numbers in K.
 import { TILE, isSolid } from './level.js';
 import { burst } from './effects.js';
+import { TYPES } from './types.js';
 
 export const set = (e, state, t = 0) => { e.state = state; e.stateT = t; };
 export const between = ([a, b]) => a + Math.random() * (b - a);
@@ -27,7 +28,7 @@ export function callBolt(t, off, K, wait = 0) {
 
 export function updateBolts(dt) {
   for (const b of bolts) {
-    if (b.mark > 0) { b.mark -= dt; if (b.mark <= 0) { b.live = b.K.strike; burst(b.x, b.y1, '#d8d0ff', 10); } }
+    if (b.mark > 0) { b.mark -= dt; if (b.mark <= 0) { b.live = b.K.strike; burst(b.x, b.y1, b.K.bolt ? `rgb(${TYPES[b.K.bolt].color})` : '#d8d0ff', 10); } }
     else b.live -= dt;
   }
   for (let i = bolts.length - 1; i >= 0; i--) if (bolts[i].mark <= 0 && bolts[i].live <= 0) bolts.splice(i, 1);

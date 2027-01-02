@@ -54,6 +54,13 @@ export const HUMAN = {
   shortHopSpeed: 200, // releasing jump early cuts the rise to this
 };
 
+// Attack types (types.js says who is weak to what, and strong against what): how many times as hard a blow lands.
+// enemy: yours on an enemy. you: an enemy's on you, on top of the form's own `damageTaken`.
+export const TYPE_FACTOR = {
+  enemy: { weak: 2, strong: 0.5, immune: 0 },
+  you: { weak: 1.75, strong: 0.5, immune: 0 },
+};
+
 export const SWORD = { time: 0.2, cooldown: 0.3, reach: 38 };
 
 // The sky school's magic swords (sky levels 3 and 17, see blades.js): one cast is one broad swing. from, to:
@@ -289,7 +296,7 @@ export const MAGMA_MOLE = {
   attackReach: 56,
   attackHeight: 60,
   attackPower: 7,      // one swipe counts as 7 sword hits (the earth golem's fist: 6)
-  poison: { power: 2, every: 0.6, reach: 5 }, // its glowing hide burns what touches it (as the frog's skin does)
+  poison: { power: 2, every: 0.6, reach: 5, type: 'fire' }, // its glowing hide burns what touches it (as the frog's skin does)
 };
 
 // God mode (test mode only, see spells/godMode.js): fly anywhere with no stamina, and nothing hurts you.
@@ -336,7 +343,7 @@ export const TAME = {
     drake: { name: 'drake', level: 13, power: 3, shoots: 'dragonFire', shots: 3 },
     wyvern: { name: 'storm wyvern', level: 15, power: 4, shoots: 'bolt' },
     sentinel: { name: 'stone sentinel', level: 16, power: 9 },
-    thunderEagle: { name: 'thunder eagle', level: 17, power: 6, shoots: 'bolt' },
+    scholar: { name: 'storm scholar', level: 17, power: 6, shoots: 'bolt' },
     giant: { name: 'giant', level: 18, power: 15 },
   },
 };
@@ -810,8 +817,9 @@ export const SKY_FOES = {
     wake: 0.7, patrol: 90, speed: 215,
     dist: 105, height: 120, strike: 290, aim: 0.6, lunge: 470, lungeTime: 0.62, recover: 1, gap: [0.5, 1.3],
     damage: 18, touch: 8 },
-  // Thunder eagles, the guards of the simurgh's court. Always several at once.
-  thunderEagle: { radius: 30, hp: 18, energy: 28, respawn: 240, sight: 520, lose: 900, leash: 1500,
+  // Storm scholars, the guards of the simurgh's court: great eagles who fight with mystic magic. Always several at once.
+  scholar: { radius: 30, hp: 18, energy: 28, respawn: 240, sight: 520, lose: 900, leash: 1500,
+    bolt: 'mystic',      // what its bolts are made of (types.js); everyone else's are electricity
     steady: true,        // blows don't break its aim
     wake: 0.7, patrol: 110, speed: 245,
     dist: 215, height: 95, gap: [1.4, 2.4], rage: 0.5,
@@ -819,21 +827,17 @@ export const SKY_FOES = {
     mark: 0.75, strike: 0.24, width: 28, reach: 360,   // each bolt: see wyvern
     gather: 0.85, charge: 680, chargeTime: 0.75, recover: 1.1,
     clapRange: 105, swell: 0.6, clap: 0.35, clapReach: 128, clapRest: 3.5, clapDamage: 24,
-    // What share of its damage each sky creature takes, instead of the form's own `damageTaken` (birds 1, sky dragon 0.3, elder dragon 0.12).
-    skyTaken: { bird: 1.4, raven: 1.4, phoenix: 1.4, paradise: 1.4, dragon: 0.3, elder: 0.2 },
     damage: 34, touch: 16 },
   // What hunts whatever flies (skyHunters.js). `flyersOnly`: it takes no notice of anyone on foot. throwDown: a hit sends you down this fast.
   falcon: { radius: 15, hp: 5, energy: 10, respawn: 170, sight: 430, lose: 800, leash: 1100, flyersOnly: true,
     wake: 0.45, patrol: 120, speed: 330,
     dist: 70, height: 190, above: 90, strike: 330, aim: 0.5, lunge: 760, lungeTime: 0.5, recover: 1.1, gap: [0.9, 1.9],
-    skyTaken: { bird: 1.5, raven: 1.5, phoenix: 1.5, paradise: 1.5 },
     damage: 18, touch: 0, throwDown: 420 }, // (but not a dragon)
   weaver: { radius: 18, hp: 9, energy: 14, respawn: 200, sight: 380, lose: 620, leash: 400, flyersOnly: true,
     wake: 0.5, speed: 60, strike: 380, aim: 0.65, gap: [1.9, 2.9],
     net: 400, lead: 0.7, netLife: 1.3, netSize: 24, // how fast a net flies, how far ahead of you it aims (seconds), how long it lasts and how wide it opens
     webTime: 2.2, sink: 95, tire: 0.25,   // caught, wings let you sink this fast for this long, and lose this much more stamina a second (of BIRD.maxStamina)
     web: { dragon: 0, elder: 0 },         // what share of that time these forms stay caught: dragons tear right through
-    skyTaken: { bird: 1.3, raven: 1.3, phoenix: 1.3, paradise: 1.3 },
     damage: 8, touch: 10 },
   // Leaf hornets: small, quick, never alone.
   hornet: { radius: 11, hp: 2, energy: 3, respawn: 110, sight: 260, lose: 520, leash: 480,
